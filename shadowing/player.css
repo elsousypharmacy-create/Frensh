@@ -18,3 +18,7 @@ header strong{color:#d0f6ea;letter-spacing:.09em;font-size:.84rem}
 .meaning{color:#e1e9ed;font-size:clamp(.86rem,3.9vw,1.07rem);line-height:1.5}
 .start{bottom:auto;top:46%;transform:translate(-50%,-50%);border:1px solid #fff7;background:#101b27de;box-shadow:0 5px 24px #0006}
 @media(max-height:520px){.scene img{top:0;height:100%}.text{padding:10px 14px;background:#08121bd9;border-radius:0 0 24px 24px}.karaoke{min-height:0;font-size:1rem}.meaning{font-size:.72rem}}
+
+/* Let the browser handle horizontal finger gestures and snapping. */
+#track{width:100%;min-width:0;min-height:0;direction:ltr;touch-action:pan-x;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory}
+.story{width:100%;flex-shrink:0}
