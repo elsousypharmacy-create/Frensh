@@ -128,6 +128,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <button class="act aR" data-a="R" aria-label="سهلة"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button>
  </div>
  <div class="legend"><span>نسيتها</span><span>صعبة</span><span>سهلة</span></div>
+ <div class="hint" style="text-align:center">اسحب يسارًا للتالية ويمينًا للسابقة، وقيّم بالأزرار</div>
 </section>
 
 <section class="scr" id="done">
@@ -674,13 +675,13 @@ function drawCard(c){
  el.querySelectorAll('.snd button').forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();speak(c.fr,b.dataset.r==='s'?SLOW:S.set.rate)})});
  const tag=el.querySelector('.tag');let sx=0,sy=0,dx=0,dy=0,down=false;
  el.addEventListener('pointerdown',e=>{if(busy)return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;el.style.transition='none';el.style.animation='none';try{el.setPointerCapture(e.pointerId)}catch(_){}});
- el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/16}deg)`;
-  const k=Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy<0?'U':'');setTag(tag,k,Math.min(1,Math.max(Math.abs(dx),-dy)/80))});
+ el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`});
  const up=()=>{if(!down)return;down=false;el.style.transition='transform .3s';
   if(Math.abs(dx)<12&&Math.abs(dy)<12){el.style.transform='';flipCard(el);return}
-  if(dx>90)grade('R');else if(dx<-90)grade('L');else if(dy<-90)grade('U');else{el.style.transform='';tag.style.opacity=0}};
+  if(dx<-80){slide(el,-1,goNext)}else if(dx>80){if(!hist.length||pos===0){el.style.transform='';toast(hist.length?'هذه أول بطاقة':'لا توجد بطاقة قبل هذه');return}slide(el,1,goPrev)}else el.style.transform=''};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 }
+function slide(el,d,fn){busy=true;el.style.transition='transform .25s';el.style.transform=`translateX(${d*130}%) rotate(${d*12}deg)`;setTimeout(()=>{busy=false;fn()},230)}
 function flipCard(el){const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
 function setTag(tag,k,o){const m={R:['سهلة','#3DBE8B'],L:['نسيتها','#E5646E'],U:['صعبة','#E8A33D']}[k];if(!m){tag.style.opacity=0;return}tag.textContent=m[0];tag.style.background=m[1];tag.style.opacity=o}
 function grade(k){
