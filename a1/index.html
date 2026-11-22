@@ -615,8 +615,19 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on'
 let voice=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^fr[-_]FR/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null}catch(e){}}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const SLOW=0.6;
+const AUD_TOPICS=new Set([0]);
+let curAudio=null;
+function play(c,slow){
+ if(AUD_TOPICS.has(c.t)){try{speechSynthesis.cancel()}catch(e){}
+  try{if(curAudio)curAudio.pause();curAudio=new Audio('audio/'+c.id+'.mp3');curAudio.playbackRate=slow?0.65:S.set.rate;curAudio.preservesPitch=true;
+   curAudio.play().catch(()=>speak(c.fr,slow?SLOW:S.set.rate))}catch(e){speak(c.fr,slow?SLOW:S.set.rate)}
+  return}
+ speak(c.fr,slow?SLOW:S.set.rate);
+}
 let warned=false;
 function speak(t,r){
+ if(curAudio)try{curAudio.pause()}catch(e){}
  if(!('speechSynthesis' in window)){if(!warned){toast('المتصفح لا يدعم الصوت');warned=true}return}
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace('…',''));u.lang='fr-FR';if(voice)u.voice=voice;u.rate=r;speechSynthesis.speak(u);
  if(!voice&&!warned){warned=true;setTimeout(()=>{pickVoice();if(!voice)toast('لا يوجد صوت فرنسي على جهازك، أضفه من إعدادات الهاتف')},600)}}catch(e){}
@@ -668,9 +679,9 @@ function next(){
  $('sBar').style.width=((idx+1)/D.length*100)+'%';
  const c=S.c[D[idx]];$('pnInfo').textContent=!c?'جديدة':c.b>=4?'ثابتة':c.b>=1?'تعلّمتها':'تحتاج مراجعة';
  cur=CARDS[D[idx]];drawCard(cur);
- if(S.set.auto)setTimeout(()=>speak(cur.fr,S.set.rate),250);
+ if(S.set.auto)setTimeout(()=>play(cur,false),250);
 }
-const SLOW=0.6;
+
 function drawCard(c){
  const t=TOPICS[c.t],st=$('stage');
  const el=document.createElement('div');el.className='card';
@@ -678,7 +689,7 @@ function drawCard(c){
  const snd=`<div class="snd"><button class="s1" data-r="n"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>استمع</button><button class="s2" data-r="s"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>ببطء</button></div>`;
  el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}<div class="body"><div class="big emo">${c.e}</div><div class="fr">${c.h}</div><div class="key"><span><i class="sl">أحمر</i> لا يُنطق</span><span><i class="na">أزرق</i> صوت أنفي</span></div>${snd}<div class="hint">اضغط على البطاقة لرؤية الترجمة</div></div></div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body"><div class="emo" style="font-size:64px">${c.e}</div><div class="fr" style="font-size:24px">${c.h}</div><div class="ar">${c.ar}</div>${snd}</div></div></div>`;
  st.innerHTML='';st.appendChild(el);busy=false;
- el.querySelectorAll('.snd button').forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();speak(c.fr,b.dataset.r==='s'?SLOW:S.set.rate)})});
+ el.querySelectorAll('.snd button').forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();play(c,b.dataset.r==='s')})});
  const tag=el.querySelector('.tag');let sx=0,sy=0,dx=0,dy=0,down=false;
  el.addEventListener('pointerdown',e=>{if(busy)return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;el.style.transition='none';el.style.animation='none';try{el.setPointerCapture(e.pointerId)}catch(_){}});
  el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`});
