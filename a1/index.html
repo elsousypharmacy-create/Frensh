@@ -616,7 +616,7 @@ let voice=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^fr[-_]FR/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null}catch(e){}}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 const SLOW=0.6;
-const AUD_TOPICS=new Set([0,2]);
+const AUD_TOPICS=new Set([0,2,3]);
 let curAudio=null;
 function play(c,slow){
  if(AUD_TOPICS.has(c.t)){try{speechSynthesis.cancel()}catch(e){}
