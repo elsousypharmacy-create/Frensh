@@ -641,34 +641,32 @@ function renderHome(){
   return `<button class="tp" data-t="${i}"><div class="ic emo" style="background:${t.c}22">${t.e}</div><b>${t.n}</b><small>${ar(k)} / ${ar(t.ids.length)} جملة</small><div class="bar"><i style="width:${p}%;background:${t.c}"></i></div><span class="rv" data-all="${i}">راجع الكل (${t.ids.length})</span></button>`}).join('');
 }
 
-let hist=[],pos=null,Q=[],qTotal=0,qDone=0,mode='day',topicIdx=-1,counted=new Set(),cur=null,busy=false;
+let D=[],idx=0,readd=new Set(),mode='day',topicIdx=-1,counted=new Set(),cur=null,busy=false;
 function start(m,t){
- rollDay();mode=m;topicIdx=t;counted=new Set();
- let ids=t>=0?TOPICS[t].ids:ALL;
- if(m==='one'){Q=[t]}
- else if(m==='all'){Q=ids.slice()}
+ rollDay();mode=m;topicIdx=t;counted=new Set();readd=new Set();idx=0;
+ const ids=t>=0?TOPICS[t].ids:ALL;
+ if(m==='one'){D=[t]}
+ else if(m==='topic'||m==='all'){D=ids.slice();if(m==='topic'){const f=D.findIndex(id=>!S.c[id]||S.c[id].due<=Date.now());idx=f<0?0:f}}
  else{const due=dueList(ids);
-  const quota=m==='review'?0:m==='topic'||m==='more'?10:Math.max(0,S.set.newPer-S.today.n);
-  Q=due.concat(newList(ids).slice(0,quota));}
- if(!Q.length&&m==='topic'){m='all';mode='all';Q=ids.slice();toast('أنهيت جمل هذا الموضوع، هذه مراجعة لكل جمله')}
- if(!Q.length){toast(m==='review'?'لا توجد مراجعات الآن، أحسنت!':'أنهيت جمل اليوم! اختر موضوعًا لتتعلم المزيد');return}
- qTotal=Q.length;qDone=0;hist=[];pos=null;
- $('sTitle').textContent=m==='all'?'مراجعة: '+TOPICS[t].n:m==='one'?'جملة رقم '+ar(Q[0]+1):m==='review'?'مراجعة':t>=0?TOPICS[t].n:'جلسة اليوم';
+  const quota=m==='review'?0:m==='more'?10:Math.max(0,S.set.newPer-S.today.n);
+  D=due.concat(newList(ids).slice(0,quota));}
+ if(!D.length){toast(m==='review'?'لا توجد مراجعات الآن، أحسنت!':'أنهيت جمل اليوم! اختر موضوعًا لتتعلم المزيد');return}
+ $('sTitle').textContent=m==='one'?'جملة رقم '+(D[0]+1):m==='review'?'مراجعة':t>=0?TOPICS[t].n:'جلسة اليوم';
  show('study');next();
 }
 function next(){
- $('sCount').textContent=ar(Math.min(qDone+1,qTotal))+'/'+ar(qTotal);
- $('sBar').style.width=(qDone/qTotal*100)+'%';
- $('pnInfo').textContent='';
- if(!Q.length){finish();return}
- cur=CARDS[Q[0]];drawCard(cur);
+ if(idx>=D.length){finish();return}
+ $('sCount').textContent=(idx+1)+'/'+D.length;
+ $('sBar').style.width=((idx+1)/D.length*100)+'%';
+ const c=S.c[D[idx]];$('pnInfo').textContent=!c?'جديدة':c.b>=4?'ثابتة':c.b>=1?'تعلّمتها':'تحتاج مراجعة';
+ cur=CARDS[D[idx]];drawCard(cur);
  if(S.set.auto)setTimeout(()=>speak(cur.fr,S.set.rate),250);
 }
 const SLOW=0.6;
 function drawCard(c){
  const t=TOPICS[c.t],st=$('stage');
  const el=document.createElement('div');el.className='card';
- const band=`<div class="band" style="background:${t.c}1f;color:${t.c}"><span class="emo" style="font-family:inherit"><span class="emo">${t.e}</span> ${t.n}</span><span>${ar(c.id+1)} / 400</span></div>`;
+ const band=`<div class="band" style="background:${t.c}1f;color:${t.c}"><span class="emo" style="font-family:inherit"><span class="emo">${t.e}</span> ${t.n}</span><span dir="ltr">${c.id+1} / 400</span></div>`;
  const snd=`<div class="snd"><button class="s1" data-r="n"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>استمع</button><button class="s2" data-r="s"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>ببطء</button></div>`;
  el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}<div class="body"><div class="big emo">${c.e}</div><div class="fr">${c.h}</div>${snd}<div class="hint">اضغط على البطاقة لرؤية الترجمة</div></div></div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body"><div class="emo" style="font-size:64px">${c.e}</div><div class="fr" style="font-size:24px">${c.h}</div><div class="ar">${c.ar}</div>${snd}</div></div></div>`;
  st.innerHTML='';st.appendChild(el);busy=false;
@@ -678,7 +676,7 @@ function drawCard(c){
  el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`});
  const up=()=>{if(!down)return;down=false;el.style.transition='transform .3s';
   if(Math.abs(dx)<12&&Math.abs(dy)<12){el.style.transform='';flipCard(el);return}
-  if(dx<-80){slide(el,-1,goNext)}else if(dx>80){if(!hist.length||pos===0){el.style.transform='';toast(hist.length?'هذه أول بطاقة':'لا توجد بطاقة قبل هذه');return}slide(el,1,goPrev)}else el.style.transform=''};
+  if(dx<-80){if(idx>=D.length-1){el.style.transform='';toast('هذه آخر بطاقة');return}slide(el,-1,goNext)}else if(dx>80){if(idx<=0){el.style.transform='';toast('هذه أول بطاقة');return}slide(el,1,goPrev)}else el.style.transform=''};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 }
 function slide(el,d,fn){busy=true;el.style.transition='transform .25s';el.style.transform=`translateX(${d*130}%) rotate(${d*12}deg)`;setTimeout(()=>{busy=false;fn()},230)}
@@ -687,10 +685,6 @@ function setTag(tag,k,o){const m={R:['سهلة','#3DBE8B'],L:['نسيتها','#E
 function grade(k){
  if(busy||!cur)return;busy=true;
  const id=cur.id,now=Date.now(),wasNew=!S.c[id];
- if(pos!==null){const s=S.c[id]||{b:0,due:0};
-  if(k==='L'){s.b=0;s.due=now}else if(k==='U'){s.b=Math.max(1,s.b);s.due=now+Math.max(.5,LV[s.b]*.5)*DAY}else{s.b=Math.min(6,s.b+1);s.due=now+LV[s.b]*DAY}
-  S.c[id]=s;save();out(k);setTimeout(goNext,280);return}
- hist.push(id);
  if(!counted.has(id)){counted.add(id);if(wasNew)S.today.n++;else S.today.r++}
  const s=S.c[id]||{b:0,due:0};
  if(k==='L'){s.b=0;s.due=now}
@@ -699,19 +693,15 @@ function grade(k){
  S.c[id]=s;
  const today=dk(now);if(S.last!==today){S.streak=S.last===dk(now-DAY)?S.streak+1:1;S.last=today}
  save();
- Q.shift();if(k==='L'&&mode!=='one')Q.push(id);else qDone++;
- out(k);setTimeout(next,280);
+ if(k==='L'&&mode!=='one'&&!readd.has(id)){readd.add(id);D.push(id)}
+ idx++;out(k);setTimeout(next,280);
 }
 function out(k){const el=document.querySelector('.card');
  if(el){setTag(el.querySelector('.tag'),k,1);el.style.transition='transform .35s';el.style.transform=k==='R'?'translate(150%,0) rotate(22deg)':k==='L'?'translate(-150%,0) rotate(-22deg)':'translate(0,-150%)'}}
-function showHist(){cur=CARDS[hist[pos]];drawCard(cur);$('pnInfo').textContent='بطاقة سابقة '+(pos+1)+' من '+hist.length;if(S.set.auto)setTimeout(()=>speak(cur.fr,S.set.rate),250)}
-function goPrev(){if(busy)return;if(!hist.length){toast('لا توجد بطاقة قبل هذه');return}
- if(pos===null)pos=hist.length-1;else if(pos>0)pos--;else{toast('هذه أول بطاقة');return}showHist()}
-function goNext(){busy=false;
- if(pos!==null){pos++;if(pos>=hist.length){pos=null;next()}else showHist();return}
- if(Q.length>1){Q.push(Q.shift());next();toast('أجّلنا هذه البطاقة لآخر الجلسة')}else toast('هذه آخر بطاقة، اختر: نسيتها أو صعبة أو سهلة')}
+function goPrev(){busy=false;if(idx<=0){toast('هذه أول بطاقة');return}idx--;next()}
+function goNext(){busy=false;if(idx>=D.length-1){toast('هذه آخر بطاقة');return}idx++;next()}
 function finish(){
- $('doneT').textContent='أنهيت '+ar(qTotal)+' بطاقة. اليوم: '+ar(S.today.n)+' جديدة و'+ar(S.today.r)+' مراجعة.';
+ $('doneT').textContent='أنهيت '+D.length+' بطاقة. اليوم: '+ar(S.today.n)+' جديدة و'+ar(S.today.r)+' مراجعة.';
  $('doneMore').textContent=topicIdx>=0?'راجع كل جمل الموضوع':'10 جمل إضافية';
  show('done');confetti();
 }
