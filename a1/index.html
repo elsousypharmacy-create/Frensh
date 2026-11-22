@@ -60,7 +60,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .big{font-size:96px;animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
 .fr{font-size:clamp(24px,7vw,32px);font-weight:800;direction:ltr;line-height:1.3;text-wrap:balance}
-.sl{color:var(--red);font-style:normal;opacity:.9}
+.sl{color:var(--red);font-style:normal;opacity:.9}.na{color:var(--blue);font-style:normal;text-decoration:underline 2px;text-underline-offset:5px}
+.key{font-size:12px;color:var(--mut);display:flex;gap:12px;justify-content:center}
 .ar{font-size:clamp(22px,6vw,28px);font-weight:700;color:var(--blue);line-height:1.4}
 .snd{display:flex;gap:12px;margin-top:10px}
 .snd button{height:48px;padding:0 16px;border-radius:99px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
@@ -148,7 +149,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
  <div class="box"><b>عدد الجمل الجديدة يوميًا</b><div class="seg" id="sNew"></div><div class="hint">10 جمل يوميًا = تنهي A1 في حوالي 6 أسابيع</div></div>
  <div class="box"><b>سرعة الصوت العادي</b><div class="seg" id="sRate"></div></div>
  <div class="box"><b>تشغيل الصوت تلقائيًا مع كل بطاقة</b><div class="seg" id="sAuto"></div></div>
- <div class="box"><b>عن الألوان</b><div class="hint" style="margin-top:4px">الحروف <span class="sl">باللون الأحمر</span> لا تُنطق عادةً، وقد تُنطق أحيانًا عند وصل الكلمة بالتي بعدها.</div></div>
+ <div class="box"><b>عن الألوان</b><div class="hint" style="margin-top:4px">الحروف <span class="sl">باللون الأحمر</span> لا تُنطق عادةً، وقد تُنطق أحيانًا عند وصل الكلمة بالتي بعدها. والحروف <i class="na">الزرقاء المسطّرة</i> صوت أنفي (nasal) مثل an وon وin وun: يخرج الصوت من الأنف ولا تُنطق n أو m.</div></div>
  <div class="box"><b>البداية من جديد</b><div class="hint">يمسح كل تقدمك في هذا الجهاز.</div><button class="btn ghost" id="reset" style="margin-top:10px;color:var(--red)">مسح التقدم</button></div>
 </section>
 
@@ -583,11 +584,18 @@ function markWord(w,liaison){
   if(k)o=w.slice(0,w.length-k)+'['+w.slice(-k)+']';
  }
  if(/^h/i.test(o))o='['+o[0]+']'+o.slice(1);
- return o;
+ const f=[];let ins=false;for(const ch of o){if(ch==='['){ins=true;continue}if(ch===']'){ins=false;continue}f.push(ins?'sl':'')}
+ const ch=[...w],lw=[...l].join('');
+ const re=/(ain|aim|ein|eim|ien|an|am|en|em|on|om|in|im|un|um|yn|ym)(?![aeiouyéèêàâîôûnm])/g;let m;
+ while((m=re.exec(lw))){for(let j=m.index;j<m.index+m[0].length;j++)if(!f[j])f[j]='na'}
+ let out='',c0=null,buf='';
+ const flush=()=>{if(buf)out+=c0?`<i class="${c0}">${buf}</i>`:buf;buf=''};
+ ch.forEach((x,j)=>{if(f[j]!==c0){flush();c0=f[j]}buf+=x});flush();
+ return out;
 }
 function marked(s){
  const t=s.replace(/[A-Za-zÀ-ÿœŒ]+/g,(w,i)=>markWord(w,s[i+w.length]==='-'&&/[aeiouyAEIOUY]/.test(s[i+w.length+1]||'')));
- return t.replace(/\]\[/g,'').replace(/\[([^\]]+)\]/g,'<i class="sl">$1</i>');
+ return t;
 }
 
 const CARDS=[];
@@ -668,7 +676,7 @@ function drawCard(c){
  const el=document.createElement('div');el.className='card';
  const band=`<div class="band" style="background:${t.c}1f;color:${t.c}"><span class="emo" style="font-family:inherit"><span class="emo">${t.e}</span> ${t.n}</span><span dir="ltr">${c.id+1} / 400</span></div>`;
  const snd=`<div class="snd"><button class="s1" data-r="n"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>استمع</button><button class="s2" data-r="s"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>ببطء</button></div>`;
- el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}<div class="body"><div class="big emo">${c.e}</div><div class="fr">${c.h}</div>${snd}<div class="hint">اضغط على البطاقة لرؤية الترجمة</div></div></div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body"><div class="emo" style="font-size:64px">${c.e}</div><div class="fr" style="font-size:24px">${c.h}</div><div class="ar">${c.ar}</div>${snd}</div></div></div>`;
+ el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}<div class="body"><div class="big emo">${c.e}</div><div class="fr">${c.h}</div><div class="key"><span><i class="sl">أحمر</i> لا يُنطق</span><span><i class="na">أزرق</i> صوت أنفي</span></div>${snd}<div class="hint">اضغط على البطاقة لرؤية الترجمة</div></div></div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body"><div class="emo" style="font-size:64px">${c.e}</div><div class="fr" style="font-size:24px">${c.h}</div><div class="ar">${c.ar}</div>${snd}</div></div></div>`;
  st.innerHTML='';st.appendChild(el);busy=false;
  el.querySelectorAll('.snd button').forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();speak(c.fr,b.dataset.r==='s'?SLOW:S.set.rate)})});
  const tag=el.querySelector('.tag');let sx=0,sy=0,dx=0,dy=0,down=false;
