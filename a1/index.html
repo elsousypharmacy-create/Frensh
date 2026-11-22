@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فرنسي A1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, focused study companion
+   IDEA: a deck of French flashcards in a pocket
+   PICTURE: the live card itself, large, with a bobbing illustration
+   COLOUR and TYPE: bleu de France ground, white cards, flag red accent; Cairo throughout
+   LAYOUT: one phone column, hero band, topic tiles, sticky bottom nav */
+:root{color-scheme:dark light;
+--bg:light-dark(#F4F5F7,#0A0B0D);--card:light-dark(#FFFFFF,#141619);--ink:light-dark(#14171A,#F2F4F7);--mut:light-dark(#5A626C,#9BA3AF);
+--line:light-dark(#E1E4E9,#25292F);--blue:light-dark(#1272A6,#2A9FDB);--blue2:light-dark(#E2EFF7,#13283A);--red:light-dark(#C33B47,#E5646E);--green:light-dark(#1E8A5F,#3DBE8B);--amber:light-dark(#9A6410,#E8A33D);
+--soft:light-dark(#EDEFF2,#1C1F24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Cairo',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.scr{display:none;flex:1;padding-bottom:84px}.scr.on{display:block}
+.emo{font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;line-height:1}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hero{background:var(--card);color:var(--ink);padding:22px 20px 58px;border-radius:0 0 30px 30px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--amber);border-radius:99px;padding:5px 12px;font-weight:700;font-size:14px}
+.h1{font-size:26px;font-weight:800;line-height:1.15;margin:2px 0 0;direction:ltr;text-align:right}
+.sub{font-size:14px;color:var(--mut)}
+.go{margin-top:16px;width:100%;background:var(--blue);color:#fff;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px}
+.go small{display:block;font-weight:600;font-size:13px;color:rgba(255,255,255,.82)}
+.lift{margin:-34px 16px 0;position:relative}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
+.lv b{display:block;font-size:18px;font-weight:800;direction:ltr}.lv span{font-size:12px;color:var(--mut)}
+.lv.act{border:2px solid var(--blue)}.lv.lock{opacity:.55}
+.sec{margin:22px 16px 10px;font-weight:800;font-size:18px}
+.search{margin:14px 16px 0;display:flex;gap:8px}
+.search input{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:0 14px}
+.btn{height:48px;border-radius:14px;padding:0 18px;font-weight:700;background:var(--blue);color:#fff}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 16px}
+.tp{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;text-align:right;display:flex;flex-direction:column;gap:8px}
+.tp .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:26px}
+.tp .rv{align-self:flex-start;font-size:13px;font-weight:700;color:var(--blue);background:var(--blue2);border-radius:10px;padding:6px 10px}
+.tp b{font-size:15px;font-weight:700;line-height:1.3}.tp small{color:var(--mut);font-size:12px}
+.bar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--green)}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+.iconb{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+.stage{position:relative;height:min(62vh,470px);min-height:380px;margin:8px 16px 0;perspective:1200px}
+.card{position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none;animation:in .35s ease}
+@keyframes in{from{transform:translateY(24px) scale(.96);opacity:0}}
+.inner{position:relative;width:100%;height:100%;transition:transform .2s ease}
+.face{position:absolute;inset:0;border-radius:28px;background:var(--card);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.back{display:none}.flip .front{display:none}.flip .back{display:flex}
+.band{padding:12px 18px;display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 18px;text-align:center;gap:6px}
+.big{font-size:96px;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.fr{font-size:clamp(24px,7vw,32px);font-weight:800;direction:ltr;line-height:1.3;text-wrap:balance}
+.sl{color:var(--red);font-style:normal;opacity:.9}
+.ar{font-size:clamp(22px,6vw,28px);font-weight:700;color:var(--blue);line-height:1.4}
+.snd{display:flex;gap:12px;margin-top:10px}
+.snd button{height:48px;padding:0 16px;border-radius:99px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.s1{background:var(--blue);color:#fff}.s2{background:var(--blue2);color:var(--blue)}
+.hint{font-size:13px;color:var(--mut);margin-top:10px}
+.tag{position:absolute;top:70px;left:50%;transform:translateX(-50%);font-size:20px;font-weight:800;padding:6px 22px;border-radius:99px;color:#fff;opacity:0;z-index:3;pointer-events:none}
+.acts{display:flex;justify-content:center;gap:22px;margin:16px 0 4px}
+.act{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;border:2px solid}
+.act svg.i{width:28px;height:28px;stroke-width:2.6}
+.aL{color:var(--red);border-color:var(--red)}.aU{color:var(--amber);border-color:var(--amber)}.aR{color:var(--green);border-color:var(--green)}
+.pn{display:flex;justify-content:space-between;align-items:center;margin:12px 16px 0}.pn button{height:44px;padding:0 14px;border-radius:14px;background:var(--soft);display:flex;align-items:center;gap:4px;font-weight:700;font-size:14px}.pn span{font-size:12px;color:var(--mut)}
+.legend{display:flex;justify-content:center;gap:22px;font-size:12px;color:var(--mut)}.legend span{width:64px;text-align:center}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:9;padding-bottom:env(safe-area-inset-bottom)}
+.nav div{max-width:480px;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0;font-size:12px;font-weight:700;color:var(--mut)}
+.nav button.on{color:var(--blue)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 16px 12px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 16px 12px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}.st b{font-size:28px;font-weight:800;display:block;line-height:1.2}.st span{font-size:13px;color:var(--mut)}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.seg button{min-width:56px;height:44px;border-radius:12px;background:var(--soft);font-weight:700;padding:0 12px}.seg button.on{background:var(--blue);color:#fff}
+.trow{display:flex;align-items:center;gap:10px;padding:8px 0}.trow .bar{flex:1}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:600;font-size:14px;opacity:0;transition:.3s;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.done{text-align:center;padding:40px 24px}.done .big{font-size:110px}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.modal{position:fixed;inset:0;background:rgba(10,14,30,.5);display:none;place-items:center;z-index:30;padding:20px}.modal.on{display:grid}
+.modal .box{margin:0;max-width:360px;width:100%}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="scr on" id="home">
+ <div class="hero">
+  <div class="row sp">
+   <div><div class="sub">مرحبًا يا أحمد</div><div class="h1">Bonjour !</div></div>
+   <span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span id="streak">0</span> يوم</span>
+  </div>
+  <div class="row" style="margin-top:16px;gap:14px">
+   <svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="31" fill="none" stroke="var(--soft)" stroke-width="8"/><circle id="ring" cx="37" cy="37" r="31" fill="none" stroke="var(--green)" stroke-width="8" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="194.8" transform="rotate(-90 37 37)" style="transition:stroke-dashoffset .6s"/><text id="ringt" x="37" y="43" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="800" font-family="Cairo">0</text></svg>
+   <div><div style="font-weight:800;font-size:17px">هدف اليوم</div><div class="sub" id="goalt">10 جمل جديدة</div><div class="sub" id="lvlt"></div></div>
+  </div>
+  <button class="go" id="startDay"><svg class="i" viewBox="0 0 24 24" style="width:30px;height:30px"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></svg><div style="text-align:right">ابدأ جلسة اليوم<small id="dayInfo"></small></div></button>
+ </div>
+ <div class="lift"><div class="levels" id="levels"></div></div>
+ <div class="search"><input id="num" type="number" inputmode="numeric" min="1" max="400" placeholder="افتح جملة برقمها (1–400)"><button class="btn" id="numGo">افتح</button></div>
+ <div class="sec">المواضيع</div>
+ <div class="topics" id="topics"></div>
+</section>
+
+<section class="scr" id="study">
+ <div class="top">
+  <button class="iconb" id="back" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  <div style="flex:1"><div style="font-weight:800" id="sTitle"></div><div class="bar" style="margin-top:6px"><i id="sBar" style="width:0;background:var(--blue)"></i></div></div>
+  <div style="font-weight:700;color:var(--mut);font-size:14px" id="sCount"></div>
+ </div>
+ <div class="stage" id="stage"></div>
+ <div class="pn"><button id="prev"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>السابقة</button><span id="pnInfo"></span><button id="nextB">التالية<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
+ <div class="acts">
+  <button class="act aL" data-a="L" aria-label="نسيتها"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  <button class="act aU" data-a="U" aria-label="صعبة"><svg class="i" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
+  <button class="act aR" data-a="R" aria-label="سهلة"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button>
+ </div>
+ <div class="legend"><span>نسيتها</span><span>صعبة</span><span>سهلة</span></div>
+</section>
+
+<section class="scr" id="done">
+ <div class="done"><div class="big emo">🎉</div><h2 style="font-size:28px;margin:10px 0 4px">أحسنت!</h2><p style="color:var(--mut);margin:0 0 20px" id="doneT"></p>
+ <button class="btn" id="doneHome" style="width:100%">العودة للرئيسية</button>
+ <button class="btn ghost" id="doneMore" style="width:100%;margin-top:10px">10 جمل إضافية</button></div>
+</section>
+
+<section class="scr" id="prog">
+ <div class="top"><div style="font-weight:800;font-size:22px">تقدّمي</div></div>
+ <div class="stats" id="stats"></div>
+ <div class="box"><div style="font-weight:800;margin-bottom:6px">حسب الموضوع</div><div id="tbars"></div></div>
+</section>
+
+<section class="scr" id="set">
+ <div class="top"><div style="font-weight:800;font-size:22px">الإعدادات</div></div>
+ <div class="box"><b>عدد الجمل الجديدة يوميًا</b><div class="seg" id="sNew"></div><div class="hint">10 جمل يوميًا = تنهي A1 في حوالي 6 أسابيع</div></div>
+ <div class="box"><b>سرعة الصوت العادي</b><div class="seg" id="sRate"></div></div>
+ <div class="box"><b>تشغيل الصوت تلقائيًا مع كل بطاقة</b><div class="seg" id="sAuto"></div></div>
+ <div class="box"><b>عن الألوان</b><div class="hint" style="margin-top:4px">الحروف <span class="sl">باللون الأحمر</span> لا تُنطق عادةً، وقد تُنطق أحيانًا عند وصل الكلمة بالتي بعدها.</div></div>
+ <div class="box"><b>البداية من جديد</b><div class="hint">يمسح كل تقدمك في هذا الجهاز.</div><button class="btn ghost" id="reset" style="margin-top:10px;color:var(--red)">مسح التقدم</button></div>
+</section>
+
+<nav class="nav"><div>
+ <button class="on" data-go="home"><svg class="i" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>تعلّم</button>
+ <button data-go="review"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>مراجعة</button>
+ <button data-go="prog"><svg class="i" viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>تقدّمي</button>
+ <button data-go="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg>الإعدادات</button>
+</div></nav>
+<div class="modal" id="modal"><div class="box"><b style="font-size:18px">مسح كل التقدم؟</b><p class="hint">لا يمكن التراجع عن هذا.</p><div class="row" style="margin-top:12px"><button class="btn" id="mYes" style="background:var(--red);flex:1">نعم، امسح</button><button class="btn ghost" id="mNo" style="flex:1">إلغاء</button></div></div></div>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+{
+const TOPICS=[
+{n:'التحيات والتعارف',e:'👋',c:'#5B4BD6',s:`Bonjour !|صباح الخير / مرحبًا|👋
+Bonsoir !|مساء الخير|🌙
+Salut !|أهلًا|🙋
+Au revoir !|إلى اللقاء|👋
+À bientôt !|أراك قريبًا|😊
+À demain !|أراك غدًا|📅
+Bonne nuit !|تصبح على خير|😴
+Comment ça va ?|كيف حالك؟|🙂
+Ça va bien, merci.|أنا بخير، شكرًا.|😊
+Et vous ?|وأنت؟|🤝
+Je m'appelle Ahmed.|اسمي أحمد.|🧑
+Comment tu t'appelles ?|ما اسمك؟|❓
+Comment vous appelez-vous ?|ما اسمك؟ (بأسلوب رسمي)|🎩
+Enchanté !|تشرفت بمعرفتك!|🤝
+Je suis égyptien.|أنا مصري.|🇪🇬
+Je viens d'Égypte.|أنا من مصر.|🌍
+J'habite en Arabie saoudite.|أسكن في السعودية.|🏠
+Je suis pharmacien.|أنا صيدلي.|💊
+Merci beaucoup !|شكرًا جزيلًا!|🙏
+De rien.|عفوًا.|😊
+S'il vous plaît.|من فضلك.|🙏
+Excusez-moi.|المعذرة.|🙋
+Pardon !|آسف!|😅
+Oui.|نعم.|👍
+Non.|لا.|👎
+Je ne comprends pas.|لا أفهم.|🤷
+Vous parlez anglais ?|هل تتكلم الإنجليزية؟|🗣️
+Je parle un peu français.|أتكلم الفرنسية قليلًا.|🇫🇷
+Bonne journée !|أتمنى لك يومًا سعيدًا!|☀️
+Bienvenue !|أهلًا وسهلًا!|🎉`},
+{n:'الأرقام والعمر',e:'🔢',c:'#0E8F86',s:`Un, deux, trois.|واحد، اثنان، ثلاثة.|🔢
+Quatre, cinq, six.|أربعة، خمسة، ستة.|🔢
+Sept, huit, neuf, dix.|سبعة، ثمانية، تسعة، عشرة.|🔟
+J'ai trente ans.|عمري ثلاثون سنة.|🎂
+Tu as quel âge ?|كم عمرك؟|❓
+Mon fils a deux ans.|ابني عمره سنتان.|👶
+Elle a deux enfants.|عندها طفلان.|👩‍👧‍👦
+Il y a vingt étudiants.|يوجد عشرون طالبًا.|🧑‍🎓
+C'est le numéro douze.|هذا الرقم اثنا عشر.|🔢
+Mon numéro de téléphone est…|رقم هاتفي هو…|📱
+Quel est ton numéro ?|ما رقمك؟|📞
+J'ai cent euros.|معي مئة يورو.|💶
+Il y a sept jours dans une semaine.|في الأسبوع سبعة أيام.|📅
+Il y a douze mois dans une année.|في السنة اثنا عشر شهرًا.|🗓️
+Le premier jour.|اليوم الأول.|🥇
+La deuxième rue.|الشارع الثاني.|🛣️
+J'habite au troisième étage.|أسكن في الطابق الثالث.|🏢
+Combien de personnes ?|كم شخصًا؟|👥
+Nous sommes quatre.|نحن أربعة.|👨‍👩‍👧‍👦
+Quinze plus cinq font vingt.|خمسة عشر زائد خمسة يساوي عشرين.|➕
+Il a cinquante ans.|عمره خمسون سنة.|👨
+Ma mère a soixante ans.|عمر أمي ستون سنة.|👵
+C'est mille euros.|هذا ألف يورو.|💰
+Un café et deux thés.|قهوة واحدة وشايان.|☕
+Encore une fois, s'il vous plaît.|مرة أخرى من فضلك.|🔁`},
+{n:'الوقت والأيام',e:'🕐',c:'#D9480F',s:`Quelle heure est-il ?|كم الساعة؟|🕐
+Il est huit heures.|الساعة الثامنة.|🕗
+Il est midi.|الساعة الثانية عشرة ظهرًا.|🕛
+Il est minuit.|منتصف الليل.|🌙
+Il est trois heures et demie.|الساعة الثالثة والنصف.|🕞
+Il est dix heures moins le quart.|الساعة العاشرة إلا ربعًا.|🕘
+Aujourd'hui, c'est lundi.|اليوم هو الاثنين.|📅
+Demain, c'est mardi.|غدًا الثلاثاء.|📆
+Hier, c'était dimanche.|أمس كان الأحد.|🗓️
+Je travaille le mercredi.|أعمل يوم الأربعاء.|💼
+Le jeudi, je vais au cours.|يوم الخميس أذهب إلى الدرس.|📚
+Le vendredi, je me repose.|يوم الجمعة أرتاح.|🛋️
+Le samedi et le dimanche.|السبت والأحد.|🗓️
+Le matin, je bois du café.|في الصباح أشرب القهوة.|☕
+L'après-midi, je travaille.|بعد الظهر أعمل.|💼
+Le soir, je regarde la télé.|في المساء أشاهد التلفاز.|📺
+La nuit, je dors.|في الليل أنام.|😴
+On est en novembre.|نحن في شهر نوفمبر.|🍂
+Mon anniversaire est en mai.|عيد ميلادي في مايو.|🎂
+C'est le quinze janvier.|إنه الخامس عشر من يناير.|🗓️
+Je suis en retard.|أنا متأخر.|⏰
+Je suis à l'heure.|أنا في الموعد.|✅
+À quelle heure ?|في أي ساعة؟|❓
+Le cours commence à neuf heures.|يبدأ الدرس الساعة التاسعة.|🏫
+Cette semaine, je suis occupé.|هذا الأسبوع أنا مشغول.|📋`},
+{n:'الأسرة',e:'👨‍👩‍👦',c:'#C2255C',s:`Voici ma famille.|هذه عائلتي.|👨‍👩‍👦
+J'ai un frère.|عندي أخ.|👦
+Ma sœur s'appelle Sara.|اسم أختي سارة.|👧
+Mon père est médecin.|أبي طبيب.|👨‍⚕️
+Ma mère est gentille.|أمي لطيفة.|👩
+Je suis marié.|أنا متزوج.|💍
+Elle est professeure.|هي معلمة.|👩‍🏫
+J'ai un fils.|عندي ابن.|👶
+Mon fils est petit.|ابني صغير.|🧒
+Il a une fille.|عنده بنت.|👧
+Mes parents habitent en Égypte.|والداي يسكنان في مصر.|🏡
+Mon grand-père est vieux.|جدي كبير في السن.|👴
+Ma grand-mère fait la cuisine.|جدتي تطبخ.|👵
+J'aime ma famille.|أحب عائلتي.|❤️
+Tu as des frères et sœurs ?|هل عندك إخوة وأخوات؟|❓
+Il est grand et brun.|هو طويل وأسمر.|🧍
+Elle est petite et blonde.|هي قصيرة وشقراء.|👱‍♀️
+C'est mon cousin.|هذا ابن عمي.|👬
+Mon oncle habite au Caire.|عمي يسكن في القاهرة.|🏙️
+Ma tante a trois enfants.|عمتي عندها ثلاثة أطفال.|👩‍👧‍👦
+Nous sommes une grande famille.|نحن عائلة كبيرة.|👪
+Il est célibataire.|هو أعزب.|🧑
+Mon frère est plus âgé que moi.|أخي أكبر مني.|👦
+Je téléphone à ma mère.|أتصل بأمي.|📞
+On mange ensemble le vendredi.|نأكل معًا يوم الجمعة.|🍽️`},
+{n:'الطعام والشراب',e:'🍽️',c:'#E8590C',s:`J'ai faim.|أنا جائع.|😋
+J'ai soif.|أنا عطشان.|🥤
+Je bois du café.|أشرب القهوة.|☕
+Je bois de l'eau.|أشرب الماء.|💧
+Je voudrais un thé, s'il vous plaît.|أريد شايًا من فضلك.|🍵
+Je mange du pain.|آكل الخبز.|🍞
+J'aime le poulet.|أحب الدجاج.|🍗
+Je n'aime pas le poisson.|لا أحب السمك.|🐟
+Je mange du riz.|آكل الأرز.|🍚
+C'est délicieux !|هذا لذيذ!|😋
+L'addition, s'il vous plaît.|الحساب من فضلك.|🧾
+Une table pour deux.|طاولة لشخصين.|🍽️
+Le menu, s'il vous plaît.|قائمة الطعام من فضلك.|📋
+Je prends une salade.|سآخذ سلطة.|🥗
+Il y a des œufs ?|هل يوجد بيض؟|🥚
+Je mange une pomme.|آكل تفاحة.|🍎
+Les fruits sont bons.|الفواكه جيدة.|🍇
+Je ne mange pas de porc.|لا آكل لحم الخنزير.|🚫
+Le petit-déjeuner est à sept heures.|الفطور الساعة السابعة.|🍳
+Le déjeuner est prêt.|الغداء جاهز.|🍲
+Qu'est-ce qu'on mange ce soir ?|ماذا نأكل الليلة؟|🤔
+J'aime le chocolat.|أحب الشوكولاتة.|🍫
+Avec du sucre ?|بالسكر؟|🍬
+Sans sucre, merci.|بدون سكر، شكرًا.|☕
+Un jus d'orange.|عصير برتقال.|🍊
+C'est trop salé.|هذا مالح جدًا.|🧂
+Elle est végétarienne.|هي نباتية.|🥦
+Bon appétit !|بالهناء والشفاء!|🍽️
+Je fais la cuisine.|أطبخ.|👨‍🍳
+J'ai bien mangé.|أكلت جيدًا.|😌`},
+{n:'البيت',e:'🏠',c:'#2F9E44',s:`J'habite dans un appartement.|أسكن في شقة.|🏢
+La maison est grande.|البيت كبير.|🏠
+Il y a trois chambres.|توجد ثلاث غرف نوم.|🛏️
+La cuisine est petite.|المطبخ صغير.|🍳
+Le salon est beau.|الصالة جميلة.|🛋️
+La salle de bain est à droite.|الحمام على اليمين.|🛁
+Les toilettes sont où ?|أين دورة المياه؟|🚻
+Il y a une table et quatre chaises.|توجد طاولة وأربعة كراسي.|🪑
+Le lit est confortable.|السرير مريح.|🛏️
+J'ouvre la fenêtre.|أفتح النافذة.|🪟
+Je ferme la porte.|أغلق الباب.|🚪
+La clé est sur la table.|المفتاح على الطاولة.|🔑
+Le livre est sous le lit.|الكتاب تحت السرير.|📖
+Le téléphone est dans mon sac.|الهاتف في حقيبتي.|📱
+J'allume la lumière.|أشعل الضوء.|💡
+J'éteins la télé.|أطفئ التلفاز.|📺
+Il fait chaud dans la maison.|الجو حار في البيت.|🌡️
+Mon appartement a un balcon.|شقتي فيها شرفة.|🌇
+J'habite près de mon travail.|أسكن قرب عملي.|📍
+Le loyer est cher.|الإيجار غالٍ.|💸
+Je range ma chambre.|أرتب غرفتي.|🧹
+Je fais le ménage le samedi.|أنظف البيت يوم السبت.|🧽
+Il y a un jardin.|توجد حديقة.|🌳
+Bienvenue chez moi !|أهلًا بك في بيتي!|🏡
+Entrez, s'il vous plaît.|ادخل من فضلك.|🚪`},
+{n:'الروتين اليومي',e:'⏰',c:'#1971C2',s:`Je me réveille à six heures.|أستيقظ الساعة السادسة.|⏰
+Je me lève tôt.|أنهض مبكرًا.|🌅
+Je prends une douche.|أستحم.|🚿
+Je me brosse les dents.|أنظف أسناني.|🪥
+Je m'habille.|ألبس ملابسي.|👔
+Je prends le petit-déjeuner.|أتناول الفطور.|🍳
+Je pars au travail à sept heures.|أخرج إلى العمل الساعة السابعة.|🚗
+Je conduis vingt minutes.|أقود عشرين دقيقة.|🚗
+Je commence à huit heures.|أبدأ الساعة الثامنة.|🕗
+Je travaille toute la journée.|أعمل طوال اليوم.|💼
+Je déjeune à une heure.|أتغدى الساعة الواحدة.|🍲
+Je finis à cinq heures.|أنتهي الساعة الخامسة.|🕔
+Je rentre à la maison.|أعود إلى البيت.|🏠
+Je suis fatigué.|أنا متعب.|😩
+Je me repose un peu.|أرتاح قليلًا.|🛋️
+Je joue avec mon fils.|ألعب مع ابني.|🧸
+Je dîne avec ma famille.|أتعشى مع عائلتي.|🍽️
+J'étudie le français le soir.|أدرس الفرنسية في المساء.|📚
+Je lis un livre.|أقرأ كتابًا.|📖
+J'écoute de la musique.|أستمع إلى الموسيقى.|🎧
+Je regarde mon téléphone.|أنظر إلى هاتفي.|📱
+Je me couche à onze heures.|أنام الساعة الحادية عشرة.|🛌
+Je dors huit heures.|أنام ثماني ساعات.|😴
+Je fais du sport.|أمارس الرياضة.|🏃
+Je marche trente minutes.|أمشي ثلاثين دقيقة.|🚶
+Je fais les courses.|أتسوق.|🛒
+D'habitude, je suis occupé.|عادةً أكون مشغولًا.|📋
+Le week-end, je dors tard.|في عطلة نهاية الأسبوع أنام متأخرًا.|😴
+Je fais une pause.|آخذ استراحة.|☕
+Tous les jours, c'est pareil.|كل يوم هو نفسه.|🔁`},
+{n:'الشراء والأسعار',e:'🛒',c:'#9C36B5',s:`C'est combien ?|بكم هذا؟|💰
+Ça coûte dix euros.|يكلف عشرة يورو.|💶
+C'est cher.|هذا غالٍ.|💸
+Ce n'est pas cher.|هذا ليس غاليًا.|👍
+Je voudrais acheter du pain.|أريد أن أشتري خبزًا.|🥖
+Vous avez du lait ?|هل عندكم حليب؟|🥛
+Je cherche une chemise.|أبحث عن قميص.|👕
+Quelle taille ?|أي مقاس؟|📏
+Je peux essayer ?|هل يمكنني أن أجرب؟|🪞
+C'est trop grand.|هذا كبير جدًا.|👖
+C'est trop petit.|هذا صغير جدًا.|🤏
+Vous avez une autre couleur ?|هل عندكم لون آخر؟|🎨
+Je prends celui-ci.|سآخذ هذا.|☝️
+Je paie par carte.|أدفع بالبطاقة.|💳
+Je paie en espèces.|أدفع نقدًا.|💵
+Où est la caisse ?|أين الصندوق؟|🧾
+Un kilo de tomates, s'il vous plaît.|كيلو طماطم من فضلك.|🍅
+C'est tout, merci.|هذا كل شيء، شكرًا.|✅
+Vous voulez un sac ?|هل تريد كيسًا؟|🛍️
+Le magasin est ouvert.|المحل مفتوح.|🏪
+Le magasin est fermé.|المحل مغلق.|🔒
+La pharmacie ouvre à neuf heures.|تفتح الصيدلية الساعة التاسعة.|💊
+Il y a une promotion.|يوجد عرض.|🏷️
+Je regarde seulement.|أتفرج فقط.|👀
+Je voudrais ce pantalon noir.|أريد هذا البنطلون الأسود.|👖
+Les chaussures sont belles.|الحذاء جميل.|👟
+Le supermarché est grand.|السوبرماركت كبير.|🛒
+J'ai besoin d'un sac.|أحتاج إلى كيس.|🛍️
+Voici votre monnaie.|تفضل الباقي.|🪙
+Merci, au revoir !|شكرًا، مع السلامة!|👋`},
+{n:'المدينة والاتجاهات',e:'🧭',c:'#0C8599',s:`Où est la gare ?|أين محطة القطار؟|🚉
+C'est loin ?|هل هو بعيد؟|📍
+C'est près d'ici.|إنه قريب من هنا.|📍
+Allez tout droit.|امشِ إلى الأمام مباشرة.|⬆️
+Tournez à gauche.|انعطف يسارًا.|⬅️
+Tournez à droite.|انعطف يمينًا.|➡️
+C'est à côté de la banque.|إنه بجانب البنك.|🏦
+C'est en face de l'hôpital.|إنه أمام المستشفى.|🏥
+C'est entre le café et la poste.|إنه بين المقهى ومكتب البريد.|🏤
+Je cherche la pharmacie.|أبحث عن الصيدلية.|💊
+Il y a un restaurant ici ?|هل يوجد مطعم هنا؟|🍴
+La rue est longue.|الشارع طويل.|🛣️
+Je suis perdu.|أنا تائه.|😕
+Vous pouvez m'aider ?|هل يمكنك مساعدتي؟|🙏
+C'est à dix minutes à pied.|على بعد عشر دقائق مشيًا.|🚶
+Traversez la rue.|اعبر الشارع.|🚸
+Au coin de la rue.|عند ناصية الشارع.|↪️
+La mosquée est derrière le parc.|المسجد خلف الحديقة.|🕌
+Le musée est au centre-ville.|المتحف في وسط المدينة.|🏛️
+J'habite dans une petite ville.|أسكن في مدينة صغيرة.|🏘️
+Paris est une grande ville.|باريس مدينة كبيرة.|🗼
+Il y a beaucoup de monde.|يوجد ناس كثيرون.|👥
+La ville est belle la nuit.|المدينة جميلة في الليل.|🌃
+Je vais au parc.|أذهب إلى الحديقة.|🌳
+Je vais à la banque.|أذهب إلى البنك.|🏦
+Je suis devant l'hôtel.|أنا أمام الفندق.|🏨
+Où est l'arrêt de bus ?|أين موقف الحافلة؟|🚏
+Continuez jusqu'au feu.|تابع حتى إشارة المرور.|🚦
+Prenez la première rue à droite.|خذ أول شارع على اليمين.|➡️
+Merci pour votre aide !|شكرًا على مساعدتك!|🙏`},
+{n:'المواصلات والسفر',e:'✈️',c:'#3B5BDB',s:`Je prends le bus.|أركب الحافلة.|🚌
+Je prends le métro.|أركب المترو.|🚇
+Je vais au travail en voiture.|أذهب إلى العمل بالسيارة.|🚗
+Je vais à pied.|أذهب مشيًا.|🚶
+Un billet, s'il vous plaît.|تذكرة من فضلك.|🎫
+Un aller-retour pour Lyon.|تذكرة ذهاب وعودة إلى ليون.|🎟️
+Le train part à dix heures.|يغادر القطار الساعة العاشرة.|🚆
+Le train arrive à midi.|يصل القطار الساعة الثانية عشرة ظهرًا.|🚉
+Le bus est en retard.|الحافلة متأخرة.|⏰
+Je voyage en avion.|أسافر بالطائرة.|✈️
+Où est l'aéroport ?|أين المطار؟|🛫
+Voici mon passeport.|هذا جواز سفري.|🛂
+J'ai une valise.|معي حقيبة سفر.|🧳
+Je voudrais une chambre pour deux nuits.|أريد غرفة لليلتين.|🏨
+J'ai une réservation.|عندي حجز.|📝
+Je pars en vacances.|أذهب في إجازة.|🏖️
+Je vais en France l'été prochain.|سأذهب إلى فرنسا الصيف القادم.|🇫🇷
+J'aime voyager.|أحب السفر.|🌍
+Le taxi est là.|التاكسي هنا.|🚕
+À la gare, s'il vous plaît.|إلى المحطة من فضلك.|🚉
+Le vol est annulé.|الرحلة ملغاة.|❌
+C'est quel quai ?|أي رصيف؟|🚆
+Je suis en vacances.|أنا في إجازة.|😎
+Bon voyage !|رحلة سعيدة!|✈️
+Je rentre dimanche.|أعود يوم الأحد.|🏠`},
+{n:'العمل والدراسة',e:'💼',c:'#495057',s:`Je travaille dans une pharmacie.|أعمل في صيدلية.|💊
+Je suis étudiant.|أنا طالب.|🧑‍🎓
+Qu'est-ce que vous faites dans la vie ?|ماذا تعمل؟|❓
+Elle est infirmière.|هي ممرضة.|👩‍⚕️
+Il est ingénieur.|هو مهندس.|👷
+Je travaille avec des clients.|أعمل مع العملاء.|🤝
+Mon bureau est au premier étage.|مكتبي في الطابق الأول.|🏢
+J'ai une réunion à dix heures.|عندي اجتماع الساعة العاشرة.|📅
+Mon chef est sympa.|مديري لطيف.|👔
+J'aime mon travail.|أحب عملي.|❤️
+Le travail est difficile.|العمل صعب.|😓
+Je suis en congé.|أنا في إجازة من العمل.|🌴
+J'apprends le français.|أتعلم الفرنسية.|🇫🇷
+Le cours est intéressant.|الدرس ممتع.|📚
+Le professeur explique bien.|المعلم يشرح جيدًا.|👩‍🏫
+J'ai un examen demain.|عندي امتحان غدًا.|📝
+Je fais mes devoirs.|أعمل واجباتي.|✏️
+Répétez, s'il vous plaît.|كرر من فضلك.|🔁
+Comment dit-on ça en français ?|كيف نقول هذا بالفرنسية؟|💬
+Parlez plus lentement, s'il vous plaît.|تكلم ببطء أكثر من فضلك.|🐢
+J'ai une question.|عندي سؤال.|✋
+J'écris un e-mail.|أكتب بريدًا إلكترونيًا.|📧
+J'utilise l'ordinateur.|أستخدم الحاسوب.|💻
+Je cherche du travail.|أبحث عن عمل.|🔍
+C'est mon premier jour.|هذا يومي الأول.|🌟`},
+{n:'الطقس والملابس',e:'🌤️',c:'#F08C00',s:`Quel temps fait-il ?|كيف الطقس؟|🌤️
+Il fait beau.|الجو جميل.|☀️
+Il fait chaud.|الجو حار.|🥵
+Il fait froid.|الجو بارد.|🥶
+Il pleut.|إنها تمطر.|🌧️
+Il neige.|إنها تثلج.|❄️
+Il y a du vent.|توجد رياح.|💨
+Il y a du soleil.|توجد شمس.|☀️
+Le ciel est gris.|السماء رمادية.|☁️
+En été, il fait très chaud.|في الصيف الجو حار جدًا.|🏖️
+En hiver, il fait froid.|في الشتاء الجو بارد.|⛄
+J'aime le printemps.|أحب الربيع.|🌸
+L'automne est beau.|الخريف جميل.|🍂
+Il fait trente degrés.|الحرارة ثلاثون درجة.|🌡️
+Prends ton parapluie !|خذ مظلتك!|☂️
+Je porte un manteau.|ألبس معطفًا.|🧥
+Je mets mes lunettes de soleil.|ألبس نظارتي الشمسية.|🕶️
+Elle porte une robe bleue.|تلبس فستانًا أزرق.|👗
+J'ai une chemise blanche.|عندي قميص أبيض.|👕
+Mon pantalon est noir.|بنطلوني أسود.|👖
+Il porte une casquette rouge.|يلبس قبعة حمراء.|🧢
+J'aime la couleur verte.|أحب اللون الأخضر.|💚
+Ses chaussures sont marron.|حذاؤه بني.|👞
+Il fait un peu frais.|الجو بارد قليلًا.|🍃
+Demain, il va pleuvoir.|غدًا ستمطر.|🌦️`},
+{n:'الصحة والجسم',e:'🩺',c:'#E03131',s:`J'ai mal à la tête.|عندي صداع.|🤕
+J'ai mal au ventre.|بطني يؤلمني.|🤢
+J'ai mal aux dents.|أسناني تؤلمني.|🦷
+J'ai de la fièvre.|عندي حمّى.|🤒
+Je suis malade.|أنا مريض.|🤧
+Je tousse.|أسعل.|😷
+J'ai un rhume.|عندي زكام.|🤧
+Je vais chez le médecin.|أذهب إلى الطبيب.|👨‍⚕️
+Il faut voir un médecin.|يجب أن ترى طبيبًا.|🩺
+Prenez ce médicament.|خذ هذا الدواء.|💊
+Deux fois par jour.|مرتين في اليوم.|📆
+Après le repas.|بعد الأكل.|🍽️
+Avant de dormir.|قبل النوم.|🛌
+Vous avez une ordonnance ?|هل معك وصفة طبية؟|📄
+Vous êtes allergique ?|هل عندك حساسية؟|⚠️
+Buvez beaucoup d'eau.|اشرب ماءً كثيرًا.|💧
+Reposez-vous bien.|ارتح جيدًا.|🛌
+Ça va mieux ?|هل أنت أفضل؟|🙂
+Je vais mieux, merci.|أنا أفضل، شكرًا.|😊
+J'ai mal au dos.|ظهري يؤلمني.|🧍
+Ma main est froide.|يدي باردة.|✋
+Il a les yeux bleus.|عيناه زرقاوان.|👀
+Elle a les cheveux longs.|شعرها طويل.|💇‍♀️
+Appelez une ambulance !|اتصلوا بالإسعاف!|🚑
+Bonne santé !|دمت بصحة جيدة!|💪`},
+{n:'الهوايات',e:'🎨',c:'#AE3EC9',s:`J'aime lire.|أحب القراءة.|📚
+J'aime le football.|أحب كرة القدم.|⚽
+Je joue au football le samedi.|ألعب كرة القدم يوم السبت.|⚽
+Je nage à la piscine.|أسبح في المسبح.|🏊
+J'aime regarder des films.|أحب مشاهدة الأفلام.|🎬
+Je vais au cinéma.|أذهب إلى السينما.|🍿
+J'adore la musique.|أعشق الموسيقى.|🎵
+Je joue de la guitare.|أعزف على الجيتار.|🎸
+Je fais du vélo.|أركب الدراجة.|🚴
+J'aime cuisiner.|أحب الطبخ.|👨‍🍳
+Je prends des photos.|ألتقط الصور.|📷
+Je dessine.|أرسم.|🎨
+Je joue aux jeux vidéo.|ألعب ألعاب الفيديو.|🎮
+J'aime la nature.|أحب الطبيعة.|🌲
+Je vais à la plage.|أذهب إلى الشاطئ.|🏖️
+Qu'est-ce que tu aimes faire ?|ماذا تحب أن تفعل؟|❓
+Je n'aime pas le sport.|لا أحب الرياضة.|🙅
+Je préfère le tennis.|أفضّل التنس.|🎾
+Mon passe-temps préféré, c'est la lecture.|هوايتي المفضلة هي القراءة.|📖
+Je sors avec mes amis.|أخرج مع أصدقائي.|👫
+On va au restaurant ce soir ?|هل نذهب إلى المطعم الليلة؟|🍴
+J'aime danser.|أحب الرقص.|💃
+Je fais du yoga.|أمارس اليوجا.|🧘
+Je n'ai pas le temps.|ليس عندي وقت.|⏳
+C'est génial !|هذا رائع!|🤩`},
+{n:'جمل للمحادثة',e:'💬',c:'#5C7CFA',s:`Qu'est-ce que c'est ?|ما هذا؟|❓
+C'est un livre.|هذا كتاب.|📕
+Qui est-ce ?|من هذا؟|👤
+Où es-tu ?|أين أنت؟|📍
+Pourquoi ?|لماذا؟|🤔
+Parce que je suis fatigué.|لأنني متعب.|😩
+Quand ?|متى؟|📅
+Comment ?|كيف؟ / ماذا قلت؟|🤷
+D'accord.|موافق.|👌
+Je ne sais pas.|لا أعرف.|🤷
+Je pense que oui.|أظن ذلك.|💭
+Bien sûr !|بالطبع!|👍
+Pas de problème.|لا مشكلة.|😊
+Je suis désolé.|أنا آسف.|😔
+Ce n'est pas grave.|لا بأس.|🙂
+Attendez une minute.|انتظر دقيقة.|⏱️
+Je suis prêt.|أنا جاهز.|✅
+Tu veux venir ?|هل تريد أن تأتي؟|🙋
+Oui, avec plaisir !|نعم، بكل سرور!|😄
+Je n'ai pas compris.|لم أفهم.|😕
+Ça veut dire quoi ?|ماذا يعني هذا؟|💬
+Vous pouvez écrire, s'il vous plaît ?|هل يمكنك أن تكتب من فضلك؟|✍️
+C'est vrai ?|هل هذا صحيح؟|😮
+Moi aussi.|وأنا أيضًا.|🙋
+Bonne chance !|حظًا سعيدًا!|🍀`}
+];
+
+const AR='0123456789',ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+const EXW=new Set(['huit','sept','dix','six','bus','fils','mars','tennis','plus','ahmed','sara','sud','ouest','net','os','ours','sens','end','cinq','neuf','chef','sac','parc','avec','sur','sûr','pour','mer','hiver','cher','super','fer','hier','dit','ok']);
+const EXE=new Set(['je','le','me','te','se','ce','de','ne','que']);
+const OV={est:'e[st]',habitent:'habit[ent]','œufs':'œu[fs]',porc:'por[c]',vingt:'vin[gt]',temps:'tem[ps]',printemps:'printem[ps]',longs:'lon[gs]'};
+function markWord(w,liaison){
+ const l=w.toLowerCase();let o=w;
+ if(OV[l]){o=OV[l];if(w[0]!==l[0])o=o[0].toUpperCase()+o.slice(1)}
+ else if(!EXW.has(l)&&!liaison&&l.length>1){
+  let k=0;
+  if(l.endsWith('er')&&l.length>4)k=1;
+  else if(l.endsWith('es'))k=l.length<=3?1:2;
+  else if(/[stdxzp]$/.test(l)){k=1;if(l.endsWith('s')&&l.length>3&&/[tdpg]/.test(l[l.length-2]))k=2}
+  else if(l.endsWith('e')&&l.length>=3&&!EXE.has(l))k=1;
+  if(k)o=w.slice(0,w.length-k)+'['+w.slice(-k)+']';
+ }
+ if(/^h/i.test(o))o='['+o[0]+']'+o.slice(1);
+ return o;
+}
+function marked(s){
+ const t=s.replace(/[A-Za-zÀ-ÿœŒ]+/g,(w,i)=>markWord(w,s[i+w.length]==='-'&&/[aeiouyAEIOUY]/.test(s[i+w.length+1]||'')));
+ return t.replace(/\]\[/g,'').replace(/\[([^\]]+)\]/g,'<i class="sl">$1</i>');
+}
+
+const CARDS=[];
+TOPICS.forEach((t,ti)=>{t.ids=[];t.s.trim().split('\n').forEach(line=>{const[fr,a,e]=line.split('|');const id=CARDS.length;CARDS.push({id,t:ti,fr:fr.trim(),ar:a.trim(),e:(e||'').trim(),h:marked(fr.trim())});t.ids.push(id)})});
+
+const KEY='frA1app_v1',DAY=864e5,LV=[0,1,3,7,16,35,80];
+let S={c:{},streak:0,last:'',today:{d:'',n:0,r:0},set:{newPer:10,rate:0.9,auto:true}};
+try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)S=Object.assign(S,x,{set:Object.assign(S.set,x.set||{})})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const dk=d=>new Date(d).toDateString();
+function rollDay(){const d=dk(Date.now());if(S.today.d!==d)S.today={d,n:0,r:0}}
+rollDay();
+
+const $=id=>document.getElementById(id);
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+
+let voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^fr[-_]FR/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null}catch(e){}}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+let warned=false;
+function speak(t,r){
+ if(!('speechSynthesis' in window)){if(!warned){toast('المتصفح لا يدعم الصوت');warned=true}return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace('…',''));u.lang='fr-FR';if(voice)u.voice=voice;u.rate=r;speechSynthesis.speak(u);
+ if(!voice&&!warned){warned=true;setTimeout(()=>{pickVoice();if(!voice)toast('لا يوجد صوت فرنسي على جهازك، أضفه من إعدادات الهاتف')},600)}}catch(e){}
+}
+
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id==='home'&&b.dataset.go==='home')));
+ window.scrollTo(0,0)}
+
+const known=id=>S.c[id]&&S.c[id].b>=1;
+function dueList(ids){const now=Date.now();return ids.filter(id=>S.c[id]&&S.c[id].due<=now).sort((a,b)=>S.c[a].due-S.c[b].due)}
+function newList(ids){return ids.filter(id=>!S.c[id])}
+const ALL=CARDS.map(c=>c.id);
+
+function renderHome(){
+ rollDay();
+ const goal=S.set.newPer,doneN=Math.min(S.today.n,goal);
+ $('ring').style.strokeDashoffset=194.8*(1-doneN/goal);
+ $('ringt').textContent=ar(doneN)+'/'+ar(goal);
+ $('goalt').textContent=ar(goal)+' جمل جديدة اليوم';
+ const learned=ALL.filter(known).length;
+ $('lvlt').textContent='A1 · '+ar(learned)+' من 400 جملة';
+ const today=dk(Date.now()),yest=dk(Date.now()-DAY);
+ $('streak').textContent=ar(S.last===today||S.last===yest?S.streak:0);
+ const due=dueList(ALL).length,nw=Math.max(0,goal-S.today.n);
+ $('dayInfo').textContent=ar(Math.min(nw,newList(ALL).length))+' جديدة · '+ar(due)+' للمراجعة';
+ const pct=Math.round(learned/4);
+ $('levels').innerHTML=[['A1',ar(pct)+'٪','act'],['A2','قريبًا','lock'],['B1','قريبًا','lock'],['B2','قريبًا','lock']].map(l=>`<div class="lv ${l[2]}"><b>${l[0]}</b><span>${l[1]}</span></div>`).join('');
+ $('topics').innerHTML=TOPICS.map((t,i)=>{const k=t.ids.filter(known).length,p=Math.round(k/t.ids.length*100);
+  return `<button class="tp" data-t="${i}"><div class="ic emo" style="background:${t.c}22">${t.e}</div><b>${t.n}</b><small>${ar(k)} / ${ar(t.ids.length)} جملة</small><div class="bar"><i style="width:${p}%;background:${t.c}"></i></div><span class="rv" data-all="${i}">راجع الكل (${t.ids.length})</span></button>`}).join('');
+}
+
+let hist=[],pos=null,Q=[],qTotal=0,qDone=0,mode='day',topicIdx=-1,counted=new Set(),cur=null,busy=false;
+function start(m,t){
+ rollDay();mode=m;topicIdx=t;counted=new Set();
+ let ids=t>=0?TOPICS[t].ids:ALL;
+ if(m==='one'){Q=[t]}
+ else if(m==='all'){Q=ids.slice()}
+ else{const due=dueList(ids);
+  const quota=m==='review'?0:m==='topic'||m==='more'?10:Math.max(0,S.set.newPer-S.today.n);
+  Q=due.concat(newList(ids).slice(0,quota));}
+ if(!Q.length&&m==='topic'){m='all';mode='all';Q=ids.slice();toast('أنهيت جمل هذا الموضوع، هذه مراجعة لكل جمله')}
+ if(!Q.length){toast(m==='review'?'لا توجد مراجعات الآن، أحسنت!':'أنهيت جمل اليوم! اختر موضوعًا لتتعلم المزيد');return}
+ qTotal=Q.length;qDone=0;hist=[];pos=null;
+ $('sTitle').textContent=m==='all'?'مراجعة: '+TOPICS[t].n:m==='one'?'جملة رقم '+ar(Q[0]+1):m==='review'?'مراجعة':t>=0?TOPICS[t].n:'جلسة اليوم';
+ show('study');next();
+}
+function next(){
+ $('sCount').textContent=ar(Math.min(qDone+1,qTotal))+'/'+ar(qTotal);
+ $('sBar').style.width=(qDone/qTotal*100)+'%';
+ $('pnInfo').textContent='';
+ if(!Q.length){finish();return}
+ cur=CARDS[Q[0]];drawCard(cur);
+ if(S.set.auto)setTimeout(()=>speak(cur.fr,S.set.rate),250);
+}
+const SLOW=0.6;
+function drawCard(c){
+ const t=TOPICS[c.t],st=$('stage');
+ const el=document.createElement('div');el.className='card';
+ const band=`<div class="band" style="background:${t.c}1f;color:${t.c}"><span class="emo" style="font-family:inherit"><span class="emo">${t.e}</span> ${t.n}</span><span>${ar(c.id+1)} / 400</span></div>`;
+ const snd=`<div class="snd"><button class="s1" data-r="n"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>استمع</button><button class="s2" data-r="s"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>ببطء</button></div>`;
+ el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}<div class="body"><div class="big emo">${c.e}</div><div class="fr">${c.h}</div>${snd}<div class="hint">اضغط على البطاقة لرؤية الترجمة</div></div></div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body"><div class="emo" style="font-size:64px">${c.e}</div><div class="fr" style="font-size:24px">${c.h}</div><div class="ar">${c.ar}</div>${snd}</div></div></div>`;
+ st.innerHTML='';st.appendChild(el);busy=false;
+ el.querySelectorAll('.snd button').forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();speak(c.fr,b.dataset.r==='s'?SLOW:S.set.rate)})});
+ const tag=el.querySelector('.tag');let sx=0,sy=0,dx=0,dy=0,down=false;
+ el.addEventListener('pointerdown',e=>{if(busy)return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;el.style.transition='none';el.style.animation='none';try{el.setPointerCapture(e.pointerId)}catch(_){}});
+ el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/16}deg)`;
+  const k=Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy<0?'U':'');setTag(tag,k,Math.min(1,Math.max(Math.abs(dx),-dy)/80))});
+ const up=()=>{if(!down)return;down=false;el.style.transition='transform .3s';
+  if(Math.abs(dx)<12&&Math.abs(dy)<12){el.style.transform='';flipCard(el);return}
+  if(dx>90)grade('R');else if(dx<-90)grade('L');else if(dy<-90)grade('U');else{el.style.transform='';tag.style.opacity=0}};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+}
+function flipCard(el){const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
+function setTag(tag,k,o){const m={R:['سهلة','#3DBE8B'],L:['نسيتها','#E5646E'],U:['صعبة','#E8A33D']}[k];if(!m){tag.style.opacity=0;return}tag.textContent=m[0];tag.style.background=m[1];tag.style.opacity=o}
+function grade(k){
+ if(busy||!cur)return;busy=true;
+ const id=cur.id,now=Date.now(),wasNew=!S.c[id];
+ if(pos!==null){const s=S.c[id]||{b:0,due:0};
+  if(k==='L'){s.b=0;s.due=now}else if(k==='U'){s.b=Math.max(1,s.b);s.due=now+Math.max(.5,LV[s.b]*.5)*DAY}else{s.b=Math.min(6,s.b+1);s.due=now+LV[s.b]*DAY}
+  S.c[id]=s;save();out(k);setTimeout(goNext,280);return}
+ hist.push(id);
+ if(!counted.has(id)){counted.add(id);if(wasNew)S.today.n++;else S.today.r++}
+ const s=S.c[id]||{b:0,due:0};
+ if(k==='L'){s.b=0;s.due=now}
+ else if(k==='U'){s.b=Math.max(1,s.b);s.due=now+Math.max(.5,LV[s.b]*.5)*DAY}
+ else{s.b=Math.min(6,s.b+1);s.due=now+LV[s.b]*DAY}
+ S.c[id]=s;
+ const today=dk(now);if(S.last!==today){S.streak=S.last===dk(now-DAY)?S.streak+1:1;S.last=today}
+ save();
+ Q.shift();if(k==='L'&&mode!=='one')Q.push(id);else qDone++;
+ out(k);setTimeout(next,280);
+}
+function out(k){const el=document.querySelector('.card');
+ if(el){setTag(el.querySelector('.tag'),k,1);el.style.transition='transform .35s';el.style.transform=k==='R'?'translate(150%,0) rotate(22deg)':k==='L'?'translate(-150%,0) rotate(-22deg)':'translate(0,-150%)'}}
+function showHist(){cur=CARDS[hist[pos]];drawCard(cur);$('pnInfo').textContent='بطاقة سابقة '+(pos+1)+' من '+hist.length;if(S.set.auto)setTimeout(()=>speak(cur.fr,S.set.rate),250)}
+function goPrev(){if(busy)return;if(!hist.length){toast('لا توجد بطاقة قبل هذه');return}
+ if(pos===null)pos=hist.length-1;else if(pos>0)pos--;else{toast('هذه أول بطاقة');return}showHist()}
+function goNext(){busy=false;
+ if(pos!==null){pos++;if(pos>=hist.length){pos=null;next()}else showHist();return}
+ if(Q.length>1){Q.push(Q.shift());next();toast('أجّلنا هذه البطاقة لآخر الجلسة')}else toast('هذه آخر بطاقة، اختر: نسيتها أو صعبة أو سهلة')}
+function finish(){
+ $('doneT').textContent='أنهيت '+ar(qTotal)+' بطاقة. اليوم: '+ar(S.today.n)+' جديدة و'+ar(S.today.r)+' مراجعة.';
+ $('doneMore').textContent=topicIdx>=0?'راجع كل جمل الموضوع':'10 جمل إضافية';
+ show('done');confetti();
+}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('div');c.className='conf';const col=['#2A9FDB','#E5646E','#3DBE8B','#E8A33D','#F2F4F7'];
+ c.innerHTML=Array.from({length:60},()=>`<i style="left:${Math.random()*100}%;background:${col[Math.floor(Math.random()*5)]};animation-delay:${Math.random()*.6}s"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}
+
+function renderProg(){
+ const learned=ALL.filter(known).length,mast=ALL.filter(id=>S.c[id]&&S.c[id].b>=4).length;
+ const tomorrow=Date.now()+DAY;const dueT=ALL.filter(id=>S.c[id]&&S.c[id].due<=tomorrow).length;
+ const today=dk(Date.now()),yest=dk(Date.now()-DAY);
+ $('stats').innerHTML=[[learned,'جملة تعلّمتها'],[mast,'جملة ثابتة في الذاكرة'],[S.last===today||S.last===yest?S.streak:0,'يوم متتالٍ'],[dueT,'مراجعة حتى الغد']].map(x=>`<div class="st"><b>${ar(x[0])}</b><span>${x[1]}</span></div>`).join('');
+ $('tbars').innerHTML=TOPICS.map(t=>{const k=t.ids.filter(known).length;return `<div class="trow"><span class="emo" style="font-size:20px">${t.e}</span><span style="width:120px;font-size:14px">${t.n}</span><div class="bar"><i style="width:${k/t.ids.length*100}%;background:${t.c}"></i></div><small style="width:46px;text-align:left;color:var(--mut)">${ar(k)}/${ar(t.ids.length)}</small></div>`}).join('');
+}
+function renderSet(){
+ const seg=(id,opts,val,fn)=>{$(id).innerHTML=opts.map(o=>`<button class="${o[0]===val?'on':''}" data-v="${o[0]}">${o[1]}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);save();renderSet()}};
+ seg('sNew',[[5,'5'],[10,'10'],[15,'15'],[20,'20']].map(o=>[String(o[0]),o[1]]),String(S.set.newPer),v=>S.set.newPer=+v);
+ seg('sRate',[['0.7','بطيئة'],['0.9','متوسطة'],['1','طبيعية']],String(S.set.rate),v=>{S.set.rate=+v;speak('Bonjour, je m\'appelle Ahmed.',+v)});
+ seg('sAuto',[['1','نعم'],['0','لا']],S.set.auto?'1':'0',v=>S.set.auto=v==='1');
+}
+
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.go;
+ if(g==='home'){renderHome();show('home')}else if(g==='review'){start('review',-1)}else if(g==='prog'){renderProg();show('prog')}else{renderSet();show('set')}});
+$('startDay').onclick=()=>start('day',-1);
+$('topics').addEventListener('click',e=>{const r=e.target.closest('.rv');if(r){start('all',+r.dataset.all);return}const b=e.target.closest('.tp');if(b)start('topic',+b.dataset.t)});
+$('numGo').onclick=()=>{const n=parseInt($('num').value,10);if(!(n>=1&&n<=400)){toast('اكتب رقمًا من 1 إلى 400');return}start('one',n-1)};
+$('num').addEventListener('keydown',e=>{if(e.key==='Enter')$('numGo').click()});
+$('back').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}renderHome();show('home')};
+$('doneHome').onclick=()=>{renderHome();show('home')};
+$('doneMore').onclick=()=>topicIdx>=0?start('all',topicIdx):start('more',-1);
+$('prev').onclick=goPrev;$('nextB').onclick=()=>{if(!busy)goNext()};
+document.querySelectorAll('.act').forEach(b=>b.onclick=()=>grade(b.dataset.a));
+document.addEventListener('keydown',e=>{if(!$('study').classList.contains('on'))return;if(e.key==='ArrowRight')grade('R');else if(e.key==='ArrowLeft')grade('L');else if(e.key==='ArrowUp')grade('U');else if(e.key===' '){e.preventDefault();{const c=document.querySelector('.card');if(c)flipCard(c)}}});
+$('reset').onclick=()=>$('modal').classList.add('on');
+$('mNo').onclick=()=>$('modal').classList.remove('on');
+$('mYes').onclick=()=>{S.c={};S.streak=0;S.last='';S.today={d:dk(Date.now()),n:0,r:0};save();$('modal').classList.remove('on');toast('تم مسح التقدم');renderHome();show('home')};
+renderHome();
+}
+</script>
+</body>
+</html>
