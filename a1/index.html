@@ -217,6 +217,7 @@ body.focus .nav{transform:translateY(110%);opacity:0}.nav{transition:transform .
 /* Scene: instant emoji/video swipe, with only the active YouTube iframe warmed */
 .scene-deck{width:100%;position:relative;touch-action:pan-y}
 .scene-deck .fscene{width:100%;border-radius:20px}
+.scene-deck .fscene[hidden]{display:none!important}
 .scene-swipe-hint{font:700 12px 'Cairo',sans-serif;color:#b1d9f4;margin-top:4px;direction:rtl}
 .scene-video{width:100%;border-radius:20px;background:#10121b;overflow:hidden;color:#fff;min-height:190px}
 .scene-video[hidden]{display:none!important}
@@ -989,7 +990,7 @@ function initScene(el,c){
   if(on){vPause();video.hidden=false;box.hidden=true;warmSceneVideo(el,c);activeVideoIframe=deck._iframe||null;activeVideoDeck=deck}
   else{stopSceneVideo();video.hidden=true;box.hidden=false;activeVideoIframe=null;activeVideoDeck=null}
  }
- deck.querySelectorAll('.scene-back').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();toggleVideo(false)}));
+ deck.querySelectorAll('.scene-back').forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();toggleVideo(false)})});
  let startX=0,startY=0,tracking=false;
  deck.addEventListener('pointerdown',e=>{
   if(e.target.closest('button')||e.target.closest('iframe'))return;
