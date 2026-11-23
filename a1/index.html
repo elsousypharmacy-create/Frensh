@@ -852,6 +852,8 @@ function start(m,t){
   const quota=m==='review'?0:m==='more'?10:Math.max(0,S.set.newPer-S.today.n);
   D=due.concat(newList(ids).slice(0,quota));}
  if(!D.length){toast(m==='review'?'لا توجد مراجعات الآن، أحسنت!':'أنهيت جمل اليوم! اختر موضوعًا لتتعلم المزيد');return}
+ // Warm the YouTube API when entering a lesson, before the first clip is tapped.
+ if(D.some(id=>(window.YT_CLIPS||{})[id]))ytApi(()=>{});
  if(!S.coach){S.coach=1;save();setTimeout(()=>{const h=document.createElement('div');h.className='hintchip';h.textContent='👆 دوس على الكارت للترجمة · اسحب للي بعده';document.getElementById('study').appendChild(h);setTimeout(()=>h.remove(),4200)},900)}
  $('sTitle').textContent=m==='day'?'اليوم '+(t+1)+': '+PROGRAM[t].t.split(' — ')[0]:m==='one'?'جملة رقم '+(D[0]+1):m==='review'?'مراجعة':t>=0?TOPICS[t].n:'جلسة اليوم';
  show('study');next();
