@@ -187,6 +187,7 @@ button{transition:transform .15s cubic-bezier(.2,.8,.2,1),opacity .15s,backgroun
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 .scr.on{animation:scrin .28s cubic-bezier(.2,.8,.2,1)}@keyframes scrin{from{opacity:0;transform:translateY(10px)}}
 body.focus .nav{transform:translateY(110%);opacity:0}.nav{transition:transform .3s,opacity .3s}body.focus .scr{padding-bottom:20px}
+.hintchip{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:var(--card);color:var(--ink);box-shadow:var(--sh2);border-radius:99px;padding:10px 18px;font-weight:700;font-size:14px;z-index:20;white-space:nowrap;animation:chip 4.2s ease forwards}@keyframes chip{0%{opacity:0;transform:translate(-50%,12px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 .coach{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px}
 .coach .box{max-width:340px;text-align:center;margin:0}.coach .row3{display:grid;gap:12px;margin:14px 0;text-align:right;font-size:15px}
 .card.good .face{box-shadow:0 0 0 3px var(--green),var(--sh2)}
@@ -238,7 +239,7 @@ body.focus .nav{transform:translateY(110%);opacity:0}.nav{transition:transform .
   <div style="flex:1"><div style="font-weight:800" id="sTitle"></div><div class="bar" style="margin-top:6px"><i id="sBar" style="width:0;background:var(--blue)"></i></div></div>
   <div style="font-weight:700;color:var(--mut);font-size:14px" id="sCount"></div>
  </div>
- <div class="stage" id="stage"></div><div id="vfloat" style="position:absolute;display:none;z-index:6;border-radius:18px;overflow:hidden;background:#000"></div>
+ <div class="stage" id="stage"></div><div id="vfloat" style="position:absolute;visibility:hidden;left:-9999px;top:0;width:320px;height:200px;z-index:6;border-radius:18px;overflow:hidden;background:#000"></div>
  <div class="pn"><button id="prev"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>السابقة</button><span id="pnInfo"></span><button id="nextB">التالية<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
 </section>
 
@@ -815,7 +816,7 @@ function start(m,t){
   const quota=m==='review'?0:m==='more'?10:Math.max(0,S.set.newPer-S.today.n);
   D=due.concat(newList(ids).slice(0,quota));}
  if(!D.length){toast(m==='review'?'لا توجد مراجعات الآن، أحسنت!':'أنهيت جمل اليوم! اختر موضوعًا لتتعلم المزيد');return}
- if(!S.coach){S.coach=1;save();setTimeout(()=>{const d=document.createElement('div');d.className='coach';d.innerHTML='<div class="box"><div class="emo" style="font-size:44px">👆</div><b style="font-size:19px">إزاي تستخدم الكروت</b><div class="row3"><span>▶ الفيديو بيشتغل لوحده وبيقف بعد الجملة</span><span>👆 دوس على الكارت عشان تشوف الترجمة والصوت</span><span>👈 اسحب يسار للي بعده · 👉 يمين للي قبله</span><span>✓ قيّم نفسك ورا الكارت عشان يرجّعلك اللي نسيته</span></div><button class="btn" style="width:100%">يلا بينا</button></div>';d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)},500)}
+ if(!S.coach){S.coach=1;save();setTimeout(()=>{const h=document.createElement('div');h.className='hintchip';h.textContent='👆 دوس على الكارت للترجمة · اسحب للي بعده';document.getElementById('study').appendChild(h);setTimeout(()=>h.remove(),4200)},900)}
  $('sTitle').textContent=m==='day'?'اليوم '+(t+1)+': '+PROGRAM[t].t.split(' — ')[0]:m==='one'?'جملة رقم '+(D[0]+1):m==='review'?'مراجعة':t>=0?TOPICS[t].n:'جلسة اليوم';
  show('study');next();
 }
@@ -882,11 +883,11 @@ function ygLoad(cb){if(window.YG&&YG.Widget){cb();return}ygQ.push(cb);if(ygLoadi
 function killW(el){}
 let yW=null,yEl=null,yC=null,yTot=0,yTr=0,yTarget=1,ySpd=1,yQ='';
 const fl=()=>$('vfloat');
-function hideFloat(){const f=fl();if(f)f.style.display='none'}
+function hideFloat(){const f=fl();if(f){f.style.visibility='hidden';f.style.pointerEvents='none'}}
 function placeFloat(){const f=fl(),el=curEl();if(!f||!el||el!==yEl||el.classList.contains('flip')||!$('study').classList.contains('on')){hideFloat();return}
  const v=el.querySelector('.vid');if(!v){hideFloat();return}const sr=$('study').getBoundingClientRect(),vr=v.getBoundingClientRect();
  f.style.left=(vr.left-sr.left)+'px';f.style.top=(vr.top-sr.top)+'px';f.style.width=vr.width+'px';f.style.height=vr.height+'px';
- if(el.querySelector('.vwrap').dataset.st==='on')f.style.display='block'}
+ if(el.querySelector('.vwrap').dataset.st==='on'){f.style.visibility='visible';f.style.pointerEvents='auto'}}
 function placeLater(){setTimeout(placeFloat,320)}
 addEventListener('resize',placeLater);
 function vKill(){try{yW&&yW.pause()}catch(e){}hideFloat();yEl=null}
@@ -895,13 +896,13 @@ function vShow(el,c){const wrap=el.querySelector('.vwrap');if(!wrap)return;yEl=e
  wrap.dataset.st='loading';wrap.querySelector('.vlbl').textContent='بيجهّز الفيديو…';
  yQ=ygQuery(c.fr);yTarget=(S.yg&&S.yg[c.id])||1;yTr=0;yTot=0;ySpd=1;
  ygLoad(()=>{if(yEl!==el)return;
-  if(!yW){const f=fl();const v=el.querySelector('.vid');const w=v.clientWidth||320,h=v.clientHeight||200;f.style.display='block';f.style.width=w+'px';f.style.height=h+'px';f.innerHTML='<div id="ygw1"></div>';
+  if(!yW){const f=fl();const v=el.querySelector('.vid');const w=v.clientWidth||320,h=v.clientHeight||200;const sr=$('study').getBoundingClientRect(),vr=v.getBoundingClientRect();f.style.left=(vr.left-sr.left)+'px';f.style.top=(vr.top-sr.top)+'px';f.style.width=w+'px';f.style.height=h+'px';f.innerHTML='<div id="ygw1"></div>';
    yW=new YG.Widget('ygw1',{width:w,height:h,components:8,autoStart:1,videoQuality:'small',captionSize:14,backgroundColor:'#000',events:{
     onFetchDone:e=>{const W=yEl&&yEl.querySelector('.vwrap');yTot=e.totalResult||0;if(!yTot&&W){const ws=yQ.split(' ');if(ws.length>3){yQ=ws.slice(0,3).join(' ');yW.fetch(yQ,'french','fr')}else{W.dataset.st='idle';W.querySelector('.vlbl').textContent='مفيش فيديوهات للجملة دي 😕';W.querySelector('.vplay').style.display='none';hideFloat();vPause()}}},
     onVideoChange:e=>{yTr=e.trackNumber;if(yTr<yTarget&&yTr<yTot){yW.next();return}yTarget=1;const W=yEl&&yEl.querySelector('.vwrap');if(!W)return;W.dataset.st='on';W.querySelector('.vcnt2').textContent='مثال '+yTr+' من '+yTot;W.querySelector('.vst').classList.toggle('on',!!(S.yg&&yC&&S.yg[yC.id]===yTr));W.querySelector('.vsp').textContent='0.75×';placeFloat()},
-    onCaptionConsumed:()=>{if(S.set.vloop)setTimeout(()=>{try{yW.replay()}catch(_){}},700);else try{yW.pause()}catch(_){}},
+    onCaptionChange:()=>{},onCaptionConsumed:()=>{if(S.set.vloop)setTimeout(()=>{try{yW.replay()}catch(_){}},700);else try{yW.pause()}catch(_){}},
     onError:()=>{const W=yEl&&yEl.querySelector('.vwrap');if(W){W.dataset.st='idle';W.querySelector('.vlbl').textContent='حصلت مشكلة، دوس ▶ تاني'}hideFloat()}}});
-   hideFloat()}
+   }
   yW.fetch(yQ,'french','fr')})}
 function vCtl(el,c,v,b){if(!yW||yEl!==el)return;try{
  if(v==='r')yW.replay();
