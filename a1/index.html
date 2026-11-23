@@ -88,6 +88,20 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .done{text-align:center;padding:40px 24px}.done .big{font-size:110px}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.4s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.dlist{margin:0 16px;display:grid;gap:8px}
+.dy{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;text-align:right;width:100%}
+.dy .n{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:var(--soft);flex:none}
+.dy.ok .n{background:var(--green);color:#fff}.dy.cur{border:2px solid var(--blue)}.dy.cur .n{background:var(--blue);color:#fff}
+.dy b{display:block;font-size:14px;font-weight:700;line-height:1.35}.dy small{color:var(--mut);font-size:12px}
+.dy.rv .n{background:var(--blue2);color:var(--blue)}
+.task{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);text-align:right;width:100%;font-size:15px;line-height:1.5}
+.task:last-child{border-bottom:0}.chk{width:28px;height:28px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:transparent;font-weight:800}
+.task.ok .chk{background:var(--green);border-color:var(--green);color:#fff}.task.ok span{color:var(--mut);text-decoration:line-through}
+.gram{margin:6px 0 0;padding-inline-start:18px}.gram li{margin:6px 0;line-height:1.6}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--blue2);color:var(--blue);border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px;margin:0 0 0 6px}
+.opt{width:100%;min-height:54px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:10px;padding:10px 14px;text-align:right;font-weight:600;font-size:16px}
+.opt.fr{direction:ltr;text-align:left}.opt.ok{border:2px solid var(--green);background:var(--soft)}.opt.bad{border:2px solid var(--red)}
+.rec{display:flex;gap:10px;margin-top:8px}.rec button{height:44px;padding:0 14px;border-radius:99px;font-weight:700;font-size:14px;background:var(--soft)}
 .modal{position:fixed;inset:0;background:rgba(10,14,30,.5);display:none;place-items:center;z-index:30;padding:20px}.modal.on{display:grid}
 .modal .box{margin:0;max-width:360px;width:100%}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -104,15 +118,34 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
    <span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span id="streak">0</span> يوم</span>
   </div>
   <div class="row" style="margin-top:16px;gap:14px">
-   <svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="31" fill="none" stroke="var(--soft)" stroke-width="8"/><circle id="ring" cx="37" cy="37" r="31" fill="none" stroke="var(--green)" stroke-width="8" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="194.8" transform="rotate(-90 37 37)" style="transition:stroke-dashoffset .6s"/><text id="ringt" x="37" y="43" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="800" font-family="Cairo">0</text></svg>
-   <div><div style="font-weight:800;font-size:17px">هدف اليوم</div><div class="sub" id="goalt">10 جمل جديدة</div><div class="sub" id="lvlt"></div></div>
+   <svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="31" fill="none" stroke="var(--soft)" stroke-width="8"/><circle id="ring" cx="37" cy="37" r="31" fill="none" stroke="var(--green)" stroke-width="8" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="194.8" transform="rotate(-90 37 37)" style="transition:stroke-dashoffset .6s"/><text id="ringt" x="37" y="43" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="800" font-family="Cairo">0/40</text></svg>
+   <div><div style="font-weight:800;font-size:17px" id="curT">اليوم 1 من 40</div><div class="sub" id="curS"></div></div>
   </div>
-  <button class="go" id="startDay"><svg class="i" viewBox="0 0 24 24" style="width:30px;height:30px"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></svg><div style="text-align:right">ابدأ جلسة اليوم<small id="dayInfo"></small></div></button>
+  <button class="go" id="goToday"><svg class="i" viewBox="0 0 24 24" style="width:30px;height:30px"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></svg><div style="text-align:right" id="goT">افتح اليوم<small id="goS"></small></div></button>
  </div>
  <div class="lift"><div class="levels" id="levels"></div></div>
- <div class="search"><input id="num" type="number" inputmode="numeric" min="1" max="400" placeholder="افتح جملة برقمها (1–400)"><button class="btn" id="numGo">افتح</button></div>
- <div class="sec">المواضيع</div>
- <div class="topics" id="topics"></div>
+ <div class="sec">برنامج الـ 40 يوم <small style="font-size:13px;color:var(--mut);font-weight:600">كل الأيام مفتوحة</small></div>
+ <div class="dlist" id="days"></div>
+</section>
+
+<section class="scr" id="day">
+ <div class="top">
+  <button class="iconb" id="dback" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  <div style="flex:1"><div style="font-size:13px;color:var(--mut);font-weight:700" id="dNum"></div><div style="font-weight:800;font-size:18px;line-height:1.35" id="dTitle"></div></div>
+ </div>
+ <div class="box" id="dSrc"></div>
+ <div class="box" id="dGramBox"><b>القواعد باختصار</b><ul class="gram" id="dGram"></ul></div>
+ <div class="box"><b>مهام اليوم</b><div id="dTasks"></div></div>
+ <div style="margin:0 16px 16px;display:grid;gap:10px"><button class="btn" id="dCards" style="height:54px;font-size:17px"></button><button class="btn ghost" id="dQuiz" style="height:50px"></button></div>
+</section>
+
+<section class="scr" id="quiz">
+ <div class="top">
+  <button class="iconb" id="qback" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  <div style="flex:1"><div style="font-weight:800" id="qTitle">اختبار</div><div class="bar" style="margin-top:6px"><i id="qBar" style="width:0;background:var(--blue)"></i></div></div>
+  <div style="font-weight:700;color:var(--mut);font-size:14px" id="qCount"></div>
+ </div>
+ <div id="qBody" style="margin:8px 16px"></div>
 </section>
 
 <section class="scr" id="study">
@@ -134,7 +167,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 <section class="scr" id="done">
  <div class="done"><div class="big emo">🎉</div><h2 style="font-size:28px;margin:10px 0 4px">أحسنت!</h2><p style="color:var(--mut);margin:0 0 20px" id="doneT"></p>
- <button class="btn" id="doneHome" style="width:100%">العودة للرئيسية</button>
+ <button class="btn" id="doneHome" style="width:100%">رجوع</button>
  <button class="btn ghost" id="doneMore" style="width:100%;margin-top:10px">10 جمل إضافية</button></div>
 </section>
 
@@ -146,7 +179,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 <section class="scr" id="set">
  <div class="top"><div style="font-weight:800;font-size:22px">الإعدادات</div></div>
- <div class="box"><b>عدد الجمل الجديدة يوميًا</b><div class="seg" id="sNew"></div><div class="hint">10 جمل يوميًا = تنهي A1 في حوالي 6 أسابيع</div></div>
  <div class="box"><b>سرعة الصوت العادي</b><div class="seg" id="sRate"></div></div>
  <div class="box"><b>تشغيل الصوت تلقائيًا مع كل بطاقة</b><div class="seg" id="sAuto"></div></div>
  <div class="box"><b>عن الألوان</b><div class="hint" style="margin-top:4px">الحروف <span class="sl">باللون الأحمر</span> لا تُنطق عادةً، وقد تُنطق أحيانًا عند وصل الكلمة بالتي بعدها. والحروف <i class="na">الزرقاء المسطّرة</i> صوت أنفي (nasal) مثل an وon وin وun: يخرج الصوت من الأنف ولا تُنطق n أو m.</div></div>
@@ -154,7 +186,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </section>
 
 <nav class="nav"><div>
- <button class="on" data-go="home"><svg class="i" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>تعلّم</button>
+ <button class="on" data-go="home"><svg class="i" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>البرنامج</button>
  <button data-go="review"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>مراجعة</button>
  <button data-go="prog"><svg class="i" viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>تقدّمي</button>
  <button data-go="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg>الإعدادات</button>
@@ -163,6 +195,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div class="toast" id="toast"></div>
 </div>
 
+<script src="program.js"></script>
 <script>
 {
 const TOPICS=[
@@ -600,10 +633,15 @@ function marked(s){
 
 const CARDS=[];
 TOPICS.forEach((t,ti)=>{t.ids=[];t.s.trim().split('\n').forEach(line=>{const[fr,a,e]=line.split('|');const id=CARDS.length;CARDS.push({id,t:ti,fr:fr.trim(),ar:a.trim(),e:(e||'').trim(),h:marked(fr.trim())});t.ids.push(id)})});
+const BYFR=new Map(CARDS.map(c=>[c.fr,c.id]));
+PROGRAM.forEach((d,di)=>{d.own=[];(d.c||[]).forEach(([fr,a,e])=>{let id=BYFR.get(fr);if(id===undefined){id=CARDS.length;CARDS.push({id,t:-1,day:di,fr,ar:a,e,h:marked(fr)});BYFR.set(fr,id)}d.own.push(id)});
+ d.ids=[...new Set(d.own.concat(...(d.bank||[]).map(b=>TOPICS[b].ids)))]});
+PROGRAM.forEach(d=>{if(d.k){const s=[];for(let i=d.from-1;i<d.to;i++){const x=PROGRAM[i];if(!x.k)s.push(...x.ids)}d.ids=[...new Set(s)]}});
 
 const KEY='frA1app_v1',DAY=864e5,LV=[0,1,3,7,16,35,80];
 let S={c:{},streak:0,last:'',today:{d:'',n:0,r:0},set:{newPer:10,rate:0.9,auto:true}};
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)S=Object.assign(S,x,{set:Object.assign(S.set,x.set||{})})}catch(e){}
+S.d=S.d||{};const dst=i=>S.d[i]||(S.d[i]={m:{}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dk=d=>new Date(d).toDateString();
 function rollDay(){const d=dk(Date.now());if(S.today.d!==d)S.today={d,n:0,r:0}}
@@ -642,35 +680,56 @@ function dueList(ids){const now=Date.now();return ids.filter(id=>S.c[id]&&S.c[id
 function newList(ids){return ids.filter(id=>!S.c[id])}
 const ALL=CARDS.map(c=>c.id);
 
+function tasksOf(di){const d=PROGRAM[di],n=d.ids.length;
+ if(d.k==='review')return[['cards','راجع كروت الأيام '+d.from+'–'+d.to+' ('+n+' كارت)'],['quiz','اختبار المراجعة (10 أسئلة)'],['speak','اتكلم دقيقتين عن أي موضوع من الأيام دي بالجمل اللي حفظتها']];
+ if(d.k==='final')return[['book','حل اختبار الكتاب (صفحة '+d.p[0]+'–'+d.p[1]+') وصحّح من صفحة التصحيح'],['quiz','الاختبار النهائي (20 سؤال)'],['cards','راجع الكروت الضعيفة']];
+ const a=[];
+ if(d.p){a.push(['read','اقرأ الحوارات بصوت عالي مرتين — صفحات '+d.p[0]+' إلى '+d.p[1]+' (الصفحة الشمال في كل درس)']);a.push(['gram','افهم القواعد والكلمات من الكتاب والشرح اللي فوق']);a.push(['ex','حل التمارين (الصفحة اليمين في كل درس)'])}
+ else{a.push(['read','اقرأ '+d.src+' بصوت عالي']);a.push(['gram','افهم القواعد اللي فوق وقولها بصوت عالي'])}
+ a.push(['cards','كروت اليوم ('+n+' كارت)']);a.push(['speak','اتكلم: '+d.sp]);return a}
+function taskOk(di,k){const d=PROGRAM[di],s=dst(di);
+ if(k==='quiz')return s.quiz!=null;
+ if(k==='cards')return !!s.cd||(!d.k&&d.ids.every(id=>S.c[id]));
+ return !!s.m[k]}
+const dayDone=di=>tasksOf(di).every(([k])=>taskOk(di,k));
+const curDay=()=>{for(let i=0;i<PROGRAM.length;i++)if(!dayDone(i))return i;return PROGRAM.length-1};
 function renderHome(){
  rollDay();
- const goal=S.set.newPer,doneN=Math.min(S.today.n,goal);
- $('ring').style.strokeDashoffset=194.8*(1-doneN/goal);
- $('ringt').textContent=ar(doneN)+'/'+ar(goal);
- $('goalt').textContent=ar(goal)+' جمل جديدة اليوم';
- const learned=ALL.filter(known).length;
- $('lvlt').textContent='A1 · '+ar(learned)+' من 400 جملة';
+ const done=PROGRAM.filter((_,i)=>dayDone(i)).length,c=curDay(),d=PROGRAM[c];
+ $('ring').style.strokeDashoffset=194.8*(1-done/40);$('ringt').textContent=done+'/40';
+ $('curT').textContent='اليوم '+(c+1)+' من 40';$('curS').textContent=d.t;
+ $('goT').firstChild.textContent='افتح اليوم '+(c+1);$('goS').textContent=d.ids.length+' كارت'+(d.p?' · صفحات '+d.p[0]+'–'+d.p[1]:'');
  const today=dk(Date.now()),yest=dk(Date.now()-DAY);
- $('streak').textContent=ar(S.last===today||S.last===yest?S.streak:0);
- const due=dueList(ALL).length,nw=Math.max(0,goal-S.today.n);
- $('dayInfo').textContent=ar(Math.min(nw,newList(ALL).length))+' جديدة · '+ar(due)+' للمراجعة';
- const pct=Math.round(learned/4);
- $('levels').innerHTML=[['A1',ar(pct)+'٪','act'],['A2','قريبًا','lock'],['B1','قريبًا','lock'],['B2','قريبًا','lock']].map(l=>`<div class="lv ${l[2]}"><b>${l[0]}</b><span>${l[1]}</span></div>`).join('');
- $('topics').innerHTML=TOPICS.map((t,i)=>{const k=t.ids.filter(known).length,p=Math.round(k/t.ids.length*100);
-  return `<button class="tp" data-t="${i}"><div class="ic emo" style="background:${t.c}22">${t.e}</div><b>${t.n}</b><small>${ar(k)} / ${ar(t.ids.length)} جملة</small><div class="bar"><i style="width:${p}%;background:${t.c}"></i></div><span class="rv" data-all="${i}">راجع الكل (${t.ids.length})</span></button>`}).join('');
+ $('streak').textContent=S.last===today||S.last===yest?S.streak:0;
+ const learned=ALL.filter(known).length,due=dueList(ALL).length;
+ $('levels').innerHTML=[[done+'/40','يوم مكتمل'],[learned,'جملة اتعلمتها'],[due,'للمراجعة'],[Object.values(S.d).filter(x=>x.quiz!=null).length,'اختبار']].map(l=>`<div class="lv"><b>${l[0]}</b><span>${l[1]}</span></div>`).join('');
+ $('days').innerHTML=PROGRAM.map((d,i)=>{const ok=dayDone(i),seen=d.ids.filter(id=>S.c[id]).length;
+  return `<button class="dy ${ok?'ok':''} ${i===c?'cur':''} ${d.k?'rv':''}" data-d="${i}"><span class="n">${ok?'✓':i+1}</span><span style="flex:1;min-width:0"><b>${d.t}</b><small>${d.k==='review'?'مراجعة واختبار':d.k==='final'?'اختبار نهائي':d.p?'صفحات '+d.p[0]+'–'+d.p[1]:'ملفات المدام'} · ${seen}/${d.ids.length} كارت</small></span></button>`}).join('');
 }
-
+let dayIdx=-1;
+function openDay(di){dayIdx=di;const d=PROGRAM[di];
+ $('dNum').textContent='اليوم '+(di+1)+' من 40';$('dTitle').textContent=d.t;
+ $('dSrc').innerHTML=d.k==='review'?'<span class="chip">🔁 مراجعة</span> كروت الأيام '+d.from+' إلى '+d.to+' مرتبة من الأضعف للأقوى، وبعدها اختبار.':d.k==='final'?'<span class="chip">🏁 النهاية</span> اختبار الكتاب في صفحات '+d.p[0]+'–'+d.p[1]+'، وبعده الاختبار النهائي هنا.':d.p?'<span class="chip">📘 الكتاب</span> صفحات <b>'+d.p[0]+'</b> إلى <b>'+d.p[1]+'</b>':'<span class="chip">👩‍🏫 المدام</span> '+d.src;
+ $('dGramBox').style.display=d.g?'':'none';$('dGram').innerHTML=(d.g||[]).map(x=>`<li>${x}</li>`).join('');
+ $('dTasks').innerHTML=tasksOf(di).map(([k,txt])=>`<button class="task ${taskOk(di,k)?'ok':''}" data-k="${k}"><span class="chk">✓</span><span>${txt}</span></button>`).join('');
+ const s=dst(di);$('dCards').textContent='ابدأ الكروت ('+d.ids.length+')';
+ $('dQuiz').style.display=d.k?'':'none';$('dQuiz').textContent=(d.k==='final'?'الاختبار النهائي':'اختبار المراجعة')+(s.quiz!=null?' · آخر نتيجة '+s.quiz+'%':'');
+ show('day');
+}
 let D=[],idx=0,readd=new Set(),mode='day',topicIdx=-1,counted=new Set(),cur=null,busy=false;
 function start(m,t){
  rollDay();mode=m;topicIdx=t;counted=new Set();readd=new Set();idx=0;
- const ids=t>=0?TOPICS[t].ids:ALL;
- if(m==='one'){D=[t]}
+ const ids=m==='day'?PROGRAM[t].ids:t>=0?TOPICS[t].ids:ALL;
+ if(m==='day'){const d=PROGRAM[t];D=ids.slice();
+  if(d.k)D.sort((a,b)=>(S.c[a]?S.c[a].b:-1)-(S.c[b]?S.c[b].b:-1));
+  else{const f=D.findIndex(id=>!S.c[id]||S.c[id].due<=Date.now());idx=f<0?0:f}}
+ else if(m==='one'){D=[t]}
  else if(m==='topic'||m==='all'){D=ids.slice();if(m==='topic'){const f=D.findIndex(id=>!S.c[id]||S.c[id].due<=Date.now());idx=f<0?0:f}}
  else{const due=dueList(ids);
   const quota=m==='review'?0:m==='more'?10:Math.max(0,S.set.newPer-S.today.n);
   D=due.concat(newList(ids).slice(0,quota));}
  if(!D.length){toast(m==='review'?'لا توجد مراجعات الآن، أحسنت!':'أنهيت جمل اليوم! اختر موضوعًا لتتعلم المزيد');return}
- $('sTitle').textContent=m==='one'?'جملة رقم '+(D[0]+1):m==='review'?'مراجعة':t>=0?TOPICS[t].n:'جلسة اليوم';
+ $('sTitle').textContent=m==='day'?'اليوم '+(t+1)+': '+PROGRAM[t].t.split(' — ')[0]:m==='one'?'جملة رقم '+(D[0]+1):m==='review'?'مراجعة':t>=0?TOPICS[t].n:'جلسة اليوم';
  show('study');next();
 }
 function next(){
@@ -678,18 +737,26 @@ function next(){
  $('sCount').textContent=(idx+1)+'/'+D.length;
  $('sBar').style.width=((idx+1)/D.length*100)+'%';
  const c=S.c[D[idx]];$('pnInfo').textContent=!c?'جديدة':c.b>=4?'ثابتة':c.b>=1?'تعلّمتها':'تحتاج مراجعة';
- cur=CARDS[D[idx]];drawCard(cur);
- if(S.set.auto)setTimeout(()=>play(cur,false),250);
+ cur=CARDS[D[idx]];const rv=drawCard(cur);
+ if(S.set.auto&&!rv)setTimeout(()=>play(cur,false),250);
 }
 
 function drawCard(c){
- const t=TOPICS[c.t],st=$('stage');
+ const t=c.t>=0?TOPICS[c.t]:{n:'اليوم '+(c.day+1),e:'📘',c:'#2A9FDB'},st=$('stage');
+ const rv=mode!=='one'&&S.c[c.id]&&S.c[c.id].b>=2;
  const el=document.createElement('div');el.className='card';
- const band=`<div class="band" style="background:${t.c}1f;color:${t.c}"><span class="emo" style="font-family:inherit"><span class="emo">${t.e}</span> ${t.n}</span><span dir="ltr">${c.id+1} / 400</span></div>`;
+ const band=`<div class="band" style="background:${t.c}1f;color:${t.c}"><span class="emo" style="font-family:inherit"><span class="emo">${t.e}</span> ${t.n}</span><span dir="ltr">#${c.id+1}</span></div>`;
  const snd=`<div class="snd"><button class="s1" data-r="n"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>استمع</button><button class="s2" data-r="s"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>ببطء</button></div>`;
- el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}<div class="body"><div class="big emo">${c.e}</div><div class="fr">${c.h}</div><div class="key"><span><i class="sl">أحمر</i> لا يُنطق</span><span><i class="na">أزرق</i> صوت أنفي</span></div>${snd}<div class="hint">اضغط على البطاقة لرؤية الترجمة</div></div></div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body"><div class="emo" style="font-size:64px">${c.e}</div><div class="fr" style="font-size:24px">${c.h}</div><div class="ar">${c.ar}</div>${snd}</div></div></div>`;
+ const recB=`<div class="rec"><button class="rb">🎙️ سجّل صوتك</button><button class="pb" hidden>▶️ اسمع صوتك</button></div>`;
+ const front=rv?`<div class="body"><div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(24px,7vw,30px)">${c.ar}</div><div class="hint" style="font-size:15px;color:var(--amber);font-weight:700">🗣️ قولها بالفرنساوي بصوت عالي، وبعدين اقلب الكارت</div></div>`
+  :`<div class="body"><div class="big emo">${c.e}</div><div class="fr">${c.h}</div><div class="key"><span><i class="sl">أحمر</i> لا يُنطق</span><span><i class="na">أزرق</i> صوت أنفي</span></div>${snd}<div class="hint">اضغط على البطاقة لرؤية الترجمة</div></div>`;
+ el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body"><div class="emo" style="font-size:56px">${c.e}</div><div class="fr" style="font-size:24px">${c.h}</div><div class="ar">${c.ar}</div>${snd}${recB}</div></div></div>`;
  st.innerHTML='';st.appendChild(el);busy=false;
  el.querySelectorAll('.snd button').forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();play(c,b.dataset.r==='s')})});
+ const rb=el.querySelector('.rb'),pb=el.querySelector('.pb');
+ [rb,pb].forEach(b=>b.addEventListener('pointerdown',e=>e.stopPropagation()));
+ rb.addEventListener('click',e=>{e.stopPropagation();toggleRec(rb,pb)});
+ pb.addEventListener('click',e=>{e.stopPropagation();if(myUrl){try{new Audio(myUrl).play()}catch(_){}}});
  const tag=el.querySelector('.tag');let sx=0,sy=0,dx=0,dy=0,down=false;
  el.addEventListener('pointerdown',e=>{if(busy)return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;el.style.transition='none';el.style.animation='none';try{el.setPointerCapture(e.pointerId)}catch(_){}});
  el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`});
@@ -697,6 +764,16 @@ function drawCard(c){
   if(Math.abs(dx)<12&&Math.abs(dy)<12){el.style.transform='';flipCard(el);return}
   if(dx<-80){if(idx>=D.length-1){el.style.transform='';toast('هذه آخر بطاقة');return}slide(el,-1,goNext)}else if(dx>80){if(idx<=0){el.style.transform='';toast('هذه أول بطاقة');return}slide(el,1,goPrev)}else el.style.transform=''};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ return rv;
+}
+let recr=null,chunks=[],myUrl=null;
+async function toggleRec(btn,pb){
+ if(recr&&recr.state==='recording'){recr.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('التسجيل مش مدعوم في المتصفح ده');return}
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recr=new MediaRecorder(s);
+  recr.ondataavailable=e=>chunks.push(e.data);
+  recr.onstop=()=>{s.getTracks().forEach(x=>x.stop());if(myUrl)URL.revokeObjectURL(myUrl);myUrl=URL.createObjectURL(new Blob(chunks,{type:recr.mimeType||'audio/mp4'}));pb.hidden=false;btn.textContent='🎙️ سجّل تاني';try{new Audio(myUrl).play()}catch(_){}};
+  recr.start();btn.textContent='⏹️ وقّف التسجيل'}catch(e){toast('اسمح للمتصفح باستخدام الميكروفون')}
 }
 function slide(el,d,fn){busy=true;el.style.transition='transform .25s';el.style.transform=`translateX(${d*130}%) rotate(${d*12}deg)`;setTimeout(()=>{busy=false;fn()},230)}
 function flipCard(el){const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
@@ -720,42 +797,64 @@ function out(k){const el=document.querySelector('.card');
 function goPrev(){busy=false;if(idx<=0){toast('هذه أول بطاقة');return}idx--;next()}
 function goNext(){busy=false;if(idx>=D.length-1){toast('هذه آخر بطاقة');return}idx++;next()}
 function finish(){
+ if(mode==='day'){dst(topicIdx).cd=1;save()}
  $('doneT').textContent='أنهيت '+D.length+' بطاقة. اليوم: '+ar(S.today.n)+' جديدة و'+ar(S.today.r)+' مراجعة.';
- $('doneMore').textContent=topicIdx>=0?'راجع كل جمل الموضوع':'10 جمل إضافية';
+ $('doneMore').style.display=mode==='day'?'':'none';$('doneMore').textContent='راجع كروت اليوم كلها تاني';
  show('done');confetti();
 }
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('div');c.className='conf';const col=['#2A9FDB','#E5646E','#3DBE8B','#E8A33D','#F2F4F7'];
  c.innerHTML=Array.from({length:60},()=>`<i style="left:${Math.random()*100}%;background:${col[Math.floor(Math.random()*5)]};animation-delay:${Math.random()*.6}s"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}
 
+let QZ=[],qi=0,qs=0,qDay=-1,qLock=false;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function startQuiz(di){const d=PROGRAM[di];qDay=di;const n=d.k==='final'?20:10;
+ QZ=shuf(d.ids.slice()).slice(0,Math.min(n,d.ids.length));qi=0;qs=0;
+ $('qTitle').textContent=(d.k==='final'?'الاختبار النهائي':'اختبار: '+d.t);show('quiz');qShow()}
+function qShow(){qLock=false;const n=QZ.length;$('qCount').textContent=Math.min(qi+1,n)+'/'+n;$('qBar').style.width=(qi/n*100)+'%';
+ if(qi>=n){const sc=Math.round(qs/n*100),s=dst(qDay);s.quiz=Math.max(s.quiz||0,sc);save();
+  $('qBody').innerHTML=`<div class="done" style="padding:30px 10px"><div class="big emo">${sc>=80?'🏆':sc>=60?'👍':'💪'}</div><h2 style="font-size:30px;margin:10px 0">${sc}%</h2><p style="color:var(--mut)">${qs} من ${n} صح. ${sc>=80?'ممتاز!':sc>=60?'كويس، راجع الكروت الغلط.':'راجع كروت الأيام دي وجرّب تاني.'}</p><button class="btn" id="qDone" style="width:100%">رجوع لليوم</button><button class="btn ghost" id="qAgain" style="width:100%;margin-top:10px">اختبار تاني</button></div>`;
+  $('qDone').onclick=()=>openDay(qDay);$('qAgain').onclick=()=>startQuiz(qDay);if(sc>=60)confetti();return}
+ const c=CARDS[QZ[qi]],dir=qi%2;const pool=shuf(PROGRAM[qDay].ids.filter(id=>id!==c.id&&CARDS[id].ar!==c.ar)).slice(0,3).map(id=>CARDS[id]);
+ const opts=shuf([c,...pool]);
+ $('qBody').innerHTML=`<div class="box" style="margin:0 0 14px;text-align:center"><div class="emo" style="font-size:54px">${c.e}</div>${dir?`<div class="ar" style="margin:8px 0">${c.ar}</div><div class="hint">اختار الجملة الفرنساوي الصح</div>`:`<div class="fr" style="margin:8px 0">${c.h}</div><div class="snd" style="justify-content:center"><button class="s1" id="qPlay">🔊 استمع</button></div><div class="hint">اختار المعنى الصح</div>`}</div>`+opts.map(o=>`<button class="opt ${dir?'fr':''}" data-id="${o.id}">${dir?o.fr:o.ar}</button>`).join('');
+ if(!dir){$('qPlay').onclick=()=>play(c,false);if(S.set.auto)setTimeout(()=>play(c,false),250)}
+ $('qBody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(qLock)return;qLock=true;const ok=+b.dataset.id===c.id;if(ok)qs++;b.classList.add(ok?'ok':'bad');
+  if(!ok)$('qBody').querySelector(`.opt[data-id="${c.id}"]`).classList.add('ok');setTimeout(()=>{qi++;qShow()},ok?700:1600)});
+}
+$('qback').onclick=()=>openDay(qDay);
 function renderProg(){
  const learned=ALL.filter(known).length,mast=ALL.filter(id=>S.c[id]&&S.c[id].b>=4).length;
  const tomorrow=Date.now()+DAY;const dueT=ALL.filter(id=>S.c[id]&&S.c[id].due<=tomorrow).length;
  const today=dk(Date.now()),yest=dk(Date.now()-DAY);
- $('stats').innerHTML=[[learned,'جملة تعلّمتها'],[mast,'جملة ثابتة في الذاكرة'],[S.last===today||S.last===yest?S.streak:0,'يوم متتالٍ'],[dueT,'مراجعة حتى الغد']].map(x=>`<div class="st"><b>${ar(x[0])}</b><span>${x[1]}</span></div>`).join('');
- $('tbars').innerHTML=TOPICS.map(t=>{const k=t.ids.filter(known).length;return `<div class="trow"><span class="emo" style="font-size:20px">${t.e}</span><span style="width:120px;font-size:14px">${t.n}</span><div class="bar"><i style="width:${k/t.ids.length*100}%;background:${t.c}"></i></div><small style="width:46px;text-align:left;color:var(--mut)">${ar(k)}/${ar(t.ids.length)}</small></div>`}).join('');
+ $('stats').innerHTML=[[learned,'جملة تعلّمتها'],[mast,'جملة ثابتة في الذاكرة'],[S.last===today||S.last===yest?S.streak:0,'يوم متتالٍ'],[PROGRAM.filter((_,i)=>dayDone(i)).length+'/40','يوم مكتمل'],[dueT,'مراجعة حتى الغد']].map(x=>`<div class="st"><b>${ar(x[0])}</b><span>${x[1]}</span></div>`).join('');
+ $('tbars').innerHTML=PROGRAM.map((d,i)=>{const k=d.ids.filter(known).length,q=dst(i).quiz;return `<div class="trow"><span style="width:28px;font-weight:800;color:${dayDone(i)?'var(--green)':'var(--mut)'}">${i+1}</span><div class="bar"><i style="width:${d.ids.length?k/d.ids.length*100:0}%;background:${d.k?'var(--blue)':'var(--green)'}"></i></div><small style="width:70px;text-align:left;color:var(--mut)">${q!=null?'🧪 '+q+'%':k+'/'+d.ids.length}</small></div>`}).join('');
 }
 function renderSet(){
  const seg=(id,opts,val,fn)=>{$(id).innerHTML=opts.map(o=>`<button class="${o[0]===val?'on':''}" data-v="${o[0]}">${o[1]}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);save();renderSet()}};
- seg('sNew',[[5,'5'],[10,'10'],[15,'15'],[20,'20']].map(o=>[String(o[0]),o[1]]),String(S.set.newPer),v=>S.set.newPer=+v);
- seg('sRate',[['0.7','بطيئة'],['0.9','متوسطة'],['1','طبيعية']],String(S.set.rate),v=>{S.set.rate=+v;speak('Bonjour, je m\'appelle Ahmed.',+v)});
+  seg('sRate',[['0.7','بطيئة'],['0.9','متوسطة'],['1','طبيعية']],String(S.set.rate),v=>{S.set.rate=+v;speak('Bonjour, je m\'appelle Ahmed.',+v)});
  seg('sAuto',[['1','نعم'],['0','لا']],S.set.auto?'1':'0',v=>S.set.auto=v==='1');
 }
 
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.go;
- if(g==='home'){renderHome();show('home')}else if(g==='review'){start('review',-1)}else if(g==='prog'){renderProg();show('prog')}else{renderSet();show('set')}});
-$('startDay').onclick=()=>start('day',-1);
-$('topics').addEventListener('click',e=>{const r=e.target.closest('.rv');if(r){start('all',+r.dataset.all);return}const b=e.target.closest('.tp');if(b)start('topic',+b.dataset.t)});
-$('numGo').onclick=()=>{const n=parseInt($('num').value,10);if(!(n>=1&&n<=400)){toast('اكتب رقمًا من 1 إلى 400');return}start('one',n-1)};
-$('num').addEventListener('keydown',e=>{if(e.key==='Enter')$('numGo').click()});
-$('back').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}renderHome();show('home')};
-$('doneHome').onclick=()=>{renderHome();show('home')};
-$('doneMore').onclick=()=>topicIdx>=0?start('all',topicIdx):start('more',-1);
+ if(g==='home'){renderHome();show('home')}else if(g==='review'){dayIdx=-1;start('review',-1)}else if(g==='prog'){renderProg();show('prog')}else{renderSet();show('set')}});
+$('goToday').onclick=()=>openDay(curDay());
+$('days').addEventListener('click',e=>{const b=e.target.closest('.dy');if(b)openDay(+b.dataset.d)});
+$('dback').onclick=()=>{renderHome();show('home')};
+$('dTasks').addEventListener('click',e=>{const b=e.target.closest('.task');if(!b)return;const k=b.dataset.k;
+ if(k==='cards'){start('day',dayIdx);return}if(k==='quiz'){startQuiz(dayIdx);return}
+ const s=dst(dayIdx);s.m[k]=!s.m[k];save();b.classList.toggle('ok',!!s.m[k]);if(dayDone(dayIdx)){confetti();toast('خلّصت اليوم '+(dayIdx+1)+' 🎉')}});
+$('dCards').onclick=()=>start('day',dayIdx);
+$('dQuiz').onclick=()=>startQuiz(dayIdx);
+const backTo=()=>{try{speechSynthesis.cancel()}catch(e){}if(dayIdx>=0&&mode==='day')openDay(dayIdx);else{renderHome();show('home')}};
+$('back').onclick=backTo;
+$('doneHome').onclick=backTo;
+$('doneMore').onclick=()=>start('day',dayIdx);
 $('prev').onclick=goPrev;$('nextB').onclick=()=>{if(!busy)goNext()};
 document.querySelectorAll('.act').forEach(b=>b.onclick=()=>grade(b.dataset.a));
 document.addEventListener('keydown',e=>{if(!$('study').classList.contains('on'))return;if(e.key==='ArrowRight')grade('R');else if(e.key==='ArrowLeft')grade('L');else if(e.key==='ArrowUp')grade('U');else if(e.key===' '){e.preventDefault();{const c=document.querySelector('.card');if(c)flipCard(c)}}});
 $('reset').onclick=()=>$('modal').classList.add('on');
 $('mNo').onclick=()=>$('modal').classList.remove('on');
-$('mYes').onclick=()=>{S.c={};S.streak=0;S.last='';S.today={d:dk(Date.now()),n:0,r:0};save();$('modal').classList.remove('on');toast('تم مسح التقدم');renderHome();show('home')};
+$('mYes').onclick=()=>{S.d={};S.c={};S.streak=0;S.last='';S.today={d:dk(Date.now()),n:0,r:0};save();$('modal').classList.remove('on');toast('تم مسح التقدم');renderHome();show('home')};
 renderHome();
 }
 </script>
