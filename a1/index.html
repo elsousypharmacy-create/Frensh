@@ -939,11 +939,13 @@ function ytInit(el,Y){const box=el.querySelector('.ytbox'),ov=box.querySelector(
  ov.addEventListener('click',e=>{e.stopPropagation();go()});
  box.addEventListener('click',e=>{e.stopPropagation();if(ov.style.display==='none'){vPause();setOv(true,'كمّل',YP)}});
  ov.addEventListener('pointerdown',e=>e.stopPropagation());
- ytApi(()=>{if(!el.isConnected)return;box._p=new YT.Player(box.querySelector('.ytp'),{host:'https://www.youtube-nocookie.com',videoId:Y[0],
+ const initPlayer=()=>ytApi(()=>{if(!el.isConnected||box._p)return;box._p=new YT.Player(box.querySelector('.ytp'),{host:'https://www.youtube-nocookie.com',videoId:Y[0],
   playerVars:{start:Y[1],end:Y[2],controls:0,disablekb:1,fs:0,rel:0,playsinline:1,iv_load_policy:3,modestbranding:1,cc_load_policy:0},
   events:{onReady:()=>{box._ok=1;if(box._want){box._want=0;go()}},
    onStateChange:e=>{if(e.data===0){setOv(true,'شوفها تاني',YR)}else if(e.data===2&&ov.style.display==='none'){setOv(true,'كمّل',YP)}},
-   onError:()=>{box.outerHTML='<div class="big emo">'+el._c.e+'</div>'}}})})}
+   onError:()=>{box.outerHTML='<div class="big emo">'+el._c.e+'</div>'}}})});
+ ov.addEventListener('click',initPlayer,{once:true});
+ }
 function vShow(el,c){const wrap=el.querySelector('.vwrap');if(!wrap)return;
  const Y=(window.YT_CLIPS||{})[c.id];if(Y){vPause();document.querySelectorAll('.vw iframe.ytc').forEach(f=>f.remove());const vw=wrap.querySelector('.vw');vw.innerHTML='<iframe class="ytc" style="width:100%;height:100%;border:0" allow="autoplay;encrypted-media" allowfullscreen src="https://www.youtube.com/embed/'+Y[0]+'?start='+Y[1]+'&end='+Y[2]+'&autoplay=1&playsinline=1&rel=0&modestbranding=1&cc_load_policy=1&cc_lang_pref=fr"></iframe>';wrap.dataset.st='on';wrap.querySelector('.vbar').style.display='none';return}
  yEl=el;yC=c;
