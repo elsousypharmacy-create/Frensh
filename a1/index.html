@@ -49,7 +49,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .bar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--green)}
 .top{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
 .iconb{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
-.stage{position:relative;height:min(62vh,470px);min-height:380px;margin:8px 16px 0;perspective:1200px}
+.stage{position:relative;height:min(70vh,560px);min-height:470px;margin:8px 16px 0;perspective:1200px}
 .card{position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none;animation:in .35s ease}
 @keyframes in{from{transform:translateY(24px) scale(.96);opacity:0}}
 .inner{position:relative;width:100%;height:100%;transition:transform .2s ease}
@@ -109,6 +109,24 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .chip{display:inline-flex;gap:6px;align-items:center;background:var(--blue2);color:var(--blue);border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px;margin:0 0 0 6px}
 .opt{width:100%;min-height:54px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:10px;padding:10px 14px;text-align:right;font-weight:600;font-size:16px}
 .opt.fr{direction:ltr;text-align:left}.opt.ok{border:2px solid var(--green);background:var(--soft)}.opt.bad{border:2px solid var(--red)}
+.vid{position:relative;height:200px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 30% 30%,#3a3f48,#101215);margin-bottom:12px;width:100%;flex:none}
+.vposter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.vemo{font-size:64px;opacity:.28;position:absolute}
+.vplay{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);display:grid;place-items:center;color:#fff;z-index:1}
+.vlbl{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:#ddd;font-weight:700}
+.vw{position:absolute;inset:0;display:none}.vid[data-st=on] .vw,.vid[data-st=loading] .vw{display:block}.vid[data-st=on] .vposter{display:none}
+.vid[data-st=loading] .vplay{animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.4}}
+.vbar{position:absolute;bottom:8px;left:0;right:0;display:none;justify-content:center;gap:10px;z-index:3}.vid[data-st=on] .vbar{display:flex}
+.vbar button{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25);color:#fff;display:grid;place-items:center}
+.vbar .vsp{width:auto;padding:0 12px;border-radius:99px;font-size:12px;font-weight:800}.vbar .vst.on{color:#FFD54A;border-color:#FFD54A}
+.vcnt{position:absolute;top:8px;right:10px;font-size:11px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:2px 9px;z-index:3;display:none}.vid[data-st=on] .vcnt{display:block}
+.pi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.pi.fp{fill:currentColor;stroke:none;width:26px;height:26px}
+.arow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:12px}
+.ab{border-radius:18px;padding:11px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700}
+.a1{background:var(--blue);color:#fff}.a2{background:var(--blue2);color:var(--blue)}.a3{background:var(--soft);border:1px solid var(--line)}.a3.on{background:var(--red);color:#fff;border-color:var(--red)}
+.key2{font-size:11px;color:var(--mut);display:flex;gap:12px;justify-content:center;margin-top:4px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle;margin-inline-end:4px}
+.tipb{text-align:right;background:var(--soft);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.7;width:100%;margin-top:8px}
+.mine{margin-top:8px;height:36px;padding:0 14px;border-radius:99px;background:var(--soft);font-weight:700;font-size:13px}
 .yg{display:inline-block;border:0;cursor:pointer;margin-top:10px;padding:8px 14px;border-radius:99px;background:var(--blue2);color:var(--blue);font-weight:700;font-size:14px;text-decoration:none}
 .rec{display:flex;gap:10px;margin-top:8px}.rec button{height:44px;padding:0 14px;border-radius:99px;font-weight:700;font-size:14px;background:var(--soft)}
 .modal{position:fixed;inset:0;background:rgba(10,14,30,.5);display:none;place-items:center;z-index:30;padding:20px}.modal.on{display:grid}
@@ -191,6 +209,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
  <div class="top"><div style="font-weight:800;font-size:22px">الإعدادات</div></div>
  <div class="box"><b>سرعة الصوت العادي</b><div class="seg" id="sRate"></div></div>
  <div class="box"><b>تشغيل الصوت تلقائيًا مع كل بطاقة</b><div class="seg" id="sAuto"></div></div>
+ <div class="box"><b>تشغيل فيديو الفرنساويين تلقائيًا</b><div class="seg" id="sVauto"></div><div class="hint">اقفله وإنت على باقة الموبايل عشان يوفّر</div></div>
  <div class="box"><b>عن الألوان</b><div class="hint" style="margin-top:4px">الحروف <span class="sl">باللون الأحمر</span> لا تُنطق عادةً، وقد تُنطق أحيانًا عند وصل الكلمة بالتي بعدها. والحروف <i class="na">الزرقاء المسطّرة</i> صوت أنفي (nasal) مثل an وon وin وun: يخرج الصوت من الأنف ولا تُنطق n أو m.</div></div>
  <div class="box"><b>البداية من جديد</b><div class="hint">يمسح كل تقدمك في هذا الجهاز.</div><button class="btn ghost" id="reset" style="margin-top:10px;color:var(--red)">مسح التقدم</button></div>
 </section>
@@ -202,14 +221,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
  <button data-go="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg>الإعدادات</button>
 </div></nav>
 <div class="modal" id="modal"><div class="box"><b style="font-size:18px">مسح كل التقدم؟</b><p class="hint">لا يمكن التراجع عن هذا.</p><div class="row" style="margin-top:12px"><button class="btn" id="mYes" style="background:var(--red);flex:1">نعم، امسح</button><button class="btn ghost" id="mNo" style="flex:1">إلغاء</button></div></div></div>
-<div class="modal" id="ygM"><div class="box" style="max-width:460px;padding:12px">
- <div class="row sp" style="margin-bottom:8px"><b>🎬 فرنساويين بيقولوها</b><button class="iconb" id="ygX" aria-label="إغلاق">✕</button></div>
- <div id="ygQ" style="direction:ltr;text-align:center;font-weight:800;margin-bottom:6px"></div>
- <div id="ygW" style="min-height:220px;border-radius:12px;overflow:hidden;background:#000"></div>
- <div id="ygInfo" class="hint" style="text-align:center;margin:8px 0"></div>
- <div class="row" style="gap:8px"><button class="btn" id="ygR" style="flex:1">⟲ تاني</button><button class="btn ghost" id="ygN" style="flex:1">⏭️ مثال تاني</button></div>
- <div class="hint" style="text-align:center;font-size:11px;margin-top:8px">من YouGlish · <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener" style="color:inherit">YouTube Terms</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" style="color:inherit">Google Privacy</a></div>
-</div></div>
 <div class="toast" id="toast"></div>
 </div>
 
@@ -763,58 +774,78 @@ function next(){
  $('sBar').style.width=((idx+1)/D.length*100)+'%';
  const c=S.c[D[idx]];$('pnInfo').textContent=!c?'جديدة':c.b>=4?'ثابتة':c.b>=1?'تعلّمتها':'تحتاج مراجعة';
  cur=CARDS[D[idx]];const rv=drawCard(cur);
- if(S.set.auto&&!rv)setTimeout(()=>play(cur,false),250);
+ if(S.set.auto&&!rv&&!S.set.vauto)setTimeout(()=>play(cur,false),250);
 }
 
+const IC={replay:'<svg class="pi" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',play:'<svg class="pi fp" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',pause:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',next:'<svg class="pi" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg>',star:'<svg class="pi" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>',vol:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',vol1:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',mic:'<svg class="pi" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',stop:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'};
 function drawCard(c){
+ vKill();
  const t=c.t>=0?TOPICS[c.t]:{n:'اليوم '+(c.day+1),e:'📘',c:'#2A9FDB'},st=$('stage');
  const rv=mode!=='one'&&S.c[c.id]&&S.c[c.id].b>=2;
  const el=document.createElement('div');el.className='card';
  const band=`<div class="band" style="background:${t.c}1f;color:${t.c}"><span class="emo" style="font-family:inherit"><span class="emo">${t.e}</span> ${t.n}</span><span dir="ltr">#${c.id+1}</span></div>`;
- const snd=`<div class="snd"><button class="s1" data-r="n"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>استمع</button><button class="s2" data-r="s"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>ببطء</button></div>`;
- const recB=`<div class="rec"><button class="rb">🎙️ سجّل صوتك</button><button class="pb" hidden>▶️ اسمع صوتك</button></div><button class="yg">🎬 اسمعها من فرنساويين حقيقيين</button>`;
+ const arow=`<div class="arow"><button class="ab a1" data-a="n">${IC.vol}عادي</button><button class="ab a2" data-a="s">${IC.vol1}بطيء</button><button class="ab a3" data-a="r">${IC.mic}<span>سجّل</span></button></div><button class="mine" hidden>▶ اسمع صوتك</button>`;
+ const key=`<div class="key2"><span><i class="dot" style="background:var(--red)"></i>لا يُنطق</span><span><i class="dot" style="background:var(--blue)"></i>صوت أنفي</span></div>`;
+ const vid=`<div class="vid" data-st="idle"><div class="vposter"><span class="emo vemo">${c.e}</span><button class="vplay" aria-label="شغّل الفيديو">${IC.play}</button><span class="vlbl">▶ فرنساويين حقيقيين بيقولوها</span></div><div class="vw"></div><span class="vcnt"></span><div class="vbar" dir="ltr"><button data-v="r" aria-label="تاني">${IC.replay}</button><button data-v="p" aria-label="تشغيل/إيقاف">${IC.pause}</button><button data-v="n" aria-label="مثال تاني">${IC.next}</button><button data-v="s" class="vsp">0.75×</button><button data-v="f" class="vst" aria-label="احفظ المثال">${IC.star}</button></div></div>`;
  const front=rv?`<div class="body"><div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(24px,7vw,30px)">${c.ar}</div><div class="hint" style="font-size:15px;color:var(--amber);font-weight:700">🗣️ قولها بالفرنساوي بصوت عالي، وبعدين اقلب الكارت</div></div>`
-  :`<div class="body"><div class="big emo">${c.e}</div><div class="fr">${c.h}</div><div class="key"><span><i class="sl">أحمر</i> لا يُنطق</span><span><i class="na">أزرق</i> صوت أنفي</span></div>${snd}<div class="hint">اضغط على البطاقة لرؤية الترجمة</div></div>`;
- el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body"><div class="emo" style="font-size:56px">${c.e}</div><div class="fr" style="font-size:24px">${c.h}</div><div class="ar">${c.ar}</div>${snd}${recB}</div></div></div>`;
+  :`<div class="body" style="justify-content:flex-start">${vid}<div class="fr">${c.h}</div>${key}${arow}<div class="hint">اضغط على الكارت للترجمة</div></div>`;
+ const tip=`<div class="tipb">🗣️ قولها بصوت عالي 3 مرات وقلّد النغمة<br>🎙️ سجّل صوتك وقارنه بالنطق الصح</div>`;
+ el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body"><div class="emo" style="font-size:52px">${c.e}</div><div class="fr" style="font-size:22px">${c.h}</div><div class="ar">${c.ar}</div>${tip}${arow}</div></div></div>`;
  st.innerHTML='';st.appendChild(el);busy=false;
- el.querySelectorAll('.snd button').forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();play(c,b.dataset.r==='s')})});
- const rb=el.querySelector('.rb'),pb=el.querySelector('.pb');
- const ygA=el.querySelector('.yg');ygA.addEventListener('pointerdown',e=>e.stopPropagation());ygA.addEventListener('click',e=>{e.stopPropagation();openYG(c.fr)});
- [rb,pb].forEach(b=>b.addEventListener('pointerdown',e=>e.stopPropagation()));
- rb.addEventListener('click',e=>{e.stopPropagation();toggleRec(rb,pb)});
- pb.addEventListener('click',e=>{e.stopPropagation();if(myUrl){try{new Audio(myUrl).play()}catch(_){}}});
+ const stopP=b=>b.addEventListener('pointerdown',e=>e.stopPropagation());
+ el.querySelectorAll('.ab,.mine,.vplay,.vbar button').forEach(stopP);
+ el.querySelectorAll('.vid').forEach(v=>v.addEventListener('pointerdown',e=>e.stopPropagation()));
+ el.querySelectorAll('.ab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const a=b.dataset.a;
+  if(a==='r'){toggleRec(el);return}if(vW)try{vW.pause()}catch(_){}play(c,a==='s')}));
+ el.querySelectorAll('.mine').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(myUrl){try{new Audio(myUrl).play()}catch(_){}}}));
+ const vp=el.querySelector('.vplay');if(vp)vp.addEventListener('click',e=>{e.stopPropagation();startVid(el,c)});
+ el.querySelectorAll('.vbar button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();vCtl(el,c,b.dataset.v,b)}));
  const tag=el.querySelector('.tag');let sx=0,sy=0,dx=0,dy=0,down=false;
  el.addEventListener('pointerdown',e=>{if(busy)return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;el.style.transition='none';el.style.animation='none';try{el.setPointerCapture(e.pointerId)}catch(_){}});
  el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`});
  const up=()=>{if(!down)return;down=false;el.style.transition='transform .3s';
-  if(Math.abs(dx)<12&&Math.abs(dy)<12){el.style.transform='';flipCard(el);return}
+  if(Math.abs(dx)<12&&Math.abs(dy)<12){el.style.transform='';if(vW)try{vW.pause()}catch(_){}flipCard(el);return}
   if(dx<-80){if(idx>=D.length-1){el.style.transform='';toast('هذه آخر بطاقة');return}slide(el,-1,goNext)}else if(dx>80){if(idx<=0){el.style.transform='';toast('هذه أول بطاقة');return}slide(el,1,goPrev)}else el.style.transform=''};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ if(!rv&&S.set.vauto)setTimeout(()=>{if(cur===c)startVid(el,c)},350);
  return rv;
 }
-let ygW=null,ygReady=false,ygPend=null,ygTot=0,ygTr=0,ygTry='';
+// ---- YouGlish video inside the card
+let vW=null,vTot=0,vTr=0,vTarget=1,vSpd=1,vPlaying=false,ygQ=[],ygLoading=false,ygFail=false;
 function ygQuery(s){return s.replace(/[!?.…«»,]/g,' ').replace(/\s+/g,' ').trim().toLowerCase()}
-function openYG(fr){try{speechSynthesis.cancel()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}
- $('ygM').classList.add('on');$('ygQ').textContent=fr;$('ygInfo').textContent='بيدوّر على أمثلة…';ygTry=ygQuery(fr);
- if(ygReady&&ygW){ygW.fetch(ygTry,'french','fr');return}
- ygPend=ygTry;if(!window.YG&&!document.getElementById('ygS')){window.onYouglishAPIReady=()=>{
-  ygW=new YG.Widget('ygW',{width:Math.min(436,innerWidth-48),components:8+4,autoStart:1,captionSize:20,backgroundColor:'#000',events:{
-   onFetchDone:e=>{ygTot=e.totalResult||0;if(!ygTot){const w=ygTry.split(' ');if(w.length>3){ygTry=w.slice(0,3).join(' ');$('ygInfo').textContent='مفيش أمثلة للجملة كاملة، بجرّب: '+ygTry;ygW.fetch(ygTry,'french','fr')}else $('ygInfo').textContent='مفيش أمثلة للجملة دي 😕'}},
-   onVideoChange:e=>{ygTr=e.trackNumber;$('ygInfo').textContent='مثال '+ygTr+' من '+ygTot+' · بيقف لوحده بعد الجملة'},
-   onCaptionConsumed:()=>{try{ygW.pause()}catch(_){}},
-   onPlayerReady:()=>{ygReady=true;if(ygPend){ygW.fetch(ygPend,'french','fr');ygPend=null}},
-   onError:()=>{$('ygInfo').textContent='حصلت مشكلة في تشغيل الفيديو'}}});};
-  const s=document.createElement('script');s.id='ygS';s.src='https://youglish.com/public/emb/widget.js';s.onerror=()=>{$('ygInfo').innerHTML='مقدرش أفتحه هنا. <a style="color:var(--blue)" target="_blank" rel="noopener" href="https://youglish.com/pronounce/'+encodeURIComponent(ygTry)+'/french/fr">افتحه في موقع YouGlish</a>'};document.head.appendChild(s)}
-}
-function closeYG(){$('ygM').classList.remove('on');try{ygW&&ygW.pause()}catch(e){}}
+function ygLoad(cb){if(window.YG&&YG.Widget){cb();return}ygQ.push(cb);if(ygLoading)return;ygLoading=true;
+ window.onYouglishAPIReady=()=>{ygQ.splice(0).forEach(f=>{try{f()}catch(e){}})};
+ const s=document.createElement('script');s.src='https://youglish.com/public/emb/widget.js';s.onerror=()=>{ygFail=true;ygLoading=false;document.querySelectorAll('.vid[data-st=loading] .vlbl').forEach(x=>x.textContent='مقدرش أفتح YouGlish دلوقتي');document.querySelectorAll('.vid[data-st=loading]').forEach(x=>x.dataset.st='idle')};document.head.appendChild(s)}
+function vKill(){if(vW){try{vW.close()}catch(e){}vW=null}vPlaying=false}
+function startVid(el,c){const box=el.querySelector('.vid');if(!box)return;try{speechSynthesis.cancel()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}
+ box.dataset.st='loading';box.querySelector('.vlbl').textContent='بيحمّل الفيديو…';
+ ygLoad(()=>{if(cur!==c)return;vKill();const w=box.querySelector('.vw');w.innerHTML='';const id='vw'+Date.now();const d=document.createElement('div');d.id=id;w.appendChild(d);
+  let q=ygQuery(c.fr);vTarget=(S.yg&&S.yg[c.id])||1;vTr=0;vTot=0;vSpd=1;box.querySelector('.vsp').textContent='0.75×';
+  vW=new YG.Widget(id,{width:box.clientWidth,height:box.clientHeight,components:8,autoStart:1,captionSize:14,backgroundColor:'#000',events:{
+   onFetchDone:e=>{vTot=e.totalResult||0;if(!vTot){const ws=q.split(' ');if(ws.length>3){q=ws.slice(0,3).join(' ');vW.fetch(q,'french','fr')}else{box.dataset.st='idle';box.querySelector('.vlbl').textContent='مفيش فيديوهات للجملة دي 😕';box.querySelector('.vplay').style.display='none'}}},
+   onVideoChange:e=>{vTr=e.trackNumber;if(vTr<vTarget&&vTr<vTot){vW.next();return}vTarget=1;box.dataset.st='on';box.querySelector('.vcnt').textContent='مثال '+vTr+' من '+vTot;box.querySelector('.vst').classList.toggle('on',S.yg&&S.yg[c.id]===vTr)},
+   onCaptionConsumed:()=>{try{vW.pause()}catch(_){}},
+   onPlayerStateChange:e=>{vPlaying=e.state===1;const b=box.querySelector('.vbar [data-v=p]');if(b)b.innerHTML=vPlaying?IC.pause:IC.play.replace(' fp',' fp" style="width:20px;height:20px')},
+   onError:()=>{box.dataset.st='idle';box.querySelector('.vlbl').textContent='حصلت مشكلة، جرّب تاني'}}});
+  vW.fetch(q,'french','fr')})}
+function vCtl(el,c,v,b){if(!vW)return;try{
+ if(v==='r')vW.replay();
+ else if(v==='p'){vPlaying?vW.pause():vW.play()}
+ else if(v==='n'){if(vTr<vTot)vW.next();else toast('ده آخر مثال')}
+ else if(v==='s'){vSpd=vSpd===1?0.75:1;vW.setSpeed(vSpd);b.textContent=vSpd===1?'0.75×':'1×'}
+ else if(v==='f'){S.yg=S.yg||{};if(S.yg[c.id]===vTr){delete S.yg[c.id];b.classList.remove('on');toast('اتشال من المحفوظ')}else{S.yg[c.id]=vTr;b.classList.add('on');toast('⭐ اتحفظ، المرة الجاية هيفتح على المثال ده')}save()}
+ }catch(e){}}
+
 let recr=null,chunks=[],myUrl=null;
-async function toggleRec(btn,pb){
+async function toggleRec(el){
+ const btns=el.querySelectorAll('.a3'),mines=el.querySelectorAll('.mine');
+ const lab=(txt,on)=>btns.forEach(b=>{b.classList.toggle('on',on);b.innerHTML=(on?IC.stop:IC.mic)+'<span>'+txt+'</span>'});
  if(recr&&recr.state==='recording'){recr.stop();return}
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('التسجيل مش مدعوم في المتصفح ده');return}
- try{const s=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recr=new MediaRecorder(s);
+ try{if(vW)try{vW.pause()}catch(_){}const s=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recr=new MediaRecorder(s);
   recr.ondataavailable=e=>chunks.push(e.data);
-  recr.onstop=()=>{s.getTracks().forEach(x=>x.stop());if(myUrl)URL.revokeObjectURL(myUrl);myUrl=URL.createObjectURL(new Blob(chunks,{type:recr.mimeType||'audio/mp4'}));pb.hidden=false;btn.textContent='🎙️ سجّل تاني';try{new Audio(myUrl).play()}catch(_){}};
-  recr.start();btn.textContent='⏹️ وقّف التسجيل'}catch(e){toast('اسمح للمتصفح باستخدام الميكروفون')}
+  recr.onstop=()=>{s.getTracks().forEach(x=>x.stop());if(myUrl)URL.revokeObjectURL(myUrl);myUrl=URL.createObjectURL(new Blob(chunks,{type:recr.mimeType||'audio/mp4'}));mines.forEach(m=>m.hidden=false);lab('سجّل تاني',false);try{new Audio(myUrl).play()}catch(_){}};
+  recr.start();lab('وقّف',true)}catch(e){toast('اسمح للمتصفح باستخدام الميكروفون')}
 }
 function slide(el,d,fn){busy=true;el.style.transition='transform .25s';el.style.transform=`translateX(${d*130}%) rotate(${d*12}deg)`;setTimeout(()=>{busy=false;fn()},230)}
 function flipCard(el){const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
@@ -874,6 +905,7 @@ function renderSet(){
  const seg=(id,opts,val,fn)=>{$(id).innerHTML=opts.map(o=>`<button class="${o[0]===val?'on':''}" data-v="${o[0]}">${o[1]}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);save();renderSet()}};
   seg('sRate',[['0.7','بطيئة'],['0.9','متوسطة'],['1','طبيعية']],String(S.set.rate),v=>{S.set.rate=+v;speak('Bonjour, je m\'appelle Ahmed.',+v)});
  seg('sAuto',[['1','نعم'],['0','لا']],S.set.auto?'1':'0',v=>S.set.auto=v==='1');
+ seg('sVauto',[['1','نعم'],['0','لا']],S.set.vauto?'1':'0',v=>S.set.vauto=v==='1');
 }
 
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.go;
@@ -886,12 +918,10 @@ $('dTasks').addEventListener('click',e=>{const b=e.target.closest('.task');if(!b
  const s=dst(dayIdx);s.m[k]=!s.m[k];save();b.classList.toggle('ok',!!s.m[k]);if(dayDone(dayIdx)){confetti();toast('خلّصت اليوم '+(dayIdx+1)+' 🎉')}});
 $('dCards').onclick=()=>start('day',dayIdx);
 $('dQuiz').onclick=()=>startQuiz(dayIdx);
-const backTo=()=>{try{speechSynthesis.cancel()}catch(e){}if(dayIdx>=0&&mode==='day')openDay(dayIdx);else{renderHome();show('home')}};
+const backTo=()=>{vKill();try{speechSynthesis.cancel()}catch(e){}if(dayIdx>=0&&mode==='day')openDay(dayIdx);else{renderHome();show('home')}};
 $('back').onclick=backTo;
 $('doneHome').onclick=backTo;
 $('doneMore').onclick=()=>start('day',dayIdx);
-$('ygX').onclick=closeYG;$('ygM').addEventListener('click',e=>{if(e.target.id==='ygM')closeYG()});
-$('ygR').onclick=()=>{try{ygW&&ygW.replay()}catch(e){}};$('ygN').onclick=()=>{try{if(ygW){if(ygTr<ygTot)ygW.next();else toast('ده آخر مثال')}}catch(e){}};
 $('prev').onclick=goPrev;$('nextB').onclick=()=>{if(!busy)goNext()};
 document.querySelectorAll('.act').forEach(b=>b.onclick=()=>grade(b.dataset.a));
 document.addEventListener('keydown',e=>{if(!$('study').classList.contains('on'))return;if(e.key==='ArrowRight')grade('R');else if(e.key==='ArrowLeft')grade('L');else if(e.key==='ArrowUp')grade('U');else if(e.key===' '){e.preventDefault();{const c=document.querySelector('.card');if(c)flipCard(c)}}});
