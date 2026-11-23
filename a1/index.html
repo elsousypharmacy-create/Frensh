@@ -213,6 +213,18 @@ body.focus .nav{transform:translateY(110%);opacity:0}.nav{transition:transform .
 .card.good .face{box-shadow:0 0 0 3px var(--green),var(--sh2)}
 @media (prefers-reduced-motion:reduce){.scr.on{animation:none}}
 
+
+/* Scene: instant emoji/video swipe, with only the active YouTube iframe warmed */
+.scene-deck{width:100%;position:relative;touch-action:pan-y}
+.scene-deck .fscene{width:100%;border-radius:20px}
+.scene-swipe-hint{font:700 12px 'Cairo',sans-serif;color:#b1d9f4;margin-top:4px;direction:rtl}
+.scene-video{width:100%;border-radius:20px;background:#10121b;overflow:hidden;color:#fff;min-height:190px}
+.scene-video[hidden]{display:none!important}
+.scene-video-head,.scene-video-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;font:600 12px 'Cairo',sans-serif;direction:rtl}
+.scene-video-head button,.scene-video-foot button{background:#263147;border-radius:9px;color:#fff;padding:5px 10px;white-space:nowrap}
+.scene-video-foot span{color:#adbad0;font-size:11px}
+.scene-iframe-box{width:100%;aspect-ratio:16/9;background:#080b13}
+.scene-iframe-box iframe{width:100%;height:100%;display:block;border:0}
 </style>
 </head>
 <body>
@@ -888,7 +900,7 @@ function buildCard(c){
  const key=`<div class="key2"><span><i class="dot" style="background:var(--red)"></i>لا يُنطق</span><span><i class="dot" style="background:var(--blue)"></i>صوت أنفي</span></div>`;
  const vid=`<div class="vwrap" data-st="idle"><div class="vid"><div class="vposter"><span class="emo vemo">${c.e}</span><button class="vplay" aria-label="شغّل الفيديو">${IC.play}</button><span class="vlbl">▶ فرنساويين حقيقيين بيقولوها</span></div><div class="vw"></div></div><div class="vbar" dir="ltr"><button data-v="r" aria-label="تاني">${IC.replay}</button><button data-v="n" aria-label="مثال تاني">${IC.next}</button><button data-v="l" class="vlp ${S.set.vloop?'on':''}" aria-label="إعادة تلقائية">${IC.loop}</button><button data-v="s" class="vsp">0.75×</button><button data-v="f" class="vst" aria-label="احفظ المثال">${IC.star}</button><span class="vcnt2"></span></div></div>`;
  const Y=(window.YT_CLIPS||{})[c.id];
- const ytF=Y?`<div class="vid fscene" dir="ltr"><div class="scene-flag">🇫🇷</div><div class="scene-persons"><span>👩🏻</span><div class="scene-waves"><i></i><i></i><i></i><i></i><i></i></div><span>👨🏽</span></div><div class="scene-caption">Écoutez et répétez</div><div class="scene-status">Prêt à écouter</div><div class="scene-controls"><button type="button" class="scene-play">▶ Écouter</button><button type="button" class="scene-speed">1×</button><span>↻ Auto</span></div></div>`:`<div class="big emo">${c.e}</div>`;
+ const ytF=Y?`<div class="scene-deck" dir="ltr" aria-label="اسحب لعرض الفيديو"><div class="vid fscene"><div class="scene-flag">🇫🇷</div><div class="scene-persons"><span>👩🏻</span><div class="scene-waves"><i></i><i></i><i></i><i></i><i></i></div><span>👨🏽</span></div><div class="scene-caption">Écoutez et répétez</div><div class="scene-status">Prêt à écouter</div><div class="scene-controls"><button type="button" class="scene-play">▶ Écouter</button><button type="button" class="scene-speed">1×</button><span>↻ Auto</span></div><div class="scene-swipe-hint">⇆ اسحب هنا للفيديو</div></div><div class="scene-video" hidden><div class="scene-video-head"><span>🎬 فيديو الجملة الأصلية</span><button type="button" class="scene-back">↩ الإيموجي</button></div><div class="scene-iframe-box"></div><div class="scene-video-foot"><button type="button" class="scene-back">⇆ ارجع للإيموجي</button><span>اضغط ▶ داخل الفيديو للتشغيل</span></div></div></div>`:`<div class="big emo">${c.e}</div>`;
  const front=rv?`<div class="body"><div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(24px,7vw,30px)">${c.ar}</div><div class="hint" style="font-size:15px;color:var(--amber);font-weight:700">🗣️ قولها بالفرنساوي بصوت عالي، وبعدين اقلب الكارت</div></div>`
   :`<div class="body">${ytF}<div class="fr" style="margin-top:6px">${c.h}</div>${key}<button class="ab a1 qsnd" data-a="n" style="width:auto;flex-direction:row;padding:10px 22px;margin-top:16px;gap:8px">${IC.vol}استمع</button><div class="hint" style="margin-top:12px">اضغط على الكارت للترجمة</div></div>`;
  const tip=`<div class="tipb">🗣️ قولها بصوت عالي 3 مرات وقلّد النغمة · 🎙️ سجّل وقارن</div>`;
@@ -921,8 +933,12 @@ function drawCard(c){
  pre=null;busy=false;
  const rv=el._rv;
  hideFloat();
- // Start the French clip as soon as the visible card is ready; the player is reused.
- if(!rv&&el.querySelector('.fscene'))setTimeout(()=>{if(el.isConnected&&cur===c&&!el.classList.contains('pre'))el._sceneStart&&el._sceneStart()},0);
+ // Emoji audio remains instant; only warm the current YouTube iframe after the card settles.
+ clearTimeout(videoWarmTimer);stopSceneVideo();activeVideoIframe=null;activeVideoDeck=null;
+ if(!rv&&el.querySelector('.fscene')){
+  setTimeout(()=>{if(el.isConnected&&cur===c&&!el.classList.contains('pre'))el._sceneStart&&el._sceneStart()},0);
+  videoWarmTimer=setTimeout(()=>{if(el.isConnected&&cur===c&&!el.classList.contains('pre'))el._warmSceneVideo&&el._warmSceneVideo()},1100);
+ }
  const nid=D[idx+1];
  if(nid!==undefined&&nid!==c.id){setTimeout(()=>{if(!el.isConnected||cur!==c)return;const nc=CARDS[nid];if((window.YT_CLIPS||{})[nid]){try{const a=new Audio('audio/'+nid+'.mp3');a.preload='auto';a.load();sceneNext=a}catch(e){}}const p=buildCard(nc);p.classList.add('pre');st.insertBefore(p,st.firstChild);pre={el:p}},800)}
  return rv;
@@ -946,9 +962,49 @@ addEventListener('resize',placeLater);
 function vKill(){try{yW&&yW.pause()}catch(e){}hideFloat();yEl=null}
 // Fast native audio; all previously YouTube-mapped cards have local French MP3 recordings.
 let sceneAudio=null,sceneBox=null,sceneId=null,sceneLoop=null,sceneRequested=false;
-function vPause(){clearTimeout(sceneLoop);sceneRequested=false;if(sceneAudio)try{sceneAudio.pause()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(sceneBox)sceneBox.classList.remove('playing');sceneBox=null}
+function vPause(){stopSceneVideo();clearTimeout(sceneLoop);sceneRequested=false;if(sceneAudio)try{sceneAudio.pause()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(sceneBox)sceneBox.classList.remove('playing');sceneBox=null}
+let videoWarmTimer=null,activeVideoIframe=null,activeVideoDeck=null;
+function stopSceneVideo(){
+ if(activeVideoIframe&&activeVideoIframe.contentWindow){try{activeVideoIframe.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}), 'https://www.youtube-nocookie.com')}catch(e){}}
+}
+function warmSceneVideo(el,c){
+ const deck=el.querySelector('.scene-deck'),Y=(window.YT_CLIPS||{})[c.id];
+ if(!deck||!Y||deck._videoWarmed||!el.isConnected||cur!==c||el.classList.contains('pre'))return;
+ deck._videoWarmed=true;
+ const holder=deck.querySelector('.scene-iframe-box');
+ if(!holder)return;
+ const iframe=document.createElement('iframe');
+ iframe.title='French: '+c.fr;
+ iframe.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
+ iframe.referrerPolicy='strict-origin-when-cross-origin';
+ iframe.setAttribute('allowfullscreen','');
+ iframe.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(Y[0])+'?start='+Math.max(0,Y[1]|0)+'&end='+Math.max(0,Y[2]|0)+'&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+ holder.appendChild(iframe);
+ deck._iframe=iframe;
+}
 function initScene(el,c){
  const box=el.querySelector('.fscene'),btn=box.querySelector('.scene-play'),speed=box.querySelector('.scene-speed'),label=box.querySelector('.scene-status');
+ const deck=el.querySelector('.scene-deck'),video=deck.querySelector('.scene-video');
+ function toggleVideo(on){
+  if(on){vPause();video.hidden=false;box.hidden=true;warmSceneVideo(el,c);activeVideoIframe=deck._iframe||null;activeVideoDeck=deck}
+  else{stopSceneVideo();video.hidden=true;box.hidden=false;activeVideoIframe=null;activeVideoDeck=null}
+ }
+ deck.querySelectorAll('.scene-back').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();toggleVideo(false)}));
+ let startX=0,startY=0,tracking=false;
+ deck.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button')||e.target.closest('iframe'))return;
+  tracking=true;startX=e.clientX;startY=e.clientY;
+  e.stopPropagation();
+ });
+ deck.addEventListener('pointerup',e=>{
+  if(!tracking)return;tracking=false;e.stopPropagation();
+  const dx=e.clientX-startX,dy=e.clientY-startY;
+  if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.25)toggleVideo(video.hidden);
+ });
+ deck.addEventListener('pointercancel',()=>{tracking=false});
+ deck.addEventListener('click',e=>{if(!e.target.closest('button'))e.stopPropagation()});
+ el._warmSceneVideo=()=>warmSceneVideo(el,c);
+
  function update(playing){box.classList.toggle('playing',playing);btn.textContent=playing?'❚❚ Pause':'▶ Écouter';label.textContent=playing?'Écoutez et répétez':'Prêt à écouter'}
  function start(){
   if(curAudio)try{curAudio.pause()}catch(e){}
