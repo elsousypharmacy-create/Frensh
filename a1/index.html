@@ -931,10 +931,10 @@ function placeLater(){setTimeout(placeFloat,320)}
 addEventListener('resize',placeLater);
 function vKill(){try{yW&&yW.pause()}catch(e){}hideFloat();yEl=null}
 // Reuse one YouTube player across all lesson cards; keep it mounted between cards.
-let sharedYT=null,sharedYTBox=null,sharedYTClip=null,sharedYTReady=false,sharedYTRequested=false;
+let sharedYT=null,sharedYTBox=null,sharedYTClip=null,sharedYTReady=false,sharedYTRequested=false,sharedYTLoopToken=0;
 function ytParking(){let p=document.getElementById('yt-player-parking');if(!p){p=document.createElement('div');p.id='yt-player-parking';p.style.cssText='position:fixed;width:1px;height:1px;overflow:hidden;left:-9999px;top:0;pointer-events:none';document.body.appendChild(p)}return p}
 function ytDetach(){if(sharedYTBox){const node=document.getElementById('shared-yt-player');if(node)ytParking().appendChild(node);sharedYTBox=null}}
-function vPause(){try{sharedYT&&sharedYT.pauseVideo()}catch(e){}ytDetach()}
+function vPause(){sharedYTLoopToken++;try{sharedYT&&sharedYT.pauseVideo()}catch(e){}ytDetach()}
 const YP='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg>',YR='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
 let ytReady=false,ytQ=[];
 function ytApi(cb){if(ytReady){cb();return}ytQ.push(cb);if(ytQ.length>1)return;window.onYouTubeIframeAPIReady=()=>{ytReady=true;ytQ.splice(0).forEach(f=>{try{f()}catch(e){}})};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytQ=[];ytReady=false};document.head.appendChild(s)}
@@ -942,6 +942,7 @@ function ytInit(el,Y){
  const box=el.querySelector('.ytbox'),ov=box.querySelector('.ytov'),lab=ov.querySelector('span');
  const setOv=(on,txt,ic)=>{ov.style.display=on?'flex':'none';if(txt){lab.textContent=txt;if(ic)ov.firstElementChild.outerHTML=ic}};
  const play=()=>{
+  sharedYTLoopToken++;
   if(sharedYTBox!==box){try{sharedYT&&sharedYT.pauseVideo()}catch(e){}ytDetach();sharedYTBox=box;sharedYTClip=Y;const node=document.getElementById('shared-yt-player');if(node)box.querySelector('.ytp').appendChild(node)}
   else sharedYTClip=Y;
   setOv(false);
@@ -956,13 +957,13 @@ function ytInit(el,Y){
    if(!sharedYT){const mount=document.createElement('div');mount.id='shared-yt-player';box.querySelector('.ytp').appendChild(mount);
     sharedYT=new YT.Player(mount,{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{controls:0,disablekb:1,fs:0,rel:0,playsinline:1,iv_load_policy:3,cc_load_policy:0},events:{
      onReady:()=>{sharedYTReady=true;if(sharedYTRequested&&sharedYTBox&&sharedYTClip){sharedYTRequested=false;const target=sharedYTBox;const clip=sharedYTClip;try{sharedYT.loadVideoById({videoId:clip[0],startSeconds:clip[1],endSeconds:clip[2]});sharedYT.unMute();target.querySelector('.ytov').style.display='none'}catch(e){}}},
-     onStateChange:e=>{const active=sharedYTBox;if(!active||!active.isConnected)return;const overlay=active.querySelector('.ytov');if(e.data===0){overlay.style.display='flex';overlay.querySelector('span').textContent='شوفها تاني'}else if(e.data===2&&overlay.style.display==='none'){overlay.style.display='flex';overlay.querySelector('span').textContent='كمّل'}},
+     onStateChange:e=>{const active=sharedYTBox;if(!active||!active.isConnected)return;const overlay=active.querySelector('.ytov');if(e.data===0){const token=++sharedYTLoopToken,clip=sharedYTClip;setTimeout(()=>{if(token!==sharedYTLoopToken||sharedYTBox!==active||!active.isConnected||!clip)return;try{sharedYT.seekTo(clip[1],true);sharedYT.playVideo()}catch(_){overlay.style.display='flex';overlay.querySelector('span').textContent='شوفها تاني'}},900)}else if(e.data===2&&overlay.style.display==='none'){overlay.style.display='flex';overlay.querySelector('span').textContent='كمّل'}},
      onError:()=>{if(sharedYTBox&&sharedYTBox.isConnected){const overlay=sharedYTBox.querySelector('.ytov');overlay.style.display='flex';overlay.querySelector('span').textContent='حاول تاني'}}
     }});
    }else play();
   });
  });
- box.addEventListener('click',e=>{e.stopPropagation();if(ov.style.display==='none'){try{sharedYT&&sharedYT.pauseVideo()}catch(_){}setOv(true,'كمّل',YP)}});
+ box.addEventListener('click',e=>{e.stopPropagation();if(ov.style.display==='none'){sharedYTLoopToken++;try{sharedYT&&sharedYT.pauseVideo()}catch(_){}setOv(true,'كمّل',YP)}});
  ov.addEventListener('pointerdown',e=>e.stopPropagation());
 }
 function vShow(el,c){const wrap=el.querySelector('.vwrap');if(!wrap)return;
