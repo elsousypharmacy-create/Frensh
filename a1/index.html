@@ -89,6 +89,25 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.4s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 .dlist{margin:0 16px;display:grid;gap:12px}
+.lvl,.lesson{margin:12px 16px 0;background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--sh)}
+.lb2{font-size:12px;color:var(--mut);font-weight:700}
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.kgrid button{background:var(--soft);border-radius:16px;padding:10px 12px;text-align:right}.kgrid b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}.kgrid span{font-size:12px;color:var(--mut);font-weight:600}
+.lesson{position:relative;overflow:hidden}
+.lhead{display:flex;gap:14px;align-items:center}
+.lemo{width:68px;height:68px;border-radius:22px;display:grid;place-items:center;font-size:38px;flex:none}
+.ltt{font-size:24px;font-weight:800;line-height:1.25;letter-spacing:-.01em;margin-top:2px}
+.lmeta{font-size:13px;color:var(--mut);margin-top:12px;font-weight:600}
+.ldp{display:flex;align-items:center;gap:10px;margin-top:10px}
+.tomap{margin:14px 16px 0;width:calc(100% - 32px);display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:18px;padding:16px 18px;font-weight:800;font-size:16px;box-shadow:var(--sh)}
+.mapw{padding:4px 16px 20px}
+.mwk{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.mwk h3{margin:0 0 12px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;justify-items:center}
+.nd{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;background:var(--soft);color:var(--mut);position:relative}
+.nd.ok{background:var(--green);color:#fff}.nd.cur{background:var(--blue);color:#fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--blue) 30%,transparent);animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--blue) 12%,transparent)}}
+.nd small{position:absolute;bottom:-18px;font-size:10px;color:var(--mut);font-weight:700;white-space:nowrap}
 .htop{display:flex;justify-content:space-between;align-items:center;padding:20px 18px 6px}.htop .pill{background:var(--soft);color:var(--amber)}
 .today{margin:10px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
 .today .tt{font-size:24px;font-weight:800;margin-top:12px;line-height:1.3}.today .tf{font-size:14px;color:var(--mut);direction:ltr;text-align:right;font-weight:600}
@@ -199,18 +218,26 @@ body.focus .nav{transform:translateY(110%);opacity:0}.nav{transition:transform .
 <div class="app">
 
 <section class="scr on" id="home">
- <div class="htop"><div><div class="sub">مرحبًا يا أحمد 👋</div><div class="h1" style="font-size:24px">Bonjour !</div></div>
+ <div class="htop"><div class="h1" style="font-size:30px">مرحبًا 👋</div>
   <span class="pill"><svg class="i" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span id="streak">0</span> يوم</span></div>
- <div class="today">
-  <div class="row sp"><span class="chip" id="curW"></span><span style="font-size:13px;color:var(--mut);font-weight:700" id="curN"></span></div>
-  <div class="tt" id="curT"></div><div class="tf" id="curF"></div>
-  <div class="tm" id="curM"></div>
-  <div class="pbar"><i id="pfill"></i></div><div class="pl"><span id="pTxt"></span><span>40 يوم</span></div>
+ <div class="lvl">
+  <div class="row sp"><span class="lb2" id="lvW"></span><span class="lb2" id="lvP"></span></div>
+  <div class="pbar"><i id="pfill"></i></div>
+  <div class="lb2" style="margin-top:6px;font-weight:600" id="lvD"></div>
+  <div class="kgrid" id="levels"></div>
+ </div>
+ <div class="lesson" id="lesson">
+  <div class="lhead"><span class="lemo emo" id="lEmo">👋</span><div style="flex:1;min-width:0"><span class="lb2" id="lTag">درس النهارده</span><div class="ltt" id="curT"></div><div class="tf" id="curF"></div></div></div>
+  <div class="lmeta" id="curM"></div>
+  <div class="ldp"><div class="pbar" style="margin:0;flex:1;height:6px"><i id="lfill" style="background:var(--blue)"></i></div><span class="lb2" id="lcnt"></span></div>
   <button class="go2" id="goToday"><svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></svg><span id="goT">ابدأ</span></button>
  </div>
- <div class="mini" id="levels"></div>
- <div class="sec">الأسابيع</div>
- <div class="dlist" id="days"></div>
+ <button class="tomap" id="toMap"><span>🗺️ خريطة الـ 40 يوم</span><span class="lb2">اسحب ← أو دوس هنا</span></button>
+</section>
+
+<section class="scr" id="map">
+ <div class="top"><button class="iconb" id="mback" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><div style="flex:1"><div style="font-weight:800;font-size:24px">رحلتك إلى A1</div><div class="lb2">6 أسابيع · 40 يوم · دوس على أي يوم تفتحه</div></div></div>
+ <div id="days" class="mapw"></div>
 </section>
 
 <section class="scr" id="day">
@@ -239,7 +266,7 @@ body.focus .nav{transform:translateY(110%);opacity:0}.nav{transition:transform .
   <div style="flex:1"><div style="font-weight:800" id="sTitle"></div><div class="bar" style="margin-top:6px"><i id="sBar" style="width:0;background:var(--blue)"></i></div></div>
   <div style="font-weight:700;color:var(--mut);font-size:14px" id="sCount"></div>
  </div>
- <div class="stage" id="stage"></div><div id="vfloat" style="position:absolute;visibility:hidden;left:-9999px;top:0;width:320px;height:200px;z-index:6;border-radius:18px;overflow:hidden;background:#000"></div>
+ <div class="stage" id="stage"></div>
  <div class="pn"><button id="prev"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>السابقة</button><span id="pnInfo"></span><button id="nextB">التالية<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
 </section>
 
@@ -259,7 +286,6 @@ body.focus .nav{transform:translateY(110%);opacity:0}.nav{transition:transform .
  <div class="top"><div style="font-weight:800;font-size:22px">الإعدادات</div></div>
  <div class="box"><b>سرعة الصوت العادي</b><div class="seg" id="sRate"></div></div>
  <div class="box"><b>تشغيل الصوت تلقائيًا مع كل بطاقة</b><div class="seg" id="sAuto"></div></div>
- <div class="box"><b>جهّز فيديو الفرنساويين تلقائيًا مع كل كارت</b><div class="seg" id="sVauto"></div><div class="hint">لو قفلته، الفيديو مش هيتحمّل غير لما تدوس ▶ (بيوفّر الباقة)</div></div>
  <div class="box"><b>عن الألوان</b><div class="hint" style="margin-top:4px">الحروف <span class="sl">باللون الأحمر</span> لا تُنطق عادةً، وقد تُنطق أحيانًا عند وصل الكلمة بالتي بعدها. والحروف <i class="na">الزرقاء المسطّرة</i> صوت أنفي (nasal) مثل an وon وin وun: يخرج الصوت من الأنف ولا تُنطق n أو m.</div></div>
  <div class="box"><b>البداية من جديد</b><div class="hint">يمسح كل تقدمك في هذا الجهاز.</div><button class="btn ghost" id="reset" style="margin-top:10px;color:var(--red)">مسح التقدم</button></div>
 </section>
@@ -764,7 +790,7 @@ function tasksOf(di){const d=PROGRAM[di],n=d.ids.length;
  if(d.k==='final')return[['book','حل اختبار الكتاب (صفحة '+d.p[0]+'–'+d.p[1]+') وصحّح من صفحة التصحيح'],['quiz','الاختبار النهائي (20 سؤال)'],['cards','راجع الكروت الضعيفة']];
  const a=[];
  if(d.p){a.push(['read','اقرأ الحوارات بصوت عالي مرتين — صفحات '+d.p[0]+' إلى '+d.p[1]+' (الصفحة الشمال في كل درس)']);a.push(['gram','افهم القواعد والكلمات من الكتاب والشرح اللي فوق']);a.push(['ex','حل التمارين (الصفحة اليمين في كل درس)'])}
- else{a.push(['read','اقرأ '+d.src+' بصوت عالي']);a.push(['gram','افهم القواعد اللي فوق وقولها بصوت عالي'])}
+ else{a.push(['read','اقرأ ملخص الدرس بصوت عالي']);a.push(['gram','افهم القواعد اللي فوق وقولها بصوت عالي'])}
  a.push(['cards','كروت اليوم ('+n+' كارت)']);a.push(['speak','اتكلم: '+d.sp]);return a}
 function taskOk(di,k){const d=PROGRAM[di],s=dst(di);
  if(k==='quiz')return s.quiz!=null;
@@ -774,29 +800,36 @@ const WK=['#2A9FDB','#3DBE8B','#E8A33D','#A97BEA','#E5646E','#22B3AE'];
 const splitT=s=>{const i=s.indexOf(' — ');return i<0?[s,'']:[s.slice(0,i),s.slice(i+3)]};
 const dayDone=di=>tasksOf(di).every(([k])=>taskOk(di,k));
 const curDay=()=>{for(let i=0;i<PROGRAM.length;i++)if(!dayDone(i))return i;return PROGRAM.length-1};
+const dayEmo=d=>d.k==='review'?'🔁':d.k==='final'?'🏆':(d.c&&d.c[0]&&d.c[0][2])||'📘';
 function renderHome(){
  rollDay();
- const done=PROGRAM.filter((_,i)=>dayDone(i)).length,c=curDay(),d=PROGRAM[c],[ta,tf]=splitT(d.t),w=Math.floor(c/7);
- $('curW').textContent='الأسبوع '+(w+1);$('curW').style.background=WK[w]+'22';$('curW').style.color=WK[w];
- $('curN').textContent='اليوم '+(c+1)+' من 40';$('curT').textContent=ta;$('curF').textContent=tf;
- $('curM').innerHTML=(d.k==='review'?'🔁 مراجعة واختبار':d.k==='final'?'🏁 اختبار نهائي':d.p?`📘 صفحات <span dir="ltr">${d.p[0]}–${d.p[1]}</span>`:'👩‍🏫 ملفات المدام')+' · '+d.ids.length+' كارت';
- $('pfill').style.width=(done/40*100)+'%';$('pTxt').textContent=done+' يوم خلصتهم';
- $('goT').textContent=dayDone(c)?'راجع اليوم '+(c+1):d.ids.some(id=>S.c[id])?'كمّل اليوم '+(c+1):'ابدأ اليوم '+(c+1);
+ const done=PROGRAM.filter((_,i)=>dayDone(i)).length,c=curDay(),d=PROGRAM[c],[ta,tf]=splitT(d.t),w=Math.floor(c/7),pct=Math.round(done/40*100);
+ $('lvW').textContent='المستوى A1 · الأسبوع '+(w+1);$('lvP').textContent=pct+'%';
+ $('pfill').style.width=pct+'%';$('lvD').textContent='اليوم '+(c+1)+' من 40 · باقي '+(40-done)+' يوم';
  const today=dk(Date.now()),yest=dk(Date.now()-DAY);
  $('streak').textContent=S.last===today||S.last===yest?S.streak:0;
- const learned=ALL.filter(known).length,due=dueList(ALL).length,qz=Object.values(S.d).filter(x=>x.quiz!=null).length;
- $('levels').innerHTML=`<button data-m="learn"><b>${learned}</b><span>جملة اتعلمتها</span></button><button data-m="rev"><b style="color:${due?'var(--amber)':'inherit'}">${due}</b><span>للمراجعة</span></button><button data-m="prog"><b>${qz}</b><span>اختبار</span></button>`;
- const row=(d,i)=>{const ok=dayDone(i),seen=d.ids.filter(id=>S.c[id]).length,[ta,tf]=splitT(d.t),wc=WK[Math.floor(i/7)];
-  return `<button class="dy ${ok?'ok':''} ${i===c?'cur':''}" data-d="${i}"><span class="n" style="${!ok&&i!==c?`background:${wc}22;color:${wc}`:''}">${ok?'✓':i+1}</span><span style="flex:1;min-width:0"><b>${ta}</b>${tf?`<span class="fr2">${tf}</span>`:''}<small>${d.k==='review'?'🔁 مراجعة واختبار':d.k==='final'?'🏁 اختبار نهائي':d.p?`📘 صفحات <span dir="ltr">${d.p[0]}–${d.p[1]}</span>`:'👩‍🏫 ملفات المدام'} · ${seen}/${d.ids.length}</small></span></button>`};
- let h='';for(let w=0;w<6;w++){const a=w*7,b=Math.min(a+7,40),dn=PROGRAM.slice(a,b).filter((_,j)=>dayDone(a+j)).length;
-  h+=`<details class="wk" ${c>=a&&c<b?'open':''}><summary><span class="dot" style="background:${WK[w]};width:12px;height:12px"></span><b>الأسبوع ${w+1}</b><small>${dn}/${b-a}</small></summary><div class="in">${PROGRAM.slice(a,b).map((d,j)=>row(d,a+j)).join('')}</div></details>`}
- $('days').innerHTML=h;
+ const learned=ALL.filter(known).length,due=dueList(ALL).length,lq=S.lastQuiz,mins=Math.round((S.time||0)/60),tm=mins>=60?Math.floor(mins/60)+'س '+(mins%60)+'د':mins+' د';
+ $('levels').innerHTML=`<button data-m="learn"><b>${learned}</b><span>جملة اتعلمتها</span></button><button data-m="rev"><b style="color:${due?'var(--amber)':'inherit'}">${due}</b><span>للمراجعة${due?' · دوس':''}</span></button><button data-m="prog"><b style="color:${lq!=null?'var(--green)':'inherit'}">${lq!=null?lq+'%':'—'}</b><span>آخر اختبار</span></button><button data-m="prog"><b>${tm}</b><span>وقت المذاكرة</span></button>`;
+ const wc=WK[w],seen=d.ids.filter(id=>S.c[id]).length;
+ $('lEmo').textContent=dayEmo(d);$('lEmo').style.background=wc+'22';
+ $('lesson').style.background=`linear-gradient(160deg,${wc}1f,var(--card) 55%)`;
+ $('lTag').textContent=d.k==='review'?'مراجعة النهارده':d.k==='final'?'الاختبار النهائي':'درس النهارده';$('lTag').style.color=wc;
+ $('curT').textContent=ta;$('curF').textContent=tf;
+ $('curM').innerHTML=(d.p?`📘 الكتاب صفحات <span dir="ltr">${d.p[0]}–${d.p[1]}</span>`:d.k?'🧩 من الأيام اللي فاتت':'📝 ملخص الدرس')+' · 🃏 '+d.ids.length+' كارت';
+ $('lfill').style.width=(d.ids.length?seen/d.ids.length*100:0)+'%';$('lcnt').textContent=seen+'/'+d.ids.length;
+ $('goT').textContent=dayDone(c)?'راجع اليوم '+(c+1):seen?'كمّل اليوم '+(c+1):'ابدأ اليوم '+(c+1);
+ renderMap();
 }
+function renderMap(){const c=curDay();let h='';
+ for(let w=0;w<6;w++){const a=w*7,b=Math.min(a+7,40),dn=PROGRAM.slice(a,b).filter((_,j)=>dayDone(a+j)).length;
+  h+=`<div class="mwk"><h3><span><span class="dot" style="background:${WK[w]};width:10px;height:10px"></span> الأسبوع ${w+1}</span><span class="lb2">${dn}/${b-a}${dn===b-a?' ✓':''}</span></h3><div class="mgrid">${PROGRAM.slice(a,b).map((d,j)=>{const i=a+j,ok=dayDone(i);
+   return `<button class="nd ${ok?'ok':''} ${i===c?'cur':''}" data-d="${i}" title="${splitT(d.t)[0]}">${ok?'✓':d.k==='review'?'🔁':d.k==='final'?'🏆':i+1}</button>`}).join('')}</div></div>`}
+ $('days').innerHTML=h}
 let dayIdx=-1;
 function openDay(di){dayIdx=di;const d=PROGRAM[di];
  const [ta,tf]=splitT(d.t),wc=WK[Math.floor(di/7)];
  $('dNum').innerHTML=`<span style="color:${wc}">● الأسبوع ${Math.floor(di/7)+1}</span> · اليوم ${di+1} من 40`;$('dTitle').innerHTML=ta+(tf?`<span class="fr2" style="font-size:14px;color:var(--mut);display:block;direction:ltr;text-align:right">${tf}</span>`:'');
- $('dSrc').innerHTML=d.k==='review'?'<span class="chip">🔁 مراجعة</span> كروت الأيام '+d.from+' إلى '+d.to+' مرتبة من الأضعف للأقوى، وبعدها اختبار.':d.k==='final'?'<span class="chip">🏁 النهاية</span> اختبار الكتاب في صفحات '+d.p[0]+'–'+d.p[1]+'، وبعده الاختبار النهائي هنا.':d.p?`<div class="pages"><span class="emo" style="font-size:40px">📘</span><div><div style="font-size:13px;color:var(--mut);font-weight:700">افتح الكتاب على</div><div class="big2">${d.p[0]} – ${d.p[1]}</div></div></div>`:'<span class="chip">👩‍🏫 المدام</span> '+d.src;
+ $('dSrc').innerHTML=d.k==='review'?'<span class="chip">🔁 مراجعة</span> كروت الأيام '+d.from+' إلى '+d.to+' مرتبة من الأضعف للأقوى، وبعدها اختبار.':d.k==='final'?'<span class="chip">🏁 النهاية</span> اختبار الكتاب في صفحات '+d.p[0]+'–'+d.p[1]+'، وبعده الاختبار النهائي هنا.':d.p?`<div class="pages"><span class="emo" style="font-size:40px">📘</span><div><div style="font-size:13px;color:var(--mut);font-weight:700">افتح الكتاب على</div><div class="big2">${d.p[0]} – ${d.p[1]}</div></div></div>`:'<span class="chip">📝 ملخص الدرس</span> '+d.src.replace('ملخص الدرس: ','');
  $('dGramBox').style.display=d.g?'':'none';$('dGram').innerHTML=(d.g||[]).map(x=>`<li>${x}</li>`).join('');
  $('dTasks').innerHTML=tasksOf(di).map(([k,txt])=>`<button class="task ${taskOk(di,k)?'ok':''}" data-k="${k}"><span class="chk">✓</span><span>${txt}</span></button>`).join('');
  const s=dst(di);$('dCards').textContent='ابدأ الكروت ('+d.ids.length+')';
@@ -826,7 +859,7 @@ function next(){
  $('sBar').style.width=((idx+1)/D.length*100)+'%';
  const c=S.c[D[idx]];$('pnInfo').textContent=!c?'جديدة':c.b>=4?'ثابتة':c.b>=1?'تعلّمتها':'تحتاج مراجعة';
  cur=CARDS[D[idx]];const rv=drawCard(cur);
- if(S.set.auto&&rv===undefined)setTimeout(()=>play(cur,false),250);
+ if(S.set.auto&&!rv)setTimeout(()=>play(cur,false),250);
 }
 
 const IC={loop:'<svg class="pi" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',x:'<svg class="pi" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',up:'<svg class="pi" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>',ok:'<svg class="pi" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',replay:'<svg class="pi" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',play:'<svg class="pi fp" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',pause:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',next:'<svg class="pi" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg>',star:'<svg class="pi" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>',vol:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',vol1:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',mic:'<svg class="pi" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',stop:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'};
@@ -840,12 +873,12 @@ function buildCard(c){
  const key=`<div class="key2"><span><i class="dot" style="background:var(--red)"></i>لا يُنطق</span><span><i class="dot" style="background:var(--blue)"></i>صوت أنفي</span></div>`;
  const vid=`<div class="vwrap" data-st="idle"><div class="vid"><div class="vposter"><span class="emo vemo">${c.e}</span><button class="vplay" aria-label="شغّل الفيديو">${IC.play}</button><span class="vlbl">▶ فرنساويين حقيقيين بيقولوها</span></div><div class="vw"></div></div><div class="vbar" dir="ltr"><button data-v="r" aria-label="تاني">${IC.replay}</button><button data-v="n" aria-label="مثال تاني">${IC.next}</button><button data-v="l" class="vlp ${S.set.vloop?'on':''}" aria-label="إعادة تلقائية">${IC.loop}</button><button data-v="s" class="vsp">0.75×</button><button data-v="f" class="vst" aria-label="احفظ المثال">${IC.star}</button><span class="vcnt2"></span></div></div>`;
  const front=rv?`<div class="body"><div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(24px,7vw,30px)">${c.ar}</div><div class="hint" style="font-size:15px;color:var(--amber);font-weight:700">🗣️ قولها بالفرنساوي بصوت عالي، وبعدين اقلب الكارت</div></div>`
-  :`<div class="body" style="justify-content:flex-start">${vid}<div class="fr" style="margin-top:6px">${c.h}</div>${key}<div class="hint" style="margin-top:14px">اضغط على الكارت للترجمة والصوت</div></div>`;
+  :`<div class="body"><div class="big emo">${c.e}</div><div class="fr" style="margin-top:6px">${c.h}</div>${key}<button class="ab a1 qsnd" data-a="n" style="width:auto;flex-direction:row;padding:10px 22px;margin-top:16px;gap:8px">${IC.vol}استمع</button><div class="hint" style="margin-top:12px">اضغط على الكارت للترجمة</div></div>`;
  const tip=`<div class="tipb">🗣️ قولها بصوت عالي 3 مرات وقلّد النغمة · 🎙️ سجّل وقارن</div>`;
  const grow=`<div class="grow"><button data-g="L" class="gL">${IC.x}نسيتها</button><button data-g="U" class="gU">${IC.up}صعبة</button><button data-g="R" class="gR">${IC.ok}سهلة</button></div>`;
- el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body" style="gap:4px"><div class="emo" style="font-size:44px">${c.e}</div><div class="fr" style="font-size:22px">${c.h}</div><div class="ar">${c.ar}</div>${arow}${tip}${grow}</div></div></div>`;
+ el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body" style="gap:4px"><div class="emo" style="font-size:44px">${c.e}</div><div class="fr" style="font-size:22px">${c.h}</div><div class="ar">${c.ar}</div>${arow}<a class="yg" target="_blank" rel="noopener" href="https://youglish.com/pronounce/${encodeURIComponent(ygQuery(c.fr))}/french/fr">🎬 شوفها في فيديوهات حقيقية</a>${grow}</div></div></div>`;
  const stopP=b=>b.addEventListener('pointerdown',e=>e.stopPropagation());
- el.querySelectorAll('.ab,.mine,.vplay,.vbar button,.vid,.grow button').forEach(stopP);
+ el.querySelectorAll('.ab,.mine,.vplay,.vbar button,.vid,.grow button,.yg').forEach(stopP);el.querySelectorAll('.yg').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));
  el.querySelectorAll('.grow button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();grade(b.dataset.g)}));
  el.querySelectorAll('.ab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const a=b.dataset.a;
   if(a==='r'){toggleRec(el);return}vPause(el);play(c,a==='s')}));
@@ -869,7 +902,7 @@ function drawCard(c){
  [...st.children].forEach(x=>{if(x!==el){killW(x);x.remove()}});
  pre=null;busy=false;
  const rv=el._rv;
- hideFloat();if(!rv&&S.set.vprep!==false)vShow(el,c);
+ hideFloat();
  const nid=D[idx+1];
  if(nid!==undefined&&nid!==c.id){setTimeout(()=>{if(!el.isConnected||cur!==c)return;const nc=CARDS[nid],p=buildCard(nc);p.classList.add('pre');st.insertBefore(p,st.firstChild);pre={el:p}},800)}
  return rv;
@@ -924,7 +957,7 @@ async function toggleRec(el){
   recr.start();lab('وقّف',true)}catch(e){toast('اسمح للمتصفح باستخدام الميكروفون')}
 }
 function slide(el,d,fn){busy=true;hideFloat();vPause();el.style.transition='transform .25s';el.style.transform=`translateX(${d*130}%) rotate(${d*12}deg)`;setTimeout(()=>{busy=false;fn()},230)}
-function flipCard(el){const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');if(el.classList.contains('flip')){vPause();hideFloat()}else placeLater();if(el.classList.contains('flip')&&S.set.auto&&el._c)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
+function flipCard(el){const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');if(el.classList.contains('flip')){vPause();hideFloat()}else placeLater();if(el.classList.contains('flip')&&S.set.auto&&el._c&&el._rv)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
 function setTag(tag,k,o){const m={R:['سهلة','#3DBE8B'],L:['نسيتها','#E5646E'],U:['صعبة','#E8A33D']}[k];if(!m){tag.style.opacity=0;return}tag.textContent=m[0];tag.style.background=m[1];tag.style.opacity=o}
 let actx=null;function tick(k){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=k==='R'?880:k==='U'?660:440;g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.08,actx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.18);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.2)}catch(e){}}
 function grade(k){
@@ -960,7 +993,7 @@ function startQuiz(di){const d=PROGRAM[di];qDay=di;const n=d.k==='final'?20:10;
  QZ=shuf(d.ids.slice()).slice(0,Math.min(n,d.ids.length));qi=0;qs=0;
  $('qTitle').textContent=(d.k==='final'?'الاختبار النهائي':'اختبار: '+d.t);show('quiz');qShow()}
 function qShow(){qLock=false;const n=QZ.length;$('qCount').textContent=Math.min(qi+1,n)+'/'+n;$('qBar').style.width=(qi/n*100)+'%';
- if(qi>=n){const sc=Math.round(qs/n*100),s=dst(qDay);s.quiz=Math.max(s.quiz||0,sc);save();
+ if(qi>=n){const sc=Math.round(qs/n*100),s=dst(qDay);s.quiz=Math.max(s.quiz||0,sc);S.lastQuiz=sc;save();
   $('qBody').innerHTML=`<div class="done" style="padding:30px 10px"><div class="big emo">${sc>=80?'🏆':sc>=60?'👍':'💪'}</div><h2 style="font-size:30px;margin:10px 0">${sc}%</h2><p style="color:var(--mut)">${qs} من ${n} صح. ${sc>=80?'ممتاز!':sc>=60?'كويس، راجع الكروت الغلط.':'راجع كروت الأيام دي وجرّب تاني.'}</p><button class="btn" id="qDone" style="width:100%">رجوع لليوم</button><button class="btn ghost" id="qAgain" style="width:100%;margin-top:10px">اختبار تاني</button></div>`;
   $('qDone').onclick=()=>openDay(qDay);$('qAgain').onclick=()=>startQuiz(qDay);if(sc>=60)confetti();return}
  const c=CARDS[QZ[qi]],dir=qi%2;const pool=shuf(PROGRAM[qDay].ids.filter(id=>id!==c.id&&CARDS[id].ar!==c.ar)).slice(0,3).map(id=>CARDS[id]);
@@ -982,14 +1015,18 @@ function renderSet(){
  const seg=(id,opts,val,fn)=>{$(id).innerHTML=opts.map(o=>`<button class="${o[0]===val?'on':''}" data-v="${o[0]}">${o[1]}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);save();renderSet()}};
   seg('sRate',[['0.7','بطيئة'],['0.9','متوسطة'],['1','طبيعية']],String(S.set.rate),v=>{S.set.rate=+v;speak('Bonjour, je m\'appelle Ahmed.',+v)});
  seg('sAuto',[['1','نعم'],['0','لا']],S.set.auto?'1':'0',v=>S.set.auto=v==='1');
- seg('sVauto',[['1','نعم'],['0','لا']],S.set.vprep!==false?'1':'0',v=>S.set.vprep=v==='1');
 }
 
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.go;
  if(g==='home'){renderHome();show('home')}else if(g==='review'){dayIdx=-1;start('review',-1)}else if(g==='prog'){renderProg();show('prog')}else{renderSet();show('set')}});
 $('goToday').onclick=()=>openDay(curDay());
 $('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='rev'){dayIdx=-1;start('review',-1)}else{renderProg();show('prog')}});
-$('days').addEventListener('click',e=>{const b=e.target.closest('.dy');if(b)openDay(+b.dataset.d)});
+$('days').addEventListener('click',e=>{const b=e.target.closest('.nd');if(b)openDay(+b.dataset.d)});
+$('toMap').onclick=()=>{renderMap();show('map')};$('mback').onclick=()=>{renderHome();show('home')};
+{let hx=0,hy=0;const H=$('home');H.addEventListener('touchstart',e=>{hx=e.touches[0].clientX;hy=e.touches[0].clientY},{passive:true});
+ H.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-hx,dy=e.changedTouches[0].clientY-hy;if(dx<-70&&Math.abs(dy)<60){renderMap();show('map')}},{passive:true});
+ const M=$('map');M.addEventListener('touchstart',e=>{hx=e.touches[0].clientX;hy=e.touches[0].clientY},{passive:true});
+ M.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-hx,dy=e.changedTouches[0].clientY-hy;if(dx>70&&Math.abs(dy)<60){renderHome();show('home')}},{passive:true})}
 $('dback').onclick=()=>{renderHome();show('home')};
 $('dTasks').addEventListener('click',e=>{const b=e.target.closest('.task');if(!b)return;const k=b.dataset.k;
  if(k==='cards'){start('day',dayIdx);return}if(k==='quiz'){startQuiz(dayIdx);return}
@@ -1006,6 +1043,7 @@ document.addEventListener('keydown',e=>{if(!$('study').classList.contains('on'))
 $('reset').onclick=()=>$('modal').classList.add('on');
 $('mNo').onclick=()=>$('modal').classList.remove('on');
 $('mYes').onclick=()=>{S.d={};S.c={};S.streak=0;S.last='';S.today={d:dk(Date.now()),n:0,r:0};save();$('modal').classList.remove('on');toast('تم مسح التقدم');renderHome();show('home')};
+setInterval(()=>{if(document.visibilityState==='visible'&&($('study').classList.contains('on')||$('quiz').classList.contains('on')||$('day').classList.contains('on'))){S.time=(S.time||0)+15;save()}},15000);
 renderHome();
 }
 </script>

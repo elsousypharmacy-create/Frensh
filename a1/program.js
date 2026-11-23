@@ -1,7 +1,7 @@
-// 40-day program built from the teacher's notes and Communication progressive du français (CLE 2018)
+// 40-day program built from lesson notes and Communication progressive du français (CLE 2018)
 // day: {t:title, src:source, p:[from,to] book pages, g:[grammar notes], c:[[fr,ar,emoji]], bank:[topic idx], sp:speaking task, k:'study'|'review'|'final'}
 const PROGRAM=[
-{t:"التعارف — Se présenter",src:"ملف المدام Se présenter + ملف الشرح المرسوم",g:["Je m'appelle + الاسم = اسمي …","Je suis + الجنسية / المهنة = أنا مصري / أنا صيدلي (من غير un قبل المهنة)","J'ai + السن + ans = عمري … (بنستخدم avoir مش être)","vous للرسمي والغرباء، tu للأصحاب والأهل"],c:[
+{t:"التعارف — Se présenter",src:"ملخص الدرس: Se présenter",g:["Je m'appelle + الاسم = اسمي …","Je suis + الجنسية / المهنة = أنا مصري / أنا صيدلي (من غير un قبل المهنة)","J'ai + السن + ans = عمري … (بنستخدم avoir مش être)","vous للرسمي والغرباء، tu للأصحاب والأهل"],c:[
 ["Comment vous appelez-vous ?","ما اسمك؟ (رسمي)","🙋"],
 ["Quelle est votre nationalité ?","ما جنسيتك؟","🌍"],
 ["Je suis d'origine égyptienne.","أنا من أصل مصري.","🇪🇬"],
@@ -16,7 +16,7 @@ const PROGRAM=[
 ["Je parle arabe, anglais et un peu français.","أتكلم العربية والإنجليزية وقليلًا من الفرنسية.","🗣️"],
 ["Mon adresse mail est…","بريدي الإلكتروني هو…","📧"]],bank:[],sp:"قدّم نفسك في 6 جمل: اسمك، جنسيتك، شغلك، سنك، عيلتك، واللغات اللي بتتكلمها."},
 
-{t:"التحية والشكر — Saluer et remercier",src:"ملف المدام Merci + vocabulaire + ملف الشرح المرسوم",g:["Bonjour للصبح والنهار، Bonsoir بالليل، Salut وCoucou بين الأصحاب","Comment allez-vous ? رسمي — Ça va ? غير رسمي","شكر قوي: Merci beaucoup / Merci infiniment / Mille mercis","الرد: De rien / Je vous en prie / Avec plaisir / Pas de souci"],c:[
+{t:"التحية والشكر — Saluer et remercier",src:"ملخص الدرس: Merci + vocabulaire",g:["Bonjour للصبح والنهار، Bonsoir بالليل، Salut وCoucou بين الأصحاب","Comment allez-vous ? رسمي — Ça va ? غير رسمي","شكر قوي: Merci beaucoup / Merci infiniment / Mille mercis","الرد: De rien / Je vous en prie / Avec plaisir / Pas de souci"],c:[
 ["Comment allez-vous ?","كيف حالك؟ (رسمي)","🙂"],
 ["Je vais bien, merci. Et vous ?","أنا بخير، شكرًا. وأنت؟","😊"],
 ["Coucou !","أهلًا! (بين الأصحاب)","👋"],
@@ -33,7 +33,7 @@ const PROGRAM=[
 ["Tout le plaisir est pour moi.","السرور كله لي.","😊"],
 ["Ça me fait plaisir.","هذا يسعدني.","😄"]],bank:[0],sp:"مثّل موقف: تسلّم على حد رسمي، تسأله عن حاله، وتشكره على مساعدته بطريقتين."},
 
-{t:"القواعد الأولى — articles, pronoms, être, avoir",src:"ملف المدام Grammaire",g:["أدوات التعريف: le (مذكر) — la (مؤنث) — les (جمع) — l' قبل حرف متحرك أو h","أدوات النكرة: un (مذكر) — une (مؤنث) — des (جمع)","الضمائر: je, tu, il, elle, on, nous, vous, ils, elles — و on في الكلام = nous","être: je suis, tu es, il est, nous sommes, vous êtes, ils sont","avoir: j'ai, tu as, il a, nous avons, vous avez, ils ont"],c:[
+{t:"القواعد الأولى — articles, pronoms, être, avoir",src:"ملخص الدرس: Grammaire",g:["أدوات التعريف: le (مذكر) — la (مؤنث) — les (جمع) — l' قبل حرف متحرك أو h","أدوات النكرة: un (مذكر) — une (مؤنث) — des (جمع)","الضمائر: je, tu, il, elle, on, nous, vous, ils, elles — و on في الكلام = nous","être: je suis, tu es, il est, nous sommes, vous êtes, ils sont","avoir: j'ai, tu as, il a, nous avons, vous avez, ils ont"],c:[
 ["Le chien est petit.","الكلب صغير.","🐕"],
 ["La voiture est rouge.","السيارة حمراء.","🚗"],
 ["L'homme est grand.","الرجل طويل.","🧍"],
