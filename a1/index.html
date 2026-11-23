@@ -874,7 +874,7 @@ function next(){
  $('sBar').style.width=((idx+1)/D.length*100)+'%';
  const c=S.c[D[idx]];$('pnInfo').textContent=!c?'جديدة':c.b>=4?'ثابتة':c.b>=1?'تعلّمتها':'تحتاج مراجعة';
  cur=CARDS[D[idx]];rememberStudy();const rv=drawCard(cur);
- if(S.set.auto&&!rv)setTimeout(()=>play(cur,false),250);
+ if(S.set.auto&&!rv&&!(window.YT_CLIPS||{})[cur.id])setTimeout(()=>{if(cur&&cur.id===D[idx])play(cur,false)},250);
 }
 
 const IC={loop:'<svg class="pi" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',x:'<svg class="pi" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',up:'<svg class="pi" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>',ok:'<svg class="pi" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',replay:'<svg class="pi" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',play:'<svg class="pi fp" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',pause:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',next:'<svg class="pi" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg>',star:'<svg class="pi" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>',vol:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',vol1:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',mic:'<svg class="pi" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',stop:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'};
@@ -946,11 +946,13 @@ addEventListener('resize',placeLater);
 function vKill(){try{yW&&yW.pause()}catch(e){}hideFloat();yEl=null}
 // Fast native audio; all previously YouTube-mapped cards have local French MP3 recordings.
 let sceneAudio=null,sceneBox=null,sceneId=null,sceneLoop=null,sceneRequested=false;
-function vPause(){clearTimeout(sceneLoop);sceneRequested=false;if(sceneAudio)try{sceneAudio.pause()}catch(e){}if(sceneBox)sceneBox.classList.remove('playing');sceneBox=null}
+function vPause(){clearTimeout(sceneLoop);sceneRequested=false;if(sceneAudio)try{sceneAudio.pause()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(sceneBox)sceneBox.classList.remove('playing');sceneBox=null}
 function initScene(el,c){
  const box=el.querySelector('.fscene'),btn=box.querySelector('.scene-play'),speed=box.querySelector('.scene-speed'),label=box.querySelector('.scene-status');
  function update(playing){box.classList.toggle('playing',playing);btn.textContent=playing?'❚❚ Pause':'▶ Écouter';label.textContent=playing?'Écoutez et répétez':'Prêt à écouter'}
  function start(){
+  if(curAudio)try{curAudio.pause()}catch(e){}
+  try{speechSynthesis.cancel()}catch(e){}
   if(sceneBox!==box||sceneId!==c.id){
    vPause();sceneBox=box;sceneId=c.id;
    if(!sceneAudio){
