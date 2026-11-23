@@ -144,6 +144,54 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .modal .box{margin:0;max-width:360px;width:100%}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== Apple-style polish ===== */
+:root{--bg:light-dark(#F2F2F7,#000000);--card:light-dark(#FFFFFF,#141619);--line:light-dark(rgba(60,60,67,.14),rgba(255,255,255,.08));--soft:light-dark(#EEEEF3,#1E2125);
+ --sh:light-dark(0 1px 2px rgba(0,0,0,.04),0 0 0 transparent);--sh2:light-dark(0 10px 30px rgba(0,0,0,.08),0 18px 40px rgba(0,0,0,.55))}
+body{-webkit-font-smoothing:antialiased;font-family:'Cairo',-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;letter-spacing:-.01em}
+button{transition:transform .15s cubic-bezier(.2,.8,.2,1),opacity .15s,background .2s}button:active{transform:scale(.97);opacity:.85}
+.nav{background:light-dark(rgba(249,249,251,.78),rgba(18,19,22,.72));-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:.5px solid var(--line)}
+.nav button{font-weight:600;font-size:11px;padding:8px 0 10px}.nav button svg.i{width:24px;height:24px}
+.htop{padding:26px 20px 8px}.htop .h1{font-size:32px!important;letter-spacing:-.02em}
+.today,.mini,.wk,.box,.st,.tp{border:0!important;box-shadow:var(--sh);border-radius:22px}
+.today{padding:20px}.today .tt{font-size:28px;letter-spacing:-.02em}
+.go2,.btn{border-radius:14px;box-shadow:0 6px 16px color-mix(in srgb,var(--blue) 28%,transparent)}.btn.ghost{box-shadow:none}
+.mini{border-radius:18px}.mini button+button{border-inline-start:.5px solid var(--line)}
+.sec{font-size:22px;letter-spacing:-.01em;margin:28px 20px 10px}
+/* grouped list rows */
+.wk summary{padding:16px 18px}.wk .in{gap:0;padding:0 0 4px}
+.wk .dy{border:0!important;border-radius:0;background:transparent;padding:12px 18px;border-top:.5px solid var(--line)!important}
+.wk .dy::after{content:'';width:8px;height:8px;border-left:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);opacity:.45;flex:none}
+.dy.cur{background:color-mix(in srgb,var(--blue) 10%,transparent)!important}.dy .n{width:36px;height:36px;border-radius:50%;font-size:15px}
+.dy b{font-size:15px}
+/* day screen */
+.top{padding:16px 16px 10px}.iconb{border:0;background:var(--card);box-shadow:var(--sh);border-radius:50%}
+.task{padding:14px 0;border-bottom:.5px solid var(--line)}.chk{border-radius:50%;width:26px;height:26px;border:1.5px solid color-mix(in srgb,var(--mut) 60%,transparent)}
+.task.ok .chk{animation:pop .3s}@keyframes pop{50%{transform:scale(1.2)}}
+.stick{background:linear-gradient(transparent,var(--bg) 35%)}
+/* study card */
+.face{border:0;box-shadow:var(--sh2);border-radius:30px}
+.band{padding:14px 20px;font-size:13px;letter-spacing:.01em}
+.vid,#vfloat{border-radius:20px!important}
+.vbar button{border:0;background:var(--soft)}
+.ab{border-radius:16px}.a3{border:0}
+.grow button{border-width:0!important;background:var(--soft)}.gL{color:var(--red)}.gU{color:var(--amber)}.gR{color:var(--green)}
+.pn button{background:var(--card);box-shadow:var(--sh);border-radius:99px;height:42px;padding:0 16px}
+.tipb{border-radius:14px}
+/* settings segmented */
+.seg{background:var(--soft);border-radius:11px;padding:3px;gap:0;display:inline-flex}.seg button{background:transparent;height:34px;border-radius:9px;font-size:14px;min-width:70px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+/* toast as glass pill */
+.toast{background:light-dark(rgba(30,30,32,.82),rgba(60,62,68,.82));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:99px;padding:10px 20px;bottom:100px}
+.opt{border:0;box-shadow:var(--sh);border-radius:16px}.opt.ok{box-shadow:0 0 0 2px var(--green)}.opt.bad{box-shadow:0 0 0 2px var(--red)}
+.st b{letter-spacing:-.02em}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
+.scr.on{animation:scrin .28s cubic-bezier(.2,.8,.2,1)}@keyframes scrin{from{opacity:0;transform:translateY(10px)}}
+body.focus .nav{transform:translateY(110%);opacity:0}.nav{transition:transform .3s,opacity .3s}body.focus .scr{padding-bottom:20px}
+.coach{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px}
+.coach .box{max-width:340px;text-align:center;margin:0}.coach .row3{display:grid;gap:12px;margin:14px 0;text-align:right;font-size:15px}
+.card.good .face{box-shadow:0 0 0 3px var(--green),var(--sh2)}
+@media (prefers-reduced-motion:reduce){.scr.on{animation:none}}
+
 </style>
 </head>
 <body>
@@ -701,7 +749,7 @@ function speak(t,r){
  if(!voice&&!warned){warned=true;setTimeout(()=>{pickVoice();if(!voice)toast('لا يوجد صوت فرنسي على جهازك، أضفه من إعدادات الهاتف')},600)}}catch(e){}
 }
 
-function show(id){if(id!=='study'){try{vKill()}catch(e){}}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+function show(id){document.body.classList.toggle('focus',id==='study'||id==='quiz');if(id!=='study'){try{vKill()}catch(e){}}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id==='home'&&b.dataset.go==='home')));
  window.scrollTo(0,0)}
 
@@ -767,6 +815,7 @@ function start(m,t){
   const quota=m==='review'?0:m==='more'?10:Math.max(0,S.set.newPer-S.today.n);
   D=due.concat(newList(ids).slice(0,quota));}
  if(!D.length){toast(m==='review'?'لا توجد مراجعات الآن، أحسنت!':'أنهيت جمل اليوم! اختر موضوعًا لتتعلم المزيد');return}
+ if(!S.coach){S.coach=1;save();setTimeout(()=>{const d=document.createElement('div');d.className='coach';d.innerHTML='<div class="box"><div class="emo" style="font-size:44px">👆</div><b style="font-size:19px">إزاي تستخدم الكروت</b><div class="row3"><span>▶ الفيديو بيشتغل لوحده وبيقف بعد الجملة</span><span>👆 دوس على الكارت عشان تشوف الترجمة والصوت</span><span>👈 اسحب يسار للي بعده · 👉 يمين للي قبله</span><span>✓ قيّم نفسك ورا الكارت عشان يرجّعلك اللي نسيته</span></div><button class="btn" style="width:100%">يلا بينا</button></div>';d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)},500)}
  $('sTitle').textContent=m==='day'?'اليوم '+(t+1)+': '+PROGRAM[t].t.split(' — ')[0]:m==='one'?'جملة رقم '+(D[0]+1):m==='review'?'مراجعة':t>=0?TOPICS[t].n:'جلسة اليوم';
  show('study');next();
 }
@@ -876,6 +925,7 @@ async function toggleRec(el){
 function slide(el,d,fn){busy=true;hideFloat();vPause();el.style.transition='transform .25s';el.style.transform=`translateX(${d*130}%) rotate(${d*12}deg)`;setTimeout(()=>{busy=false;fn()},230)}
 function flipCard(el){const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');if(el.classList.contains('flip')){vPause();hideFloat()}else placeLater();if(el.classList.contains('flip')&&S.set.auto&&el._c)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
 function setTag(tag,k,o){const m={R:['سهلة','#3DBE8B'],L:['نسيتها','#E5646E'],U:['صعبة','#E8A33D']}[k];if(!m){tag.style.opacity=0;return}tag.textContent=m[0];tag.style.background=m[1];tag.style.opacity=o}
+let actx=null;function tick(k){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=k==='R'?880:k==='U'?660:440;g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.08,actx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.18);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.2)}catch(e){}}
 function grade(k){
  if(busy||!cur)return;busy=true;
  const id=cur.id,now=Date.now(),wasNew=!S.c[id];
@@ -888,7 +938,7 @@ function grade(k){
  const today=dk(now);if(S.last!==today){S.streak=S.last===dk(now-DAY)?S.streak+1:1;S.last=today}
  save();
  if(k==='L'&&mode!=='one'&&!readd.has(id)){readd.add(id);D.push(id)}
- idx++;out(k);setTimeout(next,280);
+ idx++;tick(k);out(k);setTimeout(next,280);
 }
 function out(k){hideFloat();vPause();const el=curEl();
  if(el){setTag(el.querySelector('.tag'),k,1);el.style.transition='transform .35s';el.style.transform=k==='R'?'translate(150%,0) rotate(22deg)':k==='L'?'translate(-150%,0) rotate(-22deg)':'translate(0,-150%)'}}
