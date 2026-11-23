@@ -218,7 +218,7 @@ body.focus .nav{transform:translateY(110%);opacity:0}.nav{transition:transform .
 .scene-deck{width:100%;position:relative;touch-action:pan-y}
 .scene-deck .fscene{width:100%;border-radius:20px}
 .scene-deck .fscene[hidden]{display:none!important}
-.scene-swipe-hint{font:700 12px 'Cairo',sans-serif;color:#b1d9f4;margin-top:4px;direction:rtl}
+.scene-open-video{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:7px 18px;border-radius:999px;background:#e8f4ff;color:#12365f;font:800 13px 'Cairo',sans-serif;box-shadow:0 3px 16px rgba(0,0,0,.18);direction:rtl;margin-top:7px;border:1px solid rgba(255,255,255,.45)}.scene-open-video .scene-film-icon{width:25px;height:25px;border-radius:50%;background:#1677bc;color:white;display:grid;place-items:center;font-size:11px;padding-right:1px}.scene-open-video:active{transform:scale(.97)}
 .scene-video{width:100%;border-radius:20px;background:#10121b;overflow:hidden;color:#fff;min-height:190px}
 .scene-video[hidden]{display:none!important}
 .scene-video-head,.scene-video-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;font:600 12px 'Cairo',sans-serif;direction:rtl}
@@ -901,7 +901,7 @@ function buildCard(c){
  const key=`<div class="key2"><span><i class="dot" style="background:var(--red)"></i>لا يُنطق</span><span><i class="dot" style="background:var(--blue)"></i>صوت أنفي</span></div>`;
  const vid=`<div class="vwrap" data-st="idle"><div class="vid"><div class="vposter"><span class="emo vemo">${c.e}</span><button class="vplay" aria-label="شغّل الفيديو">${IC.play}</button><span class="vlbl">▶ فرنساويين حقيقيين بيقولوها</span></div><div class="vw"></div></div><div class="vbar" dir="ltr"><button data-v="r" aria-label="تاني">${IC.replay}</button><button data-v="n" aria-label="مثال تاني">${IC.next}</button><button data-v="l" class="vlp ${S.set.vloop?'on':''}" aria-label="إعادة تلقائية">${IC.loop}</button><button data-v="s" class="vsp">0.75×</button><button data-v="f" class="vst" aria-label="احفظ المثال">${IC.star}</button><span class="vcnt2"></span></div></div>`;
  const Y=(window.YT_CLIPS||{})[c.id];
- const ytF=Y?`<div class="scene-deck" dir="ltr" aria-label="اسحب لعرض الفيديو"><div class="vid fscene"><div class="scene-flag">🇫🇷</div><div class="scene-persons"><span>👩🏻</span><div class="scene-waves"><i></i><i></i><i></i><i></i><i></i></div><span>👨🏽</span></div><div class="scene-caption">Écoutez et répétez</div><div class="scene-status">Prêt à écouter</div><div class="scene-controls"><button type="button" class="scene-play">▶ Écouter</button><button type="button" class="scene-speed">1×</button><span>↻ Auto</span></div><div class="scene-swipe-hint">⇆ اسحب هنا للفيديو</div></div><div class="scene-video" hidden><div class="scene-video-head"><span>🎬 فيديو الجملة الأصلية</span><button type="button" class="scene-back">↩ الإيموجي</button></div><div class="scene-iframe-box"></div><div class="scene-video-foot"><button type="button" class="scene-back">⇆ ارجع للإيموجي</button><span>اضغط ▶ داخل الفيديو للتشغيل</span></div></div></div>`:`<div class="big emo">${c.e}</div>`;
+ const ytF=Y?`<div class="scene-deck" dir="ltr" aria-label="مشهد الجملة الفرنسية"><div class="vid fscene"><div class="scene-flag">🇫🇷</div><div class="scene-persons"><span>👩🏻</span><div class="scene-waves"><i></i><i></i><i></i><i></i><i></i></div><span>👨🏽</span></div><div class="scene-caption">Écoutez et répétez</div><div class="scene-status">Prêt à écouter</div><div class="scene-controls"><button type="button" class="scene-play">▶ Écouter</button><button type="button" class="scene-speed">1×</button><span>↻ Auto</span></div><button type="button" class="scene-open-video" aria-label="شاهد الفيديو الأصلي"><span class="scene-film-icon">▶</span><span>شاهد الفيديو</span></button></div><div class="scene-video" hidden><div class="scene-video-head"><span>🎬 فيديو الجملة الأصلية</span><button type="button" class="scene-back">↩ الإيموجي</button></div><div class="scene-iframe-box"></div><div class="scene-video-foot"><button type="button" class="scene-back">↩ ارجع للإيموجي</button><span>اضغط ▶ داخل الفيديو للتشغيل</span></div></div></div>`:`<div class="big emo">${c.e}</div>`;
  const front=rv?`<div class="body"><div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(24px,7vw,30px)">${c.ar}</div><div class="hint" style="font-size:15px;color:var(--amber);font-weight:700">🗣️ قولها بالفرنساوي بصوت عالي، وبعدين اقلب الكارت</div></div>`
   :`<div class="body">${ytF}<div class="fr" style="margin-top:6px">${c.h}</div>${key}<button class="ab a1 qsnd" data-a="n" style="width:auto;flex-direction:row;padding:10px 22px;margin-top:16px;gap:8px">${IC.vol}استمع</button><div class="hint" style="margin-top:12px">اضغط على الكارت للترجمة</div></div>`;
  const tip=`<div class="tipb">🗣️ قولها بصوت عالي 3 مرات وقلّد النغمة · 🎙️ سجّل وقارن</div>`;
@@ -991,18 +991,9 @@ function initScene(el,c){
   else{stopSceneVideo();video.hidden=true;box.hidden=false;activeVideoIframe=null;activeVideoDeck=null}
  }
  deck.querySelectorAll('.scene-back').forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();toggleVideo(false)})});
- let startX=0,startY=0,tracking=false;
- deck.addEventListener('pointerdown',e=>{
-  if(e.target.closest('button')||e.target.closest('iframe'))return;
-  tracking=true;startX=e.clientX;startY=e.clientY;
-  e.stopPropagation();
- });
- deck.addEventListener('pointerup',e=>{
-  if(!tracking)return;tracking=false;e.stopPropagation();
-  const dx=e.clientX-startX,dy=e.clientY-startY;
-  if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.25)toggleVideo(video.hidden);
- });
- deck.addEventListener('pointercancel',()=>{tracking=false});
+ const videoButton=deck.querySelector('.scene-open-video');
+ videoButton.addEventListener('pointerdown',e=>e.stopPropagation());
+ videoButton.addEventListener('click',e=>{e.stopPropagation();toggleVideo(true)});
  deck.addEventListener('click',e=>{if(!e.target.closest('button'))e.stopPropagation()});
  el._warmSceneVideo=()=>warmSceneVideo(el,c);
 
