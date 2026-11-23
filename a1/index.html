@@ -911,6 +911,8 @@ function drawCard(c){
  pre=null;busy=false;
  const rv=el._rv;
  hideFloat();
+ // Start the French clip as soon as the visible card is ready; the player is reused.
+ if(!rv&&el.querySelector('.ytbox'))setTimeout(()=>{if(el.isConnected&&cur===c&&!el.classList.contains('pre'))el._ytStart&&el._ytStart()},0);
  const nid=D[idx+1];
  if(nid!==undefined&&nid!==c.id){setTimeout(()=>{if(!el.isConnected||cur!==c)return;const nc=CARDS[nid],p=buildCard(nc);p.classList.add('pre');st.insertBefore(p,st.firstChild);pre={el:p}},800)}
  return rv;
@@ -951,8 +953,7 @@ function ytInit(el,Y){
   if(!sharedYTReady){sharedYTRequested=true;lab.textContent='بيحمّل…';setOv(true,'بيحمّل…',YP);return}
   try{sharedYT.loadVideoById({videoId:Y[0],startSeconds:Y[1],endSeconds:Y[2]});sharedYT.unMute()}catch(e){setOv(true,'حاول تاني',YP)}
  };
- ov.addEventListener('click',e=>{
-  e.stopPropagation();
+ const beginYT=()=>{
   if(sharedYT){play();return}
   lab.textContent='بيحمّل…';sharedYTBox=box;sharedYTClip=Y;sharedYTRequested=true;
   ytApi(()=>{
@@ -964,7 +965,9 @@ function ytInit(el,Y){
     }});
    }else play();
   });
- });
+ };
+ el._ytStart=beginYT;
+ ov.addEventListener('click',e=>{e.stopPropagation();beginYT()});
  box.addEventListener('click',e=>{e.stopPropagation();if(ov.style.display==='none'){sharedYTLoopToken++;try{sharedYT&&sharedYT.pauseVideo()}catch(_){}setOv(true,'كمّل',YP)}});
  ov.addEventListener('pointerdown',e=>e.stopPropagation());
 }
