@@ -138,7 +138,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .chip{display:inline-flex;gap:6px;align-items:center;background:var(--blue2);color:var(--blue);border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px;margin:0 0 0 6px}
 .opt{width:100%;min-height:54px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:10px;padding:10px 14px;text-align:right;font-weight:600;font-size:16px}
 .opt.fr{direction:ltr;text-align:left}.opt.ok{border:2px solid var(--green);background:var(--soft)}.opt.bad{border:2px solid var(--red)}
-.vid{position:relative;height:190px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 30% 30%,#3a3f48,#101215);margin-bottom:12px;width:100%;flex:none}
+.ytbox iframe{width:100%;height:100%;border:0;display:block}.vid{position:relative;height:190px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 30% 30%,#3a3f48,#101215);margin-bottom:12px;width:100%;flex:none}
 .vposter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .vemo{font-size:64px;opacity:.28;position:absolute}
 .vplay{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);display:grid;place-items:center;color:#fff;z-index:1}
@@ -875,11 +875,13 @@ function buildCard(c){
  const arow=`<div class="arow"><button class="ab a1" data-a="n">${IC.vol}عادي</button><button class="ab a2" data-a="s">${IC.vol1}بطيء</button><button class="ab a3" data-a="r">${IC.mic}<span>سجّل</span></button></div><button class="mine" hidden>▶ اسمع صوتك</button>`;
  const key=`<div class="key2"><span><i class="dot" style="background:var(--red)"></i>لا يُنطق</span><span><i class="dot" style="background:var(--blue)"></i>صوت أنفي</span></div>`;
  const vid=`<div class="vwrap" data-st="idle"><div class="vid"><div class="vposter"><span class="emo vemo">${c.e}</span><button class="vplay" aria-label="شغّل الفيديو">${IC.play}</button><span class="vlbl">▶ فرنساويين حقيقيين بيقولوها</span></div><div class="vw"></div></div><div class="vbar" dir="ltr"><button data-v="r" aria-label="تاني">${IC.replay}</button><button data-v="n" aria-label="مثال تاني">${IC.next}</button><button data-v="l" class="vlp ${S.set.vloop?'on':''}" aria-label="إعادة تلقائية">${IC.loop}</button><button data-v="s" class="vsp">0.75×</button><button data-v="f" class="vst" aria-label="احفظ المثال">${IC.star}</button><span class="vcnt2"></span></div></div>`;
+ const Y=(window.YT_CLIPS||{})[c.id];
+ const ytF=Y?`<div class="vid ytbox"><iframe class="ytc" loading="eager" allow="autoplay;encrypted-media" allowfullscreen src="https://www.youtube.com/embed/${Y[0]}?start=${Y[1]}&end=${Y[2]}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&cc_load_policy=1&cc_lang_pref=fr&hl=fr"></iframe></div>`:`<div class="big emo">${c.e}</div>`;
  const front=rv?`<div class="body"><div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(24px,7vw,30px)">${c.ar}</div><div class="hint" style="font-size:15px;color:var(--amber);font-weight:700">🗣️ قولها بالفرنساوي بصوت عالي، وبعدين اقلب الكارت</div></div>`
-  :`<div class="body"><div class="big emo">${c.e}</div><div class="fr" style="margin-top:6px">${c.h}</div>${key}<button class="ab a1 qsnd" data-a="n" style="width:auto;flex-direction:row;padding:10px 22px;margin-top:16px;gap:8px">${IC.vol}استمع</button><div class="hint" style="margin-top:12px">اضغط على الكارت للترجمة</div></div>`;
+  :`<div class="body">${ytF}<div class="fr" style="margin-top:6px">${c.h}</div>${key}<button class="ab a1 qsnd" data-a="n" style="width:auto;flex-direction:row;padding:10px 22px;margin-top:16px;gap:8px">${IC.vol}استمع</button><div class="hint" style="margin-top:12px">اضغط على الكارت للترجمة</div></div>`;
  const tip=`<div class="tipb">🗣️ قولها بصوت عالي 3 مرات وقلّد النغمة · 🎙️ سجّل وقارن</div>`;
  const grow=`<div class="grow"><button data-g="L" class="gL">${IC.x}نسيتها</button><button data-g="U" class="gU">${IC.up}صعبة</button><button data-g="R" class="gR">${IC.ok}سهلة</button></div>`;
- el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body" style="gap:4px"><div class="fr" style="font-size:22px">${c.h}</div><div class="ar">${c.ar}</div>${arow}<div style="height:8px"></div>${vid}${grow}</div></div></div>`;
+ el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body" style="gap:4px"><div class="fr" style="font-size:22px">${c.h}</div><div class="ar">${c.ar}</div>${arow}<div style="height:14px"></div>${grow}</div></div></div>`;
  const stopP=b=>b.addEventListener('pointerdown',e=>e.stopPropagation());
  el.querySelectorAll('.ab,.mine,.vplay,.vbar button,.vid,.grow button,.yg').forEach(stopP);el.querySelectorAll('.yg').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));
  el.querySelectorAll('.grow button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();grade(b.dataset.g)}));
@@ -927,7 +929,7 @@ function placeFloat(){return;const f=fl(),el=curEl();if(!f||!el||el!==yEl||el.cl
 function placeLater(){setTimeout(placeFloat,320)}
 addEventListener('resize',placeLater);
 function vKill(){try{yW&&yW.pause()}catch(e){}hideFloat();yEl=null}
-function vPause(){try{yW&&yW.pause()}catch(e){}document.querySelectorAll('iframe.ytc').forEach(f=>{const w=f.closest('.vwrap');f.remove();if(w)w.dataset.st='idle'})}
+function vPause(){document.querySelectorAll('iframe.ytc').forEach(f=>{try{f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}','*')}catch(e){}})}
 function vShow(el,c){const wrap=el.querySelector('.vwrap');if(!wrap)return;
  const Y=(window.YT_CLIPS||{})[c.id];if(Y){vPause();document.querySelectorAll('.vw iframe.ytc').forEach(f=>f.remove());const vw=wrap.querySelector('.vw');vw.innerHTML='<iframe class="ytc" style="width:100%;height:100%;border:0" allow="autoplay;encrypted-media" allowfullscreen src="https://www.youtube.com/embed/'+Y[0]+'?start='+Y[1]+'&end='+Y[2]+'&autoplay=1&playsinline=1&rel=0&modestbranding=1&cc_load_policy=1&cc_lang_pref=fr"></iframe>';wrap.dataset.st='on';wrap.querySelector('.vbar').style.display='none';return}
  yEl=el;yC=c;
