@@ -663,10 +663,10 @@ let voice=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^fr[-_]FR/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null}catch(e){}}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 const SLOW=0.6;
-const AUD_TOPICS=new Set([0,1,2,3]);
+const AUD=new Set();[[0, 104], [190, 219], [275, 275], [400, 459]].forEach(([a,b])=>{for(let i=a;i<=b;i++)AUD.add(i)});
 let curAudio=null;
 function play(c,slow){
- if(AUD_TOPICS.has(c.t)){try{speechSynthesis.cancel()}catch(e){}
+ if(AUD.has(c.id)){try{speechSynthesis.cancel()}catch(e){}
   try{if(curAudio)curAudio.pause();curAudio=new Audio('audio/'+c.id+'.mp3');curAudio.playbackRate=slow?0.65:S.set.rate;curAudio.preservesPitch=true;
    curAudio.play().catch(()=>speak(c.fr,slow?SLOW:S.set.rate))}catch(e){speak(c.fr,slow?SLOW:S.set.rate)}
   return}
