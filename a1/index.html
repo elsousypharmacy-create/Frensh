@@ -930,22 +930,41 @@ function placeFloat(){return;const f=fl(),el=curEl();if(!f||!el||el!==yEl||el.cl
 function placeLater(){setTimeout(placeFloat,320)}
 addEventListener('resize',placeLater);
 function vKill(){try{yW&&yW.pause()}catch(e){}hideFloat();yEl=null}
-function vPause(){document.querySelectorAll('.ytbox').forEach(b=>{try{b._p&&b._p.pauseVideo()}catch(e){}})}
-const YP='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg>',YR='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';let ytReady=false,ytQ=[];
-function ytApi(cb){if(ytReady){cb();return}ytQ.push(cb);if(ytQ.length>1)return;window.onYouTubeIframeAPIReady=()=>{ytReady=true;ytQ.splice(0).forEach(f=>{try{f()}catch(e){}})};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}
-function ytInit(el,Y){const box=el.querySelector('.ytbox'),ov=box.querySelector('.ytov'),lab=ov.querySelector('span');
- const setOv=(on,txt,ic)=>{ov.style.display=on?'flex':'none';if(txt){lab.textContent=txt;ov.firstElementChild.outerHTML=ic}};
- const go=()=>{const p=box._p;if(!p||!box._ok){box._want=1;lab.textContent='بيحمّل…';return}try{p.seekTo(Y[1],true);p.unMute();p.playVideo()}catch(e){}setOv(false)};
- ov.addEventListener('click',e=>{e.stopPropagation();go()});
- box.addEventListener('click',e=>{e.stopPropagation();if(ov.style.display==='none'){vPause();setOv(true,'كمّل',YP)}});
+// Reuse one YouTube player across all lesson cards; keep it mounted between cards.
+let sharedYT=null,sharedYTBox=null,sharedYTClip=null,sharedYTReady=false,sharedYTRequested=false;
+function ytParking(){let p=document.getElementById('yt-player-parking');if(!p){p=document.createElement('div');p.id='yt-player-parking';p.style.cssText='position:fixed;width:1px;height:1px;overflow:hidden;left:-9999px;top:0;pointer-events:none';document.body.appendChild(p)}return p}
+function ytDetach(){if(sharedYTBox){const node=document.getElementById('shared-yt-player');if(node)ytParking().appendChild(node);sharedYTBox=null}}
+function vPause(){try{sharedYT&&sharedYT.pauseVideo()}catch(e){}ytDetach()}
+const YP='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg>',YR='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+let ytReady=false,ytQ=[];
+function ytApi(cb){if(ytReady){cb();return}ytQ.push(cb);if(ytQ.length>1)return;window.onYouTubeIframeAPIReady=()=>{ytReady=true;ytQ.splice(0).forEach(f=>{try{f()}catch(e){}})};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytQ=[];ytReady=false};document.head.appendChild(s)}
+function ytInit(el,Y){
+ const box=el.querySelector('.ytbox'),ov=box.querySelector('.ytov'),lab=ov.querySelector('span');
+ const setOv=(on,txt,ic)=>{ov.style.display=on?'flex':'none';if(txt){lab.textContent=txt;if(ic)ov.firstElementChild.outerHTML=ic}};
+ const play=()=>{
+  if(sharedYTBox!==box){try{sharedYT&&sharedYT.pauseVideo()}catch(e){}ytDetach();sharedYTBox=box;sharedYTClip=Y;const node=document.getElementById('shared-yt-player');if(node)box.querySelector('.ytp').appendChild(node)}
+  else sharedYTClip=Y;
+  setOv(false);
+  if(!sharedYTReady){sharedYTRequested=true;lab.textContent='بيحمّل…';setOv(true,'بيحمّل…',YP);return}
+  try{sharedYT.loadVideoById({videoId:Y[0],startSeconds:Y[1],endSeconds:Y[2]});sharedYT.unMute()}catch(e){setOv(true,'حاول تاني',YP)}
+ };
+ ov.addEventListener('click',e=>{
+  e.stopPropagation();
+  if(sharedYT){play();return}
+  lab.textContent='بيحمّل…';sharedYTBox=box;sharedYTClip=Y;sharedYTRequested=true;
+  ytApi(()=>{
+   if(!sharedYT){const mount=document.createElement('div');mount.id='shared-yt-player';box.querySelector('.ytp').appendChild(mount);
+    sharedYT=new YT.Player(mount,{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{controls:0,disablekb:1,fs:0,rel:0,playsinline:1,iv_load_policy:3,cc_load_policy:0},events:{
+     onReady:()=>{sharedYTReady=true;if(sharedYTRequested&&sharedYTBox&&sharedYTClip){sharedYTRequested=false;const target=sharedYTBox;const clip=sharedYTClip;try{sharedYT.loadVideoById({videoId:clip[0],startSeconds:clip[1],endSeconds:clip[2]});sharedYT.unMute();target.querySelector('.ytov').style.display='none'}catch(e){}}},
+     onStateChange:e=>{const active=sharedYTBox;if(!active||!active.isConnected)return;const overlay=active.querySelector('.ytov');if(e.data===0){overlay.style.display='flex';overlay.querySelector('span').textContent='شوفها تاني'}else if(e.data===2&&overlay.style.display==='none'){overlay.style.display='flex';overlay.querySelector('span').textContent='كمّل'}},
+     onError:()=>{if(sharedYTBox&&sharedYTBox.isConnected){const overlay=sharedYTBox.querySelector('.ytov');overlay.style.display='flex';overlay.querySelector('span').textContent='حاول تاني'}}
+    }});
+   }else play();
+  });
+ });
+ box.addEventListener('click',e=>{e.stopPropagation();if(ov.style.display==='none'){try{sharedYT&&sharedYT.pauseVideo()}catch(_){}setOv(true,'كمّل',YP)}});
  ov.addEventListener('pointerdown',e=>e.stopPropagation());
- const initPlayer=()=>ytApi(()=>{if(!el.isConnected||box._p)return;box._p=new YT.Player(box.querySelector('.ytp'),{host:'https://www.youtube-nocookie.com',videoId:Y[0],
-  playerVars:{start:Y[1],end:Y[2],controls:0,disablekb:1,fs:0,rel:0,playsinline:1,iv_load_policy:3,modestbranding:1,cc_load_policy:0},
-  events:{onReady:()=>{box._ok=1;if(box._want){box._want=0;go()}},
-   onStateChange:e=>{if(e.data===0){setOv(true,'شوفها تاني',YR)}else if(e.data===2&&ov.style.display==='none'){setOv(true,'كمّل',YP)}},
-   onError:()=>{box.outerHTML='<div class="big emo">'+el._c.e+'</div>'}}})});
- ov.addEventListener('click',initPlayer,{once:true});
- }
+}
 function vShow(el,c){const wrap=el.querySelector('.vwrap');if(!wrap)return;
  const Y=(window.YT_CLIPS||{})[c.id];if(Y){vPause();document.querySelectorAll('.vw iframe.ytc').forEach(f=>f.remove());const vw=wrap.querySelector('.vw');vw.innerHTML='<iframe class="ytc" style="width:100%;height:100%;border:0" allow="autoplay;encrypted-media" allowfullscreen src="https://www.youtube.com/embed/'+Y[0]+'?start='+Y[1]+'&end='+Y[2]+'&autoplay=1&playsinline=1&rel=0&modestbranding=1&cc_load_policy=1&cc_lang_pref=fr"></iframe>';wrap.dataset.st='on';wrap.querySelector('.vbar').style.display='none';return}
  yEl=el;yC=c;
