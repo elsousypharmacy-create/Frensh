@@ -88,7 +88,15 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .done{text-align:center;padding:40px 24px}.done .big{font-size:110px}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.4s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-.dlist{margin:0 16px;display:grid;gap:8px}
+.dlist{margin:0 16px;display:grid;gap:12px}
+.tl{display:grid;grid-template-columns:repeat(40,1fr);gap:2px;margin:14px 16px 0}.tl i{height:8px;border-radius:3px;background:var(--soft)}.tl i.ok{background:var(--green)}.tl i.cur{background:var(--blue)}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.wk summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}.wk summary::-webkit-details-marker{display:none}
+.wk summary .dot{width:12px;height:12px;border-radius:50%;flex:none}.wk summary b{flex:1;font-size:16px}.wk summary small{color:var(--mut);font-weight:700}
+.wk .in{display:grid;gap:8px;padding:0 10px 12px}.wk .dy{border-radius:14px}
+.dy .fr2{display:block;font-size:12px;color:var(--mut);direction:ltr;text-align:right;font-weight:600}
+.pages{display:flex;align-items:center;gap:14px}.pages .big2{font-size:30px;font-weight:800;direction:ltr;color:var(--blue);line-height:1}
+.stick{position:sticky;bottom:76px;z-index:5;margin:0 16px 16px;display:grid;gap:10px;padding-top:8px;background:linear-gradient(transparent,var(--bg) 30%)}
 .dy{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;text-align:right;width:100%}
 .dy .n{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:var(--soft);flex:none}
 .dy.ok .n{background:var(--green);color:#fff}.dy.cur{border:2px solid var(--blue)}.dy.cur .n{background:var(--blue);color:#fff}
@@ -125,7 +133,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
  </div>
  <div class="lift"><div class="levels" id="levels"></div></div>
  <div class="sec">برنامج الـ 40 يوم <small style="font-size:13px;color:var(--mut);font-weight:600">كل الأيام مفتوحة</small></div>
- <div class="dlist" id="days"></div>
+ <div class="tl" id="tl"></div>
+ <div class="dlist" id="days" style="margin-top:14px"></div>
 </section>
 
 <section class="scr" id="day">
@@ -136,7 +145,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
  <div class="box" id="dSrc"></div>
  <div class="box" id="dGramBox"><b>القواعد باختصار</b><ul class="gram" id="dGram"></ul></div>
  <div class="box"><b>مهام اليوم</b><div id="dTasks"></div></div>
- <div style="margin:0 16px 16px;display:grid;gap:10px"><button class="btn" id="dCards" style="height:54px;font-size:17px"></button><button class="btn ghost" id="dQuiz" style="height:50px"></button></div>
+ <div class="stick"><button class="btn" id="dCards" style="height:56px;font-size:17px"></button><button class="btn ghost" id="dQuiz" style="height:50px"></button></div>
 </section>
 
 <section class="scr" id="quiz">
@@ -691,6 +700,8 @@ function taskOk(di,k){const d=PROGRAM[di],s=dst(di);
  if(k==='quiz')return s.quiz!=null;
  if(k==='cards')return !!s.cd||(!d.k&&d.ids.every(id=>S.c[id]));
  return !!s.m[k]}
+const WK=['#2A9FDB','#3DBE8B','#E8A33D','#A97BEA','#E5646E','#22B3AE'];
+const splitT=s=>{const i=s.indexOf(' — ');return i<0?[s,'']:[s.slice(0,i),s.slice(i+3)]};
 const dayDone=di=>tasksOf(di).every(([k])=>taskOk(di,k));
 const curDay=()=>{for(let i=0;i<PROGRAM.length;i++)if(!dayDone(i))return i;return PROGRAM.length-1};
 function renderHome(){
@@ -698,18 +709,23 @@ function renderHome(){
  const done=PROGRAM.filter((_,i)=>dayDone(i)).length,c=curDay(),d=PROGRAM[c];
  $('ring').style.strokeDashoffset=194.8*(1-done/40);$('ringt').textContent=done+'/40';
  $('curT').textContent='اليوم '+(c+1)+' من 40';$('curS').textContent=d.t;
- $('goT').firstChild.textContent='افتح اليوم '+(c+1);$('goS').textContent=d.ids.length+' كارت'+(d.p?' · صفحات '+d.p[0]+'–'+d.p[1]:'');
+ $('goT').firstChild.textContent='افتح اليوم '+(c+1);$('goS').textContent=d.ids.length+' كارت'+(d.p?' · صفحات '+d.p[0]+' إلى '+d.p[1]:'');
  const today=dk(Date.now()),yest=dk(Date.now()-DAY);
  $('streak').textContent=S.last===today||S.last===yest?S.streak:0;
  const learned=ALL.filter(known).length,due=dueList(ALL).length;
  $('levels').innerHTML=[[done+'/40','يوم مكتمل'],[learned,'جملة اتعلمتها'],[due,'للمراجعة'],[Object.values(S.d).filter(x=>x.quiz!=null).length,'اختبار']].map(l=>`<div class="lv"><b>${l[0]}</b><span>${l[1]}</span></div>`).join('');
- $('days').innerHTML=PROGRAM.map((d,i)=>{const ok=dayDone(i),seen=d.ids.filter(id=>S.c[id]).length;
-  return `<button class="dy ${ok?'ok':''} ${i===c?'cur':''} ${d.k?'rv':''}" data-d="${i}"><span class="n">${ok?'✓':i+1}</span><span style="flex:1;min-width:0"><b>${d.t}</b><small>${d.k==='review'?'مراجعة واختبار':d.k==='final'?'اختبار نهائي':d.p?'صفحات '+d.p[0]+'–'+d.p[1]:'ملفات المدام'} · ${seen}/${d.ids.length} كارت</small></span></button>`}).join('');
+ $('tl').innerHTML=PROGRAM.map((_,i)=>`<i class="${dayDone(i)?'ok':i===c?'cur':''}"></i>`).join('');
+ const row=(d,i)=>{const ok=dayDone(i),seen=d.ids.filter(id=>S.c[id]).length,[ta,tf]=splitT(d.t),wc=WK[Math.floor(i/7)];
+  return `<button class="dy ${ok?'ok':''} ${i===c?'cur':''}" data-d="${i}"><span class="n" style="${!ok&&i!==c?`background:${wc}22;color:${wc}`:''}">${ok?'✓':i+1}</span><span style="flex:1;min-width:0"><b>${ta}</b>${tf?`<span class="fr2">${tf}</span>`:''}<small>${d.k==='review'?'🔁 مراجعة واختبار':d.k==='final'?'🏁 اختبار نهائي':d.p?`📘 صفحات <span dir="ltr">${d.p[0]}–${d.p[1]}</span>`:'👩‍🏫 ملفات المدام'} · ${seen}/${d.ids.length} كارت</small></span></button>`};
+ let h='';for(let w=0;w<6;w++){const a=w*7,b=Math.min(a+7,40),dn=PROGRAM.slice(a,b).filter((_,j)=>dayDone(a+j)).length;
+  h+=`<details class="wk" ${c>=a&&c<b?'open':''}><summary><span class="dot" style="background:${WK[w]}"></span><b>الأسبوع ${w+1}</b><small>${dn}/${b-a}</small></summary><div class="in">${PROGRAM.slice(a,b).map((d,j)=>row(d,a+j)).join('')}</div></details>`}
+ $('days').innerHTML=h;
 }
 let dayIdx=-1;
 function openDay(di){dayIdx=di;const d=PROGRAM[di];
- $('dNum').textContent='اليوم '+(di+1)+' من 40';$('dTitle').textContent=d.t;
- $('dSrc').innerHTML=d.k==='review'?'<span class="chip">🔁 مراجعة</span> كروت الأيام '+d.from+' إلى '+d.to+' مرتبة من الأضعف للأقوى، وبعدها اختبار.':d.k==='final'?'<span class="chip">🏁 النهاية</span> اختبار الكتاب في صفحات '+d.p[0]+'–'+d.p[1]+'، وبعده الاختبار النهائي هنا.':d.p?'<span class="chip">📘 الكتاب</span> صفحات <b>'+d.p[0]+'</b> إلى <b>'+d.p[1]+'</b>':'<span class="chip">👩‍🏫 المدام</span> '+d.src;
+ const [ta,tf]=splitT(d.t),wc=WK[Math.floor(di/7)];
+ $('dNum').innerHTML=`<span style="color:${wc}">● الأسبوع ${Math.floor(di/7)+1}</span> · اليوم ${di+1} من 40`;$('dTitle').innerHTML=ta+(tf?`<span class="fr2" style="font-size:14px;color:var(--mut);display:block;direction:ltr;text-align:right">${tf}</span>`:'');
+ $('dSrc').innerHTML=d.k==='review'?'<span class="chip">🔁 مراجعة</span> كروت الأيام '+d.from+' إلى '+d.to+' مرتبة من الأضعف للأقوى، وبعدها اختبار.':d.k==='final'?'<span class="chip">🏁 النهاية</span> اختبار الكتاب في صفحات '+d.p[0]+'–'+d.p[1]+'، وبعده الاختبار النهائي هنا.':d.p?`<div class="pages"><span class="emo" style="font-size:40px">📘</span><div><div style="font-size:13px;color:var(--mut);font-weight:700">افتح الكتاب على</div><div class="big2">${d.p[0]} – ${d.p[1]}</div></div></div>`:'<span class="chip">👩‍🏫 المدام</span> '+d.src;
  $('dGramBox').style.display=d.g?'':'none';$('dGram').innerHTML=(d.g||[]).map(x=>`<li>${x}</li>`).join('');
  $('dTasks').innerHTML=tasksOf(di).map(([k,txt])=>`<button class="task ${taskOk(di,k)?'ok':''}" data-k="${k}"><span class="chk">✓</span><span>${txt}</span></button>`).join('');
  const s=dst(di);$('dCards').textContent='ابدأ الكروت ('+d.ids.length+')';
