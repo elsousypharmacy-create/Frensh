@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار تضمين PlayPhrase — French A1</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#090a0d;color:#f5f7fb;font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}.app{max-width:480px;margin:auto;padding:22px 16px 40px}h1{font-size:23px;margin:0 0 8px}p{color:#aab2c2;margin:0 0 14px}.box{background:#171a21;border:1px solid #293141;border-radius:20px;padding:15px;margin:14px 0}label{display:block;margin-bottom:8px}input{width:100%;background:#0d1016;border:1px solid #374155;color:white;border-radius:12px;padding:12px;font:inherit;direction:ltr;text-align:left}button,a.btn{border:0;border-radius:12px;padding:12px 15px;background:#208ed0;color:white;font:700 14px inherit;text-decoration:none;cursor:pointer;display:inline-block}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}iframe{border:0;background:#07090c;width:100%;height:440px;border-radius:14px}.hint{font-size:12px;color:#aab2c2}strong{color:#fff}.status{margin:8px 0 12px;font-size:13px;color:#cbd5e1}
+</style>
+</head>
+<body><main class="app">
+<h1>🎬 اختبار PlayPhrase داخل موقع الفرنسي</h1>
+<p>صفحة تجريبية فقط، لا تغيّر مشغّل YouTube الحالي ولا تستخدم API أو تنزيل فيديوهات.</p>
+<div class="box">
+<label for="phrase">الجملة الفرنسية</label>
+<input id="phrase" value="Bonjour" autocomplete="off" spellcheck="false">
+<div class="actions"><button id="load" type="button">جرّب عرض PlayPhrase</button><a class="btn" id="external" target="_blank" rel="noopener noreferrer" href="https://www.playphrase.me/">افتح في تبويب جديد ↗</a></div>
+<p class="status" id="status">اضغط جرّب التضمين. قد يمنعه الموقع أو Safari.</p>
+</div>
+<div class="box" id="framebox" hidden><iframe id="frame" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" title="PlayPhrase"></iframe><div class="hint">لو ظهر فراغ أو رفض الاتصال، ده معناه غالبًا أن PlayPhrase لا يسمح بالتضمين. تحميل الإطار وحده مش دليل إن تشغيل المقاطع شغال.</div></div>
+<div class="box"><strong>معيار النجاح:</strong> ظهور صفحة PlayPhrase داخل الإطار، والبحث عن الجملة، وتشغيل المشاهد فعلًا على Safari. لو أي مرحلة فشلت، نحتفظ بالمشغّل الحالي بدل محاولة تجاوز حماية الخدمة.</div>
+</main>
+<script>
+const input=document.getElementById('phrase'),status=document.getElementById('status'),frame=document.getElementById('frame'),external=document.getElementById('external'),framebox=document.getElementById('framebox');
+function url(){const q=input.value.trim();return 'https://www.playphrase.me/search/'+encodeURIComponent(q.toLowerCase().replace(/\s+/g,'_'))+'/'}
+document.getElementById('load').addEventListener('click',()=>{const dest=url();external.href=dest;framebox.hidden=false;frame.src=dest;status.textContent='تم طلب عرض الصفحة داخل الإطار. افحص إن كانت المقاطع بتشتغل فعليًا.'});
+input.addEventListener('input',()=>{external.href=url()});
+</script>
+</body></html>
