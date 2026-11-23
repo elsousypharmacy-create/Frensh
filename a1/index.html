@@ -121,6 +121,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .vbar .vsp{width:auto;padding:0 12px;border-radius:99px;font-size:12px;font-weight:800}.vbar .vst.on{color:#E8A33D;border-color:#E8A33D}.vbar .vcnt2{font-size:12px;color:var(--mut);font-weight:700;margin:0 4px;white-space:nowrap}
 .card.pre{opacity:0;pointer-events:none;z-index:-1;animation:none}.vwrap{width:100%}
 .pi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.pi.fp{fill:currentColor;stroke:none;width:26px;height:26px}
+.grow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:10px}.grow button{height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14px;border:1.5px solid}
+.gL{color:var(--red);border-color:var(--red)!important}.gU{color:var(--amber);border-color:var(--amber)!important}.gR{color:var(--green);border-color:var(--green)!important}
 .arow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:12px}
 .ab{border-radius:18px;padding:11px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700}
 .a1{background:var(--blue);color:#fff}.a2{background:var(--blue2);color:var(--blue)}.a3{background:var(--soft);border:1px solid var(--line)}.a3.on{background:var(--red);color:#fff;border-color:var(--red)}
@@ -184,13 +186,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
  </div>
  <div class="stage" id="stage"></div>
  <div class="pn"><button id="prev"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>السابقة</button><span id="pnInfo"></span><button id="nextB">التالية<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
- <div class="acts">
-  <button class="act aL" data-a="L" aria-label="نسيتها"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-  <button class="act aU" data-a="U" aria-label="صعبة"><svg class="i" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
-  <button class="act aR" data-a="R" aria-label="سهلة"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button>
- </div>
- <div class="legend"><span>نسيتها</span><span>صعبة</span><span>سهلة</span></div>
- <div class="hint" style="text-align:center">اسحب يسارًا للتالية ويمينًا للسابقة، وقيّم بالأزرار</div>
 </section>
 
 <section class="scr" id="done">
@@ -774,10 +769,10 @@ function next(){
  $('sBar').style.width=((idx+1)/D.length*100)+'%';
  const c=S.c[D[idx]];$('pnInfo').textContent=!c?'جديدة':c.b>=4?'ثابتة':c.b>=1?'تعلّمتها':'تحتاج مراجعة';
  cur=CARDS[D[idx]];const rv=drawCard(cur);
- if(S.set.auto&&!rv)setTimeout(()=>play(cur,false),250);
+ if(S.set.auto&&rv===undefined)setTimeout(()=>play(cur,false),250);
 }
 
-const IC={replay:'<svg class="pi" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',play:'<svg class="pi fp" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',pause:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',next:'<svg class="pi" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg>',star:'<svg class="pi" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>',vol:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',vol1:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',mic:'<svg class="pi" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',stop:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'};
+const IC={x:'<svg class="pi" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',up:'<svg class="pi" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>',ok:'<svg class="pi" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',replay:'<svg class="pi" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',play:'<svg class="pi fp" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',pause:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',next:'<svg class="pi" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg>',star:'<svg class="pi" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>',vol:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',vol1:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',mic:'<svg class="pi" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',stop:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'};
 let pre=null;
 function buildCard(c){
  const t=c.t>=0?TOPICS[c.t]:{n:'اليوم '+(c.day+1),e:'📘',c:'#2A9FDB'};
@@ -788,11 +783,13 @@ function buildCard(c){
  const key=`<div class="key2"><span><i class="dot" style="background:var(--red)"></i>لا يُنطق</span><span><i class="dot" style="background:var(--blue)"></i>صوت أنفي</span></div>`;
  const vid=`<div class="vwrap" data-st="idle"><div class="vid"><div class="vposter"><span class="emo vemo">${c.e}</span><button class="vplay" aria-label="شغّل الفيديو">${IC.play}</button><span class="vlbl">▶ فرنساويين حقيقيين بيقولوها</span></div><div class="vw"></div></div><div class="vbar" dir="ltr"><button data-v="r" aria-label="تاني">${IC.replay}</button><button data-v="n" aria-label="مثال تاني">${IC.next}</button><button data-v="s" class="vsp">0.75×</button><button data-v="f" class="vst" aria-label="احفظ المثال">${IC.star}</button><span class="vcnt2"></span></div></div>`;
  const front=rv?`<div class="body"><div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(24px,7vw,30px)">${c.ar}</div><div class="hint" style="font-size:15px;color:var(--amber);font-weight:700">🗣️ قولها بالفرنساوي بصوت عالي، وبعدين اقلب الكارت</div></div>`
-  :`<div class="body" style="justify-content:flex-start">${vid}<div class="fr">${c.h}</div>${key}${arow}<div class="hint">اضغط على الكارت للترجمة</div></div>`;
- const tip=`<div class="tipb">🗣️ قولها بصوت عالي 3 مرات وقلّد النغمة<br>🎙️ سجّل صوتك وقارنه بالنطق الصح</div>`;
- el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body"><div class="emo" style="font-size:52px">${c.e}</div><div class="fr" style="font-size:22px">${c.h}</div><div class="ar">${c.ar}</div>${tip}${arow}</div></div></div>`;
+  :`<div class="body" style="justify-content:flex-start">${vid}<div class="fr" style="margin-top:6px">${c.h}</div>${key}<div class="hint" style="margin-top:14px">اضغط على الكارت للترجمة والصوت</div></div>`;
+ const tip=`<div class="tipb">🗣️ قولها بصوت عالي 3 مرات وقلّد النغمة · 🎙️ سجّل وقارن</div>`;
+ const grow=`<div class="grow"><button data-g="L" class="gL">${IC.x}نسيتها</button><button data-g="U" class="gU">${IC.up}صعبة</button><button data-g="R" class="gR">${IC.ok}سهلة</button></div>`;
+ el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body" style="gap:4px"><div class="emo" style="font-size:44px">${c.e}</div><div class="fr" style="font-size:22px">${c.h}</div><div class="ar">${c.ar}</div>${arow}${tip}${grow}</div></div></div>`;
  const stopP=b=>b.addEventListener('pointerdown',e=>e.stopPropagation());
- el.querySelectorAll('.ab,.mine,.vplay,.vbar button,.vid').forEach(stopP);
+ el.querySelectorAll('.ab,.mine,.vplay,.vbar button,.vid,.grow button').forEach(stopP);
+ el.querySelectorAll('.grow button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();grade(b.dataset.g)}));
  el.querySelectorAll('.ab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const a=b.dataset.a;
   if(a==='r'){toggleRec(el);return}vPause(el);play(c,a==='s')}));
  el.querySelectorAll('.mine').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(myUrl){try{new Audio(myUrl).play()}catch(_){}}}));
@@ -815,7 +812,7 @@ function drawCard(c){
  [...st.children].forEach(x=>{if(x!==el){killW(x);x.remove()}});
  pre=null;busy=false;
  const rv=el._rv;
- if(!rv&&S.set.vprep!==false&&!el._v.w)setTimeout(()=>{if(el.isConnected)startVid(el,c,true)},150);
+ if(!rv&&S.set.vprep!==false){if(!el._v.w)setTimeout(()=>{if(el.isConnected)startVid(el,c,false)},150);else if(el._v.ready){try{el._v.w.play()}catch(e){}}else el._v.auto=1}
  const nid=D[idx+1];
  if(nid!==undefined&&nid!==c.id&&S.set.vprep!==false){setTimeout(()=>{if(!el.isConnected||cur!==c)return;const nc=CARDS[nid],p=buildCard(nc);p.classList.add('pre');st.insertBefore(p,st.firstChild);pre={el:p};if(!p._rv)startVid(p,nc,true)},1200)}
  return rv;
@@ -836,7 +833,7 @@ function startVid(el,c,prep){const wrap=el.querySelector('.vwrap');if(!wrap)retu
   let q=ygQuery(c.fr);V.target=(S.yg&&S.yg[c.id])||1;V.tr=0;V.tot=0;V.spd=1;wrap.querySelector('.vsp').textContent='0.75×';
   V.w=new YG.Widget(id,{width:box.clientWidth||320,height:box.clientHeight||200,components:8,autoStart:prep?0:1,captionSize:14,backgroundColor:'#000',events:{
    onFetchDone:e=>{V.tot=e.totalResult||0;if(!V.tot){const ws=q.split(' ');if(ws.length>3){q=ws.slice(0,3).join(' ');V.w.fetch(q,'french','fr')}else{wrap.dataset.st='idle';wrap.querySelector('.vlbl').textContent='مفيش فيديوهات للجملة دي 😕';wrap.querySelector('.vplay').style.display='none'}}},
-   onVideoChange:e=>{V.tr=e.trackNumber;if(V.tr<V.target&&V.tr<V.tot){V.w.next();return}V.target=1;wrap.dataset.st='on';wrap.querySelector('.vcnt2').textContent='مثال '+V.tr+' من '+V.tot;wrap.querySelector('.vst').classList.toggle('on',!!(S.yg&&S.yg[c.id]===V.tr))},
+   onVideoChange:e=>{V.tr=e.trackNumber;if(V.tr<V.target&&V.tr<V.tot){V.w.next();return}V.target=1;wrap.dataset.st='on';if(!V.ready){V.ready=1;if(V.auto&&!el.classList.contains('pre'))try{V.w.play()}catch(_){}}wrap.querySelector('.vcnt2').textContent='مثال '+V.tr+' من '+V.tot;wrap.querySelector('.vst').classList.toggle('on',!!(S.yg&&S.yg[c.id]===V.tr))},
    onCaptionConsumed:()=>{try{V.w.pause()}catch(_){}},
    onError:()=>{wrap.dataset.st='idle';wrap.querySelector('.vlbl').textContent='حصلت مشكلة، دوس ▶ تاني'}}});
   V.w.fetch(q,'french','fr')})}
@@ -859,7 +856,7 @@ async function toggleRec(el){
   recr.start();lab('وقّف',true)}catch(e){toast('اسمح للمتصفح باستخدام الميكروفون')}
 }
 function slide(el,d,fn){busy=true;el.style.transition='transform .25s';el.style.transform=`translateX(${d*130}%) rotate(${d*12}deg)`;setTimeout(()=>{busy=false;fn()},230)}
-function flipCard(el){const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
+function flipCard(el){const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');if(el.classList.contains('flip')&&S.set.auto&&el._c)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
 function setTag(tag,k,o){const m={R:['سهلة','#3DBE8B'],L:['نسيتها','#E5646E'],U:['صعبة','#E8A33D']}[k];if(!m){tag.style.opacity=0;return}tag.textContent=m[0];tag.style.background=m[1];tag.style.opacity=o}
 function grade(k){
  if(busy||!cur)return;busy=true;
