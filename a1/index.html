@@ -109,7 +109,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .chip{display:inline-flex;gap:6px;align-items:center;background:var(--blue2);color:var(--blue);border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px;margin:0 0 0 6px}
 .opt{width:100%;min-height:54px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:10px;padding:10px 14px;text-align:right;font-weight:600;font-size:16px}
 .opt.fr{direction:ltr;text-align:left}.opt.ok{border:2px solid var(--green);background:var(--soft)}.opt.bad{border:2px solid var(--red)}
-.yg{display:inline-block;margin-top:10px;padding:8px 14px;border-radius:99px;background:var(--blue2);color:var(--blue);font-weight:700;font-size:14px;text-decoration:none}
+.yg{display:inline-block;border:0;cursor:pointer;margin-top:10px;padding:8px 14px;border-radius:99px;background:var(--blue2);color:var(--blue);font-weight:700;font-size:14px;text-decoration:none}
 .rec{display:flex;gap:10px;margin-top:8px}.rec button{height:44px;padding:0 14px;border-radius:99px;font-weight:700;font-size:14px;background:var(--soft)}
 .modal{position:fixed;inset:0;background:rgba(10,14,30,.5);display:none;place-items:center;z-index:30;padding:20px}.modal.on{display:grid}
 .modal .box{margin:0;max-width:360px;width:100%}
@@ -202,6 +202,14 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
  <button data-go="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg>الإعدادات</button>
 </div></nav>
 <div class="modal" id="modal"><div class="box"><b style="font-size:18px">مسح كل التقدم؟</b><p class="hint">لا يمكن التراجع عن هذا.</p><div class="row" style="margin-top:12px"><button class="btn" id="mYes" style="background:var(--red);flex:1">نعم، امسح</button><button class="btn ghost" id="mNo" style="flex:1">إلغاء</button></div></div></div>
+<div class="modal" id="ygM"><div class="box" style="max-width:460px;padding:12px">
+ <div class="row sp" style="margin-bottom:8px"><b>🎬 فرنساويين بيقولوها</b><button class="iconb" id="ygX" aria-label="إغلاق">✕</button></div>
+ <div id="ygQ" style="direction:ltr;text-align:center;font-weight:800;margin-bottom:6px"></div>
+ <div id="ygW" style="min-height:220px;border-radius:12px;overflow:hidden;background:#000"></div>
+ <div id="ygInfo" class="hint" style="text-align:center;margin:8px 0"></div>
+ <div class="row" style="gap:8px"><button class="btn" id="ygR" style="flex:1">⟲ تاني</button><button class="btn ghost" id="ygN" style="flex:1">⏭️ مثال تاني</button></div>
+ <div class="hint" style="text-align:center;font-size:11px;margin-top:8px">من YouGlish · <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener" style="color:inherit">YouTube Terms</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" style="color:inherit">Google Privacy</a></div>
+</div></div>
 <div class="toast" id="toast"></div>
 </div>
 
@@ -764,15 +772,14 @@ function drawCard(c){
  const el=document.createElement('div');el.className='card';
  const band=`<div class="band" style="background:${t.c}1f;color:${t.c}"><span class="emo" style="font-family:inherit"><span class="emo">${t.e}</span> ${t.n}</span><span dir="ltr">#${c.id+1}</span></div>`;
  const snd=`<div class="snd"><button class="s1" data-r="n"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>استمع</button><button class="s2" data-r="s"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>ببطء</button></div>`;
- const yg='https://youglish.com/pronounce/'+encodeURIComponent(c.fr.replace(/[!?.…«»]/g,'').trim().toLowerCase())+'/french/fr';
- const recB=`<div class="rec"><button class="rb">🎙️ سجّل صوتك</button><button class="pb" hidden>▶️ اسمع صوتك</button></div><a class="yg" href="${yg}" target="_blank" rel="noopener">🎬 اسمعها من فرنساويين حقيقيين</a>`;
+ const recB=`<div class="rec"><button class="rb">🎙️ سجّل صوتك</button><button class="pb" hidden>▶️ اسمع صوتك</button></div><button class="yg">🎬 اسمعها من فرنساويين حقيقيين</button>`;
  const front=rv?`<div class="body"><div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(24px,7vw,30px)">${c.ar}</div><div class="hint" style="font-size:15px;color:var(--amber);font-weight:700">🗣️ قولها بالفرنساوي بصوت عالي، وبعدين اقلب الكارت</div></div>`
   :`<div class="body"><div class="big emo">${c.e}</div><div class="fr">${c.h}</div><div class="key"><span><i class="sl">أحمر</i> لا يُنطق</span><span><i class="na">أزرق</i> صوت أنفي</span></div>${snd}<div class="hint">اضغط على البطاقة لرؤية الترجمة</div></div>`;
  el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body"><div class="emo" style="font-size:56px">${c.e}</div><div class="fr" style="font-size:24px">${c.h}</div><div class="ar">${c.ar}</div>${snd}${recB}</div></div></div>`;
  st.innerHTML='';st.appendChild(el);busy=false;
  el.querySelectorAll('.snd button').forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();play(c,b.dataset.r==='s')})});
  const rb=el.querySelector('.rb'),pb=el.querySelector('.pb');
- const ygA=el.querySelector('.yg');ygA.addEventListener('pointerdown',e=>e.stopPropagation());ygA.addEventListener('click',e=>e.stopPropagation());
+ const ygA=el.querySelector('.yg');ygA.addEventListener('pointerdown',e=>e.stopPropagation());ygA.addEventListener('click',e=>{e.stopPropagation();openYG(c.fr)});
  [rb,pb].forEach(b=>b.addEventListener('pointerdown',e=>e.stopPropagation()));
  rb.addEventListener('click',e=>{e.stopPropagation();toggleRec(rb,pb)});
  pb.addEventListener('click',e=>{e.stopPropagation();if(myUrl){try{new Audio(myUrl).play()}catch(_){}}});
@@ -785,6 +792,21 @@ function drawCard(c){
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
  return rv;
 }
+let ygW=null,ygReady=false,ygPend=null,ygTot=0,ygTr=0,ygTry='';
+function ygQuery(s){return s.replace(/[!?.…«»,]/g,' ').replace(/\s+/g,' ').trim().toLowerCase()}
+function openYG(fr){try{speechSynthesis.cancel()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}
+ $('ygM').classList.add('on');$('ygQ').textContent=fr;$('ygInfo').textContent='بيدوّر على أمثلة…';ygTry=ygQuery(fr);
+ if(ygReady&&ygW){ygW.fetch(ygTry,'french','fr');return}
+ ygPend=ygTry;if(!window.YG&&!document.getElementById('ygS')){window.onYouglishAPIReady=()=>{
+  ygW=new YG.Widget('ygW',{width:Math.min(436,innerWidth-48),components:8+4,autoStart:1,captionSize:20,backgroundColor:'#000',events:{
+   onFetchDone:e=>{ygTot=e.totalResult||0;if(!ygTot){const w=ygTry.split(' ');if(w.length>3){ygTry=w.slice(0,3).join(' ');$('ygInfo').textContent='مفيش أمثلة للجملة كاملة، بجرّب: '+ygTry;ygW.fetch(ygTry,'french','fr')}else $('ygInfo').textContent='مفيش أمثلة للجملة دي 😕'}},
+   onVideoChange:e=>{ygTr=e.trackNumber;$('ygInfo').textContent='مثال '+ygTr+' من '+ygTot+' · بيقف لوحده بعد الجملة'},
+   onCaptionConsumed:()=>{try{ygW.pause()}catch(_){}},
+   onPlayerReady:()=>{ygReady=true;if(ygPend){ygW.fetch(ygPend,'french','fr');ygPend=null}},
+   onError:()=>{$('ygInfo').textContent='حصلت مشكلة في تشغيل الفيديو'}}});};
+  const s=document.createElement('script');s.id='ygS';s.src='https://youglish.com/public/emb/widget.js';s.onerror=()=>{$('ygInfo').innerHTML='مقدرش أفتحه هنا. <a style="color:var(--blue)" target="_blank" rel="noopener" href="https://youglish.com/pronounce/'+encodeURIComponent(ygTry)+'/french/fr">افتحه في موقع YouGlish</a>'};document.head.appendChild(s)}
+}
+function closeYG(){$('ygM').classList.remove('on');try{ygW&&ygW.pause()}catch(e){}}
 let recr=null,chunks=[],myUrl=null;
 async function toggleRec(btn,pb){
  if(recr&&recr.state==='recording'){recr.stop();return}
@@ -868,6 +890,8 @@ const backTo=()=>{try{speechSynthesis.cancel()}catch(e){}if(dayIdx>=0&&mode==='d
 $('back').onclick=backTo;
 $('doneHome').onclick=backTo;
 $('doneMore').onclick=()=>start('day',dayIdx);
+$('ygX').onclick=closeYG;$('ygM').addEventListener('click',e=>{if(e.target.id==='ygM')closeYG()});
+$('ygR').onclick=()=>{try{ygW&&ygW.replay()}catch(e){}};$('ygN').onclick=()=>{try{if(ygW){if(ygTr<ygTot)ygW.next();else toast('ده آخر مثال')}}catch(e){}};
 $('prev').onclick=goPrev;$('nextB').onclick=()=>{if(!busy)goNext()};
 document.querySelectorAll('.act').forEach(b=>b.onclick=()=>grade(b.dataset.a));
 document.addEventListener('keydown',e=>{if(!$('study').classList.contains('on'))return;if(e.key==='ArrowRight')grade('R');else if(e.key==='ArrowLeft')grade('L');else if(e.key==='ArrowUp')grade('U');else if(e.key===' '){e.preventDefault();{const c=document.querySelector('.card');if(c)flipCard(c)}}});
