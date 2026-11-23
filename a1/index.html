@@ -778,7 +778,7 @@ function speak(t,r){
  if(!voice&&!warned){warned=true;setTimeout(()=>{pickVoice();if(!voice)toast('لا يوجد صوت فرنسي على جهازك، أضفه من إعدادات الهاتف')},600)}}catch(e){}
 }
 
-function show(id){document.body.classList.toggle('focus',id==='study'||id==='quiz');if(id!=='study'){try{vKill()}catch(e){}}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+function show(id){if(id!=='study')try{vPause()}catch(e){}document.body.classList.toggle('focus',id==='study'||id==='quiz');if(id!=='study'){try{vKill()}catch(e){}}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id==='home'&&b.dataset.go==='home')));
  window.scrollTo(0,0)}
 
@@ -924,7 +924,7 @@ function drawCard(c){
  // Start the French clip as soon as the visible card is ready; the player is reused.
  if(!rv&&el.querySelector('.fscene'))setTimeout(()=>{if(el.isConnected&&cur===c&&!el.classList.contains('pre'))el._sceneStart&&el._sceneStart()},0);
  const nid=D[idx+1];
- if(nid!==undefined&&nid!==c.id){setTimeout(()=>{if(!el.isConnected||cur!==c)return;const nc=CARDS[nid],p=buildCard(nc);p.classList.add('pre');st.insertBefore(p,st.firstChild);pre={el:p}},800)}
+ if(nid!==undefined&&nid!==c.id){setTimeout(()=>{if(!el.isConnected||cur!==c)return;const nc=CARDS[nid];if((window.YT_CLIPS||{})[nid]){try{const a=new Audio('audio/'+nid+'.mp3');a.preload='auto';a.load();sceneNext=a}catch(e){}}const p=buildCard(nc);p.classList.add('pre');st.insertBefore(p,st.firstChild);pre={el:p}},800)}
  return rv;
 }
 // ---- YouGlish video inside the card
@@ -960,10 +960,10 @@ function initScene(el,c){
     sceneAudio.addEventListener('ended',()=>{const box=sceneBox,id=sceneId;sceneLoop=setTimeout(()=>{if(!sceneRequested||sceneBox!==box||sceneId!==id)return;sceneAudio.currentTime=0;sceneAudio.play().catch(()=>{if(sceneBox)sceneBox.querySelector('.scene-status').textContent='Touchez Écouter'})},650)});
     sceneAudio.addEventListener('error',()=>{if(sceneBox)sceneBox.querySelector('.scene-status').textContent='Audio indisponible'});
    }
-   sceneAudio.src='audio/'+c.id+'.mp3';sceneAudio.playbackRate=1;sceneAudio.load();speed.textContent='1×';
+   sceneAudio.src='audio/'+c.id+'.mp3';sceneAudio.playbackRate=1;sceneAudio.load();sceneNext=null;speed.textContent='1×';
   }
   clearTimeout(sceneLoop);sceneRequested=true;label.textContent='Chargement…';
-  sceneAudio.play().then(()=>update(true)).catch(()=>{update(false);label.textContent='Touchez Écouter'});
+  sceneAudio.play().then(()=>{if(sceneBox===box)update(true)}).catch(()=>{if(sceneBox===box){update(false);label.textContent='Touchez Écouter'}});
  }
  el._sceneStart=start;
  btn.addEventListener('click',e=>{e.stopPropagation();if(sceneBox===box&&sceneAudio&&!sceneAudio.paused){sceneRequested=false;sceneAudio.pause();update(false)}else start()});
