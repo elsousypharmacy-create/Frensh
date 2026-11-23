@@ -34,8 +34,8 @@ jobs:
             echo "::group::Sentence $id: $phrase"
             status=FAILED
             dest="output/sentence_$(printf '%03d' "$id").mp4"
-            if "$HOME/.local/bin/yt-dlp" --no-playlist --no-progress --socket-timeout 20 --retries 2 --fragment-retries 2 --download-sections "*$start-$end" --force-keyframes-at-cuts --merge-output-format mp4 -f "bv*[height<=720]+ba/b[height<=720]/b" -o "source/clip_\${id}.%(ext)s" "$url"; then
-              clip=$(find source -maxdepth 1 -type f -name "clip_\${id}.*" | head -n 1)
+            if "$HOME/.local/bin/yt-dlp" --no-playlist --no-progress --socket-timeout 20 --retries 2 --fragment-retries 2 --download-sections "*$start-$end" --force-keyframes-at-cuts --merge-output-format mp4 -f "bv*[height<=720]+ba/b[height<=720]/b" -o "source/clip_${id}.%(ext)s" "$url"; then
+              clip=$(find source -maxdepth 1 -type f -name "clip_${id}.*" | head -n 1)
               if [[ -n "$clip" ]] && ffmpeg -hide_banner -loglevel error -y -i "$clip" -vf "scale=w=854:h=480:force_original_aspect_ratio=decrease,pad=854:480:(ow-iw)/2:(oh-ih)/2,format=yuv420p" -c:v libx264 -preset fast -crf 27 -c:a aac -b:a 96k -movflags +faststart "$dest" && [[ -s "$dest" ]]; then
                 status=NEEDS_HUMAN_QA
                 ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$dest" || true
