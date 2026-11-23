@@ -847,7 +847,7 @@ function vShow(el,c){const wrap=el.querySelector('.vwrap');if(!wrap)return;yEl=e
  yQ=ygQuery(c.fr);yTarget=(S.yg&&S.yg[c.id])||1;yTr=0;yTot=0;ySpd=1;
  ygLoad(()=>{if(yEl!==el)return;
   if(!yW){const f=fl();const v=el.querySelector('.vid');const w=v.clientWidth||320,h=v.clientHeight||200;f.style.display='block';f.style.width=w+'px';f.style.height=h+'px';f.innerHTML='<div id="ygw1"></div>';
-   yW=new YG.Widget('ygw1',{width:w,height:h,components:8,autoStart:1,captionSize:14,backgroundColor:'#000',events:{
+   yW=new YG.Widget('ygw1',{width:w,height:h,components:8,autoStart:1,videoQuality:'small',captionSize:14,backgroundColor:'#000',events:{
     onFetchDone:e=>{const W=yEl&&yEl.querySelector('.vwrap');yTot=e.totalResult||0;if(!yTot&&W){const ws=yQ.split(' ');if(ws.length>3){yQ=ws.slice(0,3).join(' ');yW.fetch(yQ,'french','fr')}else{W.dataset.st='idle';W.querySelector('.vlbl').textContent='مفيش فيديوهات للجملة دي 😕';W.querySelector('.vplay').style.display='none';hideFloat();vPause()}}},
     onVideoChange:e=>{yTr=e.trackNumber;if(yTr<yTarget&&yTr<yTot){yW.next();return}yTarget=1;const W=yEl&&yEl.querySelector('.vwrap');if(!W)return;W.dataset.st='on';W.querySelector('.vcnt2').textContent='مثال '+yTr+' من '+yTot;W.querySelector('.vst').classList.toggle('on',!!(S.yg&&yC&&S.yg[yC.id]===yTr));W.querySelector('.vsp').textContent='0.75×';placeFloat()},
     onCaptionConsumed:()=>{if(S.set.vloop)setTimeout(()=>{try{yW.replay()}catch(_){}},700);else try{yW.pause()}catch(_){}},
