@@ -118,7 +118,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .vwrap[data-st=loading] .vplay{animation:pulse 1s infinite}.vwrap[data-st=loading] .vw{opacity:0}@keyframes pulse{50%{opacity:.4}}
 .vbar{display:flex;align-items:center;justify-content:center;gap:8px;margin:-4px 0 12px;width:100%;visibility:hidden}.vwrap[data-st=on] .vbar{visibility:visible}
 .vbar button{width:40px;height:40px;border-radius:50%;background:var(--soft);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center}
-.vbar .vsp{width:auto;padding:0 12px;border-radius:99px;font-size:12px;font-weight:800}.vbar .vst.on{color:#E8A33D;border-color:#E8A33D}.vbar .vcnt2{font-size:12px;color:var(--mut);font-weight:700;margin:0 4px;white-space:nowrap}
+.vbar .vsp{width:auto;padding:0 12px;border-radius:99px;font-size:12px;font-weight:800}.vbar .vlp.on{color:var(--blue);border-color:var(--blue);background:var(--blue2)}.vbar .vst.on{color:#E8A33D;border-color:#E8A33D}.vbar .vcnt2{font-size:12px;color:var(--mut);font-weight:700;margin:0 4px;white-space:nowrap}
 .card.pre{opacity:0;pointer-events:none;z-index:-1;animation:none}.vwrap{width:100%}
 .pi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.pi.fp{fill:currentColor;stroke:none;width:26px;height:26px}
 .grow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:10px}.grow button{height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14px;border:1.5px solid}
@@ -178,13 +178,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
  <div id="qBody" style="margin:8px 16px"></div>
 </section>
 
-<section class="scr" id="study">
+<section class="scr" id="study" style="position:relative">
  <div class="top">
   <button class="iconb" id="back" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
   <div style="flex:1"><div style="font-weight:800" id="sTitle"></div><div class="bar" style="margin-top:6px"><i id="sBar" style="width:0;background:var(--blue)"></i></div></div>
   <div style="font-weight:700;color:var(--mut);font-size:14px" id="sCount"></div>
  </div>
- <div class="stage" id="stage"></div>
+ <div class="stage" id="stage"></div><div id="vfloat" style="position:absolute;display:none;z-index:6;border-radius:18px;overflow:hidden;background:#000"></div>
  <div class="pn"><button id="prev"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>السابقة</button><span id="pnInfo"></span><button id="nextB">التالية<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
 </section>
 
@@ -695,7 +695,7 @@ function speak(t,r){
  if(!voice&&!warned){warned=true;setTimeout(()=>{pickVoice();if(!voice)toast('لا يوجد صوت فرنسي على جهازك، أضفه من إعدادات الهاتف')},600)}}catch(e){}
 }
 
-function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+function show(id){if(id!=='study'){try{vKill()}catch(e){}}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id==='home'&&b.dataset.go==='home')));
  window.scrollTo(0,0)}
 
@@ -772,7 +772,7 @@ function next(){
  if(S.set.auto&&rv===undefined)setTimeout(()=>play(cur,false),250);
 }
 
-const IC={x:'<svg class="pi" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',up:'<svg class="pi" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>',ok:'<svg class="pi" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',replay:'<svg class="pi" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',play:'<svg class="pi fp" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',pause:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',next:'<svg class="pi" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg>',star:'<svg class="pi" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>',vol:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',vol1:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',mic:'<svg class="pi" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',stop:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'};
+const IC={loop:'<svg class="pi" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',x:'<svg class="pi" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',up:'<svg class="pi" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>',ok:'<svg class="pi" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',replay:'<svg class="pi" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',play:'<svg class="pi fp" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',pause:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',next:'<svg class="pi" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg>',star:'<svg class="pi" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>',vol:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',vol1:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',mic:'<svg class="pi" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',stop:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'};
 let pre=null;
 function buildCard(c){
  const t=c.t>=0?TOPICS[c.t]:{n:'اليوم '+(c.day+1),e:'📘',c:'#2A9FDB'};
@@ -781,7 +781,7 @@ function buildCard(c){
  const band=`<div class="band" style="background:${t.c}1f;color:${t.c}"><span class="emo" style="font-family:inherit"><span class="emo">${t.e}</span> ${t.n}</span><span dir="ltr">#${c.id+1}</span></div>`;
  const arow=`<div class="arow"><button class="ab a1" data-a="n">${IC.vol}عادي</button><button class="ab a2" data-a="s">${IC.vol1}بطيء</button><button class="ab a3" data-a="r">${IC.mic}<span>سجّل</span></button></div><button class="mine" hidden>▶ اسمع صوتك</button>`;
  const key=`<div class="key2"><span><i class="dot" style="background:var(--red)"></i>لا يُنطق</span><span><i class="dot" style="background:var(--blue)"></i>صوت أنفي</span></div>`;
- const vid=`<div class="vwrap" data-st="idle"><div class="vid"><div class="vposter"><span class="emo vemo">${c.e}</span><button class="vplay" aria-label="شغّل الفيديو">${IC.play}</button><span class="vlbl">▶ فرنساويين حقيقيين بيقولوها</span></div><div class="vw"></div></div><div class="vbar" dir="ltr"><button data-v="r" aria-label="تاني">${IC.replay}</button><button data-v="n" aria-label="مثال تاني">${IC.next}</button><button data-v="s" class="vsp">0.75×</button><button data-v="f" class="vst" aria-label="احفظ المثال">${IC.star}</button><span class="vcnt2"></span></div></div>`;
+ const vid=`<div class="vwrap" data-st="idle"><div class="vid"><div class="vposter"><span class="emo vemo">${c.e}</span><button class="vplay" aria-label="شغّل الفيديو">${IC.play}</button><span class="vlbl">▶ فرنساويين حقيقيين بيقولوها</span></div><div class="vw"></div></div><div class="vbar" dir="ltr"><button data-v="r" aria-label="تاني">${IC.replay}</button><button data-v="n" aria-label="مثال تاني">${IC.next}</button><button data-v="l" class="vlp ${S.set.vloop?'on':''}" aria-label="إعادة تلقائية">${IC.loop}</button><button data-v="s" class="vsp">0.75×</button><button data-v="f" class="vst" aria-label="احفظ المثال">${IC.star}</button><span class="vcnt2"></span></div></div>`;
  const front=rv?`<div class="body"><div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(24px,7vw,30px)">${c.ar}</div><div class="hint" style="font-size:15px;color:var(--amber);font-weight:700">🗣️ قولها بالفرنساوي بصوت عالي، وبعدين اقلب الكارت</div></div>`
   :`<div class="body" style="justify-content:flex-start">${vid}<div class="fr" style="margin-top:6px">${c.h}</div>${key}<div class="hint" style="margin-top:14px">اضغط على الكارت للترجمة والصوت</div></div>`;
  const tip=`<div class="tipb">🗣️ قولها بصوت عالي 3 مرات وقلّد النغمة · 🎙️ سجّل وقارن</div>`;
@@ -793,14 +793,14 @@ function buildCard(c){
  el.querySelectorAll('.ab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const a=b.dataset.a;
   if(a==='r'){toggleRec(el);return}vPause(el);play(c,a==='s')}));
  el.querySelectorAll('.mine').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(myUrl){try{new Audio(myUrl).play()}catch(_){}}}));
- const vp=el.querySelector('.vplay');if(vp)vp.addEventListener('click',e=>{e.stopPropagation();if(!el._v.w)startVid(el,c,false)});
+ const vp=el.querySelector('.vplay');if(vp)vp.addEventListener('click',e=>{e.stopPropagation();vShow(el,c)});
  el.querySelectorAll('.vbar button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();vCtl(el,c,b.dataset.v,b)}));
  let sx=0,sy=0,dx=0,dy=0,down=false;
  el.addEventListener('pointerdown',e=>{if(busy||el.classList.contains('pre'))return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;el.style.transition='none';el.style.animation='none';try{el.setPointerCapture(e.pointerId)}catch(_){}});
- el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`});
+ el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;if(Math.abs(dx)>12)hideFloat();el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`});
  const up=()=>{if(!down)return;down=false;el.style.transition='transform .3s';
   if(Math.abs(dx)<12&&Math.abs(dy)<12){el.style.transform='';vPause(el);flipCard(el);return}
-  if(dx<-80){if(idx>=D.length-1){el.style.transform='';toast('هذه آخر بطاقة');return}slide(el,-1,goNext)}else if(dx>80){if(idx<=0){el.style.transform='';toast('هذه أول بطاقة');return}slide(el,1,goPrev)}else el.style.transform=''};
+  if(dx<-80){if(idx>=D.length-1){el.style.transform='';placeLater();toast('هذه آخر بطاقة');return}slide(el,-1,goNext)}else if(dx>80){if(idx<=0){el.style.transform='';placeLater();toast('هذه أول بطاقة');return}slide(el,1,goPrev)}else{el.style.transform='';placeLater()}};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
  return el;
 }
@@ -812,9 +812,9 @@ function drawCard(c){
  [...st.children].forEach(x=>{if(x!==el){killW(x);x.remove()}});
  pre=null;busy=false;
  const rv=el._rv;
- if(!rv&&S.set.vprep!==false){if(!el._v.w)setTimeout(()=>{if(el.isConnected)startVid(el,c,false)},150);else if(el._v.ready){try{el._v.w.play()}catch(e){}}else el._v.auto=1}
+ hideFloat();if(!rv&&S.set.vprep!==false)vShow(el,c);
  const nid=D[idx+1];
- if(nid!==undefined&&nid!==c.id&&S.set.vprep!==false){setTimeout(()=>{if(!el.isConnected||cur!==c)return;const nc=CARDS[nid],p=buildCard(nc);p.classList.add('pre');st.insertBefore(p,st.firstChild);pre={el:p};if(!p._rv)startVid(p,nc,true)},1200)}
+ if(nid!==undefined&&nid!==c.id){setTimeout(()=>{if(!el.isConnected||cur!==c)return;const nc=CARDS[nid],p=buildCard(nc);p.classList.add('pre');st.insertBefore(p,st.firstChild);pre={el:p}},800)}
  return rv;
 }
 // ---- YouGlish video inside the card
@@ -823,25 +823,36 @@ function ygQuery(s){return s.replace(/[!?.…«»,]/g,' ').replace(/\s+/g,' ').t
 function ygLoad(cb){if(window.YG&&YG.Widget){cb();return}ygQ.push(cb);if(ygLoading)return;ygLoading=true;
  window.onYouglishAPIReady=()=>{ygQ.splice(0).forEach(f=>{try{f()}catch(e){}})};
  const s=document.createElement('script');s.src='https://youglish.com/public/emb/widget.js';s.onerror=()=>{ygLoading=false;ygQ=[];document.querySelectorAll('.vwrap[data-st=loading]').forEach(x=>{x.dataset.st='idle';x.querySelector('.vlbl').textContent='مقدرش أفتح YouGlish دلوقتي'})};document.head.appendChild(s)}
-function killW(el){if(el&&el._v&&el._v.w){try{el._v.w.close()}catch(e){}el._v.w=null}}
-function vKill(){document.querySelectorAll('#stage .card').forEach(killW)}
-function vPause(el){if(el&&el._v&&el._v.w)try{el._v.w.pause()}catch(e){}}
-function startVid(el,c,prep){const wrap=el.querySelector('.vwrap');if(!wrap)return;const V=el._v;
- if(!prep){try{speechSynthesis.cancel()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}}
+function killW(el){}
+let yW=null,yEl=null,yC=null,yTot=0,yTr=0,yTarget=1,ySpd=1,yQ='';
+const fl=()=>$('vfloat');
+function hideFloat(){const f=fl();if(f)f.style.display='none'}
+function placeFloat(){const f=fl(),el=curEl();if(!f||!el||el!==yEl||el.classList.contains('flip')||!$('study').classList.contains('on')){hideFloat();return}
+ const v=el.querySelector('.vid');if(!v){hideFloat();return}const sr=$('study').getBoundingClientRect(),vr=v.getBoundingClientRect();
+ f.style.left=(vr.left-sr.left)+'px';f.style.top=(vr.top-sr.top)+'px';f.style.width=vr.width+'px';f.style.height=vr.height+'px';
+ if(el.querySelector('.vwrap').dataset.st==='on')f.style.display='block'}
+function placeLater(){setTimeout(placeFloat,320)}
+addEventListener('resize',placeLater);
+function vKill(){try{yW&&yW.pause()}catch(e){}hideFloat();yEl=null}
+function vPause(){try{yW&&yW.pause()}catch(e){}}
+function vShow(el,c){const wrap=el.querySelector('.vwrap');if(!wrap)return;yEl=el;yC=c;
  wrap.dataset.st='loading';wrap.querySelector('.vlbl').textContent='بيجهّز الفيديو…';
- ygLoad(()=>{if(!el.isConnected)return;killW(el);const box=wrap.querySelector('.vid'),w=wrap.querySelector('.vw');w.innerHTML='';const id='vw'+Date.now()+Math.floor(Math.random()*1e4);const d=document.createElement('div');d.id=id;w.appendChild(d);
-  let q=ygQuery(c.fr);V.target=(S.yg&&S.yg[c.id])||1;V.tr=0;V.tot=0;V.spd=1;wrap.querySelector('.vsp').textContent='0.75×';
-  V.w=new YG.Widget(id,{width:box.clientWidth||320,height:box.clientHeight||200,components:8,autoStart:prep?0:1,captionSize:14,backgroundColor:'#000',events:{
-   onFetchDone:e=>{V.tot=e.totalResult||0;if(!V.tot){const ws=q.split(' ');if(ws.length>3){q=ws.slice(0,3).join(' ');V.w.fetch(q,'french','fr')}else{wrap.dataset.st='idle';wrap.querySelector('.vlbl').textContent='مفيش فيديوهات للجملة دي 😕';wrap.querySelector('.vplay').style.display='none'}}},
-   onVideoChange:e=>{V.tr=e.trackNumber;if(V.tr<V.target&&V.tr<V.tot){V.w.next();return}V.target=1;wrap.dataset.st='on';if(!V.ready){V.ready=1;if(V.auto&&!el.classList.contains('pre'))try{V.w.play()}catch(_){}}wrap.querySelector('.vcnt2').textContent='مثال '+V.tr+' من '+V.tot;wrap.querySelector('.vst').classList.toggle('on',!!(S.yg&&S.yg[c.id]===V.tr))},
-   onCaptionConsumed:()=>{try{V.w.pause()}catch(_){}},
-   onError:()=>{wrap.dataset.st='idle';wrap.querySelector('.vlbl').textContent='حصلت مشكلة، دوس ▶ تاني'}}});
-  V.w.fetch(q,'french','fr')})}
-function vCtl(el,c,v,b){const V=el._v;if(!V.w)return;try{
- if(v==='r')V.w.replay();
- else if(v==='n'){if(V.tr<V.tot)V.w.next();else toast('ده آخر مثال')}
- else if(v==='s'){V.spd=V.spd===1?0.75:1;V.w.setSpeed(V.spd);b.textContent=V.spd===1?'0.75×':'1×'}
- else if(v==='f'){S.yg=S.yg||{};if(S.yg[c.id]===V.tr){delete S.yg[c.id];b.classList.remove('on');toast('اتشال من المحفوظ')}else{S.yg[c.id]=V.tr;b.classList.add('on');toast('⭐ اتحفظ، المرة الجاية هيفتح على المثال ده')}save()}
+ yQ=ygQuery(c.fr);yTarget=(S.yg&&S.yg[c.id])||1;yTr=0;yTot=0;ySpd=1;
+ ygLoad(()=>{if(yEl!==el)return;
+  if(!yW){const f=fl();const v=el.querySelector('.vid');const w=v.clientWidth||320,h=v.clientHeight||200;f.style.display='block';f.style.width=w+'px';f.style.height=h+'px';f.innerHTML='<div id="ygw1"></div>';
+   yW=new YG.Widget('ygw1',{width:w,height:h,components:8,autoStart:1,captionSize:14,backgroundColor:'#000',events:{
+    onFetchDone:e=>{const W=yEl&&yEl.querySelector('.vwrap');yTot=e.totalResult||0;if(!yTot&&W){const ws=yQ.split(' ');if(ws.length>3){yQ=ws.slice(0,3).join(' ');yW.fetch(yQ,'french','fr')}else{W.dataset.st='idle';W.querySelector('.vlbl').textContent='مفيش فيديوهات للجملة دي 😕';W.querySelector('.vplay').style.display='none';hideFloat();vPause()}}},
+    onVideoChange:e=>{yTr=e.trackNumber;if(yTr<yTarget&&yTr<yTot){yW.next();return}yTarget=1;const W=yEl&&yEl.querySelector('.vwrap');if(!W)return;W.dataset.st='on';W.querySelector('.vcnt2').textContent='مثال '+yTr+' من '+yTot;W.querySelector('.vst').classList.toggle('on',!!(S.yg&&yC&&S.yg[yC.id]===yTr));W.querySelector('.vsp').textContent='0.75×';placeFloat()},
+    onCaptionConsumed:()=>{if(S.set.vloop)setTimeout(()=>{try{yW.replay()}catch(_){}},700);else try{yW.pause()}catch(_){}},
+    onError:()=>{const W=yEl&&yEl.querySelector('.vwrap');if(W){W.dataset.st='idle';W.querySelector('.vlbl').textContent='حصلت مشكلة، دوس ▶ تاني'}hideFloat()}}});
+   hideFloat()}
+  yW.fetch(yQ,'french','fr')})}
+function vCtl(el,c,v,b){if(!yW||yEl!==el)return;try{
+ if(v==='r')yW.replay();
+ else if(v==='n'){if(yTr<yTot)yW.next();else toast('ده آخر مثال')}
+ else if(v==='l'){S.set.vloop=!S.set.vloop;save();b.classList.toggle('on',S.set.vloop);toast(S.set.vloop?'🔁 هيعيد الجملة لوحده':'الإعادة التلقائية اتقفلت')}
+ else if(v==='s'){ySpd=ySpd===1?0.75:1;yW.setSpeed(ySpd);b.textContent=ySpd===1?'0.75×':'1×'}
+ else if(v==='f'){S.yg=S.yg||{};if(S.yg[c.id]===yTr){delete S.yg[c.id];b.classList.remove('on');toast('اتشال من المحفوظ')}else{S.yg[c.id]=yTr;b.classList.add('on');toast('⭐ اتحفظ، المرة الجاية هيفتح على المثال ده')}save()}
  }catch(e){}}
 
 let recr=null,chunks=[],myUrl=null;
@@ -855,8 +866,8 @@ async function toggleRec(el){
   recr.onstop=()=>{s.getTracks().forEach(x=>x.stop());if(myUrl)URL.revokeObjectURL(myUrl);myUrl=URL.createObjectURL(new Blob(chunks,{type:recr.mimeType||'audio/mp4'}));mines.forEach(m=>m.hidden=false);lab('سجّل تاني',false);try{new Audio(myUrl).play()}catch(_){}};
   recr.start();lab('وقّف',true)}catch(e){toast('اسمح للمتصفح باستخدام الميكروفون')}
 }
-function slide(el,d,fn){busy=true;el.style.transition='transform .25s';el.style.transform=`translateX(${d*130}%) rotate(${d*12}deg)`;setTimeout(()=>{busy=false;fn()},230)}
-function flipCard(el){const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');if(el.classList.contains('flip')&&S.set.auto&&el._c)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
+function slide(el,d,fn){busy=true;hideFloat();vPause();el.style.transition='transform .25s';el.style.transform=`translateX(${d*130}%) rotate(${d*12}deg)`;setTimeout(()=>{busy=false;fn()},230)}
+function flipCard(el){const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');if(el.classList.contains('flip')){vPause();hideFloat()}else placeLater();if(el.classList.contains('flip')&&S.set.auto&&el._c)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
 function setTag(tag,k,o){const m={R:['سهلة','#3DBE8B'],L:['نسيتها','#E5646E'],U:['صعبة','#E8A33D']}[k];if(!m){tag.style.opacity=0;return}tag.textContent=m[0];tag.style.background=m[1];tag.style.opacity=o}
 function grade(k){
  if(busy||!cur)return;busy=true;
@@ -872,7 +883,7 @@ function grade(k){
  if(k==='L'&&mode!=='one'&&!readd.has(id)){readd.add(id);D.push(id)}
  idx++;out(k);setTimeout(next,280);
 }
-function out(k){const el=curEl();
+function out(k){hideFloat();vPause();const el=curEl();
  if(el){setTag(el.querySelector('.tag'),k,1);el.style.transition='transform .35s';el.style.transform=k==='R'?'translate(150%,0) rotate(22deg)':k==='L'?'translate(-150%,0) rotate(-22deg)':'translate(0,-150%)'}}
 function goPrev(){busy=false;if(idx<=0){toast('هذه أول بطاقة');return}idx--;next()}
 function goNext(){busy=false;if(idx>=D.length-1){toast('هذه آخر بطاقة');return}idx++;next()}
