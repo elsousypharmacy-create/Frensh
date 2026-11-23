@@ -115,7 +115,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .vplay{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);display:grid;place-items:center;color:#fff;z-index:1}
 .vlbl{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:#ddd;font-weight:700}
 .vw{position:absolute;inset:0;display:none}.vid[data-st=on] .vw,.vid[data-st=loading] .vw{display:block}.vid[data-st=on] .vposter{display:none}
-.vid[data-st=loading] .vplay{animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.4}}
+.vid[data-st=loading] .vplay{animation:pulse 1s infinite}.vid[data-st=loading] .vw{opacity:0}@keyframes pulse{50%{opacity:.4}}
 .vbar{position:absolute;bottom:8px;left:0;right:0;display:none;justify-content:center;gap:10px;z-index:3}.vid[data-st=on] .vbar{display:flex}
 .vbar button{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25);color:#fff;display:grid;place-items:center}
 .vbar .vsp{width:auto;padding:0 12px;border-radius:99px;font-size:12px;font-weight:800}.vbar .vst.on{color:#FFD54A;border-color:#FFD54A}
@@ -209,7 +209,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
  <div class="top"><div style="font-weight:800;font-size:22px">الإعدادات</div></div>
  <div class="box"><b>سرعة الصوت العادي</b><div class="seg" id="sRate"></div></div>
  <div class="box"><b>تشغيل الصوت تلقائيًا مع كل بطاقة</b><div class="seg" id="sAuto"></div></div>
- <div class="box"><b>تشغيل فيديو الفرنساويين تلقائيًا</b><div class="seg" id="sVauto"></div><div class="hint">اقفله وإنت على باقة الموبايل عشان يوفّر</div></div>
+ <div class="box"><b>جهّز فيديو الفرنساويين تلقائيًا مع كل كارت</b><div class="seg" id="sVauto"></div><div class="hint">لو قفلته، الفيديو مش هيتحمّل غير لما تدوس ▶ (بيوفّر الباقة)</div></div>
  <div class="box"><b>عن الألوان</b><div class="hint" style="margin-top:4px">الحروف <span class="sl">باللون الأحمر</span> لا تُنطق عادةً، وقد تُنطق أحيانًا عند وصل الكلمة بالتي بعدها. والحروف <i class="na">الزرقاء المسطّرة</i> صوت أنفي (nasal) مثل an وon وin وun: يخرج الصوت من الأنف ولا تُنطق n أو m.</div></div>
  <div class="box"><b>البداية من جديد</b><div class="hint">يمسح كل تقدمك في هذا الجهاز.</div><button class="btn ghost" id="reset" style="margin-top:10px;color:var(--red)">مسح التقدم</button></div>
 </section>
@@ -774,7 +774,7 @@ function next(){
  $('sBar').style.width=((idx+1)/D.length*100)+'%';
  const c=S.c[D[idx]];$('pnInfo').textContent=!c?'جديدة':c.b>=4?'ثابتة':c.b>=1?'تعلّمتها':'تحتاج مراجعة';
  cur=CARDS[D[idx]];const rv=drawCard(cur);
- if(S.set.auto&&!rv&&!S.set.vauto)setTimeout(()=>play(cur,false),250);
+ if(S.set.auto&&!rv)setTimeout(()=>play(cur,false),250);
 }
 
 const IC={replay:'<svg class="pi" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',play:'<svg class="pi fp" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',pause:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',next:'<svg class="pi" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg>',star:'<svg class="pi" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>',vol:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',vol1:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',mic:'<svg class="pi" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',stop:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'};
@@ -807,7 +807,7 @@ function drawCard(c){
   if(Math.abs(dx)<12&&Math.abs(dy)<12){el.style.transform='';if(vW)try{vW.pause()}catch(_){}flipCard(el);return}
   if(dx<-80){if(idx>=D.length-1){el.style.transform='';toast('هذه آخر بطاقة');return}slide(el,-1,goNext)}else if(dx>80){if(idx<=0){el.style.transform='';toast('هذه أول بطاقة');return}slide(el,1,goPrev)}else el.style.transform=''};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
- if(!rv&&S.set.vauto)setTimeout(()=>{if(cur===c)startVid(el,c)},350);
+ if(!rv&&S.set.vprep!==false)setTimeout(()=>{if(cur===c)startVid(el,c,true)},150);
  return rv;
 }
 // ---- YouGlish video inside the card
@@ -817,11 +817,11 @@ function ygLoad(cb){if(window.YG&&YG.Widget){cb();return}ygQ.push(cb);if(ygLoadi
  window.onYouglishAPIReady=()=>{ygQ.splice(0).forEach(f=>{try{f()}catch(e){}})};
  const s=document.createElement('script');s.src='https://youglish.com/public/emb/widget.js';s.onerror=()=>{ygFail=true;ygLoading=false;document.querySelectorAll('.vid[data-st=loading] .vlbl').forEach(x=>x.textContent='مقدرش أفتح YouGlish دلوقتي');document.querySelectorAll('.vid[data-st=loading]').forEach(x=>x.dataset.st='idle')};document.head.appendChild(s)}
 function vKill(){if(vW){try{vW.close()}catch(e){}vW=null}vPlaying=false}
-function startVid(el,c){const box=el.querySelector('.vid');if(!box)return;try{speechSynthesis.cancel()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}
- box.dataset.st='loading';box.querySelector('.vlbl').textContent='بيحمّل الفيديو…';
+function startVid(el,c,prep){const box=el.querySelector('.vid');if(!box)return;try{speechSynthesis.cancel()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}
+ box.dataset.st='loading';box.querySelector('.vlbl').textContent='بيجهّز الفيديو…';
  ygLoad(()=>{if(cur!==c)return;vKill();const w=box.querySelector('.vw');w.innerHTML='';const id='vw'+Date.now();const d=document.createElement('div');d.id=id;w.appendChild(d);
   let q=ygQuery(c.fr);vTarget=(S.yg&&S.yg[c.id])||1;vTr=0;vTot=0;vSpd=1;box.querySelector('.vsp').textContent='0.75×';
-  vW=new YG.Widget(id,{width:box.clientWidth,height:box.clientHeight,components:8,autoStart:1,captionSize:14,backgroundColor:'#000',events:{
+  vW=new YG.Widget(id,{width:box.clientWidth,height:box.clientHeight,components:8,autoStart:prep?0:1,captionSize:14,backgroundColor:'#000',events:{
    onFetchDone:e=>{vTot=e.totalResult||0;if(!vTot){const ws=q.split(' ');if(ws.length>3){q=ws.slice(0,3).join(' ');vW.fetch(q,'french','fr')}else{box.dataset.st='idle';box.querySelector('.vlbl').textContent='مفيش فيديوهات للجملة دي 😕';box.querySelector('.vplay').style.display='none'}}},
    onVideoChange:e=>{vTr=e.trackNumber;if(vTr<vTarget&&vTr<vTot){vW.next();return}vTarget=1;box.dataset.st='on';box.querySelector('.vcnt').textContent='مثال '+vTr+' من '+vTot;box.querySelector('.vst').classList.toggle('on',S.yg&&S.yg[c.id]===vTr)},
    onCaptionConsumed:()=>{try{vW.pause()}catch(_){}},
@@ -905,7 +905,7 @@ function renderSet(){
  const seg=(id,opts,val,fn)=>{$(id).innerHTML=opts.map(o=>`<button class="${o[0]===val?'on':''}" data-v="${o[0]}">${o[1]}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);save();renderSet()}};
   seg('sRate',[['0.7','بطيئة'],['0.9','متوسطة'],['1','طبيعية']],String(S.set.rate),v=>{S.set.rate=+v;speak('Bonjour, je m\'appelle Ahmed.',+v)});
  seg('sAuto',[['1','نعم'],['0','لا']],S.set.auto?'1':'0',v=>S.set.auto=v==='1');
- seg('sVauto',[['1','نعم'],['0','لا']],S.set.vauto?'1':'0',v=>S.set.vauto=v==='1');
+ seg('sVauto',[['1','نعم'],['0','لا']],S.set.vprep!==false?'1':'0',v=>S.set.vprep=v==='1');
 }
 
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.go;
