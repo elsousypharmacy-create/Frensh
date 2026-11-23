@@ -1,0 +1,158 @@
+578|Je m'en occupe tout de suite.
+579|Ça t'ennuierait de répondre au téléphone ?
+580|Et si on faisait un pique-nique ?
+581|On pourrait aller dans la forêt.
+582|Bonne idée !
+583|Qu'est-ce que tu dirais d'un café ?
+584|Je voudrais quelque chose pour la digestion.
+585|Vous avez de la fièvre ?
+586|Prenez deux comprimés, deux fois par jour.
+587|Il tousse et il a mal à la gorge.
+588|Qu'est-ce qui vous est arrivé ?
+589|Je me suis cassé la jambe.
+590|Je suis tombée dans l'escalier.
+325|J'ai mal à la tête.
+326|J'ai mal au ventre.
+327|J'ai mal aux dents.
+328|J'ai de la fièvre.
+329|Je suis malade.
+330|Je tousse.
+331|J'ai un rhume.
+332|Je vais chez le médecin.
+333|Il faut voir un médecin.
+334|Prenez ce médicament.
+335|Deux fois par jour.
+336|Après le repas.
+337|Avant de dormir.
+338|Vous avez une ordonnance ?
+339|Vous êtes allergique ?
+340|Buvez beaucoup d'eau.
+341|Reposez-vous bien.
+342|Ça va mieux ?
+343|Je vais mieux, merci.
+344|J'ai mal au dos.
+345|Ma main est froide.
+346|Il a les yeux bleus.
+347|Elle a les cheveux longs.
+348|Appelez une ambulance !
+349|Bonne santé !
+591|Qu'est-ce qui ne va pas ?
+592|Je me suis fait mal à la cheville.
+593|Quand j'appuie là, ça fait mal ?
+594|Je vais vous prescrire une radio.
+595|J'aime bien sortir.
+596|Je déteste faire la queue.
+597|J'ai horreur du cirque.
+350|J'aime lire.
+351|J'aime le football.
+352|Je joue au football le samedi.
+353|Je nage à la piscine.
+354|J'aime regarder des films.
+355|Je vais au cinéma.
+356|J'adore la musique.
+357|Je joue de la guitare.
+358|Je fais du vélo.
+359|J'aime cuisiner.
+360|Je prends des photos.
+361|Je dessine.
+362|Je joue aux jeux vidéo.
+363|J'aime la nature.
+364|Je vais à la plage.
+365|Qu'est-ce que tu aimes faire ?
+366|Je n'aime pas le sport.
+367|Je préfère le tennis.
+368|Mon passe-temps préféré, c'est la lecture.
+369|Je sors avec mes amis.
+370|On va au restaurant ce soir ?
+371|J'aime danser.
+372|Je fais du yoga.
+373|Je n'ai pas le temps.
+374|C'est génial !
+598|Je sais conduire.
+599|Je connais bien les enfants.
+600|Je suis libre tous les soirs.
+601|Qu'est-ce que tu penses de ce projet ?
+602|À mon avis, c'est trop cher.
+603|Je trouve que c'est intéressant.
+604|Je viens d'arriver.
+276|Je suis étudiant.
+277|Qu'est-ce que vous faites dans la vie ?
+278|Elle est infirmière.
+279|Il est ingénieur.
+280|Je travaille avec des clients.
+281|Mon bureau est au premier étage.
+282|J'ai une réunion à dix heures.
+283|Mon chef est sympa.
+284|J'aime mon travail.
+285|Le travail est difficile.
+286|Je suis en congé.
+287|J'apprends le français.
+288|Le cours est intéressant.
+289|Le professeur explique bien.
+290|J'ai un examen demain.
+291|Je fais mes devoirs.
+292|Répétez, s'il vous plaît.
+293|Comment dit-on ça en français ?
+294|Parlez plus lentement, s'il vous plaît.
+295|J'ai une question.
+296|J'écris un e-mail.
+297|J'utilise l'ordinateur.
+298|Je cherche du travail.
+299|C'est mon premier jour.
+605|Quelle bonne surprise !
+606|Ça alors !
+607|Je suis étonné.
+608|J'en suis sûr !
+609|Il sait ce qu'il veut.
+610|Ce qui est certain, c'est qu'il trouvera du travail.
+375|Qu'est-ce que c'est ?
+376|C'est un livre.
+377|Qui est-ce ?
+378|Où es-tu ?
+379|Pourquoi ?
+380|Parce que je suis fatigué.
+381|Quand ?
+382|Comment ?
+383|D'accord.
+384|Je ne sais pas.
+385|Je pense que oui.
+386|Bien sûr !
+387|Pas de problème.
+388|Je suis désolé.
+390|Attendez une minute.
+391|Je suis prêt.
+392|Tu veux venir ?
+393|Oui, avec plaisir !
+394|Je n'ai pas compris.
+395|Ça veut dire quoi ?
+396|Vous pouvez écrire, s'il vous plaît ?
+397|C'est vrai ?
+398|Moi aussi.
+399|Bonne chance !
+611|Je ne me rappelle pas bien.
+612|Il me semble que j'ai entendu du bruit.
+613|Vous n'êtes pas sorti ?
+614|Il était assez grand et brun.
+615|Il portait des lunettes de soleil.
+616|Quand il est arrivé, il faisait beau.
+617|Je n'ai rien remarqué de spécial.
+618|Qu'il est beau, ce collier !
+619|Ça te va très bien.
+620|Que tu es élégante !
+621|J'ai une bonne nouvelle !
+622|Bravo ! Je te félicite !
+623|Toutes mes félicitations !
+624|Tout va bien.
+625|Courage ! Tu feras mieux la prochaine fois.
+626|Ne t'inquiète pas.
+627|Ce n'est pas grave, c'est juste un match.
+628|Le match a été gagné par notre équipe.
+629|À cause de la pluie, le match est annulé.
+630|Grâce à toi, nous avons gagné.
+631|Je ne suis pas d'accord.
+632|C'était magnifique !
+633|Quel beau spectacle !
+634|J'ai adoré !
+635|Les acteurs sont extraordinaires.
+636|C'est un peu long, mais c'est génial.
+637|Je suis impressionné.

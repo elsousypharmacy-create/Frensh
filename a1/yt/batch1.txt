@@ -1,0 +1,160 @@
+12|Comment vous appelez-vous ?
+400|Quelle est votre nationalité ?
+401|Je suis d'origine égyptienne.
+402|Que faites-vous dans la vie ?
+275|Je travaille dans une pharmacie.
+403|Vous avez quel âge ?
+404|Vous êtes marié ? Vous avez des enfants ?
+405|Je suis marié, j'ai un enfant.
+406|Quels sont vos loisirs ?
+407|J'aime la musique.
+408|Quelles langues parlez-vous ?
+409|Je parle arabe, anglais et un peu français.
+410|Mon adresse mail est…
+411|Comment allez-vous ?
+412|Je vais bien, merci. Et vous ?
+413|Coucou !
+414|Merci infiniment.
+415|Mille mercis.
+416|Je vous remercie.
+417|Merci du fond du cœur.
+418|C'est gentil de votre part.
+419|Je n'oublierai jamais votre aide.
+420|Je vous en prie.
+421|Avec plaisir.
+422|Pas de souci.
+423|Il n'y a pas de quoi.
+424|Tout le plaisir est pour moi.
+425|Ça me fait plaisir.
+0|Bonjour !
+1|Bonsoir !
+2|Salut !
+3|Au revoir !
+4|À bientôt !
+5|À demain !
+6|Bonne nuit !
+7|Comment ça va ?
+8|Ça va bien, merci.
+9|Et vous ?
+10|Je m'appelle Ahmed.
+11|Comment tu t'appelles ?
+13|Enchanté !
+14|Je suis égyptien.
+15|Je viens d'Égypte.
+16|J'habite en Arabie saoudite.
+17|Je suis pharmacien.
+18|Merci beaucoup !
+19|De rien.
+20|S'il vous plaît.
+21|Excusez-moi.
+22|Pardon !
+23|Oui.
+24|Non.
+25|Je ne comprends pas.
+26|Vous parlez anglais ?
+27|Je parle un peu français.
+28|Bonne journée !
+29|Bienvenue !
+426|Le chien est petit.
+427|La voiture est rouge.
+428|L'homme est grand.
+429|Les enfants sont à la maison.
+430|J'ai un ami et une amie.
+431|Il y a des images sur la table.
+432|Tu es gentil.
+433|Elle est égyptienne.
+434|Nous sommes amis.
+435|Vous êtes étudiants ?
+436|Ils ont une grande maison.
+437|Nous avons deux voitures.
+438|En Égypte, on parle arabe.
+80|Voici ma famille.
+81|J'ai un frère.
+82|Ma sœur s'appelle Sara.
+83|Mon père est médecin.
+84|Ma mère est gentille.
+85|Je suis marié.
+86|Elle est professeure.
+87|J'ai un fils.
+88|Mon fils est petit.
+89|Il a une fille.
+90|Mes parents habitent en Égypte.
+91|Mon grand-père est vieux.
+92|Ma grand-mère fait la cuisine.
+93|J'aime ma famille.
+94|Tu as des frères et sœurs ?
+95|Il est grand et brun.
+96|Elle est petite et blonde.
+97|C'est mon cousin.
+98|Mon oncle habite au Caire.
+99|Ma tante a trois enfants.
+100|Nous sommes une grande famille.
+101|Il est célibataire.
+102|Mon frère est plus âgé que moi.
+103|Je téléphone à ma mère.
+104|On mange ensemble le vendredi.
+439|Je voudrais un croissant, s'il vous plaît.
+440|Et avec ceci ?
+441|Je vais prendre une tarte aux fraises.
+442|Je voudrais envoyer ce paquet.
+443|Est-ce que vous avez des timbres ?
+444|Ce sera tout ?
+445|Donnez-moi un carnet de timbres.
+446|Je voudrais un kilo de tomates.
+447|Une livre de fraises, s'il vous plaît.
+448|Je voudrais aussi un peu de persil.
+449|Il me faut une douzaine d'œufs.
+450|Je vais prendre deux bouteilles d'eau.
+451|Il me faut du jambon et de la crème.
+452|J'ai beaucoup d'amis.
+30|Un, deux, trois.
+31|Quatre, cinq, six.
+32|Sept, huit, neuf, dix.
+33|J'ai trente ans.
+34|Tu as quel âge ?
+35|Mon fils a deux ans.
+36|Elle a deux enfants.
+37|Il y a vingt étudiants.
+38|C'est le numéro douze.
+39|Mon numéro de téléphone est…
+40|Quel est ton numéro ?
+41|J'ai cent euros.
+42|Il y a sept jours dans une semaine.
+43|Il y a douze mois dans une année.
+44|Le premier jour.
+45|La deuxième rue.
+46|J'habite au troisième étage.
+47|Combien de personnes ?
+48|Nous sommes quatre.
+49|Quinze plus cinq font vingt.
+50|Il a cinquante ans.
+51|Ma mère a soixante ans.
+52|C'est mille euros.
+53|Un café et deux thés.
+54|Encore une fois, s'il vous plaît.
+453|Ce stylo fait combien ?
+454|Ça fait combien ?
+455|Vous pouvez répéter ?
+456|C'est pour offrir.
+457|Je voudrais commander un plateau de fruits de mer.
+458|Pour combien de personnes ?
+459|C'est à quel nom ?
+190|C'est combien ?
+191|Ça coûte dix euros.
+192|C'est cher.
+193|Ce n'est pas cher.
+194|Je voudrais acheter du pain.
+195|Vous avez du lait ?
+196|Je cherche une chemise.
+197|Quelle taille ?
+198|Je peux essayer ?
+199|C'est trop grand.
+200|C'est trop petit.
+201|Vous avez une autre couleur ?
+202|Je prends celui-ci.
+203|Je paie par carte.
+204|Je paie en espèces.
+205|Où est la caisse ?
+206|Un kilo de tomates, s'il vous plaît.
+207|C'est tout, merci.
+208|Vous voulez un sac ?

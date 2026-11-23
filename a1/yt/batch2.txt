@@ -1,0 +1,160 @@
+209|Le magasin est ouvert.
+210|Le magasin est fermé.
+211|La pharmacie ouvre à neuf heures.
+212|Il y a une promotion.
+213|Je regarde seulement.
+214|Je voudrais ce pantalon noir.
+215|Les chaussures sont belles.
+216|Le supermarché est grand.
+217|J'ai besoin d'un sac.
+218|Voici votre monnaie.
+219|Merci, au revoir !
+460|Vous avez choisi ?
+461|Je vais prendre le menu à douze euros.
+462|Et comme boisson ?
+463|Une carafe d'eau, s'il vous plaît.
+464|Est-ce que vous avez une chambre libre ?
+465|Le petit-déjeuner est compris ?
+466|Désolé, l'hôtel est complet.
+105|J'ai faim.
+106|J'ai soif.
+107|Je bois du café.
+108|Je bois de l'eau.
+109|Je voudrais un thé, s'il vous plaît.
+110|Je mange du pain.
+111|J'aime le poulet.
+112|Je n'aime pas le poisson.
+113|Je mange du riz.
+114|C'est délicieux !
+115|L'addition, s'il vous plaît.
+116|Une table pour deux.
+117|Le menu, s'il vous plaît.
+118|Je prends une salade.
+119|Il y a des œufs ?
+120|Je mange une pomme.
+121|Les fruits sont bons.
+122|Je ne mange pas de porc.
+123|Le petit-déjeuner est à sept heures.
+124|Le déjeuner est prêt.
+125|Qu'est-ce qu'on mange ce soir ?
+126|J'aime le chocolat.
+127|Avec du sucre ?
+128|Sans sucre, merci.
+129|Un jus d'orange.
+130|C'est trop salé.
+131|Elle est végétarienne.
+132|Bon appétit !
+133|Je fais la cuisine.
+134|J'ai bien mangé.
+467|Je voudrais un aller-retour Paris-Lille.
+468|Quels sont les horaires ?
+469|En première ou en seconde ?
+470|Est-ce que je peux essayer cette jupe ?
+471|C'est trop court.
+472|Quelle taille faites-vous ?
+473|Cette couleur vous va très bien.
+250|Je prends le bus.
+251|Je prends le métro.
+252|Je vais au travail en voiture.
+253|Je vais à pied.
+254|Un billet, s'il vous plaît.
+255|Un aller-retour pour Lyon.
+256|Le train part à dix heures.
+257|Le train arrive à midi.
+258|Le bus est en retard.
+259|Je voyage en avion.
+260|Où est l'aéroport ?
+261|Voici mon passeport.
+262|J'ai une valise.
+263|Je voudrais une chambre pour deux nuits.
+264|J'ai une réservation.
+265|Je pars en vacances.
+266|Je vais en France l'été prochain.
+267|J'aime voyager.
+268|Le taxi est là.
+269|À la gare, s'il vous plaît.
+270|Le vol est annulé.
+271|C'est quel quai ?
+272|Je suis en vacances.
+273|Bon voyage !
+274|Je rentre dimanche.
+474|Quelle pointure faites-vous ?
+475|Vous avez ce modèle en trente-neuf ?
+476|Je vais réfléchir.
+477|Je ne sais pas vraiment.
+478|Je crois que ce modèle est bien.
+479|J'hésite un peu.
+480|Vous croyez ?
+481|Je voudrais prendre rendez-vous.
+482|Le plus tôt possible, s'il vous plaît.
+483|Lundi à dix-huit heures trente, ça vous convient ?
+484|C'est la première fois que je viens.
+485|J'avais rendez-vous mercredi.
+486|J'ai un empêchement.
+487|Je voudrais reporter mon rendez-vous.
+55|Quelle heure est-il ?
+56|Il est huit heures.
+57|Il est midi.
+58|Il est minuit.
+59|Il est trois heures et demie.
+60|Il est dix heures moins le quart.
+61|Aujourd'hui, c'est lundi.
+62|Demain, c'est mardi.
+63|Hier, c'était dimanche.
+64|Je travaille le mercredi.
+65|Le jeudi, je vais au cours.
+66|Le vendredi, je me repose.
+67|Le samedi et le dimanche.
+68|Le matin, je bois du café.
+69|L'après-midi, je travaille.
+70|Le soir, je regarde la télé.
+71|La nuit, je dors.
+72|On est en novembre.
+73|Mon anniversaire est en mai.
+74|C'est le quinze janvier.
+75|Je suis en retard.
+76|Je suis à l'heure.
+77|À quelle heure ?
+78|Le cours commence à neuf heures.
+79|Cette semaine, je suis occupé.
+488|Où est-ce que je peux acheter des tickets ?
+489|À quelle station est-ce que je dois descendre ?
+490|Vous devez changer à Palais-Royal.
+491|C'est direct ?
+492|Je voudrais des renseignements, s'il vous plaît.
+493|Est-ce que vous avez une brochure ?
+494|Les inscriptions commencent à partir du premier juin.
+495|Qu'est-ce qui se passe ?
+496|À quelle heure est-ce que ça commence ?
+497|D'où est-ce que vous venez ?
+498|Qu'est-ce que je dois faire ?
+499|Vous devez aller à l'ambassade.
+500|Il faut un visa.
+501|Je téléphone à ma femme.
+502|Est-ce que je peux prendre une photo ?
+503|Il est interdit de fumer.
+504|C'est dangereux.
+505|Ce n'est pas autorisé.
+506|Vous êtes bien le moniteur ?
+507|Il y a bien une piscine ?
+508|Tu es sûr ?
+509|Ce n'est pas normal !
+510|Vous plaisantez !
+511|Je vais en parler au directeur.
+512|Nous allons partir en vacances.
+513|Nous avons l'intention de louer des vélos.
+514|Je vous rends le chèque.
+515|Tu ne me comprends pas !
+516|Je voudrais ouvrir un compte.
+517|Un jour, j'achèterai une maison.
+518|Je dois d'abord faire des économies.
+519|Je cherche le rayon papeterie.
+520|C'est au fond du magasin.
+521|C'est au deuxième étage, à gauche.
+522|Ils sont derrière vous.
+220|Où est la gare ?
+221|C'est loin ?
+222|C'est près d'ici.
+223|Allez tout droit.
+224|Tournez à gauche.
+225|Tournez à droite.

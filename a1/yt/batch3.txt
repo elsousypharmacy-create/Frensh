@@ -1,0 +1,160 @@
+226|C'est à côté de la banque.
+227|C'est en face de l'hôpital.
+228|C'est entre le café et la poste.
+229|Je cherche la pharmacie.
+230|Il y a un restaurant ici ?
+231|La rue est longue.
+232|Je suis perdu.
+233|Vous pouvez m'aider ?
+234|C'est à dix minutes à pied.
+235|Traversez la rue.
+236|Au coin de la rue.
+237|La mosquée est derrière le parc.
+238|Le musée est au centre-ville.
+239|J'habite dans une petite ville.
+240|Paris est une grande ville.
+241|Il y a beaucoup de monde.
+242|La ville est belle la nuit.
+243|Je vais au parc.
+244|Je vais à la banque.
+245|Je suis devant l'hôtel.
+246|Où est l'arrêt de bus ?
+247|Continuez jusqu'au feu.
+248|Prenez la première rue à droite.
+249|Merci pour votre aide !
+523|Nous sommes perdus.
+524|C'est loin d'ici ?
+525|Vous prenez la deuxième rue à droite.
+526|Je ne trouve plus mon portefeuille.
+527|Je l'ai perdu.
+528|On m'a volé mon sac.
+529|Je dois aller au commissariat.
+530|Je vous téléphone à propos de l'annonce.
+531|La cuisine est équipée ?
+532|Il y a un garage ? — Oui, il y en a un.
+533|Vous avez des enfants ? — Oui, j'en ai un.
+534|La Bretagne est plus belle que la Normandie.
+535|C'est moins loin.
+536|Il y a autant de choses à voir.
+135|J'habite dans un appartement.
+136|La maison est grande.
+137|Il y a trois chambres.
+138|La cuisine est petite.
+139|Le salon est beau.
+140|La salle de bain est à droite.
+141|Les toilettes sont où ?
+142|Il y a une table et quatre chaises.
+143|Le lit est confortable.
+144|J'ouvre la fenêtre.
+145|Je ferme la porte.
+146|La clé est sur la table.
+147|Le livre est sous le lit.
+148|Le téléphone est dans mon sac.
+149|J'allume la lumière.
+150|J'éteins la télé.
+151|Il fait chaud dans la maison.
+152|Mon appartement a un balcon.
+153|J'habite près de mon travail.
+154|Le loyer est cher.
+155|Je range ma chambre.
+156|Je fais le ménage le samedi.
+157|Il y a un jardin.
+158|Bienvenue chez moi !
+159|Entrez, s'il vous plaît.
+537|Je préfère celui-ci.
+538|Celle qui est dans le placard.
+539|S'il fait beau, nous irons à la plage.
+540|Si j'ai le temps, je téléphonerai à ma cousine.
+541|Il fait gris.
+542|Même s'il pleut, ce sera agréable.
+300|Quel temps fait-il ?
+301|Il fait beau.
+302|Il fait chaud.
+303|Il fait froid.
+304|Il pleut.
+305|Il neige.
+306|Il y a du vent.
+307|Il y a du soleil.
+308|Le ciel est gris.
+309|En été, il fait très chaud.
+310|En hiver, il fait froid.
+311|J'aime le printemps.
+312|L'automne est beau.
+313|Il fait trente degrés.
+314|Prends ton parapluie !
+315|Je porte un manteau.
+316|Je mets mes lunettes de soleil.
+317|Elle porte une robe bleue.
+318|J'ai une chemise blanche.
+319|Mon pantalon est noir.
+320|Il porte une casquette rouge.
+321|J'aime la couleur verte.
+322|Ses chaussures sont marron.
+323|Il fait un peu frais.
+324|Demain, il va pleuvoir.
+543|De quoi avons-nous besoin ?
+544|Il nous faut deux ordinateurs.
+545|J'ai besoin d'un téléphone mobile.
+546|Ça fait plaisir de te voir !
+547|Vous vous connaissez ?
+548|Voici Léo, mon voisin.
+549|Dis bonjour à Renaud de ma part !
+160|Je me réveille à six heures.
+161|Je me lève tôt.
+162|Je prends une douche.
+163|Je me brosse les dents.
+164|Je m'habille.
+165|Je prends le petit-déjeuner.
+166|Je pars au travail à sept heures.
+167|Je conduis vingt minutes.
+168|Je commence à huit heures.
+169|Je travaille toute la journée.
+170|Je déjeune à une heure.
+171|Je finis à cinq heures.
+172|Je rentre à la maison.
+173|Je suis fatigué.
+174|Je me repose un peu.
+175|Je joue avec mon fils.
+176|Je dîne avec ma famille.
+177|J'étudie le français le soir.
+178|Je lis un livre.
+179|J'écoute de la musique.
+180|Je regarde mon téléphone.
+181|Je me couche à onze heures.
+182|Je dors huit heures.
+183|Je fais du sport.
+184|Je marche trente minutes.
+185|Je fais les courses.
+186|D'habitude, je suis occupé.
+187|Le week-end, je dors tard.
+188|Je fais une pause.
+189|Tous les jours, c'est pareil.
+550|Je suis désolé d'être en retard.
+389|Ce n'est pas grave.
+551|Il n'y a pas de mal !
+552|Est-ce que je pourrais parler à Guillaume ?
+553|Il n'est pas là.
+554|Je peux prendre un message ?
+555|D'accord, je lui dirai !
+556|C'est de la part de qui ?
+557|Ne quittez pas, je vous le passe.
+558|Son poste est occupé.
+559|Je le rappellerai plus tard.
+560|Levez la jambe droite.
+561|N'oubliez pas de souffler !
+562|Allongez-vous par terre.
+563|Viens avec moi !
+564|Prends le ballon !
+565|Ne le mets pas dans ta bouche !
+566|Je n'ai pas cassé le plat !
+567|Ce n'est pas moi !
+568|Je ne l'ai pas vu.
+569|Je n'ai rien mangé.
+570|Vous êtes libres vendredi soir ?
+571|C'est gentil de nous inviter.
+572|Je viendrai avec plaisir.
+573|Je suis vraiment désolé, je ne serai pas là.
+574|Une autre fois, j'espère !
+575|Tu es libre pour déjeuner ?
+576|On va déjeuner ?
+577|Vous pouvez lui dire que je serai en retard ?

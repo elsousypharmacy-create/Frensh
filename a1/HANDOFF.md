@@ -24,3 +24,8 @@ Remaining: week 2 onward.
 ## Open items
 - YouGlish: free embed has a daily quota and non-commercial terms. Before selling, either remove it or get a license; alternative = curated YouTube clips (videoId + start/end) per sentence, or multi-voice ElevenLabs.
 - Book content belongs to CLE: permission needed before selling.
+
+## YouTube clips (replacing YouGlish)
+- `a1/yt/batch1..4.txt` = 638 sentences (`id|french`), one batch per Gemini account.
+- Gemini returns lines `id|videoId|start|end` (seconds). Merge into `a1/yt.js` as `window.YT_CLIPS={id:["videoId",start,end],...}`.
+- Card back plays the clip if the id is in YT_CLIPS, else falls back to YouGlish.
