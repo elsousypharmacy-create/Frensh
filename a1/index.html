@@ -89,15 +89,16 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.4s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 .dlist{margin:0 16px;display:grid;gap:12px}
-.lvl,.lesson{margin:12px 16px 0;background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--sh)}
+.lvl,.lesson{margin:12px 16px 0;background:var(--card);border-radius:24px;padding:16px;box-shadow:var(--sh)}
 .lb2{font-size:12px;color:var(--mut);font-weight:700}
 .kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .kgrid button{background:var(--soft);border-radius:16px;padding:10px 12px;text-align:right}.kgrid b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}.kgrid span{font-size:12px;color:var(--mut);font-weight:600}
 .lesson{position:relative;overflow:hidden}
 .lhead{display:flex;gap:14px;align-items:center}
-.lemo{width:68px;height:68px;border-radius:22px;display:grid;place-items:center;font-size:38px;flex:none}
-.ltt{font-size:24px;font-weight:800;line-height:1.25;letter-spacing:-.01em;margin-top:2px}
-.lmeta{font-size:13px;color:var(--mut);margin-top:12px;font-weight:600}
+.lemo{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:32px;flex:none;animation:lbob 2.4s ease-in-out infinite}
+@keyframes lbob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-4px) rotate(-8deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-2px) rotate(6deg)}}
+.ltt{font-size:21px;font-weight:800;line-height:1.25;letter-spacing:-.01em;margin-top:2px}
+.lmeta{font-size:13px;color:var(--mut);margin-top:10px;font-weight:600}
 .ldp{display:flex;align-items:center;gap:10px;margin-top:10px}
 .tomap{margin:14px 16px 0;width:calc(100% - 32px);display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:18px;padding:16px 18px;font-weight:800;font-size:16px;box-shadow:var(--sh)}
 .mapw{padding:4px 16px 20px}
@@ -114,7 +115,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .today .tm{font-size:13px;color:var(--mut);margin-top:8px}
 .pbar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:16px}.pbar i{display:block;height:100%;background:var(--green);border-radius:9px;width:0}
 .pl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px;font-weight:700}
-.go2{margin-top:16px;width:100%;height:56px;border-radius:16px;background:var(--blue);color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+.go2{margin-top:14px;width:100%;height:50px;border-radius:16px;background:var(--blue);color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
 .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:18px}
 .mini button{padding:12px 4px;text-align:center}.mini button+button{border-inline-start:1px solid var(--line)}.mini b{display:block;font-size:20px;font-weight:800}.mini span{font-size:12px;color:var(--mut)}
 .tl{display:grid;grid-template-columns:repeat(40,1fr);gap:2px;margin:14px 16px 0}.tl i{height:8px;border-radius:3px;background:var(--soft)}.tl i.ok{background:var(--green)}.tl i.cur{background:var(--blue)}
@@ -800,7 +801,8 @@ const WK=['#2A9FDB','#3DBE8B','#E8A33D','#A97BEA','#E5646E','#22B3AE'];
 const splitT=s=>{const i=s.indexOf(' — ');return i<0?[s,'']:[s.slice(0,i),s.slice(i+3)]};
 const dayDone=di=>tasksOf(di).every(([k])=>taskOk(di,k));
 const curDay=()=>{for(let i=0;i<PROGRAM.length;i++)if(!dayDone(i))return i;return PROGRAM.length-1};
-const dayEmo=d=>d.k==='review'?'🔁':d.k==='final'?'🏆':(d.c&&d.c[0]&&d.c[0][2])||'📘';
+const DEMO=['🙋','👋','📐','🥐','🍅','💶','🔁','🍽️','🚆','👟','📅','🚇','🛂','🔁','🚭','😠','🏦','🧭','🏠','☀️','🔁','🤝','📞','☎️','🙅','🎉','💡','🔁','💊','🩺','💼','😲','🕵️','👏','🔁','💪','🎭','🔁','🔁','🏆'];
+const dayEmo=d=>DEMO[PROGRAM.indexOf(d)]||'📘';
 function renderHome(){
  rollDay();
  const done=PROGRAM.filter((_,i)=>dayDone(i)).length,c=curDay(),d=PROGRAM[c],[ta,tf]=splitT(d.t),w=Math.floor(c/7),pct=Math.round(done/40*100);
