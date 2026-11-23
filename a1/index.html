@@ -138,7 +138,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .chip{display:inline-flex;gap:6px;align-items:center;background:var(--blue2);color:var(--blue);border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px;margin:0 0 0 6px}
 .opt{width:100%;min-height:54px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:10px;padding:10px 14px;text-align:right;font-weight:600;font-size:16px}
 .opt.fr{direction:ltr;text-align:left}.opt.ok{border:2px solid var(--green);background:var(--soft)}.opt.bad{border:2px solid var(--red)}
-.ytbox iframe{width:100%;height:100%;border:0;display:block}.vid{position:relative;height:190px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 30% 30%,#3a3f48,#101215);margin-bottom:12px;width:100%;flex:none}
+.ytbox{background:#000}.ytbox iframe{position:absolute;left:0;top:-70px;width:100%;height:calc(100% + 140px);border:0;pointer-events:none}.ytov{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:rgba(10,12,16,.55);color:#fff;font-weight:700;font-size:14px;border:0}.ytov svg{width:56px;height:56px;padding:14px;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}.vid{position:relative;height:190px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 30% 30%,#3a3f48,#101215);margin-bottom:12px;width:100%;flex:none}
 .vposter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .vemo{font-size:64px;opacity:.28;position:absolute}
 .vplay{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);display:grid;place-items:center;color:#fff;z-index:1}
@@ -876,7 +876,7 @@ function buildCard(c){
  const key=`<div class="key2"><span><i class="dot" style="background:var(--red)"></i>لا يُنطق</span><span><i class="dot" style="background:var(--blue)"></i>صوت أنفي</span></div>`;
  const vid=`<div class="vwrap" data-st="idle"><div class="vid"><div class="vposter"><span class="emo vemo">${c.e}</span><button class="vplay" aria-label="شغّل الفيديو">${IC.play}</button><span class="vlbl">▶ فرنساويين حقيقيين بيقولوها</span></div><div class="vw"></div></div><div class="vbar" dir="ltr"><button data-v="r" aria-label="تاني">${IC.replay}</button><button data-v="n" aria-label="مثال تاني">${IC.next}</button><button data-v="l" class="vlp ${S.set.vloop?'on':''}" aria-label="إعادة تلقائية">${IC.loop}</button><button data-v="s" class="vsp">0.75×</button><button data-v="f" class="vst" aria-label="احفظ المثال">${IC.star}</button><span class="vcnt2"></span></div></div>`;
  const Y=(window.YT_CLIPS||{})[c.id];
- const ytF=Y?`<div class="vid ytbox"><iframe class="ytc" loading="eager" allow="autoplay;encrypted-media" allowfullscreen src="https://www.youtube.com/embed/${Y[0]}?start=${Y[1]}&end=${Y[2]}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&cc_load_policy=1&cc_lang_pref=fr&hl=fr"></iframe></div>`:`<div class="big emo">${c.e}</div>`;
+ const ytF=Y?`<div class="vid ytbox"><div class="ytp"></div><button class="ytov" data-s="load"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg><span>اسمعها من فرنساوي</span></button></div>`:`<div class="big emo">${c.e}</div>`;
  const front=rv?`<div class="body"><div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(24px,7vw,30px)">${c.ar}</div><div class="hint" style="font-size:15px;color:var(--amber);font-weight:700">🗣️ قولها بالفرنساوي بصوت عالي، وبعدين اقلب الكارت</div></div>`
   :`<div class="body">${ytF}<div class="fr" style="margin-top:6px">${c.h}</div>${key}<button class="ab a1 qsnd" data-a="n" style="width:auto;flex-direction:row;padding:10px 22px;margin-top:16px;gap:8px">${IC.vol}استمع</button><div class="hint" style="margin-top:12px">اضغط على الكارت للترجمة</div></div>`;
  const tip=`<div class="tipb">🗣️ قولها بصوت عالي 3 مرات وقلّد النغمة · 🎙️ سجّل وقارن</div>`;
@@ -888,6 +888,7 @@ function buildCard(c){
  el.querySelectorAll('.ab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const a=b.dataset.a;
   if(a==='r'){toggleRec(el);return}vPause(el);play(c,a==='s')}));
  el.querySelectorAll('.mine').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(myUrl){try{new Audio(myUrl).play()}catch(_){}}}));
+ if(Y)ytInit(el,Y);
  const vp=el.querySelector('.vplay');if(vp)vp.addEventListener('click',e=>{e.stopPropagation();vShow(el,c)});
  el.querySelectorAll('.vbar button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();vCtl(el,c,b.dataset.v,b)}));
  let sx=0,sy=0,dx=0,dy=0,down=false;
@@ -929,7 +930,20 @@ function placeFloat(){return;const f=fl(),el=curEl();if(!f||!el||el!==yEl||el.cl
 function placeLater(){setTimeout(placeFloat,320)}
 addEventListener('resize',placeLater);
 function vKill(){try{yW&&yW.pause()}catch(e){}hideFloat();yEl=null}
-function vPause(){document.querySelectorAll('iframe.ytc').forEach(f=>{try{f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}','*')}catch(e){}})}
+function vPause(){document.querySelectorAll('.ytbox').forEach(b=>{try{b._p&&b._p.pauseVideo()}catch(e){}})}
+const YP='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg>',YR='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';let ytReady=false,ytQ=[];
+function ytApi(cb){if(ytReady){cb();return}ytQ.push(cb);if(ytQ.length>1)return;window.onYouTubeIframeAPIReady=()=>{ytReady=true;ytQ.splice(0).forEach(f=>{try{f()}catch(e){}})};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}
+function ytInit(el,Y){const box=el.querySelector('.ytbox'),ov=box.querySelector('.ytov'),lab=ov.querySelector('span');
+ const setOv=(on,txt,ic)=>{ov.style.display=on?'flex':'none';if(txt){lab.textContent=txt;ov.firstElementChild.outerHTML=ic}};
+ const go=()=>{const p=box._p;if(!p||!box._ok){box._want=1;lab.textContent='بيحمّل…';return}try{p.seekTo(Y[1],true);p.unMute();p.playVideo()}catch(e){}setOv(false)};
+ ov.addEventListener('click',e=>{e.stopPropagation();go()});
+ box.addEventListener('click',e=>{e.stopPropagation();if(ov.style.display==='none'){vPause();setOv(true,'كمّل',YP)}});
+ ov.addEventListener('pointerdown',e=>e.stopPropagation());
+ ytApi(()=>{if(!el.isConnected)return;box._p=new YT.Player(box.querySelector('.ytp'),{host:'https://www.youtube-nocookie.com',videoId:Y[0],
+  playerVars:{start:Y[1],end:Y[2],controls:0,disablekb:1,fs:0,rel:0,playsinline:1,iv_load_policy:3,modestbranding:1,cc_load_policy:0},
+  events:{onReady:()=>{box._ok=1;if(box._want){box._want=0;go()}},
+   onStateChange:e=>{if(e.data===0){setOv(true,'شوفها تاني',YR)}else if(e.data===2&&ov.style.display==='none'){setOv(true,'كمّل',YP)}},
+   onError:()=>{box.outerHTML='<div class="big emo">'+el._c.e+'</div>'}}})})}
 function vShow(el,c){const wrap=el.querySelector('.vwrap');if(!wrap)return;
  const Y=(window.YT_CLIPS||{})[c.id];if(Y){vPause();document.querySelectorAll('.vw iframe.ytc').forEach(f=>f.remove());const vw=wrap.querySelector('.vw');vw.innerHTML='<iframe class="ytc" style="width:100%;height:100%;border:0" allow="autoplay;encrypted-media" allowfullscreen src="https://www.youtube.com/embed/'+Y[0]+'?start='+Y[1]+'&end='+Y[2]+'&autoplay=1&playsinline=1&rel=0&modestbranding=1&cc_load_policy=1&cc_lang_pref=fr"></iframe>';wrap.dataset.st='on';wrap.querySelector('.vbar').style.display='none';return}
  yEl=el;yC=c;
