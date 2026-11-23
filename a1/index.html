@@ -109,6 +109,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .chip{display:inline-flex;gap:6px;align-items:center;background:var(--blue2);color:var(--blue);border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px;margin:0 0 0 6px}
 .opt{width:100%;min-height:54px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:10px;padding:10px 14px;text-align:right;font-weight:600;font-size:16px}
 .opt.fr{direction:ltr;text-align:left}.opt.ok{border:2px solid var(--green);background:var(--soft)}.opt.bad{border:2px solid var(--red)}
+.yg{display:inline-block;margin-top:10px;padding:8px 14px;border-radius:99px;background:var(--blue2);color:var(--blue);font-weight:700;font-size:14px;text-decoration:none}
 .rec{display:flex;gap:10px;margin-top:8px}.rec button{height:44px;padding:0 14px;border-radius:99px;font-weight:700;font-size:14px;background:var(--soft)}
 .modal{position:fixed;inset:0;background:rgba(10,14,30,.5);display:none;place-items:center;z-index:30;padding:20px}.modal.on{display:grid}
 .modal .box{margin:0;max-width:360px;width:100%}
@@ -763,13 +764,15 @@ function drawCard(c){
  const el=document.createElement('div');el.className='card';
  const band=`<div class="band" style="background:${t.c}1f;color:${t.c}"><span class="emo" style="font-family:inherit"><span class="emo">${t.e}</span> ${t.n}</span><span dir="ltr">#${c.id+1}</span></div>`;
  const snd=`<div class="snd"><button class="s1" data-r="n"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>استمع</button><button class="s2" data-r="s"><svg class="i" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>ببطء</button></div>`;
- const recB=`<div class="rec"><button class="rb">🎙️ سجّل صوتك</button><button class="pb" hidden>▶️ اسمع صوتك</button></div>`;
+ const yg='https://youglish.com/pronounce/'+encodeURIComponent(c.fr.replace(/[!?.…«»]/g,'').trim().toLowerCase())+'/french/fr';
+ const recB=`<div class="rec"><button class="rb">🎙️ سجّل صوتك</button><button class="pb" hidden>▶️ اسمع صوتك</button></div><a class="yg" href="${yg}" target="_blank" rel="noopener">🎬 اسمعها من فرنساويين حقيقيين</a>`;
  const front=rv?`<div class="body"><div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(24px,7vw,30px)">${c.ar}</div><div class="hint" style="font-size:15px;color:var(--amber);font-weight:700">🗣️ قولها بالفرنساوي بصوت عالي، وبعدين اقلب الكارت</div></div>`
   :`<div class="body"><div class="big emo">${c.e}</div><div class="fr">${c.h}</div><div class="key"><span><i class="sl">أحمر</i> لا يُنطق</span><span><i class="na">أزرق</i> صوت أنفي</span></div>${snd}<div class="hint">اضغط على البطاقة لرؤية الترجمة</div></div>`;
  el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body"><div class="emo" style="font-size:56px">${c.e}</div><div class="fr" style="font-size:24px">${c.h}</div><div class="ar">${c.ar}</div>${snd}${recB}</div></div></div>`;
  st.innerHTML='';st.appendChild(el);busy=false;
  el.querySelectorAll('.snd button').forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();play(c,b.dataset.r==='s')})});
  const rb=el.querySelector('.rb'),pb=el.querySelector('.pb');
+ const ygA=el.querySelector('.yg');ygA.addEventListener('pointerdown',e=>e.stopPropagation());ygA.addEventListener('click',e=>e.stopPropagation());
  [rb,pb].forEach(b=>b.addEventListener('pointerdown',e=>e.stopPropagation()));
  rb.addEventListener('click',e=>{e.stopPropagation();toggleRec(rb,pb)});
  pb.addEventListener('click',e=>{e.stopPropagation();if(myUrl){try{new Audio(myUrl).play()}catch(_){}}});
