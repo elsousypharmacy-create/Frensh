@@ -53,3 +53,12 @@ jobs:
           path: output/
           if-no-files-found: error
           retention-days: 7
+      - name: Fail if no MP4 clips were created
+        shell: bash
+        run: |
+          count=$(find output -maxdepth 1 -type f -name "sentence_*.mp4" -size +0c | wc -l)
+          echo "Completed MP4 files: $count"
+          if [ "$count" -eq 0 ]; then
+            echo "::error::No MP4 files produced. Inspect results.csv and download logs."
+            exit 1
+          fi
