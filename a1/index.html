@@ -799,17 +799,20 @@ const known=id=>S.c[id]&&S.c[id].b>=1;
 function dueList(ids){const now=Date.now();return ids.filter(id=>S.c[id]&&S.c[id].due<=now).sort((a,b)=>S.c[a].due-S.c[b].due)}
 function newList(ids){return ids.filter(id=>!S.c[id])}
 const ALL=CARDS.map(c=>c.id);
+// Keep the original lesson content and stable card IDs; daily practice has its own quota.
+function dailyPlan(di){rollDay();const d=PROGRAM[di];const due=dueList(ALL);const quota=Math.max(0,10-S.today.n);const fresh=d.k?[]:newList(d.ids).slice(0,quota);return {due,fresh,ids:due.concat(fresh)};}
+function dailyLabel(di){const p=dailyPlan(di);return p.fresh.length+' جديدة + '+p.due.length+' مراجعة';}
 
 function tasksOf(di){const d=PROGRAM[di],n=d.ids.length;
- if(d.k==='review')return[['cards','راجع كروت الأيام '+d.from+'–'+d.to+' ('+n+' كارت)'],['quiz','اختبار المراجعة (10 أسئلة)'],['speak','اتكلم دقيقتين عن أي موضوع من الأيام دي بالجمل اللي حفظتها']];
+ if(d.k==='review')return[['cards','المراجعة المستحقة ('+dailyLabel(di)+')'],['quiz','اختبار المراجعة (10 أسئلة)'],['speak','اتكلم دقيقتين عن أي موضوع من الأيام دي بالجمل اللي حفظتها']];
  if(d.k==='final')return[['book','حل اختبار الكتاب (صفحة '+d.p[0]+'–'+d.p[1]+') وصحّح من صفحة التصحيح'],['quiz','الاختبار النهائي (20 سؤال)'],['cards','راجع الكروت الضعيفة']];
  const a=[];
  if(d.p){a.push(['read','اقرأ الحوارات بصوت عالي مرتين — صفحات '+d.p[0]+' إلى '+d.p[1]+' (الصفحة الشمال في كل درس)']);a.push(['gram','افهم القواعد والكلمات من الكتاب والشرح اللي فوق']);a.push(['ex','حل التمارين (الصفحة اليمين في كل درس)'])}
  else{a.push(['read','اقرأ ملخص الدرس بصوت عالي']);a.push(['gram','افهم القواعد اللي فوق وقولها بصوت عالي'])}
- a.push(['cards','كروت اليوم ('+n+' كارت)']);a.push(['speak','اتكلم: '+d.sp]);return a}
+ a.push(['cards','كروت اليوم ('+dailyLabel(di)+')']);a.push(['speak','اتكلم: '+d.sp]);return a}
 function taskOk(di,k){const d=PROGRAM[di],s=dst(di);
  if(k==='quiz')return s.quiz!=null;
- if(k==='cards')return !!s.cd||(!d.k&&d.ids.every(id=>S.c[id]));
+ if(k==='cards')return !!s.cd||(!d.k&&d.ids.every(id=>S.c[id]))||(!!d.k&&!dueList(ALL).length);
  return !!s.m[k]}
 const WK=['#2A9FDB','#3DBE8B','#E8A33D','#A97BEA','#E5646E','#22B3AE'];
 const splitT=s=>{const i=s.indexOf(' — ');return i<0?[s,'']:[s.slice(0,i),s.slice(i+3)]};
@@ -831,7 +834,7 @@ function renderHome(){
  $('lesson').style.background=`linear-gradient(160deg,${wc}1f,var(--card) 55%)`;
  $('lTag').textContent=d.k==='review'?'مراجعة النهارده':d.k==='final'?'الاختبار النهائي':'درس النهارده';$('lTag').style.color=wc;
  $('curT').textContent=ta;$('curF').textContent=tf;
- $('curM').innerHTML=(d.p?`📘 الكتاب صفحات <span dir="ltr">${d.p[0]}–${d.p[1]}</span>`:d.k?'🧩 من الأيام اللي فاتت':'📝 ملخص الدرس')+' · 🃏 '+d.ids.length+' كارت';
+ $('curM').innerHTML=(d.p?`📘 الكتاب صفحات <span dir="ltr">${d.p[0]}–${d.p[1]}</span>`:d.k?'🧩 من الأيام اللي فاتت':'📝 ملخص الدرس')+' · 🃏 '+dailyLabel(c);
  $('lfill').style.strokeDashoffset=125.7*(1-(d.ids.length?seen/d.ids.length:0));$('lcnt').textContent=seen+'/'+d.ids.length;
  $('goT').textContent=dayDone(c)?'راجع اليوم '+(c+1):seen?'كمّل اليوم '+(c+1):'ابدأ اليوم '+(c+1);
  renderMap();
@@ -848,12 +851,12 @@ function openDay(di){dayIdx=di;const d=PROGRAM[di];
  $('dSrc').innerHTML=d.k==='review'?'<span class="chip">🔁 مراجعة</span> كروت الأيام '+d.from+' إلى '+d.to+' مرتبة من الأضعف للأقوى، وبعدها اختبار.':d.k==='final'?'<span class="chip">🏁 النهاية</span> اختبار الكتاب في صفحات '+d.p[0]+'–'+d.p[1]+'، وبعده الاختبار النهائي هنا.':d.p?`<div class="pages"><span class="emo" style="font-size:40px">📘</span><div><div style="font-size:13px;color:var(--mut);font-weight:700">افتح الكتاب على</div><div class="big2">${d.p[0]} – ${d.p[1]}</div></div></div>`:'<span class="chip">📝 ملخص الدرس</span> '+d.src.replace('ملخص الدرس: ','');
  $('dGramBox').style.display=d.g?'':'none';$('dGram').innerHTML=(d.g||[]).map(x=>`<li>${x}</li>`).join('');
  $('dTasks').innerHTML=tasksOf(di).map(([k,txt])=>`<button class="task ${taskOk(di,k)?'ok':''}" data-k="${k}"><span class="chk">✓</span><span>${txt}</span></button>`).join('');
- const s=dst(di);$('dCards').textContent='ابدأ الكروت ('+d.ids.length+')';
+ const s=dst(di);$('dCards').textContent='ابدأ الكروت ('+dailyLabel(di)+')';
  $('dQuiz').style.display=d.k?'':'none';$('dQuiz').textContent=(d.k==='final'?'الاختبار النهائي':'اختبار المراجعة')+(s.quiz!=null?' · آخر نتيجة '+s.quiz+'%':'');
  show('day');
 }
 let D=[],idx=0,readd=new Set(),mode='day',topicIdx=-1,counted=new Set(),cur=null,busy=false;
-const STUDY_SESSION='frensh_a1_study_session_v1';
+const STUDY_SESSION='frensh_a1_study_session_v2';
 function rememberStudy(){try{sessionStorage.setItem(STUDY_SESSION,JSON.stringify({mode,topicIdx,ids:D,index:idx,ts:Date.now()}))}catch(e){}}
 function clearStudySession(){try{sessionStorage.removeItem(STUDY_SESSION)}catch(e){}}
 function restoreStudy(){
@@ -868,9 +871,7 @@ function restoreStudy(){
 function start(m,t){
  clearStudySession();rollDay();mode=m;topicIdx=t;counted=new Set();readd=new Set();idx=0;
  const ids=m==='day'?PROGRAM[t].ids:t>=0?TOPICS[t].ids:ALL;
- if(m==='day'){const d=PROGRAM[t];D=ids.slice();
-  if(d.k)D.sort((a,b)=>(S.c[a]?S.c[a].b:-1)-(S.c[b]?S.c[b].b:-1));
-  else{const f=D.findIndex(id=>!S.c[id]||S.c[id].due<=Date.now());idx=f<0?0:f}}
+ if(m==='day'){D=dailyPlan(t).ids;}
  else if(m==='one'){D=[t]}
  else if(m==='topic'||m==='all'){D=ids.slice();if(m==='topic'){const f=D.findIndex(id=>!S.c[id]||S.c[id].due<=Date.now());idx=f<0?0:f}}
  else{const due=dueList(ids);
@@ -1060,7 +1061,7 @@ function setTag(tag,k,o){const m={R:['سهلة','#3DBE8B'],L:['نسيتها','#E
 let actx=null;function tick(k){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=k==='R'?880:k==='U'?660:440;g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.08,actx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.18);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.2)}catch(e){}}
 function grade(k){
  if(busy||!cur)return;busy=true;
- const id=cur.id,now=Date.now(),wasNew=!S.c[id];
+ rollDay();const id=cur.id,now=Date.now(),wasNew=!S.c[id];
  if(!counted.has(id)){counted.add(id);if(wasNew)S.today.n++;else S.today.r++}
  const s=S.c[id]||{b:0,due:0};
  if(k==='L'){s.b=0;s.due=now}
@@ -1077,9 +1078,9 @@ function out(k){hideFloat();vPause();const el=curEl();
 function goPrev(){busy=false;if(idx<=0){toast('هذه أول بطاقة');return}idx--;next()}
 function goNext(){busy=false;if(idx>=D.length-1){toast('هذه آخر بطاقة');return}idx++;next()}
 function finish(){
- clearStudySession();if(mode==='day'){dst(topicIdx).cd=1;save()}
+ clearStudySession();if(mode==='day'){const d=PROGRAM[topicIdx];if(d.k||d.ids.every(id=>S.c[id]))dst(topicIdx).cd=1;save()}
  $('doneT').textContent='أنهيت '+D.length+' بطاقة. اليوم: '+ar(S.today.n)+' جديدة و'+ar(S.today.r)+' مراجعة.';
- $('doneMore').style.display=mode==='day'?'':'none';$('doneMore').textContent='راجع كروت اليوم كلها تاني';
+ $('doneMore').style.display=mode==='day'?'':'none';$('doneMore').textContent='الكروت المستحقة المتبقية';
  show('done');confetti();
 }
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('div');c.className='conf';const col=['#2A9FDB','#E5646E','#3DBE8B','#E8A33D','#F2F4F7'];
