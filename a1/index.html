@@ -226,6 +226,8 @@ body.focus .nav{transform:translateY(110%);opacity:0}.nav{transition:transform .
 .scene-video-foot span{color:#adbad0;font-size:11px}
 .scene-iframe-box{width:100%;aspect-ratio:16/9;background:#080b13}
 .scene-iframe-box iframe{width:100%;height:100%;display:block;border:0}
+/* Daily recall is a single stable face, independent of legacy flip/swipe navigation. */
+.recall-card .back{display:none!important}.recall-card .front .body{justify-content:flex-start;overflow-y:auto;min-height:0;padding:12px;gap:8px}.recall-card .big.emo{font-size:clamp(44px,12vw,80px);line-height:1.15}.recall-card .grow{grid-template-columns:repeat(2,minmax(0,1fr));flex-shrink:0;margin-top:auto}.recall-card .recallAnswer{width:100%;flex-shrink:0}.recall-card .recallAnswer[hidden]{display:none!important}.recall-card .reveal{flex-shrink:0}.recall-card .front{touch-action:pan-y}.recall-card .inner{transform:none!important}
 </style>
 </head>
 <body>
@@ -911,7 +913,7 @@ function buildCard(c){
  const tip=`<div class="tipb">🗣️ قولها بصوت عالي 3 مرات وقلّد النغمة · 🎙️ سجّل وقارن</div>`;
  const grow=`<div class="grow"><button data-g="L" class="gL">${IC.x}نسيتها</button><button data-g="U" class="gU">${IC.up}صعبة</button><button data-g="R" class="gR">${IC.ok}سهلة</button></div>`;
  el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body" style="gap:4px"><div class="fr" style="font-size:22px">${c.h}</div><div class="ar">${c.ar}</div>${arow}<div style="height:14px"></div>${grow}</div></div></div>`;
- if(mode==='day'){const first=phaseAt(c.id)===1&&!S.c[c.id];const face=el.querySelector('.front .body');face.innerHTML=`<div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(22px,6vw,30px)">${c.ar}</div><div class="hint">${first?'اتعلم الجملة ثم اخفي الإجابة واسترجعها':'قول الجملة بالفرنساوي من ذاكرتك'}</div><button class="ab reveal" style="width:auto;min-height:44px;padding:8px 16px">${first?'إخفاء الإجابة':'إظهار الإجابة'}</button><div class="recallAnswer" ${first?'':'hidden'}><div class="fr">${c.h}</div>${arow}${vid}</div><div class="grow"><button data-g="L" class="gL">${IC.x}نسيتها</button><button data-g="R" class="gR">${IC.ok}افتكرتها</button></div>`;const ans=face.querySelector('.recallAnswer'),btn=face.querySelector('.reveal');btn.addEventListener('click',e=>{e.stopImmediatePropagation();ans.hidden=!ans.hidden;btn.textContent=ans.hidden?'إظهار الإجابة':'إخفاء الإجابة';if(!ans.hidden)play(c,false)});face.querySelectorAll('[data-g]').forEach(b=>{if(first&&b.dataset.g==='R')b.disabled=true});if(first)btn.addEventListener('click',()=>{face.querySelector('[data-g=R]').disabled=false});}
+ if(mode==='day'){el.classList.add('recall-card');const first=phaseAt(c.id)===1&&!S.c[c.id];const face=el.querySelector('.front .body');face.innerHTML=`<div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(22px,6vw,30px)">${c.ar}</div><div class="hint">${first?'اتعلم الجملة ثم اخفي الإجابة واسترجعها':'قول الجملة بالفرنساوي من ذاكرتك'}</div><button class="ab reveal" style="width:auto;min-height:44px;padding:8px 16px">${first?'إخفاء الإجابة':'إظهار الإجابة'}</button><div class="recallAnswer" ${first?'':'hidden'}><div class="fr">${c.h}</div>${arow}${vid}</div><div class="grow"><button data-g="L" class="gL">${IC.x}نسيتها</button><button data-g="R" class="gR">${IC.ok}افتكرتها</button></div>`;const ans=face.querySelector('.recallAnswer'),btn=face.querySelector('.reveal');btn.addEventListener('click',e=>{e.stopImmediatePropagation();ans.hidden=!ans.hidden;btn.textContent=ans.hidden?'إظهار الإجابة':'إخفاء الإجابة';if(!ans.hidden)play(c,false)});face.querySelectorAll('[data-g]').forEach(b=>{if(first&&b.dataset.g==='R')b.disabled=true});if(first)btn.addEventListener('click',()=>{face.querySelector('[data-g=R]').disabled=false});}
  const stopP=b=>b.addEventListener('pointerdown',e=>e.stopPropagation());
  el.querySelectorAll('.ab,.mine,.vplay,.vbar button,.vid,.grow button,.yg').forEach(stopP);el.querySelectorAll('.yg').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));
  el.querySelectorAll('.grow button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();grade(b.dataset.g)}));
@@ -922,7 +924,7 @@ function buildCard(c){
  const vp=el.querySelector('.vplay');if(vp)vp.addEventListener('click',e=>{e.stopPropagation();vShow(el,c)});
  el.querySelectorAll('.vbar button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();vCtl(el,c,b.dataset.v,b)}));
  let sx=0,sy=0,dx=0,dy=0,down=false;
- el.addEventListener('pointerdown',e=>{if(busy||el.classList.contains('pre'))return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;el.style.transition='none';el.style.animation='none';try{el.setPointerCapture(e.pointerId)}catch(_){}});
+ el.addEventListener('pointerdown',e=>{if(busy||el.classList.contains('pre')||mode==='day')return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;el.style.transition='none';el.style.animation='none';try{el.setPointerCapture(e.pointerId)}catch(_){}});
  el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;if(Math.abs(dx)>12)hideFloat();el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`});
  const up=()=>{if(!down)return;down=false;el.style.transition='transform .3s';
   if(Math.abs(dx)<12&&Math.abs(dy)<12){el.style.transform='';if(mode!=='day'){vPause(el);flipCard(el)}return}
@@ -938,6 +940,7 @@ function drawCard(c){
  [...st.children].forEach(x=>{if(x!==el){killW(x);x.remove()}});
  pre=null;busy=false;
  const rv=el._rv;
+ $('prev').hidden=mode==='day';$('nextB').hidden=mode==='day';
  hideFloat();
  // Emoji audio remains instant; only warm the current YouTube iframe after the card settles.
  clearTimeout(videoWarmTimer);stopSceneVideo();activeVideoIframe=null;activeVideoDeck=null;
@@ -1060,7 +1063,7 @@ async function toggleRec(el){
   recr.start();lab('وقّف',true)}catch(e){toast('اسمح للمتصفح باستخدام الميكروفون')}
 }
 function slide(el,d,fn){busy=true;hideFloat();vPause();el.style.transition='transform .25s';el.style.transform=`translateX(${d*130}%) rotate(${d*12}deg)`;setTimeout(()=>{busy=false;fn()},230)}
-function flipCard(el){const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');vPause();if(el.classList.contains('flip')&&S.set.auto&&el._c&&el._rv)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
+function flipCard(el){if(mode==='day')return;const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');vPause();if(el.classList.contains('flip')&&S.set.auto&&el._c&&el._rv)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
 function setTag(tag,k,o){const m={R:['سهلة','#3DBE8B'],L:['نسيتها','#E5646E'],U:['صعبة','#E8A33D']}[k];if(!m){tag.style.opacity=0;return}tag.textContent=m[0];tag.style.background=m[1];tag.style.opacity=o}
 let actx=null;function tick(k){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=k==='R'?880:k==='U'?660:440;g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.08,actx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.18);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.2)}catch(e){}}
 function grade(k){
@@ -1068,7 +1071,7 @@ function grade(k){
  rollDay();const id=cur.id,now=Date.now(),wasNew=!S.c[id];
  if(!counted.has(id)){counted.add(id);if(wasNew)S.today.n++;else S.today.r++}
  const s=S.c[id]||{b:0,due:0};
- if(mode==='day'){const phase=rounds[idx]?.phase||0;const success=k!=='L';const append=()=>{rounds.push({id,phase});D.push(id)};if(phase){s.learning=true;s.hits=s.hits||0;if(success)s.hits++;if(s.hits>=3){s.learning=false;s.b=1;s.due=now+DAY}else{s.due=now;if(!rounds.slice(idx+1).some(x=>x.id===id&&x.phase))append();}}else if(!success){reviewMiss.add(id);s.due=now;append()}else{const missed=reviewMiss.has(id);s.b=missed?1:Math.min(6,Math.max(1,s.b||1)+1);s.due=now+([0,1,2,4,7,16,35][s.b]||35)*DAY;}S.c[id]=s;const today=dk(now);if(S.last!==today){S.streak=S.last===dk(now-DAY)?S.streak+1:1;S.last=today}save();idx++;tick(k);out(k);setTimeout(next,280);return}
+ if(mode==='day'){const phase=rounds[idx]?.phase||0;const success=k!=='L';const append=()=>{rounds.push({id,phase});D.push(id)};if(phase){s.learning=true;s.hits=s.hits||0;if(success)s.hits++;if(s.hits>=3){s.learning=false;s.b=1;s.due=now+DAY}else{s.due=now;if(!rounds.slice(idx+1).some(x=>x.id===id&&x.phase))append();}}else if(!success){reviewMiss.add(id);s.due=now;append()}else{const missed=reviewMiss.has(id);s.b=missed?1:Math.min(6,Math.max(1,s.b||1)+1);s.due=now+([0,1,2,4,7,16,35][s.b]||35)*DAY;}S.c[id]=s;const today=dk(now);if(S.last!==today){S.streak=S.last===dk(now-DAY)?S.streak+1:1;S.last=today}save();idx++;tick(k);vPause();next();return}
  if(k==='L'){s.b=0;s.due=now}
  else if(k==='U'){s.b=Math.max(1,s.b);s.due=now+Math.max(.5,LV[s.b]*.5)*DAY}
  else{s.b=Math.min(6,s.b+1);s.due=now+LV[s.b]*DAY}
@@ -1080,8 +1083,8 @@ function grade(k){
 }
 function out(k){hideFloat();vPause();const el=curEl();
  if(el){setTag(el.querySelector('.tag'),k,1);el.style.transition='transform .35s';el.style.transform=k==='R'?'translate(150%,0) rotate(22deg)':k==='L'?'translate(-150%,0) rotate(-22deg)':'translate(0,-150%)'}}
-function goPrev(){busy=false;if(mode==='day'){toast('كمّل الاسترجاع الحالي أولاً');return}if(idx<=0){toast('هذه أول بطاقة');return}idx--;next()}
-function goNext(){busy=false;if(mode==='day'){toast('اختار افتكرتها أو نسيتها');return}if(idx>=D.length-1){toast('هذه آخر بطاقة');return}idx++;next()}
+function goPrev(){if(mode==='day')return;busy=false;if(idx<=0){toast('هذه أول بطاقة');return}idx--;next()}
+function goNext(){if(mode==='day')return;busy=false;if(idx>=D.length-1){toast('هذه آخر بطاقة');return}idx++;next()}
 function finish(){
  clearStudySession();if(mode==='day'){const d=PROGRAM[topicIdx];if(d.k||d.ids.every(id=>S.c[id]&&!S.c[id].learning))dst(topicIdx).cd=1;save()}
  $('doneT').textContent='أنهيت '+D.length+' بطاقة. اليوم: '+ar(S.today.n)+' جديدة و'+ar(S.today.r)+' مراجعة.';
