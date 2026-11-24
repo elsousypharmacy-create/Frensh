@@ -285,6 +285,18 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 #study .learning-card .learnWords .ar{font-size:clamp(16px,4.5vw,22px);color:var(--mut)}
 #study .learning-card .learnAudio{display:flex;gap:12px;justify-content:center}
 #study .learning-card .learnAudio button{font-size:12px;font-weight:700}
+/* Learning: one visual surface, with video available on demand. */
+#study .learning-card.flip .back .body{display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,3dvh,28px);padding:16px;overflow:auto}
+#study .learning-card .learnVisual{flex:0 0 auto;display:flex;flex-direction:column;gap:10px;overflow:visible}
+#study .learning-card .learnVisual>.big{font-size:clamp(74px,18dvh,130px);animation:none;line-height:1.1}
+#study .learning-card .learnVisual .fscene{background:none;color:var(--mut);min-height:0;aspect-ratio:auto;height:auto;overflow:visible;gap:0;border-radius:0;padding:0;box-shadow:none}
+#study .learning-card .fscene>:not(.scene-open-video){display:none!important}
+#study .learning-card .fscene .scene-open-video{position:static;transform:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;min-height:44px;padding:8px 14px;border-radius:99px;background:var(--soft);color:var(--mut);font-size:12px;border:0;box-shadow:none;margin:0}
+#study .learning-card .learnVisual:has(.scene-video:not([hidden]))>.big{display:none}
+#study .learning-card .learnVisual:has(.scene-video:not([hidden])){width:100%}
+#study .learning-card .learnWords{gap:10px;flex:0 0 auto}
+#study .learning-card .learnWords .ar{font-weight:600}
+#study .learning-card .learnAudio{margin-top:6px}
 </style>
 </head>
 <body>
@@ -966,7 +978,7 @@ function buildCard(c){
  el.classList.add('recall-card');const first=phaseAt(c.id)===1&&!S.c[c.id];el._first=first;if(first)el.classList.add('learning-card');
  const face=el.querySelector('.front .body'),back=el.querySelector('.back .body');
  face.innerHTML=`<div class="big emo">${c.e}</div><div class="ar">${c.ar}</div>`;
- back.innerHTML=first?`<div class="learnVisual">${Y?ytF:`<div class="big emo">${c.e}</div>`}</div><div class="learnWords"><div class="fr">${c.h}</div><div class="ar">${c.ar}</div><div class="learnAudio"><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button><button class="recallSound ab" data-a="s" aria-label="استمع ببطء">0.75×</button></div></div>`:`<div class="big emo">${c.e}</div><div class="fr">${c.h}</div><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button>`;
+ back.innerHTML=first?`<div class="learnVisual"><div class="big emo">${c.e}</div>${Y?ytF:""}</div><div class="learnWords"><div class="fr">${c.h}</div><div class="ar">${c.ar}</div><div class="learnAudio"><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button><button class="recallSound ab" data-a="s" aria-label="استمع ببطء">0.75×</button></div></div>`:`<div class="big emo">${c.e}</div><div class="fr">${c.h}</div><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button>`;
  if(first)el.classList.add('flip');
  const actions=document.createElement('div');actions.className='recallActions';actions.innerHTML=`<button data-g="L" aria-label="نسيتها" class="gL">${IC.x}</button><button data-g="R" aria-label="افتكرتها" class="gR">${IC.ok}</button>`;
  el.appendChild(actions);actions.querySelectorAll('button').forEach(btn=>{btn.addEventListener('pointerdown',e=>e.stopPropagation());btn.addEventListener('click',e=>{e.stopPropagation();grade(btn.dataset.g)})});
