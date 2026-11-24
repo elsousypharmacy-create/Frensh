@@ -240,6 +240,26 @@ body.focus .nav{transform:translateY(110%);opacity:0}.nav{transition:transform .
 #home .dashProgress{margin:12px 0;padding:16px;border:1px solid var(--line);box-shadow:none;border-radius:20px}.dashProgress #lvP{color:var(--green);font-weight:800;font-size:18px}.dashProgress .pbar{margin-top:10px;height:6px}.dashSub{font-size:11px;color:var(--mut);margin-top:6px}.dashProgress .kgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
 .dashLink{margin-top:10px;width:100%;display:flex;align-items:center;text-align:right;gap:11px;border-radius:17px;background:var(--card);border:1px solid var(--line);padding:10px 12px;min-height:64px}.dashLinkIcon{display:grid;place-items:center;background:var(--soft);border-radius:12px;width:42px;height:42px;font-size:22px;flex:none;color:var(--blue)}.dashLinkText{display:flex;flex-direction:column;flex:1;gap:1px}.dashLinkText b{font-size:14px;line-height:1.4}.dashLinkText small,.dashLinkText span{font-size:11px;color:var(--mut);text-align:right}.dashArrow{font-size:26px;color:var(--mut)}
 @media(max-height:760px){#home{padding-top:10px}.dashHead{margin-bottom:10px}.dashMain{padding:14px}.dashCounts{margin:10px 0}.dashCounts>div{padding:10px}.dashProgress .kgrid{margin-top:7px}.dashLink{min-height:54px;padding:7px 10px}}
+/* Calm single-purpose recall cards and restrained daily dashboard. */
+.recall-card{touch-action:pan-y;animation:none;cursor:pointer}
+.recall-card .inner{height:calc(100% - 80px)}
+.recall-card .face{border-radius:24px;border:1px solid var(--line);box-shadow:none}
+.recall-card .front .body,.recall-card .back .body{justify-content:center;gap:24px;padding:20px;overflow-y:auto}
+.recall-card .front .big.emo,.recall-card .back .big.emo{font-size:82px;animation:none}
+.recall-card .ar{color:var(--ink);font-size:clamp(24px,7vw,32px)}
+.recall-card .band{background:transparent!important;color:var(--mut)!important;font-size:12px;font-weight:600}
+.recall-card.flip .back{display:flex!important}.recall-card.flip .front{display:none!important}
+.recall-card .recallActions{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:24px;align-items:center;height:72px}
+.recallActions button{width:58px;height:58px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.recallActions button svg{width:28px;height:28px}.recallActions button:disabled{opacity:.35}
+.recall-card .recallSound{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;padding:0;flex:none}
+.recall-card .scene-deck{width:100%;max-width:300px}.recall-card .back .body:has(.scene-deck){gap:10px;justify-content:flex-start}.recall-card .back .body:has(.scene-deck)>.big{display:none}
+#study .pn button[hidden]{display:none!important}#study .pn{justify-content:center}
+#home .dashMain{box-shadow:none;border-radius:24px;padding:20px}
+#home .dashCounts{gap:0;margin:20px 0}#home .dashCounts>div{background:transparent;padding:4px 12px;border-radius:0}#home .dashCounts>div+div{border-inline-start:1px solid var(--line)}
+#home .dashCounts small,#home .dashNote,#home .dashTop .lb2,#home .dashProgress .kgrid{display:none}
+#home .dashCounts strong{font-size:42px;font-weight:700}#home .dashMain .go2{background:var(--ink);color:var(--bg)}
+#home .dashHead .pill{background:transparent}#home .dashLink{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 4px;margin-top:4px}#home .dashLinkIcon{background:transparent}
 </style>
 </head>
 <body>
@@ -916,23 +936,32 @@ function buildCard(c){
  const tip=`<div class="tipb">🗣️ قولها بصوت عالي 3 مرات وقلّد النغمة · 🎙️ سجّل وقارن</div>`;
  const grow=`<div class="grow"><button data-g="L" class="gL">${IC.x}نسيتها</button><button data-g="U" class="gU">${IC.up}صعبة</button><button data-g="R" class="gR">${IC.ok}سهلة</button></div>`;
  el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body" style="gap:4px"><div class="fr" style="font-size:22px">${c.h}</div><div class="ar">${c.ar}</div>${arow}<div style="height:14px"></div>${grow}</div></div></div>`;
- if(mode==='day'){el.classList.add('recall-card');const first=phaseAt(c.id)===1&&!S.c[c.id];const face=el.querySelector('.front .body');face.innerHTML=`<div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(22px,6vw,30px)">${c.ar}</div><div class="hint">${first?'اتعلم الجملة ثم اخفي الإجابة واسترجعها':'قول الجملة بالفرنساوي من ذاكرتك'}</div><button class="ab reveal" style="width:auto;min-height:44px;padding:8px 16px">${first?'إخفاء الإجابة':'إظهار الإجابة'}</button><div class="recallAnswer" ${first?'':'hidden'}><div class="fr">${c.h}</div>${arow}${vid}</div><div class="grow"><button data-g="L" class="gL">${IC.x}نسيتها</button><button data-g="R" class="gR">${IC.ok}افتكرتها</button></div><button class="skipRecall" type="button">تخطي مؤقتًا ←</button>`;face.querySelector('.skipRecall').addEventListener('click',e=>{e.stopPropagation();skipRecall()});const ans=face.querySelector('.recallAnswer'),btn=face.querySelector('.reveal');btn.addEventListener('click',e=>{e.stopImmediatePropagation();ans.hidden=!ans.hidden;btn.textContent=ans.hidden?'إظهار الإجابة':'إخفاء الإجابة';if(!ans.hidden)play(c,false)});face.querySelectorAll('[data-g]').forEach(b=>{if(first&&b.dataset.g==='R')b.disabled=true});if(first)btn.addEventListener('click',()=>{face.querySelector('[data-g=R]').disabled=false});}
+ if(mode==='day'){
+ el.classList.add('recall-card');const first=phaseAt(c.id)===1&&!S.c[c.id];el._first=first;
+ const face=el.querySelector('.front .body'),back=el.querySelector('.back .body');
+ face.innerHTML=`<div class="big emo">${c.e}</div><div class="ar">${c.ar}</div>`;
+ back.innerHTML=`<div class="big emo">${c.e}</div><div class="fr">${c.h}</div><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button>${first?ytF:''}`;
+ if(first)el.classList.add('flip');
+ const actions=document.createElement('div');actions.className='recallActions';actions.innerHTML=`<button data-g="L" aria-label="نسيتها" class="gL">${IC.x}</button><button data-g="R" aria-label="افتكرتها" class="gR">${IC.ok}</button>`;
+ el.appendChild(actions);actions.querySelectorAll('button').forEach(btn=>{btn.addEventListener('pointerdown',e=>e.stopPropagation());btn.addEventListener('click',e=>{e.stopPropagation();grade(btn.dataset.g)})});
+ if(first)actions.querySelector('[data-g=R]').disabled=true;
+}
  const stopP=b=>b.addEventListener('pointerdown',e=>e.stopPropagation());
  el.querySelectorAll('.ab,.mine,.vplay,.vbar button,.vid,.grow button,.yg,.skipRecall').forEach(stopP);el.querySelectorAll('.yg').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));
  el.querySelectorAll('.grow button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();grade(b.dataset.g)}));
  el.querySelectorAll('.ab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const a=b.dataset.a;
   if(a==='r'){toggleRec(el);return}vPause(el);play(c,a==='s')}));
  el.querySelectorAll('.mine').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(myUrl){try{new Audio(myUrl).play()}catch(_){}}}));
- if(Y&&mode!=='day')initScene(el,c);
+ if(Y&&(mode!=='day'||el._first))initScene(el,c);
  const vp=el.querySelector('.vplay');if(vp)vp.addEventListener('click',e=>{e.stopPropagation();vShow(el,c)});
  el.querySelectorAll('.vbar button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();vCtl(el,c,b.dataset.v,b)}));
  let sx=0,sy=0,dx=0,dy=0,down=false;
  el.addEventListener('pointerdown',e=>{if(busy||el.classList.contains('pre'))return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;el.style.transition='none';el.style.animation='none';try{el.setPointerCapture(e.pointerId)}catch(_){}});
  el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;if(mode==='day')return;if(Math.abs(dx)>12)hideFloat();el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`});
- const up=()=>{if(!down)return;down=false;if(mode==='day'){el.style.transform='';if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)skipRecall();return}el.style.transition='transform .3s';
+ const up=()=>{if(!down)return;down=false;if(mode==='day'){el.style.transform='';if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)skipRecall();else if(Math.abs(dx)<12&&Math.abs(dy)<12)flipCard(el);return}el.style.transition='transform .3s';
   if(Math.abs(dx)<12&&Math.abs(dy)<12){el.style.transform='';if(mode!=='day'){vPause(el);flipCard(el)}return}
   if(dx<-80){if(idx>=D.length-1){el.style.transform='';placeLater();toast('هذه آخر بطاقة');return}slide(el,-1,goNext)}else if(dx>80){if(idx<=0){el.style.transform='';placeLater();toast('هذه أول بطاقة');return}slide(el,1,goPrev)}else{el.style.transform='';placeLater()}};
- el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',()=>{down=false;el.style.transform=''});
  return el;
 }
 const curEl=()=>document.querySelector('#stage .card:not(.pre)');
@@ -1066,7 +1095,7 @@ async function toggleRec(el){
   recr.start();lab('وقّف',true)}catch(e){toast('اسمح للمتصفح باستخدام الميكروفون')}
 }
 function slide(el,d,fn){busy=true;hideFloat();vPause();el.style.transition='transform .25s';el.style.transform=`translateX(${d*130}%) rotate(${d*12}deg)`;setTimeout(()=>{busy=false;fn()},230)}
-function flipCard(el){if(mode==='day')return;const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');vPause();if(el.classList.contains('flip')&&S.set.auto&&el._c&&el._rv)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
+function flipCard(el){if(mode==='day'){if(busy)return;el.classList.toggle('flip');vPause(el);if(el._first&&!el.classList.contains('flip'))el.querySelector('.recallActions [data-g=R]').disabled=false;if(el.classList.contains('flip')&&S.set.auto)play(el._c,false);return;}const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');vPause();if(el.classList.contains('flip')&&S.set.auto&&el._c&&el._rv)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
 function setTag(tag,k,o){const m={R:['سهلة','#3DBE8B'],L:['نسيتها','#E5646E'],U:['صعبة','#E8A33D']}[k];if(!m){tag.style.opacity=0;return}tag.textContent=m[0];tag.style.background=m[1];tag.style.opacity=o}
 let actx=null;function tick(k){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=k==='R'?880:k==='U'?660:440;g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.08,actx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.18);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.2)}catch(e){}}
 function grade(k){
