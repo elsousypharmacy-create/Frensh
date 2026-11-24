@@ -260,6 +260,22 @@ body.focus .nav{transform:translateY(110%);opacity:0}.nav{transition:transform .
 #home .dashCounts small,#home .dashNote,#home .dashTop .lb2,#home .dashProgress .kgrid{display:none}
 #home .dashCounts strong{font-size:42px;font-weight:700}#home .dashMain .go2{background:var(--ink);color:var(--bg)}
 #home .dashHead .pill{background:transparent}#home .dashLink{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 4px;margin-top:4px}#home .dashLinkIcon{background:transparent}
+/* Study viewport: stable dimensions across every card and swipe. */
+body:has(#study.on){overflow:hidden;overscroll-behavior:none}
+body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
+#study.on{display:flex;flex-direction:column;height:100dvh;max-height:100dvh;min-height:0;overflow:hidden;padding:env(safe-area-inset-top) 0 max(10px,env(safe-area-inset-bottom));animation:none}
+#study .top{flex:0 0 auto;padding:12px 16px 8px}
+#study .stage{flex:1 1 0;min-height:0;height:auto;max-height:none;margin:8px 16px 0;overflow:hidden;isolation:isolate}
+#study .pn{flex:0 0 auto;margin:4px 16px 0;min-height:22px}
+#study .card{inset:0;width:100%;height:100%;max-height:100%;overflow:hidden;overscroll-behavior:contain}
+#study .recall-card .inner{height:calc(100% - 72px)}
+#study .recall-card .recallActions{height:66px}
+#study .recall-card .face .body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#study .recall-card:not(.flip) .body{overflow:hidden}
+#study .recall-card .big.emo{font-size:clamp(48px,12dvh,82px)}
+#study .recall-card .ar,#study .recall-card .fr{overflow-wrap:anywhere}
+@media(max-height:600px){#study .recall-card .face .body{gap:12px;padding:12px}#study .recall-card .recallActions button{width:48px;height:48px}}
+
 </style>
 </head>
 <body>
