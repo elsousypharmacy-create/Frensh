@@ -276,6 +276,15 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 #study .recall-card .ar,#study .recall-card .fr{overflow-wrap:anywhere}
 @media(max-height:600px){#study .recall-card .face .body{gap:12px;padding:12px}#study .recall-card .recallActions button{width:48px;height:48px}}
 
+#study .learning-card.flip .back .body{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;padding:12px 16px 18px;overflow:hidden}
+#study .learning-card .learnVisual{width:100%;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto}
+#study .learning-card .learnVisual .big{display:block;font-size:clamp(54px,14dvh,100px)}
+#study .learning-card .learnVisual .scene-deck{max-width:100%;width:100%;margin:0;flex-shrink:0}
+#study .learning-card .learnWords{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#study .learning-card .learnWords .fr{font-size:clamp(22px,6vw,30px);line-height:1.3}
+#study .learning-card .learnWords .ar{font-size:clamp(16px,4.5vw,22px);color:var(--mut)}
+#study .learning-card .learnAudio{display:flex;gap:12px;justify-content:center}
+#study .learning-card .learnAudio button{font-size:12px;font-weight:700}
 </style>
 </head>
 <body>
@@ -899,21 +908,21 @@ function openDay(di){dayIdx=di;const d=PROGRAM[di];
 }
 let D=[],idx=0,readd=new Set(),mode='day',topicIdx=-1,counted=new Set(),cur=null,busy=false;
 const STUDY_SESSION='frensh_a1_study_session_v3';
-let rounds=[],reviewMiss=new Set(),deferred=[];
+let rounds=[],reviewMiss=new Set(),deferred=[],completedRecall=0;
 function phaseAt(id){if(rounds[idx]?.id===id)return rounds[idx].phase; if(rounds[idx+1]?.id===id)return rounds[idx+1].phase;return 0;}
-function rememberStudy(){try{sessionStorage.setItem(STUDY_SESSION,JSON.stringify({mode,topicIdx,ids:D,index:idx,rounds,counted:[...counted],miss:[...reviewMiss],deferred,date:dk(Date.now()),ts:Date.now()}))}catch(e){}}
+function rememberStudy(){try{sessionStorage.setItem(STUDY_SESSION,JSON.stringify({mode,topicIdx,ids:D,index:idx,rounds,counted:[...counted],miss:[...reviewMiss],deferred,completedRecall,date:dk(Date.now()),ts:Date.now()}))}catch(e){}}
 function clearStudySession(){try{sessionStorage.removeItem(STUDY_SESSION)}catch(e){}}
 function restoreStudy(){
  try{
   const v=JSON.parse(sessionStorage.getItem(STUDY_SESSION)||'null');
   if(!v||!Array.isArray(v.ids)||!v.ids.length||!Number.isInteger(v.index)||v.index<0||v.index>=v.ids.length||v.ids.some(id=>!Number.isInteger(id)||!CARDS[id])||Date.now()-v.ts>86400000)return false;
-  if(v.date!==dk(Date.now()))return false;mode=v.mode;topicIdx=v.topicIdx;D=v.ids;idx=v.index;rounds=v.rounds||[];counted=new Set(v.counted||[]);reviewMiss=new Set(v.miss||[]);deferred=v.deferred||[];readd=new Set();
+  if(v.date!==dk(Date.now()))return false;mode=v.mode;topicIdx=v.topicIdx;D=v.ids;idx=v.index;rounds=v.rounds||[];counted=new Set(v.counted||[]);reviewMiss=new Set(v.miss||[]);deferred=v.deferred||[];completedRecall=v.completedRecall||0;readd=new Set();
   $('sTitle').textContent=mode==='day'&&PROGRAM[topicIdx]?'اليوم '+(topicIdx+1)+': '+PROGRAM[topicIdx].t.split(' — ')[0]:mode==='one'?'جملة رقم '+(D[0]+1):mode==='review'?'مراجعة':topicIdx>=0&&TOPICS[topicIdx]?TOPICS[topicIdx].n:'جلسة اليوم';
   show('study');next();return true;
  }catch(e){return false}
 }
 function start(m,t){
- clearStudySession();rollDay();mode=m;topicIdx=t;counted=new Set();readd=new Set();reviewMiss=new Set();rounds=[];deferred=[];idx=0;
+ clearStudySession();rollDay();mode=m;topicIdx=t;counted=new Set();readd=new Set();reviewMiss=new Set();rounds=[];deferred=[];completedRecall=0;idx=0;
  const ids=m==='day'?PROGRAM[t].ids:t>=0?TOPICS[t].ids:ALL;
  if(m==='day'){rounds=makeRounds(dailyPlan(t));D=rounds.map(x=>x.id);}
  else if(m==='one'){D=[t]}
@@ -928,8 +937,9 @@ function start(m,t){
 }
 function next(){
  if(idx>=D.length){if(mode==='day'&&deferred.length){rounds.push(...deferred);D.push(...deferred.map(x=>x.id));deferred=[];toast('رجعنا للكروت اللي أجلتها');}else{finish();return}}
- $('sCount').textContent=(idx+1)+'/'+D.length;
- $('sBar').style.width=((idx+1)/D.length*100)+'%';
+ const total=mode==='day'?completedRecall+(D.length-idx)+deferred.length:D.length;const done=mode==='day'?completedRecall:idx+1;
+ $('sCount').textContent=done+'/'+total;
+ $('sBar').style.width=(total?done/total*100:0)+'%';
  const c=S.c[D[idx]],phase=rounds[idx]?.phase;$('pnInfo').textContent=mode==='day'?(phase?'جديدة · استرجاع '+Math.min(3,(c?.hits||0)+1)+'/3':'مراجعة مستحقة'):!c?'جديدة':c.b>=4?'ثابتة':c.b>=1?'تعلّمتها':'تحتاج مراجعة';
  cur=CARDS[D[idx]];rememberStudy();const rv=drawCard(cur);
  if(S.set.auto&&!rv&&!(window.YT_CLIPS||{})[cur.id])setTimeout(()=>{if(cur&&cur.id===D[idx])play(cur,false)},250);
@@ -953,10 +963,10 @@ function buildCard(c){
  const grow=`<div class="grow"><button data-g="L" class="gL">${IC.x}نسيتها</button><button data-g="U" class="gU">${IC.up}صعبة</button><button data-g="R" class="gR">${IC.ok}سهلة</button></div>`;
  el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body" style="gap:4px"><div class="fr" style="font-size:22px">${c.h}</div><div class="ar">${c.ar}</div>${arow}<div style="height:14px"></div>${grow}</div></div></div>`;
  if(mode==='day'){
- el.classList.add('recall-card');const first=phaseAt(c.id)===1&&!S.c[c.id];el._first=first;
+ el.classList.add('recall-card');const first=phaseAt(c.id)===1&&!S.c[c.id];el._first=first;if(first)el.classList.add('learning-card');
  const face=el.querySelector('.front .body'),back=el.querySelector('.back .body');
  face.innerHTML=`<div class="big emo">${c.e}</div><div class="ar">${c.ar}</div>`;
- back.innerHTML=`<div class="big emo">${c.e}</div><div class="fr">${c.h}</div><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button>${first?ytF:''}`;
+ back.innerHTML=first?`<div class="learnVisual">${Y?ytF:`<div class="big emo">${c.e}</div>`}</div><div class="learnWords"><div class="fr">${c.h}</div><div class="ar">${c.ar}</div><div class="learnAudio"><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button><button class="recallSound ab" data-a="s" aria-label="استمع ببطء">0.75×</button></div></div>`:`<div class="big emo">${c.e}</div><div class="fr">${c.h}</div><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button>`;
  if(first)el.classList.add('flip');
  const actions=document.createElement('div');actions.className='recallActions';actions.innerHTML=`<button data-g="L" aria-label="نسيتها" class="gL">${IC.x}</button><button data-g="R" aria-label="افتكرتها" class="gR">${IC.ok}</button>`;
  el.appendChild(actions);actions.querySelectorAll('button').forEach(btn=>{btn.addEventListener('pointerdown',e=>e.stopPropagation());btn.addEventListener('click',e=>{e.stopPropagation();grade(btn.dataset.g)})});
@@ -1119,7 +1129,7 @@ function grade(k){
  rollDay();const id=cur.id,now=Date.now(),wasNew=!S.c[id];
  if(!counted.has(id)){counted.add(id);if(wasNew)S.today.n++;else S.today.r++}
  const s=S.c[id]||{b:0,due:0};
- if(mode==='day'){const phase=rounds[idx]?.phase||0;const success=k!=='L';const append=()=>{rounds.push({id,phase});D.push(id)};if(phase){s.learning=true;s.hits=s.hits||0;if(success)s.hits++;if(s.hits>=3){s.learning=false;s.b=1;s.due=now+DAY}else{s.due=now;if(!rounds.slice(idx+1).some(x=>x.id===id&&x.phase))append();}}else if(!success){reviewMiss.add(id);s.due=now;append()}else{const missed=reviewMiss.has(id);s.b=missed?1:Math.min(6,Math.max(1,s.b||1)+1);s.due=now+([0,1,2,4,7,16,35][s.b]||35)*DAY;}S.c[id]=s;const today=dk(now);if(S.last!==today){S.streak=S.last===dk(now-DAY)?S.streak+1:1;S.last=today}save();idx++;tick(k);vPause();next();return}
+ if(mode==='day'){const phase=rounds[idx]?.phase||0;const success=k!=='L';const append=()=>{rounds.push({id,phase});D.push(id)};if(phase){s.learning=true;s.hits=s.hits||0;if(success)s.hits++;if(s.hits>=3){s.learning=false;s.b=1;s.due=now+DAY}else{s.due=now;if(!rounds.slice(idx+1).some(x=>x.id===id&&x.phase))append();}}else if(!success){reviewMiss.add(id);s.due=now;append()}else{const missed=reviewMiss.has(id);s.b=missed?1:Math.min(6,Math.max(1,s.b||1)+1);s.due=now+([0,1,2,4,7,16,35][s.b]||35)*DAY;}S.c[id]=s;const today=dk(now);if(S.last!==today){S.streak=S.last===dk(now-DAY)?S.streak+1:1;S.last=today}save();if(success)completedRecall++;idx++;tick(k);vPause();next();return}
  if(k==='L'){s.b=0;s.due=now}
  else if(k==='U'){s.b=Math.max(1,s.b);s.due=now+Math.max(.5,LV[s.b]*.5)*DAY}
  else{s.b=Math.min(6,s.b+1);s.due=now+LV[s.b]*DAY}
@@ -1136,7 +1146,7 @@ function skipRecall(){if(busy||mode!=='day'||idx>=D.length)return;busy=true;defe
 function goNext(){if(mode==='day'){skipRecall();return}busy=false;if(idx>=D.length-1){toast('هذه آخر بطاقة');return}idx++;next()}
 function finish(){
  clearStudySession();if(mode==='day'){const d=PROGRAM[topicIdx];if(d.k||d.ids.every(id=>S.c[id]&&!S.c[id].learning))dst(topicIdx).cd=1;save()}
- $('doneT').textContent='أنهيت '+D.length+' بطاقة. اليوم: '+ar(S.today.n)+' جديدة و'+ar(S.today.r)+' مراجعة.';
+ $('doneT').textContent='أنهيت '+(mode==='day'?completedRecall:D.length)+' استرجاع. اليوم: '+ar(S.today.n)+' جديدة و'+ar(S.today.r)+' مراجعة.';
  $('doneMore').style.display=mode==='day'?'':'none';$('doneMore').textContent='الكروت المستحقة المتبقية';
  show('done');confetti();
 }
