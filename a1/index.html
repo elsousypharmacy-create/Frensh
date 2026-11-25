@@ -1137,7 +1137,17 @@ function restoreStudy(){
   show('study');next();return true;
  }catch(e){return false}
 }
-function start(m,t,fromHome=false){
+let lessonLoading=false;
+async function prepareLessonGifs(cards){
+ const ids=[...new Set(cards.map(id=>GIF_PILOT[CARDS[id]?.fr]).filter(Boolean))];
+ const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#242426;display:flex;align-items:center;justify-content:center;color:white;text-align:center;padding:24px';
+ overlay.innerHTML='<div style="width:min(320px,90vw)"><div style="font-size:18px;font-weight:700">Préparation de la leçon</div><p id="lessonGifCount">0 / '+ids.length+'</p><div style="height:5px;background:#454548;border-radius:8px;overflow:hidden"><div id="lessonGifBar" style="height:100%;width:0;background:#8aafff;transition:width .2s"></div></div></div>';
+ document.body.appendChild(overlay);let done=0,failed=0,cursor=0;
+ async function worker(){while(cursor<ids.length){const id=ids[cursor++];try{if(!gifWarm.has(id)){const ac=new AbortController();const timer=setTimeout(()=>ac.abort(),15000);try{const r=await fetch('https://media.giphy.com/media/'+id+'/giphy.mp4',{signal:ac.signal});if(!r.ok)throw Error('media');const blob=await r.blob();if(!blob.size)throw Error('empty');gifWarm.set(id,URL.createObjectURL(blob));gifFailed.delete(id)}finally{clearTimeout(timer)}}}catch(e){failed++;gifFailed.add(id)}finally{done++;overlay.querySelector('#lessonGifCount').textContent=done+' / '+ids.length;overlay.querySelector('#lessonGifBar').style.width=(100*done/Math.max(1,ids.length))+'%'}}}
+ try{await Promise.all([worker(),worker(),worker()]);return failed===0||confirm(failed+' GIF(s) indisponible(s). Continuer avec les illustrations de secours ?')}finally{overlay.remove()}
+}
+async function start(m,t,fromHome=false){
+ if(lessonLoading)return;
  clearStudySession();rollDay();mode=m;topicIdx=t;counted=new Set();readd=new Set();reviewMiss=new Set();rounds=[];deferred=[];completedRecall=0;idx=0;
  const ids=m==='day'?PROGRAM[t].ids:t>=0?TOPICS[t].ids:ALL;
  if(m==='day'){rounds=makeRounds(dailyPlan(t,fromHome));D=rounds.map(x=>x.id);}
@@ -1147,6 +1157,7 @@ function start(m,t,fromHome=false){
   const quota=m==='review'?0:Math.max(0,10-S.today.n);
   D=due.concat(newList(ids).slice(0,quota));}
  if(!D.length){toast(m==='review'?'لا توجد مراجعات الآن، أحسنت!':'أنهيت جمل اليوم! اختر موضوعًا لتتعلم المزيد');return}
+ lessonLoading=true;let ready=false;try{ready=await prepareLessonGifs(D)}finally{lessonLoading=false}if(!ready)return;
  if(!S.coach){S.coach=1;save();setTimeout(()=>{const h=document.createElement('div');h.className='hintchip';h.textContent='👆 دوس على الكارت للترجمة · اسحب للي بعده';document.getElementById('study').appendChild(h);setTimeout(()=>h.remove(),4200)},900)}
  $('sTitle').textContent=m==='day'?'Jour '+(t+1)+': '+PROGRAM[t].t.split(' — ')[0]:m==='one'?'جملة رقم '+(D[0]+1):m==='review'?'Révision':t>=0?TOPICS[t].n:'جلسة اليوم';
  show('study');next();
@@ -1201,7 +1212,7 @@ function gifVisual(c){const id=GIF_PILOT[c.fr];return '<div class="artVisual gif
 function activatePilotVideos(){document.querySelectorAll('.gifPilot video').forEach(v=>{const face=v.closest('.face'),el=v.closest('.card');const active=el&&el.isConnected&&!el.classList.contains('pre')&&$('study').classList.contains('on')&&(!face||(face.classList.contains('back')===el.classList.contains('flip')))&&!el.querySelector('.scene-video:not([hidden])');if(active){v.muted=true;v.play().catch(()=>{});}else v.pause()})}
 const gifObserver=new MutationObserver(()=>activatePilotVideos());
 gifObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});
-setTimeout(warmGifPilot,0);
+// GIFs are prepared for the actual session before entry.
 function cardVisual(c){
  const gif=gifVisual(c);if(gif)return gif;
  const story=dynamicScene(c);if(story)return story;
