@@ -624,6 +624,9 @@ body{position:fixed;inset:0}
 #study.messengerStudy .recall-card .back .body{display:grid!important;grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
 #study.messengerStudy .recall-card .back .fixedVisual{max-height:100%!important}
 #study.messengerStudy .recall-card .back .fixedVisual>.artVisual.gifPilot{max-height:100%!important}
+#study .originalScene .gifFallback img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
+#study.messengerStudy .recall-card .fixedVisual>.artVisual.originalScene{grid-template-rows:minmax(0,1fr)!important;width:calc(100% - 12px)!important;min-width:0!important;margin-inline:auto!important;border-radius:16px}
+#study .body>.originalScene{flex:0 1 auto;width:min(100%,500px);height:auto;max-height:30dvh;aspect-ratio:16/9;grid-template-rows:minmax(0,1fr)}
 #study.messengerStudy .recall-card .face .fixedWords{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}#study.messengerStudy .fixedWords::-webkit-scrollbar{display:none}
 #study .recall-card .fixedVisual>.scene-deck:has(.scene-video:not([hidden])){overflow:hidden!important}
 #study .scene-video{height:100%;min-height:0;display:flex;flex-direction:column}#study .scene-video[hidden]{display:none!important}#study .scene-video-head{flex:none}#study .scene-video-foot{flex:none}#study .scene-iframe-box{min-height:0;flex:1;aspect-ratio:auto}
@@ -1334,7 +1337,8 @@ function restoreStudy(){
 }
 let lessonLoading=false;
 async function prepareLessonGifs(cards){
- const phrases=[...new Set(cards.map(id=>CARDS[id]?.fr).filter(Boolean))];if(!phrases.length)return true;
+ const phrases=[...new Set(cards.map(id=>CARDS[id]?.fr).filter(fr=>fr&&!ORIGINAL_SCENES.has(fr)))];
+ if(!phrases.length)return true;
  const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#242426;display:grid;place-items:center;color:white;text-align:center;padding:24px';
  overlay.innerHTML='<div style="width:min(320px,90vw);font-family:Cairo,system-ui"><div style="font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:32px">sousi<span style="color:#ff525b">.</span></div><b style="font-size:19px">Préparation de votre session</b><p style="color:#b5b5bd;font-size:14px">جاري تجهيز جلسة المراجعة</p><progress id="lessonGifBar" max="'+phrases.length+'" value="0" style="width:100%;height:8px;accent-color:#8dafff"></progress><p id="lessonGifCount" style="font-variant-numeric:tabular-nums">0 / '+phrases.length+' · 0%</p><small id="lessonGifStatus" style="color:#b5b5bd">بنجهز الكروت عشان تذاكر بدون تقطيع</small></div>';document.body.appendChild(overlay);
  let done=0,failed=0,cursor=0;const accepted=JSON.parse(localStorage.getItem('frGifAccepted')||'{}');let limited=false;
@@ -1435,13 +1439,51 @@ function paintGifProgress(){const el=document.getElementById('gifPrep');if(!el)r
 async function warmGifPilot(){if(gifPreparing||gifFinished)return;gifPreparing=true;paintGifProgress();const ids=Object.values(GIF_PILOT);let cursor=0;async function worker(){while(cursor<ids.length){const id=ids[cursor++];const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),12000);try{const r=await fetch('https://media.giphy.com/media/'+id+'/giphy.mp4',{signal:ac.signal});if(!r.ok)throw Error('media');const blob=await r.blob();if(!blob.size)throw Error('empty');gifWarm.set(id,URL.createObjectURL(blob))}catch(e){gifFailed.add(id)}finally{clearTimeout(timer);gifFinished++;paintGifProgress()}}}await Promise.all([worker(),worker(),worker()]);gifPreparing=false;paintGifProgress()}
 const gifQueries=['introducing yourself handshake','nationality country map','Egypt pyramids flag','job interview','pharmacist pharmacy','birthday age','married family children','parents one child','hobbies activities','listening music'];const gifOffsets={};let gifCooldown=0;
 async function rateGif(btn,like){if(!like&&Date.now()<gifCooldown){toast('GIPHY: limite temporaire, réessayez plus tard');return}const phrase=cur?.fr;if(!phrase)return;const id=GIF_PILOT[phrase],read=k=>JSON.parse(localStorage.getItem(k)||'{}'),accepted=read('frGifAccepted'),rejected=read('frGifRejected');if(like){accepted[phrase]=id;localStorage.setItem('frGifAccepted',JSON.stringify(accepted));btn.classList.add('liked');toast('تم حفظ المشهد');return}let key='8gxy62GwkzJHRGbP5djedjaDUMvBjmMn';if(!key){key=prompt('أدخل مفتاح GIPHY مرة واحدة');if(!key)return;localStorage.setItem('frGifKey',key.trim())}rejected[phrase]=[...new Set([...(rejected[phrase]||[]),id])];localStorage.setItem('frGifRejected',JSON.stringify(rejected));if(accepted[phrase]===id){delete accepted[phrase];localStorage.setItem('frGifAccepted',JSON.stringify(accepted))}btn.disabled=true;try{const semantic={"Comment vous appelez-vous ?":"introduce yourself name conversation", "Que faites-vous dans la vie ?":"job interview work conversation", "Je travaille dans une pharmacie.":"pharmacist pharmacy medicine", "Je voudrais aussi un peu de persil.":"parsley cooking herbs","Ça fait combien ?":"cashier checkout asking price","Ce stylo fait combien ?":"pen price shopping","Vous pouvez répéter ?":"say that again","C'est pour offrir.":"giving a gift","Pour combien de personnes ?":"restaurant table guests","C'est à quel nom ?":"restaurant reservation name"};const query=semantic[phrase]||gifQueries[Object.keys(GIF_PILOT).indexOf(phrase)]||englishCards[phrase]||phrase.replace(/[?!.,]/g,'');let chosen;const terms=[query,...(semantic[phrase]?['cashier counting money','shopping payment']:[]),phrase.replace(/[?!.,]/g,'')];for(let n=0;n<1&&!chosen;n++){const term=terms[n%terms.length];const offset=gifOffsets[phrase+'|'+term]||0;const p=new URLSearchParams({api_key:key.trim(),q:term,rating:'g',limit:'50',offset:String(offset)});const res=await fetch('https://api.giphy.com/v1/gifs/search?'+p);if(res.status===429){gifCooldown=Date.now()+Math.max(60,Number(res.headers.get('Retry-After'))||300)*1000;toast('GIPHY: limite temporaire, réessayez plus tard');return}if(!res.ok)throw Error('API '+res.status);const d=await res.json();gifOffsets[phrase+'|'+term]=offset+d.data.length;const candidates=d.data.filter(g=>g.images.original.mp4&&!rejected[phrase].includes(g.id)&&g.id!==id);chosen=candidates.sort((a,b)=>{const score=g=>{const m=g.images.original;return Math.abs(Number(m.width)/Number(m.height)-16/9)*2+Math.min(4,Number(m.mp4_size||500000)/250000)};return score(a)-score(b)})[0];}if(!chosen){toast('لا توجد نتائج أخرى للبحث');return}GIF_PILOT[phrase]=chosen.id;accepted[phrase]=chosen.id;localStorage.setItem('frGifAccepted',JSON.stringify(accepted));if(cur?.fr===phrase){document.querySelectorAll('#study .gifPilot').forEach(el=>{const v=el.querySelector('video');v.hidden=false;el.classList.remove('gifReady');v.src=gifURL(chosen.id);v.play().catch(()=>{});el.querySelector('.gifCredit').href='https://giphy.com/gifs/'+chosen.id;el.querySelector('.liked')?.classList.remove('liked')})}}catch(e){toast('GIPHY: '+(e.message||'تعذر الاتصال'))}finally{btn.disabled=false}}
+const ORIGINAL_SCENES = new Map([
+  ["Comment vous appelez-vous ?", "nom"],
+  ["Quelle est votre nationalité ?", "nationalite"],
+  ["Je suis d'origine égyptienne.", "origine"],
+  ["Que faites-vous dans la vie ?", "metier"],
+  ["Je travaille dans une pharmacie.", "pharmacie"],
+  ["Vous avez quel âge ?", "age"],
+  ["Vous êtes marié ? Vous avez des enfants ?", "mariage-enfants"],
+  ["Je suis marié, j'ai un enfant.", "famille"],
+  ["Quels sont vos loisirs ?", "loisirs"],
+  ["J'aime la musique.", "musique"]
+]);
+
+function originalSceneVisual(c) {
+  const scene = ORIGINAL_SCENES.get(c.fr);
+  if (!scene) return '';
+  const path = './scenes/intro/' + scene;
+  return `<div class="artVisual gifPilot originalScene" aria-hidden="true">
+    <div class="gifFallback"><img alt="" src="${path}.webp"></div>
+    <video src="${path}.mp4" muted loop playsinline preload="auto"
+      onplaying="this.parentElement.classList.add('gifReady')"
+      onerror="this.parentElement.classList.remove('gifReady');this.hidden=true"></video>
+  </div>`;
+}
+
+function replayStudyScene(button, card, c) {
+  if (!ORIGINAL_SCENES.has(c.fr)) {
+    rateGif(button, false);
+    return;
+  }
+  const face = card.classList.contains('flip') ? 'back' : 'front';
+  const video = card.querySelector('.' + face + ' .originalScene video:not([hidden])');
+  if (video) {
+    video.currentTime = 0;
+    video.play().catch(() => {});
+  }
+}
+
 function gifVisual(c){const id=GIF_PILOT[c.fr];return '<div class="artVisual gifPilot"><div class="gifFallback">'+(dynamicScene(c)||'<div class="big emo">'+(c.e||'💬')+'</div>')+'</div><video muted loop playsinline autoplay preload="auto" '+(id&&!gifFailed.has(id)?'src="'+gifURL(id)+'"':'hidden')+' onplaying="this.parentElement.classList.add(\'gifReady\')" onerror="this.parentElement.classList.remove(\'gifReady\');this.hidden=true"></video><a class="gifCredit" href="https://giphy.com/gifs/'+id+'" target="_blank" rel="noopener noreferrer" aria-label="GIPHY source" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">GIPHY</a></div>'}
-function activatePilotVideos(){document.querySelectorAll('.gifPilot video').forEach(v=>{const face=v.closest('.face'),el=v.closest('.card');const active=el&&el.isConnected&&!el.classList.contains('pre')&&$('study').classList.contains('on')&&(!face||(face.classList.contains('back')===el.classList.contains('flip')))&&!el.querySelector('.scene-video:not([hidden])');if(active){v.muted=true;v.play().catch(()=>{});}else v.pause()})}
+function activatePilotVideos(){document.querySelectorAll('.gifPilot video:not([hidden])').forEach(v=>{const face=v.closest('.face'),el=v.closest('.card');const active=el&&el.isConnected&&!el.classList.contains('pre')&&$('study').classList.contains('on')&&(!face||(face.classList.contains('back')===el.classList.contains('flip')))&&!el.querySelector('.scene-video:not([hidden])');if(active){v.muted=true;v.play().catch(()=>{});}else v.pause()})}
 const gifObserver=new MutationObserver(()=>activatePilotVideos());
 gifObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});
 // GIFs are prepared for the actual session before entry.
 function cardVisual(c){
- const gif=gifVisual(c);if(gif)return gif;
+ const gif=originalSceneVisual(c)||gifVisual(c);if(gif)return gif;
  const story=dynamicScene(c);if(story)return story;
  const sticker=STICKER_PILOT[c.fr];if(sticker)return '<div class="artVisual stickerPilot instantSticker"><img alt="" decoding="async" src="https://fonts.gstatic.com/s/e/notoemoji/latest/'+sticker+'/512.webp" data-code="'+sticker+'" onload="stickerReady(this)" onerror="stickerFallback(this)"><div class="big emo stickerMotion">'+c.e+'</div></div>';
  const photo=PHOTO_PILOT[c.fr];if(photo)return '<div class="artVisual photoPilot"><img alt="" src="visual-pilot/'+photo+'.webp" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="big emo" hidden>'+c.e+'</div></div>';
@@ -1488,15 +1530,16 @@ function buildCard(c){
  const el=document.createElement('div');el.className='card';el._c=c;el._rv=rv;el._v={};
  const band=`<div class="band" style="background:${t.c}1f;color:${t.c}"><span class="emo" style="font-family:inherit"><span class="emo">${t.e}</span> ${t.n}</span><span dir="ltr">#${c.id+1}</span></div>`;
  const pronunciation=pronPilot(c);
+ const originalScene=mode==='day'?'':originalSceneVisual(c);
  const arow=`<div class="arow"><button class="ab a1" data-a="n">${IC.vol}عادي</button><button class="ab a2" data-a="s">${IC.vol1}بطيء</button><button class="ab a3" data-a="r">${IC.mic}<span>سجّل</span></button></div><button class="mine" hidden>▶ اسمع صوتك</button>`;
  const vid=`<div class="vwrap" data-st="idle"><div class="vid"><div class="vposter"><span class="emo vemo">${c.e}</span><button class="vplay" aria-label="شغّل الفيديو">${IC.play}</button><span class="vlbl">▶ فرنساويين حقيقيين بيقولوها</span></div><div class="vw"></div></div><div class="vbar" dir="ltr"><button data-v="r" aria-label="تاني">${IC.replay}</button><button data-v="n" aria-label="مثال تاني">${IC.next}</button><button data-v="l" class="vlp ${S.set.vloop?'on':''}" aria-label="إعادة تلقائية">${IC.loop}</button><button data-v="s" class="vsp">0.75×</button><button data-v="f" class="vst" aria-label="احفظ المثال">${IC.star}</button><span class="vcnt2"></span></div></div>`;
  const Y=(window.YT_CLIPS||{})[c.id];
  const ytF=Y?`<div class="scene-deck" dir="ltr" aria-label="مشهد الجملة الفرنسية"><div class="vid fscene"><div class="scene-flag">🇫🇷</div><div class="scene-persons"><span>👩🏻</span><div class="scene-waves"><i></i><i></i><i></i><i></i><i></i></div><span>👨🏽</span></div><div class="scene-caption">Écoutez et répétez</div><div class="scene-status">Prêt à écouter</div><div class="scene-controls"><button type="button" class="scene-play">▶ Écouter</button><button type="button" class="scene-speed">1×</button><span>↻ Auto</span></div><button type="button" class="scene-open-video" aria-label="شاهد الفيديو الأصلي"><span class="scene-film-icon">▶</span><span>شاهد الفيديو</span></button></div><div class="scene-video" hidden><div class="scene-video-head"><span>🎬 فيديو الجملة الأصلية</span><button type="button" class="scene-back">↩ الإيموجي</button></div><div class="scene-iframe-box"></div><div class="scene-video-foot"><span>لو الفيديو ما اشتغلش تلقائيًا اضغط ▶</span></div></div></div>`:`<div class="big emo">${c.e}</div>`;
- const front=rv?`<div class="body"><div class="big emo">${c.e}</div><div class="ar" style="font-size:clamp(24px,7vw,30px)">${cardTranslation(c)}</div><div class="hint" style="font-size:15px;color:var(--amber);font-weight:700">🗣️ قولها بالفرنساوي بصوت عالي، وبعدين اقلب الكارت</div></div>`
-  :`<div class="body">${ytF}<div class="fr" style="margin-top:6px">${c.fr}</div>${pronunciation}<button class="ab a1 qsnd" data-a="n" style="width:auto;flex-direction:row;padding:10px 22px;margin-top:16px;gap:8px">${IC.vol}استمع</button><div class="hint" style="margin-top:12px">اضغط على الكارت للترجمة</div></div>`;
+ const front=rv?`<div class="body">${originalScene||`<div class="big emo">${c.e}</div>`}<div class="ar" style="font-size:clamp(24px,7vw,30px)">${cardTranslation(c)}</div><div class="hint" style="font-size:15px;color:var(--amber);font-weight:700">🗣️ قولها بالفرنساوي بصوت عالي، وبعدين اقلب الكارت</div></div>`
+  :`<div class="body">${originalScene||ytF}<div class="fr" style="margin-top:6px">${c.fr}</div>${pronunciation}<button class="ab a1 qsnd" data-a="n" style="width:auto;flex-direction:row;padding:10px 22px;margin-top:16px;gap:8px">${IC.vol}استمع</button><div class="hint" style="margin-top:12px">اضغط على الكارت للترجمة</div></div>`;
  const tip=`<div class="tipb">🗣️ قولها بصوت عالي 3 مرات وقلّد النغمة · 🎙️ سجّل وقارن</div>`;
  const grow=`<div class="grow"><button data-g="L" class="gL">${IC.x}نسيتها</button><button data-g="U" class="gU">${IC.up}صعبة</button><button data-g="R" class="gR">${IC.ok}سهلة</button></div>`;
- el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body" style="gap:4px"><div class="fr" style="font-size:22px">${c.fr}</div>${pronunciation}<div class="ar">${cardTranslation(c)}</div>${arow}<div style="height:14px"></div>${grow}</div></div></div>`;
+ el.innerHTML=`<span class="tag"></span><div class="inner"><div class="face front">${band}${front}</div><div class="face back">${band.replace(t.c+'1f',t.c).replace('color:'+t.c,'color:#fff')}<div class="body" style="gap:4px">${originalScene}<div class="fr" style="font-size:22px">${c.fr}</div>${pronunciation}<div class="ar">${cardTranslation(c)}</div>${arow}<div style="height:14px"></div>${grow}</div></div></div>`;
  if(mode==='day'){
  el.classList.add('recall-card');const first=phaseAt(c.id)===1;el._first=first;if(first)el.classList.add('learning-card');
  const face=el.querySelector('.front .body'),back=el.querySelector('.back .body');
@@ -1516,7 +1559,7 @@ function buildCard(c){
  el.querySelectorAll('.ab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const a=b.dataset.a;
   if(a==='r'){toggleRec(el);return}vPause(el);play(c,a==='s')}));
  el.querySelectorAll('.mine').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(myUrl){try{new Audio(myUrl).play()}catch(_){}}}));
- if(Y&&(mode!=='day'||el.querySelector('.back .scene-deck')))initScene(el,c);
+ if(Y&&el.querySelector('.fscene'))initScene(el,c);
  const vp=el.querySelector('.vplay');if(vp)vp.addEventListener('click',e=>{e.stopPropagation();vShow(el,c)});
  el.querySelectorAll('.vbar button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();vCtl(el,c,b.dataset.v,b)}));
  if(mode==='day')installMusicPlayer(el,c);
@@ -1538,7 +1581,11 @@ function drawCard(c){
  pre=null;busy=false;
  if(mode==='day')el.dataset.recallKind=rounds[idx]?.phase?'new':'review';else delete el.dataset.recallKind;
  const rv=el._rv;
- $('study').classList.toggle('messengerStudy',mode==='day');$('msgReplay').hidden=mode!=='day';$('msgReplay').onclick=()=>{rateGif($('msgReplay'),false)};$('msgReplay').setAttribute('aria-label','Changer la scène');
+ $('study').classList.toggle('messengerStudy',mode==='day');
+ const sceneReplay=$('msgReplay');
+ sceneReplay.hidden=mode!=='day';
+ sceneReplay.onclick=()=>replayStudyScene(sceneReplay,el,c);
+ sceneReplay.setAttribute('aria-label',ORIGINAL_SCENES.has(c.fr)?'Rejouer la scène':'Changer la scène');
  
  $('prev').hidden=mode==='day';$('nextB').hidden=mode==='day';
  hideFloat();
