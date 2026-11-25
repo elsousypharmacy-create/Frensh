@@ -373,9 +373,12 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 #study .recall-card .fixedWords>.ar{font-size:clamp(15px,4vw,19px);line-height:1.4}
 #study .pronPilot .pronChunks{font-weight:550;gap:2px 5px;font-size:clamp(13px,3.7vw,17px)}
 #study .pronPilot .pronChunks .pronSilent{color:var(--mut);opacity:.8}
-#study .recall-card .fixedControls,#study .recall-card .learnAudio.fixedControls{height:56px;min-height:56px;display:grid;grid-template-columns:48px 48px 48px;justify-content:space-between;gap:8px;padding:0 8px;align-items:center}
+#study .recall-card .fixedControls,#study .recall-card .learnAudio.fixedControls{height:56px;min-height:56px;display:grid;grid-template-columns:48px 48px 48px;justify-content:end;gap:10px;padding:0 8px;align-items:center}
 #study .recall-card .fixedControls .thumbVideo{position:static;justify-self:end;width:48px;height:48px}
+#study .recall-card .fixedControls:not(.learnAudio){grid-template-columns:minmax(0,1fr);justify-content:center}
 #study .recall-card .fixedControls .revealFrench{grid-column:1/-1;justify-self:center}
+#study .recall-card .learnAudio.fixedControls:not(:has(.thumbVideo)){grid-template-columns:48px 48px}
+#study .recall-card .learnAudio.fixedControls .recallSound{width:48px;height:48px}
 @media(max-height:600px){#study .recall-card .face .body,#study .learning-card.flip .back .body,#study .recall-card .back .body:has(.scene-deck){grid-template-rows:minmax(0,1fr) minmax(0,1fr) 48px;gap:6px;padding:4px 12px 8px}#study .recall-card .fixedWords{padding:4px 0;gap:4px}#study .recall-card .fixedControls,#study .recall-card .learnAudio.fixedControls{height:48px;min-height:48px}}
 </style>
 </head>
