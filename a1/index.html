@@ -977,7 +977,7 @@ const ART_PILOT=new Map([
  ['Je travaille dans une pharmacie.', 'pharmacy'],
  ['Vous avez quel âge ?', 'age']
 ].slice(0,5));
-const PHOTO_PILOT={"Bonjour !":"bonjour","Salut !":"salut","Comment vous appelez-vous ?":"question","Comment tu t'appelles ?":"question","Je m'appelle Ahmed.":"intro-man","Enchanté !":"handshake","Quelle heure est-il ?":"time","Je bois du café.":"coffee","Le matin, je bois du café.":"coffee"};
+const PHOTO_PILOT={"Bonjour !":"bonjour","Salut !":"salut","Comment vous appelez-vous ?":"question","Comment tu t'appelles ?":"question","Je m'appelle Ahmed.":"intro-man","Enchanté !":"handshake","Quelle heure est-il ?":"time","À quelle heure ?":"time","Je bois du café.":"coffee","Le matin, je bois du café.":"coffee","Il y a sept jours dans une semaine.":"day-question","C'est le quinze janvier.":"date"};
 function cardVisual(c){
  const photo=PHOTO_PILOT[c.fr];if(photo)return '<div class="artVisual photoPilot"><img alt="" src="visual-pilot/'+photo+'.webp" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="big emo" hidden>'+c.e+'</div></div>';
  const kind=ART_PILOT.get(c.fr);if(!kind)return '<div class="big emo">'+c.e+'</div>';
