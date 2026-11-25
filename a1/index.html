@@ -1045,19 +1045,20 @@ function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^f
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 const SLOW=0.6;
 const AUD=new Set();[[0, 104], [190, 219], [275, 275], [400, 459]].forEach(([a,b])=>{for(let i=a;i<=b;i++)AUD.add(i)});
-let curAudio=null;
+let curAudio=null,shadowTimer=null,shadowToken=0;function stopShadow(){clearTimeout(shadowTimer);shadowToken++}function shadowRepeat(c,ms,token){if(!c||!S.set.auto||token!==shadowToken)return;shadowTimer=setTimeout(()=>{if(token===shadowToken&&S.set.auto&&cur===c&&$('study').classList.contains('on'))play(c,false)},Math.max(1500,ms+1000))}
 function play(c,slow){
+ stopShadow();const token=shadowToken,started=performance.now();
  if(AUD.has(c.id)){try{speechSynthesis.cancel()}catch(e){}
   try{if(curAudio)curAudio.pause();curAudio=new Audio('audio/'+c.id+'.mp3');curAudio.muted=false;curAudio.volume=1;curAudio.playbackRate=slow?0.65:(Number(S.set.rate)||1);curAudio.preservesPitch=true;
-   curAudio.play().catch(()=>speak(c.fr,slow?SLOW:S.set.rate))}catch(e){speak(c.fr,slow?SLOW:S.set.rate)}
+   curAudio.onended=()=>shadowRepeat(c,performance.now()-started,token);curAudio.play().catch(()=>speak(c.fr,slow?SLOW:S.set.rate,c,token))}catch(e){speak(c.fr,slow?SLOW:S.set.rate,c,token)}
   return}
- speak(c.fr,slow?SLOW:S.set.rate);
+ speak(c.fr,slow?SLOW:S.set.rate,c,token);
 }
 let warned=false;
-function speak(t,r){
+function speak(t,r,c,token){const started=performance.now();
  if(curAudio)try{curAudio.pause()}catch(e){}
  if(!('speechSynthesis' in window)){if(!warned){toast('المتصفح لا يدعم الصوت');warned=true}return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace('…',''));u.lang='fr-FR';if(voice)u.voice=voice;u.rate=Number(r)||1;u.volume=1;speechSynthesis.resume();speechSynthesis.speak(u);
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace('…',''));u.lang='fr-FR';if(voice)u.voice=voice;u.rate=Number(r)||1;u.volume=1;u.onend=()=>shadowRepeat(c,performance.now()-started,token);speechSynthesis.resume();speechSynthesis.speak(u);
  if(!voice&&!warned){warned=true;setTimeout(()=>{pickVoice();if(!voice)toast('لا يوجد صوت فرنسي على جهازك، أضفه من إعدادات الهاتف')},600)}}catch(e){}
 }
 
@@ -1222,7 +1223,7 @@ function installMusicPlayer(el,c){
  actions.prepend(v,rate,auto);
  const paint=()=>{rate.textContent=(S.set.rate===.75?'0.75':'1')+'×';auto.classList.toggle('on',!!S.set.auto);auto.setAttribute('aria-pressed',String(!!S.set.auto))};
  rate.onclick=()=>{S.set.rate=S.set.rate===.75?1:.75;save();paint();if(curAudio&&!curAudio.paused)curAudio.playbackRate=S.set.rate};
- auto.onclick=()=>{S.set.auto=!S.set.auto;save();paint();if(S.set.auto)el._musicStart()};
+ auto.onclick=()=>{S.set.auto=!S.set.auto;save();paint();if(S.set.auto)el._musicStart();else{stopShadow();if(curAudio)curAudio.pause();try{speechSynthesis.cancel()}catch(e){}}};
  el._musicStart=()=>{if(!el.isConnected)return;play(c,false)};
  [v,rate,auto].forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>e.stopPropagation())});paint();
  // Video is an answer-side feature: reveal first when requested, without grading.
@@ -1314,7 +1315,7 @@ addEventListener('resize',placeLater);
 function vKill(){try{yW&&yW.pause()}catch(e){}hideFloat();yEl=null}
 // Fast native audio; all previously YouTube-mapped cards have local French MP3 recordings.
 let sceneAudio=null,sceneBox=null,sceneId=null,sceneLoop=null,sceneRequested=false;
-function vPause(){try{curEl()?._musicStop?.()}catch(e){}stopSceneVideo();clearTimeout(sceneLoop);sceneRequested=false;if(sceneAudio)try{sceneAudio.pause()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(sceneBox)sceneBox.classList.remove('playing');sceneBox=null}
+function vPause(){stopShadow();try{curEl()?._musicStop?.()}catch(e){}stopSceneVideo();clearTimeout(sceneLoop);sceneRequested=false;if(sceneAudio)try{sceneAudio.pause()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(sceneBox)sceneBox.classList.remove('playing');sceneBox=null}
 let videoWarmTimer=null,activeVideoIframe=null,activeVideoDeck=null;
 function stopSceneVideo(){
  if(activeVideoIframe&&activeVideoIframe.contentWindow){try{activeVideoIframe.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}), 'https://www.youtube-nocookie.com')}catch(e){}}
