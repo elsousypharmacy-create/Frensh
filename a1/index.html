@@ -446,6 +446,38 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 #study.messengerStudy>.pn{position:absolute;bottom:90px;left:16px;right:16px;margin:0;min-height:22px;z-index:4;pointer-events:none}
 #study.messengerStudy .recall-card .recallActions{bottom:14px}
 @media(max-height:600px){#study.messengerStudy .recall-card .inner{height:calc(100% - 90px)}#study.messengerStudy .recall-card .face .body{grid-template-rows:minmax(0,1fr) 90px 0px 38px;gap:3px}#study.messengerStudy .recall-card .back .body{grid-template-rows:minmax(0,1fr) 90px minmax(0,.1fr)}#study.messengerStudy>.pn{bottom:70px}#study.messengerStudy .recall-card .recallActions{bottom:6px}#study.messengerStudy .storyActor{font-size:clamp(34px,13dvh,74px)}#study.messengerStudy .storyObject{font-size:clamp(32px,12dvh,66px)}#study.messengerStudy .storyCue{font-size:clamp(20px,8dvh,44px)}}
+</style><style>
+/* Home: same quiet Messenger visual language, compact mobile dashboard. */
+#home{--card:#303032;--soft:#414143;--line:#414143;--ink:#f5f5f5;--mut:#b5b5b5;--bg:#242426;background:#242426;padding:16px 16px 12px}
+#home .dashHead{margin:0 0 18px;align-items:center;gap:10px}
+#home .dashHead h1{font-size:clamp(23px,6vw,28px);line-height:1.25;margin:6px 0 2px}
+#home .dashBrand{font-size:12px;gap:6px}
+#home .dashHead .pill{background:#414143;border:0;border-radius:20px;padding:7px 10px;color:#ffb34d}
+#home .dashMain{background:#303032;border:0;border-radius:22px;padding:16px;box-shadow:none}
+#home .dashTop{font-size:15px}
+#home .dashCounts{margin:14px 0;gap:0}
+#home .dashCounts>div{align-items:center;text-align:center;padding:5px 4px;gap:5px}
+#home .dashCounts span{font-size:13px;color:#d0d0d0}
+#home .dashCounts strong{font-size:36px;line-height:1.1}
+#home .dashCounts>div+div{border-color:#505052}
+#home .dashTotal{font-size:12px;padding:9px 0 0;border-top:1px solid #414143}
+#home .dashTotal b{font-size:16px}
+#home .dashMain .go2{height:52px;margin-top:12px;background:#fff;color:#111;border:0;border-radius:27px;box-shadow:none;justify-content:center;gap:10px;font-size:17px}
+#home .dashProgress{background:#303032;border:0;border-radius:20px;padding:14px 16px;margin:12px 0 8px}
+#home .dashProgress .pbar{background:#48484a;height:5px}
+#home .dashProgress .row b{font-size:14px}
+#home .dashProgress #lvP{font-size:17px;color:#55c989}
+#home .dashSub{font-size:11px}
+#home .dashLink{padding:10px 0;min-height:65px;border-bottom:1px solid #414143;margin:0;gap:10px}
+#home .dashLinkIcon{width:42px;height:42px;border-radius:50%;background:#414143;color:#fff;font-size:21px}
+#home .dashLinkIcon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#home .dashLinkText b{font-size:14px;color:#f5f5f5}
+#home .dashLinkText small,#home .dashLinkText span{color:#b5b5b5}
+#home .dashArrow{font-size:24px}
+.app:has(#home.on) .nav{background:#242426;border-top:1px solid #414143}
+.app:has(#home.on) .nav button{color:#b5b5b5}
+.app:has(#home.on) .nav button.on{color:#fff}
+@media(max-height:720px){#home{padding-top:10px}#home .dashHead{margin-bottom:10px}#home .dashMain{padding:12px 14px}#home .dashCounts{margin:9px 0}#home .dashCounts strong{font-size:32px}#home .dashProgress{margin:9px 0 4px;padding:10px 14px}#home .dashLink{min-height:55px;padding:6px 0}}
 </style></head>
 <body>
 <div class="app">
@@ -460,8 +492,8 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
   <div class="dashNote">من غير تايمر · راجع على مهلك</div>
  </div>
  <div class="lvl dashProgress"><div class="row sp"><b>تقدّمك في البرنامج</b><span id="lvP"></span></div><div class="pbar"><i id="pfill"></i></div><div class="row sp dashSub"><span id="lvD"></span><span id="lvW"></span></div><div class="kgrid" id="levels"></div></div>
- <button class="dashLink" id="lessonDetails"><span class="dashLinkIcon">📘</span><span class="dashLinkText"><small>الدرس الحالي</small><b id="curT"></b><span id="curF" dir="ltr"></span></span><span class="dashArrow">‹</span></button>
- <button class="dashLink" id="toMap"><span class="dashLinkIcon">▦</span><span class="dashLinkText"><b>خريطة الأربعين يوم</b><small>كل الدروس والتمارين</small></span><span class="dashArrow">‹</span></button>
+ <button class="dashLink" id="lessonDetails"><span class="dashLinkIcon"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1 0-4h14M8 7h8M8 11h6"/></svg></span><span class="dashLinkText"><small>الدرس الحالي</small><b id="curT"></b><span id="curF" dir="ltr"></span></span><span class="dashArrow">‹</span></button>
+ <button class="dashLink" id="toMap"><span class="dashLinkIcon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="dashLinkText"><b>خريطة الأربعين يوم</b><small>كل الدروس والتمارين</small></span><span class="dashArrow">‹</span></button>
 </section>
 
 <section class="scr" id="map">
