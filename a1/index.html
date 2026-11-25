@@ -309,7 +309,28 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 #study .recall-card .learnAudio{direction:ltr;position:relative;width:100%;box-sizing:border-box;min-height:48px;padding-inline:54px;justify-content:center;gap:10px}
 #study .recall-card .learnAudio:has(.thumbVideo){padding-right:60px}
 #study .recall-card .learnAudio .thumbVideo{position:absolute;right:0;left:auto;bottom:0;margin:0;z-index:2}
-.pronChunks .pronSilent{color:#888;opacity:.7;text-decoration:line-through}.pronChunks .pronJoin{color:#15986b}.pronLink.pronEn{color:#d98221}.pronChunks{overflow-wrap:anywhere}.pronLinks{margin-top:4px}</style>
+.pronChunks .pronSilent{color:#888;opacity:.7;text-decoration:line-through}.pronChunks .pronJoin{color:#15986b}.pronLink.pronEn{color:#d98221}.pronChunks{overflow-wrap:anywhere}.pronLinks{margin-top:4px}
+/* Identical reserved zones for both faces; only long text scrolls inside its zone. */
+#study .recall-card .face .body,#study .learning-card.flip .back .body,#study .recall-card .back .body:has(.scene-deck){
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,42fr) minmax(0,58fr) 52px;align-items:stretch;justify-items:stretch;justify-content:stretch;gap:8px;padding:8px 14px 12px;overflow:hidden;min-height:0;box-sizing:border-box;position:relative;
+}
+#study .recall-card .fixedVisual{grid-row:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;width:100%;overflow:hidden;gap:0}
+#study .recall-card .fixedVisual>.artVisual{height:100%;max-height:100%;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#study .recall-card .fixedVisual>.artVisual img{max-height:100%;max-width:100%;height:100%;width:100%;object-fit:contain}
+#study .recall-card .fixedVisual>.artVisual svg{max-height:100%;width:auto;max-width:100%;height:100%}
+#study .recall-card .fixedVisual .big.emo{font-size:clamp(44px,12dvh,100px);line-height:1.1}
+#study .recall-card .fixedVisual>.scene-deck{position:absolute;inset:0;width:100%;max-width:none;margin:0;pointer-events:none}
+#study .recall-card .fixedVisual>.scene-deck:has(.scene-video:not([hidden])){pointer-events:auto;overflow:auto;background:var(--card);z-index:3}
+#study .recall-card .fixedVisual:has(.scene-video:not([hidden]))>.artVisual,#study .recall-card .fixedVisual:has(.scene-video:not([hidden]))>.big{visibility:hidden}
+#study .recall-card .fixedWords{grid-row:2;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:6px;min-height:0;width:100%;overflow:auto;overscroll-behavior:contain;padding:4px 0;box-sizing:border-box}
+#study .recall-card .fixedWords>.fr{font-size:clamp(20px,5.6vw,29px);line-height:1.35;margin:0}
+#study .recall-card .fixedWords>.ar{font-size:clamp(16px,4.8vw,23px);line-height:1.45;margin:0}
+#study .recall-card .fixedWords>.pronPilot{flex-shrink:0;margin:3px 0}
+#study .recall-card .fixedControls,#study .recall-card .learnAudio.fixedControls{grid-row:3;display:flex;align-items:center;justify-content:center;position:relative;width:100%;height:52px;min-height:52px;margin:0;padding:0 56px;box-sizing:border-box;gap:10px;direction:ltr}
+#study .recall-card .fixedControls .revealFrench{white-space:nowrap}
+#study .recall-card .fixedControls .thumbVideo{position:absolute;right:0;left:auto;bottom:2px;margin:0;width:48px;height:48px}
+@media(max-height:600px){#study .recall-card .face .body,#study .learning-card.flip .back .body,#study .recall-card .back .body:has(.scene-deck){grid-template-rows:minmax(0,34fr) minmax(0,66fr) 50px;gap:4px;padding:4px 10px 8px}}
+</style>
 <style>
 .stickerPilot{width:min(100%,240px);text-align:center}.stickerPilot img{width:auto;height:clamp(80px,22dvh,210px);max-width:100%;object-fit:contain}.stickerPilot [hidden]{display:none!important}
 #study .learning-card .learnVisual:has(.scene-video:not([hidden]))>.stickerPilot{display:none}
@@ -1027,8 +1048,8 @@ function buildCard(c){
  if(mode==='day'){
  el.classList.add('recall-card');const first=phaseAt(c.id)===1&&!S.c[c.id];el._first=first;if(first)el.classList.add('learning-card');
  const face=el.querySelector('.front .body'),back=el.querySelector('.back .body');
- face.innerHTML=`${cardVisual(c)}<div class="ar">${c.ar}</div><button type="button" class="revealFrench">اظهر الجملة والنطق</button>`;const reveal=face.querySelector(".revealFrench");reveal.addEventListener("pointerdown",e=>e.stopPropagation());reveal.addEventListener("click",e=>{e.stopPropagation();flipCard(el)});
- back.innerHTML=first?`<div class="learnVisual">${cardVisual(c)}${Y?ytF:""}</div><div class="learnWords"><div class="fr">${c.h}</div>${pronPilot(c)}<div class="ar">${c.ar}</div><div class="learnAudio"><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button><button class="recallSound ab" data-a="s" aria-label="استمع ببطء">0.75×</button></div></div>`:`<div class="learnVisual">${cardVisual(c)}${Y?ytF:""}</div><div class="fr">${c.h}</div>${pronPilot(c)}<div class="learnAudio"><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button><button class="recallSound ab" data-a="s" aria-label="استمع ببطء">0.75×</button></div>`;
+ face.innerHTML=`<div class="fixedVisual">${cardVisual(c)}</div><div class="fixedWords"><div class="ar">${c.ar}</div></div><div class="fixedControls"><button type="button" class="revealFrench">اظهر الجملة والنطق</button></div>`;const reveal=face.querySelector(".revealFrench");reveal.addEventListener("pointerdown",e=>e.stopPropagation());reveal.addEventListener("click",e=>{e.stopPropagation();flipCard(el)});
+ back.innerHTML=`<div class="learnVisual fixedVisual">${cardVisual(c)}${Y?ytF:""}</div><div class="learnWords fixedWords"><div class="fr">${c.h}</div>${pronPilot(c)}${first?'<div class="ar">'+c.ar+'</div>':''}</div><div class="learnAudio fixedControls"><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button><button class="recallSound ab" data-a="s" aria-label="استمع ببطء">0.75×</button></div>`;
  if(Y){const v=document.createElement('button');v.className='thumbVideo';v.type='button';v.setAttribute('aria-label','تشغيل الفيديو');v.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5v14l12-7z"/></svg>';back.querySelector('.learnAudio').appendChild(v);v.addEventListener('pointerdown',e=>e.stopPropagation());v.addEventListener('click',e=>{e.stopPropagation();back.querySelector('.scene-open-video')?.click()});}
  if(first)el.classList.add('flip');
  const actions=document.createElement('div');actions.className='recallActions';actions.innerHTML=`<button data-g="L" aria-label="نسيتها" class="gL">${IC.x}</button><button data-g="R" aria-label="افتكرتها" class="gR">${IC.ok}</button>`;
