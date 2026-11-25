@@ -518,23 +518,43 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 #study.messengerStudy .recall-card .recallActions button{width:clamp(44px,12vw,52px);height:clamp(44px,12vw,52px)}
 #study.messengerStudy>.pn{bottom:76px}
 #study.messengerStudy #sTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(12px,3.5vw,16px)}
+</style><style>
+#home{background:#242426;color:#f5f5f5;gap:10px}
+#home .dashHead{padding:14px 20px 4px;align-items:center}
+#home .dashMain{background:transparent;border:0;box-shadow:none;padding:0 20px;margin:0;display:flex;flex-direction:column;gap:12px}
+#home .dailyRing{position:relative;width:clamp(120px,24dvh,174px);aspect-ratio:1;margin:0 auto}
+#home .dailyRing svg{width:100%;height:100%}
+#home .dailyRing>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#home .dailyRing strong{font-size:34px;line-height:1.2;color:white}
+#home .dailyRing small{color:#aaa;font-size:12px}
+#home .dashCounts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#home .dashCounts>div{background:transparent;border:0;text-align:center;padding:0;display:flex;flex-direction:column;align-items:center}
+#home .dashCounts strong{order:-1;font-size:28px;color:#83b99b}
+#home .dashCounts>div+div strong{color:#c28c91}
+#home .dashCounts small,#home .dashTotal,#home .dashProgress,#home .dashTop,#home .dashNote{display:none!important}
+#home #goToday{background:white;color:#151515;border-radius:99px;min-height:52px;margin:4px 0}
+#home .dashLink{margin:0 20px;background:#303032;border:0;border-radius:18px;min-height:58px;padding:10px 12px;color:white}
+#home .dashLinkIcon,#homeSettings{background:#414143;color:white;border-radius:50%}
+#home .homeStreak{text-align:center;color:#aaa;font-size:13px;margin:6px 0}
+#home .dashArrow{transform:rotate(180deg)}
+#home #curF:empty{display:none}
 </style></head>
 <body>
 <div class="app">
 
 <section class="scr on" id="home">
- <header class="dashHead"><div><div class="dashBrand" dir="ltr"><span class="dashFlag"></span> Français <span>A1</span></div><h1>Étude du jour</h1><div id="dashDate" class="lb2"></div></div><span class="pill">🔥 <span id="streak">0</span> يوم</span></header>
+ <header class="dashHead"><div><div class="dashBrand" dir="ltr"><span class="dashFlag"></span> Français <span>A1</span></div><div id="dashDate" class="lb2"></div></div><button id="homeSettings" class="iconb" aria-label="Réglages">⚙</button></header>
  <div class="dashMain">
-  <div class="dashTop"><span>Session quotidienne</span><span id="dashState" class="lb2"></span></div>
+  <div class="dashTop" hidden><span>Session quotidienne</span><span id="dashState" class="lb2"></span></div><div class="dailyRing"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="77" fill="none" stroke="#414143" stroke-width="7"/><circle id="dailyArc" cx="90" cy="90" r="77" fill="none" stroke="#83b99b" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 484" transform="rotate(-90 90 90)"/></svg><div><strong id="dailyNumber">0/10</strong><small>Aujourd’hui</small></div></div>
   <div class="dashCounts"><div><span>Nouvelles phrases</span><strong id="dashNew">0</strong><small>3 rappels par phrase</small></div><div><span>Révisions à faire</span><strong id="dashDue">0</strong><small>1 rappel par phrase</small></div></div>
   <div class="dashTotal"><span>Total des rappels</span><b id="dashTotal">0</b></div>
   <div id="gifPrep" hidden><div><span>Préparation des scènes…</span><b>0/10</b></div><em><i></i></em></div><button class="go2" id="goToday"><svg class="i" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></svg><span id="goT">Commencer</span></button>
-  <div class="dashNote">À votre rythme</div>
+  <div class="dashNote" hidden>À votre rythme</div>
  </div>
  <div class="lvl dashProgress"><div class="row sp"><b>Votre progression</b><span id="lvP"></span></div><div class="pbar"><i id="pfill"></i></div><div class="row sp dashSub"><span id="lvD"></span><span id="lvW"></span></div><div class="kgrid" id="levels"></div></div>
- <button class="dashLink" id="lessonDetails"><span class="dashLinkIcon"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1 0-4h14M8 7h8M8 11h6"/></svg></span><span class="dashLinkText"><small>Leçon actuelle</small><b id="curT"></b><span id="curF" dir="ltr"></span></span><span class="dashArrow">‹</span></button>
+ <button class="dashLink" id="lessonDetails"><span class="dashLinkIcon"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1 0-4h14M8 7h8M8 11h6"/></svg></span><span class="dashLinkText"><small id="homeDay">Leçon actuelle</small><b id="curT"></b><span id="curF" dir="ltr"></span></span><span class="dashArrow">‹</span></button>
  <button class="dashLink" id="toMap"><span class="dashLinkIcon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="dashLinkText"><b>Parcours de 40 jours</b><small>Leçons et exercices</small></span><span class="dashArrow">‹</span></button>
-</section>
+<div class="homeStreak">🔥 <b id="streak">0</b> jours de suite</div></section>
 
 <section class="scr" id="map">
  <div class="top"><button class="iconb" id="mback" aria-label="Retour"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><div style="flex:1"><div style="font-weight:800;font-size:24px">Votre parcours A1</div><div class="lb2">6 semaines · 40 jours</div></div></div>
@@ -1121,7 +1141,7 @@ function renderHome(){
  $('dashTotal').textContent=plan.due.length+plan.fresh.reduce((n,id)=>n+Math.max(0,3-(S.c[id]?.learning?S.c[id].hits||0:0)),0);
  $('dashState').textContent=plan.ids.length?'Prête':'Terminée';$('goT').textContent=plan.ids.length?'Commencer':'Session terminée';$('goToday').disabled=!plan.ids.length;if(typeof gifPreparing!=='undefined'&&gifPreparing)paintGifProgress();
  $('levels').innerHTML='<button data-m="learn"><b>'+learned+'</b><span>Phrases apprises</span></button><button data-m="prog"><b>'+S.today.n+'</b><span>Nouvelles aujourd’hui</span></button><button data-m="prog"><b>'+S.today.r+'</b><span>مراجعة اليوم</span></button>';
- $('curT').textContent=ta;$('curF').textContent=tf;renderMap();
+ $('dailyNumber').textContent=Math.min(10,S.today.n)+'/10';$('dailyArc').setAttribute('stroke-dasharray',(484*Math.min(10,S.today.n)/10)+' 484');$('homeDay').textContent='Jour '+(c+1)+' / '+PROGRAM.length;$('curT').textContent=tf||ta;$('curF').textContent='';$('homeSettings').onclick=()=>document.querySelector('[data-go="set"]')?.click();renderMap();
 }
 function renderMap(){const c=curDay();let h='';
  for(let w=0;w<6;w++){const a=w*7,b=Math.min(a+7,40),dn=PROGRAM.slice(a,b).filter((_,j)=>dayDone(a+j)).length;
