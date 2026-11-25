@@ -297,6 +297,7 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 #study .learning-card .learnWords{gap:10px;flex:0 0 auto}
 #study .learning-card .learnWords .ar{font-weight:600}
 #study .learning-card .learnAudio{margin-top:6px}
+#study .artVisual{width:min(100%,260px);flex:none;line-height:0}#study .artVisual svg{width:100%;height:auto;max-height:24dvh}#study .learnVisual{position:relative}#study .learning-card .learnVisual .scene-deck{position:static}#study .learning-card .learnVisual .fscene{position:static}#study .learning-card .fscene .scene-open-video{position:absolute;right:12%;bottom:0;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 2px 8px #0002}#study .learning-card .scene-open-video>span:last-child{display:none}#study .learning-card .scene-open-video .scene-film-icon{font-size:14px}#study .learning-card .learnVisual:has(.scene-video:not([hidden]))>.artVisual{display:none}
 </style>
 </head>
 <body>
@@ -959,6 +960,29 @@ function next(){
 
 const IC={loop:'<svg class="pi" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',x:'<svg class="pi" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',up:'<svg class="pi" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>',ok:'<svg class="pi" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',replay:'<svg class="pi" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',play:'<svg class="pi fp" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',pause:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',next:'<svg class="pi" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg>',star:'<svg class="pi" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>',vol:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',vol1:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',mic:'<svg class="pi" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',stop:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'};
 let pre=null;
+
+// Five-card illustration pilot: scalable, locally rendered, no external assets.
+const ART_PILOT=new Map([
+ ['Comment vous appelez-vous ?', 'name'],
+ ['Quelle est votre nationalité ?', 'nation'],
+ ["Je suis d'origine égyptienne.", 'egypt'],
+ ['Que faites-vous dans la vie ?', 'work'],
+ ['Je travaille dans une pharmacie.', 'pharmacy'],
+ ['Vous avez quel âge ?', 'age']
+].slice(0,5));
+function cardVisual(c){
+ const kind=ART_PILOT.get(c.fr);if(!kind)return '<div class="big emo">'+c.e+'</div>';
+ const id='art'+c.id+'_'+(++artSerial);
+ const person=(x,y,shirt,skin,hair)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="51" rx="34" ry="8" fill="#182c45" opacity=".09"/><path d="M-30 49V26Q-28 12 0 12Q28 12 30 26V49Z" fill="url(#${id}shirt)" stroke="${shirt}" stroke-width="2"/><path d="M-7 9v11q7 6 14 0V9" fill="${skin}"/><ellipse cy="-8" rx="19" ry="23" fill="${skin}"/><path d="M-19 -9Q-23-34 0-34Q21-34 20-11L14-18Q-5-14-15-21Z" fill="${hair}"/><circle cx="-6" cy="-7" r="1.5" fill="#283443"/><circle cx="7" cy="-7" r="1.5" fill="#283443"/><path d="M-4 2Q0 5 4 2" fill="none" stroke="#a36252" stroke-width="1.6" stroke-linecap="round"/></g>`;
+ let scene='';
+ if(kind==='name')scene=person(76,91,'#427b92','#edbb95','#303745')+person(176,91,'#427b92','#c88d6e','#48372f')+`<g transform="translate(108 21)"><rect width="49" height="30" rx="11" fill="#f8fafc" stroke="#cad9df"/><path d="M14 28l-5 8 15-8" fill="#f8fafc"/><circle cx="15" cy="15" r="3" fill="#7695a8"/><circle cx="25" cy="15" r="3" fill="#7695a8"/><circle cx="35" cy="15" r="3" fill="#7695a8"/></g>`;
+ if(kind==='nation'||kind==='egypt')scene=`<g transform="translate(126 76)"><circle r="52" fill="url(#${id}ocean)"/><path d="M-40-20l12-16 22-8 9 12-11 11 7 14-17 7-9 22-15-13-8-18zm50-24 24 12 12 20-17 8-8 19-15-6-6-25z" fill="#9ac7ab"/><ellipse rx="23" ry="52" fill="none" stroke="#fff" opacity=".35"/><path d="M-50 0H50M-43-23H43M-43 23H43" stroke="#fff" opacity=".3"/></g>`+(kind==='egypt'?'<g transform="translate(145 80)"><rect width="64" height="42" rx="5" fill="#fff"/><path d="M0 4Q0 0 5 0H59Q64 0 64 5V14H0Z" fill="#cc3545"/><path d="M0 28H64V37Q64 42 59 42H5Q0 42 0 37Z" fill="#242832"/><path d="M28 18l4-3 4 3-2 7h-4z" fill="#c59c4d"/></g>':'<g transform="translate(163 82)"><path d="M20 0C6 0 0 9 0 20c0 15 20 34 20 34s20-19 20-34C40 9 34 0 20 0Z" fill="#e4a36e"/><circle cx="20" cy="20" r="7" fill="#fff"/></g>');
+ if(kind==='work')scene=person(80,89,'#427b92','#edbb95','#303745')+`<g transform="translate(139 68)"><rect x="17" y="-11" width="34" height="20" rx="6" fill="none" stroke="#92735b" stroke-width="6"/><rect width="68" height="48" rx="10" fill="url(#${id}case)"/><path d="M0 19H68" stroke="#8f644b" stroke-width="2"/><rect x="29" y="15" width="10" height="12" rx="2" fill="#f5d393"/></g>`;
+ if(kind==='pharmacy')scene=`<g transform="translate(47 35)"><rect x="12" y="28" width="134" height="91" rx="10" fill="#e0e9ea"/><rect x="52" y="67" width="49" height="52" rx="5" fill="#8bb5c4"/><rect x="16" y="40" width="36" height="30" rx="4" fill="#b5d5df"/><rect x="101" y="40" width="36" height="30" rx="4" fill="#b5d5df"/><rect width="158" height="34" rx="9" fill="url(#${id}shirt)"/><path d="M79 7v20M69 17h20" stroke="#fff" stroke-width="7" stroke-linecap="round"/><rect x="113" y="82" width="24" height="30" rx="5" fill="#fff"/><path d="M125 87v20M115 97h20" stroke="#50a788" stroke-width="5"/></g>`;
+ return `<div class="artVisual"><svg viewBox="0 0 252 160" role="img" aria-label="${c.e}"><defs><linearGradient id="${id}shirt" x2=".8" y2="1"><stop stop-color="#a0c6cf"/><stop offset="1" stop-color="#427b92"/></linearGradient><radialGradient id="${id}ocean" cx=".32" cy=".2"><stop stop-color="#9bd9e5"/><stop offset="1" stop-color="#4587b0"/></radialGradient><linearGradient id="${id}case" x2="1" y2="1"><stop stop-color="#e4bb91"/><stop offset="1" stop-color="#a97759"/></linearGradient></defs>${scene}</svg></div>`;
+}
+let artSerial=0;
+
 function buildCard(c){
  const t=c.t>=0?TOPICS[c.t]:{n:'اليوم '+(c.day+1),e:'📘',c:'#2A9FDB'};
  const rv=mode==='day'||(mode!=='one'&&S.c[c.id]&&S.c[c.id].b>=2);
@@ -977,8 +1001,8 @@ function buildCard(c){
  if(mode==='day'){
  el.classList.add('recall-card');const first=phaseAt(c.id)===1&&!S.c[c.id];el._first=first;if(first)el.classList.add('learning-card');
  const face=el.querySelector('.front .body'),back=el.querySelector('.back .body');
- face.innerHTML=`<div class="big emo">${c.e}</div><div class="ar">${c.ar}</div>`;
- back.innerHTML=first?`<div class="learnVisual"><div class="big emo">${c.e}</div>${Y?ytF:""}</div><div class="learnWords"><div class="fr">${c.h}</div><div class="ar">${c.ar}</div><div class="learnAudio"><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button><button class="recallSound ab" data-a="s" aria-label="استمع ببطء">0.75×</button></div></div>`:`<div class="big emo">${c.e}</div><div class="fr">${c.h}</div><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button>`;
+ face.innerHTML=`${cardVisual(c)}<div class="ar">${c.ar}</div>`;
+ back.innerHTML=first?`<div class="learnVisual">${cardVisual(c)}${Y?ytF:""}</div><div class="learnWords"><div class="fr">${c.h}</div><div class="ar">${c.ar}</div><div class="learnAudio"><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button><button class="recallSound ab" data-a="s" aria-label="استمع ببطء">0.75×</button></div></div>`:`${cardVisual(c)}<div class="fr">${c.h}</div><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button>`;
  if(first)el.classList.add('flip');
  const actions=document.createElement('div');actions.className='recallActions';actions.innerHTML=`<button data-g="L" aria-label="نسيتها" class="gL">${IC.x}</button><button data-g="R" aria-label="افتكرتها" class="gR">${IC.ok}</button>`;
  el.appendChild(actions);actions.querySelectorAll('button').forEach(btn=>{btn.addEventListener('pointerdown',e=>e.stopPropagation());btn.addEventListener('click',e=>{e.stopPropagation();grade(btn.dataset.g)})});
