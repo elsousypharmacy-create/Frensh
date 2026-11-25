@@ -486,6 +486,15 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 #study .gifPilot.gifReady .gifFallback{visibility:hidden}
 #study .gifPilot .gifCredit{position:absolute;bottom:5px;right:8px;font:9px system-ui;color:#bbb;text-decoration:none;z-index:2}
 #study .gifPilot:not(.gifReady) .gifCredit{display:none}
+</style><style>
+#study.messengerStudy .recall-card .fixedVisual:has(.gifPilot){align-items:flex-end;padding-bottom:8px}
+#study.messengerStudy .recall-card .fixedVisual>.gifPilot{display:grid!important;grid-template-rows:minmax(0,1fr) 15px;place-items:stretch!important;width:94%;height:auto;max-height:100%;aspect-ratio:16/10;align-self:flex-end;flex:none;overflow:hidden}
+#study.messengerStudy .gifPilot video,#study.messengerStudy .gifPilot .gifFallback{grid-area:1/1;display:block;width:100%;height:100%;min-height:0;max-height:none;object-fit:contain;border-radius:20px;overflow:hidden}
+#study.messengerStudy .gifPilot video[hidden]{display:none!important}
+#study.messengerStudy .gifPilot .gifCredit{grid-area:2/1;position:static;justify-self:end;align-self:end;font-size:9px;margin-right:3px}
+#study.messengerStudy .recall-card .back .body{grid-template-rows:minmax(0,1fr) clamp(112px,19dvh,156px) minmax(0,.34fr);gap:4px}
+#study.messengerStudy .recall-card .front .body{grid-template-rows:minmax(0,1fr) clamp(112px,19dvh,156px) minmax(0,.24fr) 44px;gap:4px}
+@media(max-height:600px){#study.messengerStudy .recall-card .back .body{grid-template-rows:minmax(0,1fr) 90px minmax(0,.12fr)}#study.messengerStudy .recall-card .front .body{grid-template-rows:minmax(0,1fr) 90px 0px 38px}}
 </style></head>
 <body>
 <div class="app">
@@ -1167,9 +1176,9 @@ function preloadStudyStickers(){const codes=[...new Set(D.slice(idx).map(id=>{co
 function stickerFallback(img){if(!img.dataset.retry){img.dataset.retry='1';img.src='https://fonts.gstatic.com/s/e/notoemoji/latest/'+img.dataset.code+'/512.gif';return;}img.hidden=true;img.nextElementSibling.hidden=false;}function stickerReady(img){img.classList.add('ready');img.nextElementSibling.hidden=true;}
 const DYNAMIC_SCENES={"Comment vous appelez-vous ?":["🙋","🗣️","🪪"],"Quelle est votre nationalité ?":["🧑","🌍","❓"],"Je suis d'origine égyptienne.":["🧑","🇪🇬","📍"],"Que faites-vous dans la vie ?":["🧑","💼","❓"],"Je travaille dans une pharmacie.":["🧑‍⚕️","🏥","💊"],"Vous avez quel âge ?":["🧑","🎂","❓"],"Vous êtes marié ? Vous avez des enfants ?":["🧑","💍","👶"],"Je suis marié, j'ai un enfant.":["🧑","💍","👶"],"Quels sont vos loisirs ?":["🧑","🎨","🎸"],"J'aime la musique.":["🧑","🎧","🎵"]};
 function dynamicScene(c){const v=DYNAMIC_SCENES[c.fr];if(!v)return '';return '<div class="artVisual storyScene" role="img" aria-label="'+c.ar+'"><div class="storyStage"><span class="storyActor">'+v[0]+'</span><span class="storyTrail"></span><span class="storyObject">'+v[1]+'</span><span class="storyCue">'+v[2]+'</span></div></div>';}
-const GIF_PILOT={"Comment vous appelez-vous ?":"pElme9boDh5EkIlpf3","Quelle est votre nationalité ?":"l3V0megwbBeETMgZa","Je suis d'origine égyptienne.":"YNgO0e9M6yyARnw9qg","Que faites-vous dans la vie ?":"gKm8H0P5UC1nlo4vBp","Je travaille dans une pharmacie.":"buqoJbN9KTVwuGvETc","Vous avez quel âge ?":"yqg3PfotBNvFrMNl8j","Vous êtes marié ? Vous avez des enfants ?":"thiMNtXxavlZu","Je suis marié, j'ai un enfant.":"KebQuvKzVnMrwbaGf9","Quels sont vos loisirs ?":"3oEduXdm2gjnrsJBOo","J'aime la musique.":"teAnhJgOFnFjr3pGGD"};
+const GIF_PILOT={"Comment vous appelez-vous ?":"pElme9boDh5EkIlpf3","Quelle est votre nationalité ?":"l3V0megwbBeETMgZa","Je suis d'origine égyptienne.":"YNgO0e9M6yyARnw9qg","Que faites-vous dans la vie ?":"gKm8H0P5UC1nlo4vBp","Je travaille dans une pharmacie.":"buqoJbN9KTVwuGvETc","Vous avez quel âge ?":"yqg3PfotBNvFrMNl8j","Vous êtes marié ? Vous avez des enfants ?":"thiMNtXxavlZu","Je suis marié, j'ai un enfant.":"ImUVyBuDvq9na","Quels sont vos loisirs ?":"3oEduXdm2gjnrsJBOo","J'aime la musique.":"teAnhJgOFnFjr3pGGD"};
 const gifWarm=new Map();
-function gifURL(id){return 'https://media.giphy.com/media/'+id+'/200w.mp4'}
+function gifURL(id){return 'https://media.giphy.com/media/'+id+'/giphy.mp4'}
 function warmGifPilot(){if(navigator.connection?.saveData)return;const ids=Object.values(GIF_PILOT);let n=0;function next(){if(n>=ids.length)return;const id=ids[n++];if(!gifWarm.has(id)){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=gifURL(id);gifWarm.set(id,v);v.load()}setTimeout(next,450)}next()}
 function gifVisual(c){const id=GIF_PILOT[c.fr];if(!id)return '';return '<div class="artVisual gifPilot"><div class="gifFallback">'+dynamicScene(c)+'</div><video muted loop playsinline autoplay preload="auto" src="'+gifURL(id)+'" onplaying="this.parentElement.classList.add(\'gifReady\')" onerror="this.parentElement.classList.remove(\'gifReady\');this.hidden=true"></video><a class="gifCredit" href="https://giphy.com/gifs/'+id+'" target="_blank" rel="noopener noreferrer" aria-label="GIPHY source" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">GIPHY</a></div>'}
 function activatePilotVideos(){document.querySelectorAll('.gifPilot video').forEach(v=>{const face=v.closest('.face'),el=v.closest('.card');const active=el&&el.isConnected&&!el.classList.contains('pre')&&$('study').classList.contains('on')&&(!face||(face.classList.contains('back')===el.classList.contains('flip')))&&!el.querySelector('.scene-video:not([hidden])');if(active){v.muted=true;v.play().catch(()=>{});}else v.pause()})}
