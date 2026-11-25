@@ -1049,8 +1049,8 @@ let curAudio=null,shadowTimer=null,shadowToken=0;function stopShadow(){clearTime
 function play(c,slow){
  stopShadow();const token=shadowToken,started=performance.now();
  if(AUD.has(c.id)){try{speechSynthesis.cancel()}catch(e){}
-  try{if(curAudio)curAudio.pause();curAudio=new Audio('audio/'+c.id+'.mp3');curAudio.muted=false;curAudio.volume=1;curAudio.playbackRate=slow?0.65:(Number(S.set.rate)||1);curAudio.preservesPitch=true;
-   curAudio.onended=()=>shadowRepeat(c,performance.now()-started,token);curAudio.play().catch(()=>speak(c.fr,slow?SLOW:S.set.rate,c,token))}catch(e){speak(c.fr,slow?SLOW:S.set.rate,c,token)}
+  try{if(!curAudio)curAudio=new Audio();else curAudio.pause();curAudio.src='audio/'+c.id+'.mp3';curAudio.muted=false;curAudio.volume=1;curAudio.playbackRate=slow?0.65:(Number(S.set.rate)||1);curAudio.preservesPitch=true;
+   curAudio.onended=()=>shadowRepeat(c,performance.now()-started,token);curAudio.play().catch(err=>{if(token!==shadowToken)return;if(err.name==='NotAllowedError')toast('اضغط زر Auto لتفعيل الصوت');else speak(c.fr,slow?SLOW:S.set.rate,c,token)})}catch(e){speak(c.fr,slow?SLOW:S.set.rate,c,token)}
   return}
  speak(c.fr,slow?SLOW:S.set.rate,c,token);
 }
@@ -1288,7 +1288,7 @@ function drawCard(c){
  hideFloat();
  // Emoji audio remains instant; only warm the current YouTube iframe after the card settles.
  clearTimeout(videoWarmTimer);stopSceneVideo();activeVideoIframe=null;activeVideoDeck=null;
- if(!rv&&el.querySelector('.fscene')){
+ if(mode!=='day'&&!rv&&el.querySelector('.fscene')){
   setTimeout(()=>{if(el.isConnected&&cur===c&&!el.classList.contains('pre'))el._sceneStart&&el._sceneStart()},0);
   videoWarmTimer=setTimeout(()=>{if(el.isConnected&&cur===c&&!el.classList.contains('pre'))el._warmSceneVideo&&el._warmSceneVideo()},1100);
  }
@@ -1407,7 +1407,7 @@ async function toggleRec(el){
   recr.start();lab('وقّف',true)}catch(e){toast('اسمح للمتصفح باستخدام الميكروفون')}
 }
 function slide(el,d,fn){busy=true;hideFloat();vPause();el.style.transition='transform .25s';el.style.transform=`translateX(${d*130}%) rotate(${d*12}deg)`;setTimeout(()=>{busy=false;fn()},230)}
-function flipCard(el){if(mode==='day'){if(busy||el._first)return;el.classList.toggle('flip');vPause(el);if(el._first&&!el.classList.contains('flip'))el.querySelector('.recallActions [data-g=R]').disabled=false;if(el.classList.contains('flip')&&S.set.auto){if(el._musicStart)el._musicStart();else play(el._c,false)}return;}const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');vPause();if(el.classList.contains('flip')&&S.set.auto&&el._c&&el._rv)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
+function flipCard(el){if(mode==='day'){if(busy||el._first)return;el.classList.toggle('flip');vPause(el);if(el._first&&!el.classList.contains('flip'))el.querySelector('.recallActions [data-g=R]').disabled=false;if(S.set.auto){if(el._musicStart)el._musicStart();else play(el._c,false)}return;}const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');vPause();if(el.classList.contains('flip')&&S.set.auto&&el._c&&el._rv)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
 function setTag(tag,k,o){const m={R:['سهلة','#3DBE8B'],L:['نسيتها','#E5646E'],U:['صعبة','#E8A33D']}[k];if(!m){tag.style.opacity=0;return}tag.textContent=m[0];tag.style.background=m[1];tag.style.opacity=o}
 let actx=null;function tick(k){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=k==='R'?880:k==='U'?660:440;g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.08,actx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.18);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.2)}catch(e){}}
 function grade(k){
