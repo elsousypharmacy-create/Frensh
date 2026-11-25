@@ -1344,7 +1344,7 @@ function sousiMove(){const e=document.getElementById('sousiCompanion');if(!e||e.
 function sousiReact(ok){const e=document.getElementById('sousiCompanion');if(!e)return;e.dataset.reaction=ok?'yes':'no';setTimeout(()=>delete e.dataset.reaction,1400)}
 
 
-function show(id){if(id!=='study'){mediaSession++;$('sceneLoad').hidden=true;$('resumeSound').hidden=true}try{sessionStorage.removeItem('sousi-unit');sessionStorage.setItem('sousi-route',JSON.stringify({id,day:typeof dayIdx==='number'?dayIdx:0}))}catch(e){}if(id!=='study')try{vPause()}catch(e){}document.body.classList.toggle('focus',id==='study'||id==='quiz');if(id!=='study'){try{vKill()}catch(e){}}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+function show(id){if(id!=='study'){mediaSession++;$('sceneLoad').hidden=true;$('resumeSound').hidden=true}try{sessionStorage.removeItem('sousi-unit');sessionStorage.setItem('sousi-route',JSON.stringify({id,week:journeyWeek,day:typeof dayIdx==='number'?dayIdx:0}))}catch(e){}if(id!=='study')try{vPause()}catch(e){}document.body.classList.toggle('focus',id==='study'||id==='quiz');if(id!=='study'){try{vKill()}catch(e){}}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id==='day'&&b.dataset.go==='map')));
  window.scrollTo(0,0);sousiVisibility()}
 
@@ -1396,18 +1396,59 @@ function renderHome(){
   $('goT').textContent=({fr:'Reprendre ma session',en:'Resume session',ar:'كمّل من آخر جملة'})[S.set.lang||'fr'];$('goToday').disabled=false;
  }
  $('levels').innerHTML='<button data-m="learn"><b>'+learned+'</b><span>Phrases apprises</span></button><button data-m="prog"><b>'+S.today.n+'</b><span>Nouvelles aujourd’hui</span></button><button data-m="prog"><b>'+S.today.r+'</b><span>مراجعة اليوم</span></button>';
- $('dailyNumber').textContent=Math.min(10,S.today.n)+'/10';$('dailyArc').setAttribute('stroke',S.today.n>=10?'#36c978':'#83b99b');$('dailyArc').setAttribute('stroke-dasharray',(484*Math.min(10,S.today.n)/10)+' 484');const hl=S.set.lang||'fr';$('navHome').textContent=({fr:'Accueil',en:'Home',ar:'الرئيسية'})[hl];$('navCourse').textContent=({fr:'Parcours',en:'Course',ar:'المنهج'})[hl];$('ringLabel').textContent=({fr:'Aujourd’hui',en:'Today',ar:'اليوم'})[hl];$('homeDay').textContent=({fr:'Jour',en:'Day',ar:'اليوم'})[hl]+' '+(c+1)+' / '+PROGRAM.length;$('curT').textContent=tf||ta;$('curF').textContent='';$('homeSettings').onclick=()=>{renderSet();show('set')};renderMap();
+ $('dailyNumber').textContent=Math.min(10,S.today.n)+'/10';$('dailyArc').setAttribute('stroke',S.today.n>=10?'#36c978':'#83b99b');$('dailyArc').setAttribute('stroke-dasharray',(484*Math.min(10,S.today.n)/10)+' 484');const hl=S.set.lang||'fr';$('navHome').textContent=({fr:'Accueil',en:'Home',ar:'الرئيسية'})[hl];$('navCourse').textContent=({fr:'Parcours',en:'Course',ar:'المنهج'})[hl];$('ringLabel').textContent=({fr:'Aujourd’hui',en:'Today',ar:'اليوم'})[hl];$('homeDay').textContent=({fr:'Jour',en:'Day',ar:'اليوم'})[hl]+' '+(c+1)+' / '+PROGRAM.length;$('curT').textContent=tf||ta;$('curF').textContent='';$('homeSettings').onclick=()=>{renderSet();show('set')};
 }
-function renderMap(){
- const current=curDay();
- $('days').innerHTML=Array.from({length:Math.ceil(PROGRAM.length/7)},(_,w)=>{
-  const first=w*7,days=PROGRAM.slice(first,first+7);
-  const rows=days.map((d,j)=>{
-   const i=first+j,name=splitT(d.t);
-   return `<button class="lessonRow" data-d="${i}" ${i===current?'aria-current="step"':''}><span>${i+1}</span><b dir="auto">${name[1]||name[0]}</b><small dir="ltr">${d.ids.filter(known).length}/${d.ids.length}</small></button>`;
-  }).join('');
-  return `<details ${Math.floor(current/7)===w?'open':''}><summary dir="rtl">الأسبوع ${w+1}<small dir="ltr">${days.filter((_,j)=>dayDone(first+j)).length}/${days.length}</small></summary>${rows}</details>`;
+const journeyWorlds=[
+ ['La vallée','#8ed4dc','#b7db96','#73ad81','#427f65'],
+ ['Les dunes','#efc69a','#eace83','#c5a265','#936c4c'],
+ ['La forêt','#95cbbd','#94c59a','#609d83','#366c59'],
+ ['Les falaises','#a4cfe2','#c3d4a3','#82a78d','#506f6b'],
+ ['Les Alpes','#b4c8db','#d8e6df','#9bb6b7','#677e8c'],
+ ['Le crépuscule','#d7b3c1','#cbb6c5','#9b90b0','#685e86']
+];
+let journeyWeek=0;
+function renderMap(week=Math.floor(curDay()/7)){
+ journeyWeek=Math.max(0,Math.min(journeyWorlds.length-1,week));
+ const first=journeyWeek*7,days=PROGRAM.slice(first,first+7),current=curDay();
+ const [name,sky,light,grass,shade]=journeyWorlds[journeyWeek];
+ const stops=[[82,360],[191,319],[270,263],[171,217],[77,169],[166,118],[253,83]];
+ if(days.length===5){stops.splice(4,1);stops.splice(1,1)}
+ const road=stops.reduce((d,[x,y],i)=>{
+  if(!i)return 'M'+x+' '+y;
+  const [px,py]=stops[i-1],mid=(px+x)/2;
+  return d+' C'+mid+' '+py+' '+mid+' '+y+' '+x+' '+y;
+ },'');
+ const grove=[[21,175,.78],[41,196,.6],[313,183,.9],[337,194,.65],[29,284,.95],[52,300,.69],[312,351,.82],[335,365,.64],[231,393,.65],[217,385,.49]];
+ const trees=grove.map(([x,y,k])=>`<use href="#jTree" transform="translate(${x} ${y}) scale(${k})"/>`).join('');
+ const landmarks=[
+  '<g transform="translate(36 91)"><path d="M0 5h51l-4 4H0" fill="${shade}" opacity=".5"/><path d="M5 4v-20h9v6h18v-14h10V4" fill="#eee0b4"/><path d="m2-16 8-13 8 13zm27-8 8-14 8 14z" fill="#8b5c60"/><path d="M20 4v-8q3-6 6 0v8m9-22h3v5h-3" fill="#796e67"/></g>',
+  '<g fill="#c99b62" stroke="#986f4d" stroke-width="2"><path d="m15 98 27-38 26 38zm45 0 18-25 18 25z"/><path d="m42 60 7 38h19z" fill="#aa794c"/></g>',
+  '<g transform="translate(42 94)"><path d="M0 0v-39m0 21-12-10m12 2 10-12" fill="none" stroke="#695342" stroke-width="5"/><g fill="#46826a"><circle cx="-11" cy="-33" r="13"/><circle cx="10" cy="-39" r="14"/><circle cy="-48" r="15"/></g></g>',
+  '<g transform="translate(42 96)"><path d="m-8 0 4-34h8L8 0z" fill="#ffe4c5"/><path d="m-6-15 1-8H5l1 8z" fill="#b96453"/><path d="M-5-35v-9H5v9z" fill="#fff5ae"/><path d="m-9-44 9-7 9 7zm1 10H8v3H-8z" fill="#56636a"/></g>',
+  '<path d="m0 95 37-59 23 30 15-20 38 54z" fill="#849ead"/><path d="m22 60 15-24 13 17-8-3-5 7-4-5zM63 62l12-16 12 17-12-6z" fill="#fff8e6"/>',
+  '<g transform="translate(43 94)" fill="none" stroke="#665071" stroke-width="3"><path d="M-16 0Q-3-26 0-55 3-26 16 0M-9-13H9M-5-26H5M-12 0q12-19 24 0M0-55v-7"/></g>'
+ ];
+ const landmark=landmarks[journeyWeek];
+ const land=`<svg class="journeyLand" viewBox="0 0 360 414" preserveAspectRatio="none" aria-hidden="true">
+ <defs><linearGradient id="jSky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="${sky}"/><stop offset="1" stop-color="#e5ead2"/></linearGradient><linearGradient id="jGrass" x2=".35" y2="1"><stop stop-color="${light}"/><stop offset="1" stop-color="${grass}"/></linearGradient>
+ <g id="jTree"><ellipse cy="2" rx="12" ry="4" fill="${shade}" opacity=".33"/><path d="M-2 0v-15h4V0" fill="#665e4b"/><path d="M0-37l-9 17h4l-8 13q12 5 26 0l-8-13h4z" fill="${shade}"/><path d="M0-37v32q8 0 13-2L5-20h4z" fill="#263e3c" opacity=".23"/></g></defs>
+ <rect width="360" height="414" fill="url(#jSky)"/><circle cx="289" cy="34" r="17" fill="#fff0bd"/>
+ <g fill="#fff" opacity=".62"><path d="M12 31q1-7 10-7 4-13 17-9 7 1 11 11 11-1 14 5z"/><path d="M139 25q3-6 10-5 3-9 13-7 7 1 9 7 7 0 10 5z"/></g>
+ <path d="M0 91L43 51l27 21 48-48 34 36 26-18 42 39 70-39 70 43v50H0" fill="${shade}" opacity=".48"/>
+ <path d="m95 47 23-23 17 18-12-5-6 6-3-8z" fill="#eef2df" opacity=".84"/>
+ <path d="M0 102Q55 63 109 84t100-1q85-37 151 3v328H0" fill="url(#jGrass)"/>
+ <path d="M360 124Q237 129 273 161q41 25 87 31v36q-65-20-96-47-46-43 96-57M0 228q78 13 70 44-9 35-70 53v-19q48-16 52-36 5-18-52-31" fill="#70b8c0"/><path d="M360 130q-117 7-81 32 37 25 81 34M0 311q116-48 11-77" fill="none" stroke="#c4eee3" stroke-width="2" opacity=".8"/>
+ <path d="M0 370q94-24 144 7t125 4q47-17 91-6v39H0" fill="${shade}" opacity=".25"/>
+ ${landmark}
+ ${trees}<path d="${road}" fill="none" stroke="${shade}" stroke-width="13" stroke-linecap="round" opacity=".5"/><path d="${road}" fill="none" stroke="#edddac" stroke-width="9" stroke-linecap="round"/><path d="${road}" fill="none" stroke="#b39466" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/></svg>`;
+ const buttons=days.map((d,j)=>{
+  const id=first+j,[x,y]=stops[j],done=dayDone(id),active=id===current&&!done,title=splitT(d.t).filter(Boolean).at(-1);
+  const learned=d.ids.filter(known).length,label='Jour '+(id+1)+' · '+title+' · '+learned+'/'+d.ids.length;
+  return `<button type="button" class="journeyStop ${done?'cleared':''}" data-d="${id}" ${active?'aria-current="step"':''} title="${label}" aria-label="${label}" style="left:${x/360*100}%;top:${y/414*100}%"><span class="stone">${id+1}</span>${done?'<span class="stopMark">✓</span>':active?'<span class="stopMark">▼</span>':''}<span class="stopTitle" dir="auto">${title}</span></button>`;
  }).join('');
+ const options=journeyWorlds.map(([n],i)=>`<option value="${i}" ${i===journeyWeek?'selected':''}>Semaine ${i+1} · ${n}</option>`).join('');
+ if($('map').classList.contains('on'))try{sessionStorage.setItem('sousi-route',JSON.stringify({id:'map',week:journeyWeek}))}catch(e){}
+ $('days').innerHTML=`<div class="journeyControls" dir="ltr"><button type="button" data-step="-1" aria-label="Semaine précédente" ${journeyWeek===0?'disabled':''}>‹</button><select aria-label="Choisir la semaine">${options}</select><button type="button" data-step="1" aria-label="Semaine suivante" ${journeyWeek===5?'disabled':''}>›</button></div><div class="journeyBoard" dir="ltr">${land}${buttons}</div><div class="journeyFoot"><span dir="ltr">Jour ${first+1} – ${first+days.length}</span><span dir="rtl">دروس مكتملة · <bdi dir="ltr">${days.filter((_,j)=>dayDone(first+j)).length}/${days.length}</bdi></span></div>`;
 }
 let dayIdx=-1;
 const phraseSheet=document.createElement('dialog');
@@ -1925,13 +1966,14 @@ $('resumeSound').onclick=()=>{if(cur)play(cur,false)};
 $('goToday').onclick=()=>{if(restoreStudy())return;dayIdx=curDay();start('day',dayIdx,true)};
 $('lessonDetails').onclick=()=>openDay(curDay());
 $('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='rev'){dayIdx=-1;start('review',-1)}else{renderProg();show('prog')}});
-$('days').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b)openDay(+b.dataset.d)});
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-d'))openDay(+b.dataset.d);else if(b.dataset.step)renderMap(journeyWeek+Number(b.dataset.step))});
+$('days').addEventListener('change',e=>{if(e.target.matches('select'))renderMap(Number(e.target.value))});
 $('toMap').onclick=()=>{renderMap();show('map')};$('mback').onclick=()=>{renderHome();show('home')};
 {let hx=0,hy=0;const H=$('home');H.addEventListener('touchstart',e=>{hx=e.touches[0].clientX;hy=e.touches[0].clientY},{passive:true});
  H.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-hx,dy=e.changedTouches[0].clientY-hy;if(dx<-70&&Math.abs(dy)<60){renderMap();show('map')}},{passive:true});
  const M=$('map');M.addEventListener('touchstart',e=>{hx=e.touches[0].clientX;hy=e.touches[0].clientY},{passive:true});
- M.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-hx,dy=e.changedTouches[0].clientY-hy;if(dx>70&&Math.abs(dy)<60){renderHome();show('home')}},{passive:true})}
-$('dback').onclick=()=>{renderMap();show('map')};
+ M.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-hx,dy=e.changedTouches[0].clientY-hy;if(Math.abs(dx)>70&&Math.abs(dy)<60)renderMap(journeyWeek+(dx<0?1:-1))},{passive:true})}
+$('dback').onclick=()=>{renderMap(Math.floor(dayIdx/7));show('map')};
 $('dTasks').addEventListener('click',e=>{const b=e.target.closest('.task');if(!b)return;const k=b.dataset.k;
  if(k==='cards'){start('day',dayIdx);return}if(k==='quiz'){startQuiz(dayIdx);return}
  const s=dst(dayIdx);s.m[k]=!s.m[k];save();b.classList.toggle('ok',!!s.m[k]);if(dayDone(dayIdx)){confetti();toast('خلّصت اليوم '+(dayIdx+1)+' 🎉')}});
@@ -1954,7 +1996,7 @@ const offlineQueue=[];const offlineSeen=new Set();let offlineActive=0;
 function queueOfflineScenes(ids){const urls=ids.flatMap(id=>{const fr=CARDS[id]?.fr;const gif=GIF_PILOT[fr],code=STICKER_PILOT[fr];return [gif&&sceneSource(gif),code&&'https://fonts.gstatic.com/s/e/notoemoji/latest/'+code+'/512.webp',new URL('audio/'+id+'.mp3',location.href).href].filter(Boolean)});for(const url of urls.reverse()){const i=offlineQueue.indexOf(url);if(i>=0)offlineQueue.splice(i,1);if(!offlineSeen.has(url))offlineQueue.unshift(url)}pumpOffline();}
 function pumpOffline(){if(!navigator.onLine||document.hidden)return;while(offlineActive<2&&offlineQueue.length){const url=offlineQueue.shift();if(offlineSeen.has(url))continue;offlineSeen.add(url);offlineActive++;(async()=>{const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);try{const cache=await caches.open('sousi-media-v1');let res=await cache.match(url);if(!res){res=await fetch(url,{signal:ac.signal});if(!res.ok)throw Error('media');await cache.put(url,res.clone())}const m=url.match(/media\/([^/]+)\/giphy\.mp4/);if(m&&!gifWarm.has(m[1]))gifWarm.set(m[1],URL.createObjectURL(await res.blob()))}catch(e){offlineSeen.delete(url)}finally{clearTimeout(timer);offlineActive--;setTimeout(pumpOffline,150)}})()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pumpOffline()});
-let savedRoute;try{savedRoute=JSON.parse(sessionStorage.getItem('sousi-route')||'null')}catch(e){}renderHome();if(!(savedRoute?.id==='study'&&restoreStudy())&&savedRoute){const di=Math.max(0,Math.min(PROGRAM.length-1,Number(savedRoute.day)||0));if(savedRoute.id==='day'||savedRoute.id==='quiz'){openDay(di);if(savedRoute.id==='quiz')startQuiz(di)}else if(savedRoute.id==='map'){renderMap();show('map')}else if(savedRoute.id==='prog'){renderProg();show('prog')}else if(savedRoute.id==='set'){renderSet();show('set')}}
+let savedRoute;try{savedRoute=JSON.parse(sessionStorage.getItem('sousi-route')||'null')}catch(e){}renderHome();if(!(savedRoute?.id==='study'&&restoreStudy())&&savedRoute){const di=Math.max(0,Math.min(PROGRAM.length-1,Number(savedRoute.day)||0));if(savedRoute.id==='day'||savedRoute.id==='quiz'){openDay(di);if(savedRoute.id==='quiz')startQuiz(di)}else if(savedRoute.id==='map'){renderMap(Number.isInteger(savedRoute.week)?savedRoute.week:undefined);show('map')}else if(savedRoute.id==='prog'){renderProg();show('prog')}else if(savedRoute.id==='set'){renderSet();show('set')}}
 if(savedRoute?.id==='day'&&sessionStorage.getItem('sousi-phrases')==='lesson')openLessonPhrases();
 if(savedRoute?.id==='prog'&&sessionStorage.getItem('sousi-phrases')==='weak'&&!$('weakList').hidden)$('weakList').click();
 }
@@ -2016,5 +2058,22 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline
 #study #sceneLoad:not([hidden]){display:block;position:absolute;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;text-align:center;font-size:11px;color:var(--mut);pointer-events:none}
 #study #resumeSound:not([hidden]){position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:15;background:#a2dfc5;border:0;color:#102b21;padding:10px 16px;border-radius:20px;font-weight:700}
 @media(min-height:740px){#study.messengerStudy .recall-card .back .learnWords.fixedWords{flex:1 1 auto!important;justify-content:safe center!important;padding-bottom:24px!important}}
+
+#map #days{width:min(100%,540px);margin:auto;padding:0 14px 18px;box-sizing:border-box}
+.journeyControls,.journeyFoot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.journeyControls{margin:2px 0 12px}
+.journeyControls button,.journeyControls select{height:44px;border:1px solid var(--line);color:var(--ink);background:var(--card);border-radius:13px;font:inherit}
+.journeyControls select{flex:1;min-width:0;padding-inline:12px;font-weight:700;text-align:center}
+.journeyControls button{width:44px;font-size:25px}.journeyControls button:disabled{opacity:.38}
+.journeyBoard{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;border:1px solid #50615a;height:clamp(360px,57dvh,600px);background:#8ed4dc}
+.journeyLand{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.journeyStop{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer;color:#fff}
+.journeyStop .stone{font:800 18px/1 system-ui;display:grid;place-items:center;width:37px;height:37px;border-radius:50%;border:3px solid #fff2c9;background:#586e74;box-shadow:0 4px 0 #344d51,0 6px 5px #23433560;color:white}
+.journeyStop[aria-current] .stone{background:#ffe09c;color:#453722;border-color:white;box-shadow:0 4px 0 #a67435,0 0 0 5px #fbd98499}
+.journeyStop.cleared .stone{background:#22674e}
+.stopMark{position:absolute;right:-1px;top:-3px;font:bold 12px/18px system-ui;width:18px;border-radius:50%;background:#244d40;color:#fff}
+.journeyStop[aria-current] .stopMark{right:auto;top:-15px;background:none;color:#4f4128}
+.stopTitle{position:absolute;top:100%;left:50%;transform:translateX(-50%);max-width:clamp(95px,31vw,150px);width:max-content;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;border-radius:6px;padding:2px 6px;color:white;background:#203c34eb;font:650 11px/1.45 system-ui}
+.journeyFoot{color:var(--mut);font-size:13px;margin-top:11px}
 </style></body>
 </html>
