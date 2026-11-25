@@ -1071,9 +1071,9 @@ function dueList(ids){const now=Date.now();return ids.filter(id=>S.c[id]&&S.c[id
 function newList(ids){return ids.filter(id=>!S.c[id])}
 const ALL=CARDS.map(c=>c.id);
 // Keep the original lesson content and stable card IDs; daily practice has its own quota.
-function dailyPlan(di){rollDay();const due=dueList(ALL);const quota=Math.max(0,10-S.today.n);const ordered=[...new Set(PROGRAM.filter(d=>!d.k).flatMap(d=>d.ids))];const pending=ordered.filter(id=>S.c[id]?.learning===true);const fresh=pending.concat(newList(ordered).slice(0,quota));return {due:due.filter(id=>!pending.includes(id)),fresh,ids:due.concat(fresh)};}
+function dailyPlan(di,fromHome=true){rollDay();const ordered=fromHome?[...new Set(PROGRAM.filter(d=>!d.k).flatMap(d=>d.ids))]:[...new Set(PROGRAM[di].ids)];const due=dueList(fromHome?ALL:ordered);const quota=Math.max(0,10-S.today.n);const pending=ordered.filter(id=>S.c[id]?.learning===true);const fresh=pending.concat(newList(ordered).slice(0,quota));return {due:due.filter(id=>!pending.includes(id)),fresh,ids:due.concat(fresh)};}
 function makeRounds(p){const groups=[[],[],[]];p.due.forEach(id=>{const stage=S.c[id]?.b||0;groups[Math.min(2,Math.max(0,stage-1))].push(id)});return groups.flatMap((g,i)=>g.map(id=>({id,phase:0})).concat(shuf(p.fresh.slice()).map(id=>({id,phase:i+1}))));}
-function dailyLabel(di){const p=dailyPlan(di);return p.fresh.length+' جديدة + '+p.due.length+' مراجعة';}
+function dailyLabel(di){const p=dailyPlan(di,false);return p.fresh.length+' جديدة + '+p.due.length+' مراجعة';}
 
 function tasksOf(di){const d=PROGRAM[di],n=d.ids.length;
  if(d.k==='review')return[['cards','المراجعة المستحقة ('+dailyLabel(di)+')'],['quiz','اختبار المراجعة (10 أسئلة)'],['speak','اتكلم دقيقتين عن أي موضوع من الأيام دي بالجمل اللي حفظتها']];
@@ -1140,7 +1140,7 @@ function restoreStudy(){
 function start(m,t,fromHome=false){
  clearStudySession();rollDay();mode=m;topicIdx=t;counted=new Set();readd=new Set();reviewMiss=new Set();rounds=[];deferred=[];completedRecall=0;idx=0;
  const ids=m==='day'?PROGRAM[t].ids:t>=0?TOPICS[t].ids:ALL;
- if(m==='day'){rounds=makeRounds(fromHome?dailyPlan(t):{due:[],fresh:[...new Set(PROGRAM[t].ids)],ids:[...new Set(PROGRAM[t].ids)]});D=rounds.map(x=>x.id);}
+ if(m==='day'){rounds=makeRounds(dailyPlan(t,fromHome));D=rounds.map(x=>x.id);}
  else if(m==='one'){D=S.c[t]||S.today.n<10?[t]:[]}
  else if(m==='topic'||m==='all'){D=dueList(ids).concat(newList(ids).slice(0,Math.max(0,10-S.today.n)));}
  else{const due=dueList(ids);
