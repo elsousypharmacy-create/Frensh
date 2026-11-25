@@ -680,6 +680,16 @@ body .app #day.scr.on{position:absolute!important;inset:0 0 auto!important;width
 #day .reviewFrench{font-family:system-ui,sans-serif;font-weight:650;font-size:15px;line-height:1.4;text-align:left;overflow-wrap:anywhere}
 #day .reviewArabic{font-size:13px;line-height:1.5;color:#c7c7cd;text-align:right;max-width:35vw}
 #day .gram:not(.quickReview) li{unicode-bidi:plaintext;line-height:1.7;overflow-wrap:anywhere}
+</style><style>
+#day #dGramBox{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 0!important}
+#day .grammarRule{border-inline-start:3px solid var(--rule);padding:8px 12px!important;margin:0 0 12px!important;border-bottom:0!important;background:#ffffff06;border-radius:10px;direction:ltr;text-align:left}
+#day .grammarRule strong{display:block;color:var(--rule);font-size:16px;line-height:1.5}
+#day .grammarRule .ruleAr{display:block;text-align:right;direction:rtl;color:var(--mut);font-size:13px;margin-top:4px}
+#day .grammarRule .ruleEx{display:block;margin-top:6px;font-size:15px;color:var(--ink)}
+#day .reviewGroup:nth-child(4n+1){--rule:#8bc7ef}#day .reviewGroup:nth-child(4n+2){--rule:#bba5f5}#day .reviewGroup:nth-child(4n+3){--rule:#f2c477}#day .reviewGroup:nth-child(4n+4){--rule:#9bd6b0}
+#day .reviewGroup h3,#day .reviewFrench{color:var(--rule)}
+#day .lessonArrows{display:flex;gap:6px;direction:ltr}#day .lessonArrows button{width:36px;height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:24px}#day .lessonArrows button:disabled{opacity:.25}
+#day>.dayScroll{touch-action:pan-y}
 </style></head>
 <body>
 <div class="app">
@@ -706,7 +716,7 @@ body .app #day.scr.on{position:absolute!important;inset:0 0 auto!important;width
 <section class="scr" id="day">
  <div class="top">
   <button class="iconb" id="dback" aria-label="Retour"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-  <div style="flex:1"><div style="font-size:13px;color:var(--mut);font-weight:700" id="dNum"></div><div style="font-weight:800;font-size:18px;line-height:1.35" id="dTitle"></div></div>
+  <div style="flex:1"><div style="font-size:13px;color:var(--mut);font-weight:700" id="dNum"></div><div style="font-weight:800;font-size:18px;line-height:1.35" id="dTitle"></div></div><div class="lessonArrows"><button id="lessonPrev" aria-label="Leçon précédente">‹</button><button id="lessonNext" aria-label="Leçon suivante">›</button></div>
  </div>
  <div class="dayScroll"><div class="box" id="dSrc" hidden></div>
  <div class="box" id="dGramBox"><b>Grammaire</b><ul class="gram" id="dGram"></ul></div>
@@ -1309,11 +1319,18 @@ function openDay(di){dayIdx=di;const d=PROGRAM[di];
  ]:null;
  $('dGram').classList.toggle('quickReview',!!quickReview);
  $('dGram').innerHTML=quickReview?quickReview.map(group=>`<li class="reviewGroup"><h3 dir="rtl">${group.title}</h3><div class="reviewRows">${group.rows.map(([fr,ar])=>`<div class="reviewRow"><span class="reviewFrench" lang="fr" dir="ltr">${fr}</span><span class="reviewArabic" lang="ar" dir="rtl">${ar}</span></div>`).join('')}</div></li>`).join(''):(d.g||[]).map(x=>`<li dir="auto">${x}</li>`).join('');
+ const colors=['#8bc7ef','#bba5f5','#f2c477','#9bd6b0'];
+ if(di===0){const rules=[["Je m’appelle + prénom","التعريف بالاسم","Je m’appelle Ahmed."],["Je suis + profession / nationalité","المهنة أو الجنسية · بدون أداة قبل المهنة هنا","Je suis pharmacien. / Je suis égyptien."],["J’ai + âge + ans","العمر باستخدام avoir وليس être","J’ai 32 ans."],["Tu / Vous","Tu للأصحاب والأهل · Vous رسمي أو جمع","Comment vas-tu ? / Comment allez-vous ?"]];$('dGram').innerHTML=rules.map(([fr,ar,ex],i)=>'<li class="grammarRule" style="--rule:'+colors[i]+'"><strong lang="fr" dir="ltr">'+fr+'</strong><span class="ruleEx" lang="fr" dir="ltr">'+ex+'</span><span class="ruleAr">'+ar+'</span></li>').join('');}
+ else if(!quickReview){Array.from($('dGram').children).forEach((li,i)=>{li.classList.add('grammarRule');li.style.setProperty('--rule',colors[i%4]);li.style.color=colors[i%4];li.style.direction='auto';li.setAttribute('dir','auto');});}
+ $('lessonPrev').disabled=di===0;$('lessonNext').disabled=di===PROGRAM.length-1;
+ $('lessonPrev').onclick=()=>{if(dayIdx>0)openDay(dayIdx-1)};$('lessonNext').onclick=()=>{if(dayIdx<PROGRAM.length-1)openDay(dayIdx+1)};
+ document.querySelector('#day .dayScroll').scrollTop=0;
  $('dTasks').innerHTML=tasksOf(di).map(([k,txt])=>`<button class="task ${taskOk(di,k)?'ok':''}" data-k="${k}"><span class="chk">✓</span><span>${txt}</span></button>`).join('');
  const s=dst(di);$('dCards').textContent='Commencer';$('lessonScope').textContent=dailyLabel(di);
  $('dQuiz').style.display=d.k?'':'none';$('dQuiz').textContent=(d.k==='final'?'الاختبار النهائي':'اختبار المراجعة')+(s.quiz!=null?' · آخر نتيجة '+s.quiz+'%':'');
  show('day');
 }
+let lessonTouch=null;const lessonScroll=document.querySelector('#day .dayScroll');lessonScroll.addEventListener('touchstart',e=>{if(e.touches.length===1)lessonTouch=[e.touches[0].clientX,e.touches[0].clientY];else lessonTouch=null},{passive:true});lessonScroll.addEventListener('touchcancel',()=>lessonTouch=null,{passive:true});lessonScroll.addEventListener('touchend',e=>{if(!lessonTouch)return;const dx=e.changedTouches[0].clientX-lessonTouch[0],dy=e.changedTouches[0].clientY-lessonTouch[1];lessonTouch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5){const next=dayIdx+(dx<0?1:-1);if(next>=0&&next<PROGRAM.length)openDay(next)}},{passive:true});
 let D=[],idx=0,readd=new Set(),mode='day',topicIdx=-1,counted=new Set(),cur=null,busy=false;
 const STUDY_SESSION='frensh_a1_study_session_v3';
 let rounds=[],reviewMiss=new Set(),deferred=[],completedRecall=0;
