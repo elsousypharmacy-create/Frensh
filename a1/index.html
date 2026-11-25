@@ -1223,7 +1223,7 @@ async function start(m,t,fromHome=false){
   const quota=m==='review'?0:Math.max(0,10-S.today.n);
   D=due.concat(newList(ids).slice(0,quota));}
  if(!D.length&&m==='day'&&!fromHome){toast('الدرس متاح للقراءة، وصلت للحد اليومي للجمل الجديدة');return} if(!D.length){toast(m==='review'?'لا توجد مراجعات الآن، أحسنت!':'أنهيت جمل اليوم! اختر موضوعًا لتتعلم المزيد');return}
- lessonLoading=true;let ready=false;try{ready=await prepareLessonGifs(D)}catch(e){toast('Impossible de préparer la leçon')}finally{lessonLoading=false}if(!ready)return;
+ queueOfflineScenes(D);
  if(!S.coach){S.coach=1;save();setTimeout(()=>{const h=document.createElement('div');h.className='hintchip';h.textContent='👆 دوس على الكارت للترجمة · اسحب للي بعده';document.getElementById('study').appendChild(h);setTimeout(()=>h.remove(),4200)},900)}
  $('sTitle').textContent=m==='day'?'Jour '+(t+1)+': '+PROGRAM[t].t.split(' — ')[0]:m==='one'?'جملة رقم '+(D[0]+1):m==='review'?'Révision':t>=0?TOPICS[t].n:'جلسة اليوم';
  show('study');next();
@@ -1594,7 +1594,11 @@ $('reset').onclick=()=>$('modal').classList.add('on');
 $('mNo').onclick=()=>$('modal').classList.remove('on');
 $('mYes').onclick=()=>{S.d={};S.c={};S.streak=0;S.last='';S.today={d:dk(Date.now()),n:0,r:0};save();$('modal').classList.remove('on');toast('تم مسح التقدم');renderHome();show('home')};
 setInterval(()=>{if(document.visibilityState==='visible'&&($('study').classList.contains('on')||$('quiz').classList.contains('on')||$('day').classList.contains('on'))){S.time=(S.time||0)+15;save()}},15000);
-renderHome();restoreStudy();
+const offlineQueue=[];const offlineSeen=new Set();let offlineActive=0;
+function queueOfflineScenes(ids){const urls=ids.flatMap(id=>{const fr=CARDS[id]?.fr;const gif=GIF_PILOT[fr],code=STICKER_PILOT[fr];return [gif&&'https://media.giphy.com/media/'+gif+'/giphy.mp4',code&&'https://fonts.gstatic.com/s/e/notoemoji/latest/'+code+'/512.webp',new URL('audio/'+id+'.mp3',location.href).href].filter(Boolean)});for(const url of urls.reverse()){const i=offlineQueue.indexOf(url);if(i>=0)offlineQueue.splice(i,1);if(!offlineSeen.has(url))offlineQueue.unshift(url)}pumpOffline();}
+function pumpOffline(){if(!navigator.onLine||document.hidden)return;while(offlineActive<2&&offlineQueue.length){const url=offlineQueue.shift();if(offlineSeen.has(url))continue;offlineSeen.add(url);offlineActive++;(async()=>{const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);try{const cache=await caches.open('sousi-media-v1');let res=await cache.match(url);if(!res){res=await fetch(url,{signal:ac.signal});if(!res.ok)throw Error('media');await cache.put(url,res.clone())}const m=url.match(/media\\/([^/]+)\\/giphy.mp4/);if(m&&!gifWarm.has(m[1]))gifWarm.set(m[1],URL.createObjectURL(await res.blob()))}catch(e){offlineSeen.delete(url)}finally{clearTimeout(timer);offlineActive--;setTimeout(pumpOffline,150)}})()}}
+window.addEventListener('online',()=>queueOfflineScenes(CARDS.map(c=>c.id)));document.addEventListener('visibilitychange',()=>{if(!document.hidden)pumpOffline()});
+renderHome();restoreStudy();setTimeout(()=>queueOfflineScenes(CARDS.map(c=>c.id)),1200);
 }
 </script>
 <script>sousiVisibility();</script></body>
