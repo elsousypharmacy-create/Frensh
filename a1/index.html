@@ -304,6 +304,7 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 #study .learning-card .learnAudio .thumbVideo{width:48px;height:48px;min-height:48px;flex:none;display:grid;place-items:center;background:#fff;color:#20242a;border:1px solid #ddd;border-radius:50%;padding:0;box-shadow:none}
 #study .learning-card .thumbVideo svg{width:20px;height:20px;fill:currentColor;stroke:none}
 #study .learning-card .learnAudio{align-items:center}
+#study .photoPilot img{width:100%;height:clamp(120px,29dvh,260px);object-fit:contain;border-radius:16px;display:block}#study .photoPilot [hidden]{display:none!important}#study .photoPilot{width:min(100%,260px)}
 </style>
 </head>
 <body>
@@ -976,7 +977,9 @@ const ART_PILOT=new Map([
  ['Je travaille dans une pharmacie.', 'pharmacy'],
  ['Vous avez quel âge ?', 'age']
 ].slice(0,5));
+const PHOTO_PILOT={"Bonjour !":"bonjour","Salut !":"salut","Comment vous appelez-vous ?":"question","Comment tu t'appelles ?":"question","Je m'appelle Ahmed.":"intro-man","Enchanté !":"handshake","Quelle heure est-il ?":"time","Je bois du café.":"coffee","Le matin, je bois du café.":"coffee"};
 function cardVisual(c){
+ const photo=PHOTO_PILOT[c.fr];if(photo)return '<div class="artVisual photoPilot"><img alt="" src="visual-pilot/'+photo+'.webp" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="big emo" hidden>'+c.e+'</div></div>';
  const kind=ART_PILOT.get(c.fr);if(!kind)return '<div class="big emo">'+c.e+'</div>';
  const id='art'+c.id+'_'+(++artSerial);
  const person=(x,y,shirt,skin,hair)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="51" rx="34" ry="8" fill="#182c45" opacity=".09"/><path d="M-30 49V26Q-28 12 0 12Q28 12 30 26V49Z" fill="url(#${id}shirt)" stroke="${shirt}" stroke-width="2"/><path d="M-7 9v11q7 6 14 0V9" fill="${skin}"/><ellipse cy="-8" rx="19" ry="23" fill="${skin}"/><path d="M-19 -9Q-23-34 0-34Q21-34 20-11L14-18Q-5-14-15-21Z" fill="${hair}"/><circle cx="-6" cy="-7" r="1.5" fill="#283443"/><circle cx="7" cy="-7" r="1.5" fill="#283443"/><path d="M-4 2Q0 5 4 2" fill="none" stroke="#a36252" stroke-width="1.6" stroke-linecap="round"/></g>`;
