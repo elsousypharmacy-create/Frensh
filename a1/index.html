@@ -1318,7 +1318,7 @@ function sousiMove(){const e=document.getElementById('sousiCompanion');if(!e||e.
 function sousiReact(ok){const e=document.getElementById('sousiCompanion');if(!e)return;e.dataset.reaction=ok?'yes':'no';setTimeout(()=>delete e.dataset.reaction,1400)}
 
 
-function show(id){try{sessionStorage.setItem('sousi-route',JSON.stringify({id,day:typeof dayIdx==='number'?dayIdx:0}))}catch(e){}if(id!=='study')try{vPause()}catch(e){}document.body.classList.toggle('focus',id==='study'||id==='quiz');if(id!=='study'){try{vKill()}catch(e){}}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+function show(id){try{sessionStorage.removeItem('sousi-unit');sessionStorage.setItem('sousi-route',JSON.stringify({id,day:typeof dayIdx==='number'?dayIdx:0}))}catch(e){}if(id!=='study')try{vPause()}catch(e){}document.body.classList.toggle('focus',id==='study'||id==='quiz');if(id!=='study'){try{vKill()}catch(e){}}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id==='day'&&b.dataset.go==='map')));
  window.scrollTo(0,0);sousiVisibility()}
 
@@ -1403,7 +1403,7 @@ function restoreStudy(){
  try{
   const v=JSON.parse(sessionStorage.getItem(STUDY_SESSION)||'null');
   if(!v||!Array.isArray(v.ids)||!v.ids.length||!Number.isInteger(v.index)||v.index<0||v.index>=v.ids.length||v.ids.some(id=>!Number.isInteger(id)||!CARDS[id])||Date.now()-v.ts>86400000)return false;
-  if(v.date!==dk(Date.now()))return false;if(v.mode!=='day'&&v.ids.filter(id=>!S.c[id]).length>Math.max(0,10-S.today.n)){clearStudySession();start(v.mode,v.topicIdx);return true;}mode=v.mode;topicIdx=v.topicIdx;D=v.ids;idx=v.index;rounds=v.rounds||[];counted=new Set(v.counted||[]);reviewMiss=new Set(v.miss||[]);deferred=v.deferred||[];completedRecall=v.completedRecall||0;readd=new Set();
+  if(v.date!==dk(Date.now()))return false;if(v.mode!=='day'&&v.ids.filter(id=>!S.c[id]).length>Math.max(0,10-S.today.n)){clearStudySession();start(v.mode,v.topicIdx);return true;}mode=v.mode;topicIdx=v.topicIdx;if(mode==='day')dayIdx=topicIdx;D=v.ids;idx=v.index;rounds=v.rounds||[];counted=new Set(v.counted||[]);reviewMiss=new Set(v.miss||[]);deferred=v.deferred||[];completedRecall=v.completedRecall||0;readd=new Set();
   $('sTitle').textContent=mode==='day'&&PROGRAM[topicIdx]?'Jour '+(topicIdx+1)+': '+PROGRAM[topicIdx].t.split(' — ').at(-1):mode==='one'?'Phrase '+(D[0]+1):mode==='review'?'Révision':topicIdx>=0&&TOPICS[topicIdx]?TOPICS[topicIdx].n:'Session du jour';
   show('study');next();return true;
  }catch(e){return false}
@@ -1437,6 +1437,7 @@ async function start(m,t,fromHome=false){
  show('study');next();
 }
 function next(){
+ busy=false;
  if(idx>=D.length){if(mode==='day'&&deferred.length){rounds.push(...deferred);D.push(...deferred.map(x=>x.id));deferred=[];toast('رجعنا للكروت اللي أجلتها');}else{finish();return}}
  const total=10;const done=Math.min(10,S.today.n);
  $('sCount').textContent=({fr:'Objectif du jour ',en:'Daily goal ',ar:'هدف اليوم '})[S.set.lang||'fr']+done+'/'+total;
@@ -1760,7 +1761,7 @@ function grade(k){
 }
 function out(k){hideFloat();vPause();const el=curEl();
  if(el){setTag(el.querySelector('.tag'),k,1);el.style.transition='transform .35s';el.style.transform=k==='R'?'translate(150%,0) rotate(22deg)':k==='L'?'translate(-150%,0) rotate(-22deg)':'translate(0,-150%)'}}
-function goPrev(){if(mode==='day')return;busy=false;if(idx<=0){toast('هذه أول بطاقة');return}idx--;next()}
+function goPrev(){busy=false;if(idx<=0){toast('هذه أول بطاقة');return}idx--;next()}
 function skipRecall(){if(busy||mode!=='day'||idx>=D.length)return;busy=true;deferred.push(rounds[idx]);idx++;vPause();next()}
 function goNext(){if(mode==='day'){skipRecall();return}busy=false;if(idx>=D.length-1){toast('هذه آخر بطاقة');return}idx++;next()}
 function finish(){
@@ -1825,13 +1826,13 @@ $('toMap').onclick=()=>{renderMap();show('map')};$('mback').onclick=()=>{renderH
  H.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-hx,dy=e.changedTouches[0].clientY-hy;if(dx<-70&&Math.abs(dy)<60){renderMap();show('map')}},{passive:true});
  const M=$('map');M.addEventListener('touchstart',e=>{hx=e.touches[0].clientX;hy=e.touches[0].clientY},{passive:true});
  M.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-hx,dy=e.changedTouches[0].clientY-hy;if(dx>70&&Math.abs(dy)<60){renderHome();show('home')}},{passive:true})}
-$('dback').onclick=()=>{renderHome();show('home')};
+$('dback').onclick=()=>{renderMap();show('map')};
 $('dTasks').addEventListener('click',e=>{const b=e.target.closest('.task');if(!b)return;const k=b.dataset.k;
  if(k==='cards'){start('day',dayIdx);return}if(k==='quiz'){startQuiz(dayIdx);return}
  const s=dst(dayIdx);s.m[k]=!s.m[k];save();b.classList.toggle('ok',!!s.m[k]);if(dayDone(dayIdx)){confetti();toast('خلّصت اليوم '+(dayIdx+1)+' 🎉')}});
 $('dCards').onclick=()=>start('day',dayIdx);
 $('dQuiz').onclick=()=>startQuiz(dayIdx);
-const backTo=()=>{clearStudySession();vKill();try{speechSynthesis.cancel()}catch(e){}if(dayIdx>=0&&mode==='day')openDay(dayIdx);else{renderHome();show('home')}};
+const backTo=()=>{clearStudySession();busy=false;try{vKill()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(mode==='day'&&Number.isInteger(topicIdx)&&PROGRAM[topicIdx])openDay(topicIdx);else{renderHome();show('home')}};
 $('back').onclick=backTo;
 $('doneHome').onclick=backTo;
 $('doneMore').onclick=()=>start('day',dayIdx);
