@@ -1366,10 +1366,10 @@ function installMusicPlayer(el,c){
  let recorder=null,stream=null,recorded=null,player=null,pending=false,discard=false;
  const resetMic=()=>{mic.classList.remove('recording');mic.innerHTML=IC.mic;mic.setAttribute('aria-label','Enregistrer ma voix')};
  el._stopMic=()=>{discard=true;if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(player){player.pause();player=null}if(recorded){URL.revokeObjectURL(recorded);recorded=null}resetMic()};
- mic.onclick=async()=>{if(pending)return;if(recorder?.state==='recording'){recorder.stop();return}if(player&&!player.paused){player.pause();resetMic();return}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('التسجيل غير مدعوم في هذا المتصفح');return}
- vPause();discard=false;pending=true;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(discard||!el.isConnected||curEl()!==el){stream.getTracks().forEach(t=>t.stop());return}recorder=new MediaRecorder(stream);const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{stream?.getTracks().forEach(t=>t.stop());resetMic();if(discard||!el.isConnected||!chunks.length)return;if(recorded)URL.revokeObjectURL(recorded);recorded=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType}));player=new Audio(recorded);mic.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h4v7H3zM17 13h4v7h-4z"/></svg>';player.onended=resetMic;player.play().catch(()=>{resetMic();toast('اضغط مطولاً على الميكروفون لسماع التسجيل')})};recorder.start();mic.classList.add('recording');mic.innerHTML='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';mic.setAttribute('aria-label','Arrêter');}catch(e){stream?.getTracks().forEach(t=>t.stop());resetMic();toast('اسمح باستخدام الميكروفون')}finally{pending=false}};
- mic.addEventListener('contextmenu',e=>{e.preventDefault();if(recorded&&recorder?.state!=='recording'){player=new Audio(recorded);player.play().catch(()=>{})}});
- mic.addEventListener('pointerdown',e=>e.stopPropagation());mic.addEventListener('click',e=>e.stopPropagation());
+ let held=false; const startMic=async()=>{if(pending||recorder?.state==='recording')return;if(player&&!player.paused){player.pause();resetMic();}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('التسجيل غير مدعوم في هذا المتصفح');return}
+ vPause();discard=false;pending=true;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(!held||discard||!el.isConnected||curEl()!==el){stream.getTracks().forEach(t=>t.stop());return}recorder=new MediaRecorder(stream);const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{stream?.getTracks().forEach(t=>t.stop());resetMic();if(discard||!el.isConnected||!chunks.length)return;if(recorded)URL.revokeObjectURL(recorded);recorded=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType}));player=new Audio(recorded);mic.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h4v7H3zM17 13h4v7h-4z"/></svg>';player.onended=resetMic;player.play().catch(()=>{resetMic();toast('اضغط مطولاً على الميكروفون لسماع التسجيل')})};recorder.start();mic.classList.add('recording');mic.innerHTML='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';mic.setAttribute('aria-label','Arrêter');}catch(e){stream?.getTracks().forEach(t=>t.stop());resetMic();toast('اسمح باستخدام الميكروفون')}finally{pending=false}};
+ mic.addEventListener('contextmenu',e=>e.preventDefault());
+ mic.style.touchAction='none';mic.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(held)return;held=true;try{mic.setPointerCapture(e.pointerId)}catch(_){}startMic()});const releaseMic=e=>{e.stopPropagation();held=false;if(recorder?.state==='recording')recorder.stop()};mic.addEventListener('pointerup',releaseMic);mic.addEventListener('pointercancel',releaseMic);mic.addEventListener('lostpointercapture',releaseMic);mic.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
  const paint=()=>{rate.textContent=(S.set.rate===.75?'0.75':'1')+'×';auto.classList.toggle('on',!!S.set.auto);auto.setAttribute('aria-pressed',String(!!S.set.auto))};
  rate.onclick=()=>{S.set.rate=S.set.rate===.75?1:.75;save();paint();if(curAudio&&!curAudio.paused)curAudio.playbackRate=S.set.rate};
  auto.onclick=()=>{S.set.auto=!S.set.auto;save();paint();if(S.set.auto)el._musicStart();else{stopShadow();if(curAudio)curAudio.pause();try{speechSynthesis.cancel()}catch(e){}}};
@@ -1428,7 +1428,7 @@ function buildCard(c){
 const curEl=()=>document.querySelector('#stage .card:not(.pre)');
 function drawCard(c){
  const st=$('stage');let el;
- if(mode!=='day'&&pre&&pre.el._c===c&&pre.el.isConnected){el=pre.el;el.classList.remove('pre');el.style.animation='';}
+ if(pre&&pre.el._c===c&&pre.el.isConnected){el=pre.el;el.classList.remove('pre');el.style.animation='';}
  else{el=buildCard(c);st.appendChild(el)}
  [...st.children].forEach(x=>{if(x!==el){killW(x);x.remove()}});
  pre=null;busy=false;
@@ -1445,7 +1445,7 @@ function drawCard(c){
   videoWarmTimer=setTimeout(()=>{if(el.isConnected&&cur===c&&!el.classList.contains('pre'))el._warmSceneVideo&&el._warmSceneVideo()},1100);
  }
  const nid=D[idx+1];
- if(mode!=='day'&&nid!==undefined&&nid!==c.id){setTimeout(()=>{if(!el.isConnected||cur!==c)return;const nc=CARDS[nid];if((window.YT_CLIPS||{})[nid]){try{const a=new Audio('audio/'+nid+'.mp3');a.preload='auto';a.load();sceneNext=a}catch(e){}}const p=buildCard(nc);p.classList.add('pre');st.insertBefore(p,st.firstChild);pre={el:p}},800)}
+ if(nid!==undefined&&nid!==c.id){setTimeout(()=>{if(!el.isConnected||cur!==c)return;const nc=CARDS[nid];if((window.YT_CLIPS||{})[nid]){try{const a=new Audio('audio/'+nid+'.mp3');a.preload='auto';a.load();sceneNext=a}catch(e){}}const p=buildCard(nc);p.classList.add('pre');st.insertBefore(p,st.firstChild);pre={el:p};if(mode==='day')p.querySelectorAll('.gifPilot video:not([hidden])').forEach(v=>{v.preload='auto';v.play().catch(()=>{})})},mode==='day'?0:800)}
  // Unapproved scenes use the local fallback; search only on explicit request.
  return rv;
 }
