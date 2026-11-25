@@ -559,7 +559,7 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 #study.messengerStudy .recall-card .recallActions{bottom:14px!important;height:60px!important;padding:0 8px!important}
 #study.messengerStudy .pn{bottom:82px!important;z-index:9!important;pointer-events:none}
 #study.messengerStudy #pnInfo{font-size:12px!important;line-height:18px!important;white-space:normal!important;text-align:center;display:block;max-width:100%}
-</style></head>
+</style><style>#sousiCompanion{position:fixed;z-index:30;pointer-events:none;width:72px;height:72px;object-fit:contain;left:8px;top:18%;transition:left 1.2s ease,top 1.2s ease;display:none}#sousiCompanion img{width:100%;height:100%;object-fit:contain}#sousiCompanion[data-reaction="yes"] img{animation:sousiJump .45s ease 3}#sousiCompanion[data-reaction="no"] img{animation:sousiShake .3s ease 3}@keyframes sousiJump{50%{transform:translateY(-18px) rotate(-12deg)}}@keyframes sousiShake{50%{transform:rotate(20deg)}}@media(prefers-reduced-motion:reduce){#sousiCompanion{display:none!important}}</style></head>
 <body>
 <div class="app">
 
@@ -627,7 +627,7 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 <section class="scr" id="set">
  <div class="top"><div style="font-weight:800;font-size:22px">Paramètres</div></div>
  <div class="box"><b>Langue de l’application</b><div class="seg" id="sLang"></div></div><div class="box"><b>Langue de traduction</b><div class="seg" id="sTrans"></div></div><div class="box"><b>Vitesse audio</b><div class="seg" id="sRate"></div></div><div class="box"><b>Pause shadowing</b><div class="seg" id="sGap"></div></div>
- <div class="box"><b>Lecture automatique</b><div class="seg" id="sAuto"></div></div>
+ <div class="box"><b>Sousi Companion</b><div class="seg" id="sSousi"></div></div><div class="box"><b>Lecture automatique</b><div class="seg" id="sAuto"></div></div>
  <div class="box"><b>Code couleur</b><div class="hint" style="margin-top:4px">الحروف <span class="sl">باللون الأحمر</span> Non تُنطق عادةً، وقد تُنطق أحيانًا عند وصل الكلمة بالتي بعدها. والحروف <i class="na">الزرقاء المسطّرة</i> صوت أنفي (nasal) مثل an وon وin وun: يخرج الصوت من الأنف وNon تُنطق n أو m.</div></div>
  <div class="box"><b>Backup / Sauvegarde</b><button class="btn ghost" id="exportProgress">Export JSON</button><button class="btn ghost" id="importProgress">Import JSON</button><input type="file" id="progressFile" accept=".json,application/json" hidden></div><div class="box"><b>Réinitialiser</b><div class="hint">Efface votre progression sur cet appareil.</div><button class="btn ghost" id="reset" style="margin-top:10px;color:var(--red)">Effacer la progression</button></div>
 </section>
@@ -1120,9 +1120,14 @@ function speak(t,r,c,token){const started=performance.now();
  if(!voice&&!warned){warned=true;setTimeout(()=>{pickVoice();if(!voice)toast('لا يوجد صوت فرنسي على جهازك، أضفه من إعدادات الهاتف')},600)}}catch(e){}
 }
 
+function sousiVisibility(){const e=document.getElementById('sousiCompanion');if(!e)return;e.style.display=S.set.sousi!==false&&document.getElementById('study')?.classList.contains('on')?'block':'none'}
+function sousiMove(){const e=document.getElementById('sousiCompanion');if(!e||e.style.display!=='block')return;const right=Math.random()>.5;e.style.left=(right?Math.max(8,innerWidth-80):8)+'px';e.style.top=(Math.random()>.5?Math.max(80,innerHeight*.22):Math.max(80,innerHeight*.58))+'px'}
+function sousiReact(ok){const e=document.getElementById('sousiCompanion');if(!e)return;e.dataset.reaction=ok?'yes':'no';setTimeout(()=>delete e.dataset.reaction,1400)}
+setInterval(sousiMove,15000);
+
 function show(id){if(id!=='study')try{vPause()}catch(e){}document.body.classList.toggle('focus',id==='study'||id==='quiz');if(id!=='study'){try{vKill()}catch(e){}}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id==='day'&&b.dataset.go==='map')));
- window.scrollTo(0,0)}
+ window.scrollTo(0,0);sousiVisibility()}
 
 const known=id=>S.c[id]&&S.c[id].b>=1;
 function dueList(ids){const now=Date.now();return ids.filter(id=>S.c[id]&&S.c[id].due<=now).sort((a,b)=>S.c[a].due-S.c[b].due)}
@@ -1488,7 +1493,7 @@ function flipCard(el){if(mode==='day'){if(busy||el._first)return;el.classList.to
 function setTag(tag,k,o){const m={R:['Facile','#3DBE8B'],L:['Oubliée','#E5646E'],U:['Difficile','#E8A33D']}[k];if(!m){tag.style.opacity=0;return}tag.textContent=m[0];tag.style.background=m[1];tag.style.opacity=o}
 let actx=null;function tick(k){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=k==='R'?880:k==='U'?660:440;g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.08,actx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.18);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.2)}catch(e){}}
 function grade(k){
- if(busy||!cur)return;busy=true;
+ if(busy||!cur)return;busy=true;sousiReact(k!=='L');
  rollDay();const id=cur.id,now=Date.now(),wasNew=!S.c[id];if(wasNew&&S.today.n>=10){busy=false;idx++;next();return;}
  if(!counted.has(id)){counted.add(id);if(wasNew)S.today.n++;else S.today.r++}
  const s=S.c[id]||{b:0,due:0};
@@ -1549,7 +1554,8 @@ new MutationObserver(()=>localizeUI()).observe(document.body,{childList:true,sub
 function renderSet(){
  $('exportProgress').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({version:1,state:S})],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='french-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('importProgress').onclick=()=>$('progressFile').click();$('progressFile').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(x.version!==1||!x.state?.c||!x.state?.set||!x.state?.today)throw Error();if(!confirm('Replace current progress?'))return;S=x.state;S.d=S.d||{};rollDay();save();renderSet();toast('Import OK')}catch(err){toast('Invalid backup')}finally{e.target.value=''}};
  const seg=(id,opts,val,fn)=>{$(id).innerHTML=opts.map(o=>`<button class="${o[0]===val?'on':''}" data-v="${o[0]}">${o[1]}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);save();renderSet()}};
-  seg('sRate',[['0.7','بطيئة'],['0.9','متوسطة'],['1','طبيعية']],String(S.set.rate),v=>{S.set.rate=+v;speak('Bonjour, je m\'appelle Ahmed.',+v)});
+  seg('sSousi',[['on','On'],['off','Off']],S.set.sousi===false?'off':'on',v=>{S.set.sousi=v==='on';sousiVisibility()});
+ seg('sRate',[['0.7','بطيئة'],['0.9','متوسطة'],['1','طبيعية']],String(S.set.rate),v=>{S.set.rate=+v;speak('Bonjour, je m\'appelle Ahmed.',+v)});
  seg('sGap',[['0.5','0.5×'],['1','1×'],['1.5','1.5×']],String(S.set.shadowGap||0.5),v=>S.set.shadowGap=+v);
  seg('sLang',[['fr','🇫🇷 Français'],['en','🇬🇧 English'],['ar','🇪🇬 العربية']],S.set.lang||'fr',v=>{S.set.lang=v;localizeUI()});
  seg('sTrans',[['ar','🇪🇬 العربية'],['en','🇬🇧 English'],['none','—']],S.set.trans||'ar',v=>S.set.trans=v);
@@ -1587,5 +1593,5 @@ setInterval(()=>{if(document.visibilityState==='visible'&&($('study').classList.
 renderHome();restoreStudy();
 }
 </script>
-</body>
+<div id="sousiCompanion" aria-hidden="true"><img src="sousi.webp" alt=""></div></body>
 </html>
