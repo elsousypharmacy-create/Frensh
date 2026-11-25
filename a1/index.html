@@ -495,7 +495,13 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 #study.messengerStudy .recall-card .back .body{grid-template-rows:minmax(0,1fr) clamp(112px,19dvh,156px) minmax(0,.34fr);gap:4px}
 #study.messengerStudy .recall-card .front .body{grid-template-rows:minmax(0,1fr) clamp(112px,19dvh,156px) minmax(0,.24fr) 44px;gap:4px}
 @media(max-height:600px){#study.messengerStudy .recall-card .back .body{grid-template-rows:minmax(0,1fr) 90px minmax(0,.12fr)}#study.messengerStudy .recall-card .front .body{grid-template-rows:minmax(0,1fr) 90px 0px 38px}}
-</style><style>#gifPrep{margin-top:12px;color:#b5b5b5;font-size:12px}#gifPrep>div{display:flex;justify-content:space-between}#gifPrep em{display:block;height:4px;background:#48484a;border-radius:8px;margin-top:6px;overflow:hidden}#gifPrep i{display:block;height:100%;width:0;background:#55c989;transition:width .2s}#study .gifPilot:not(.gifReady) .gifFallback{visibility:hidden}#study .gifPilot:has(video[hidden]) .gifFallback{visibility:visible}</style></head>
+</style><style>#gifPrep{margin-top:12px;color:#b5b5b5;font-size:12px}#gifPrep>div{display:flex;justify-content:space-between}#gifPrep em{display:block;height:4px;background:#48484a;border-radius:8px;margin-top:6px;overflow:hidden}#gifPrep i{display:block;height:100%;width:0;background:#55c989;transition:width .2s}#study .gifPilot:not(.gifReady) .gifFallback{visibility:hidden}#study .gifPilot:has(video[hidden]) .gifFallback{visibility:visible}</style><style>
+#study.messengerStudy .recall-card .fixedVisual:has(.gifPilot){width:100%;align-items:flex-end;justify-content:center;padding:0 0 4px;overflow:visible}
+#study.messengerStudy .recall-card .fixedVisual>.artVisual.gifPilot{width:94%!important;max-width:94%!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;display:grid!important;grid-template-rows:auto 13px;gap:2px;margin:0 auto!important;transform:none!important;flex:none!important}
+#study.messengerStudy .gifPilot video,#study.messengerStudy .gifPilot .gifFallback{width:100%!important;height:auto!important;aspect-ratio:16/9!important;max-height:none!important;object-fit:cover!important;border-radius:20px!important;overflow:hidden}
+#study.messengerStudy .gifPilot video[hidden]{display:none!important}
+#study.messengerStudy .gifPilot .gifCredit{justify-self:end}
+</style></head>
 <body>
 <div class="app">
 
