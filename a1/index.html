@@ -571,6 +571,15 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 #study .gifPilot.gifReady .gifFallback{visibility:hidden!important}
 #study.messengerStudy .gifFallback .big.emo{font-size:clamp(44px,10dvh,80px)!important;line-height:1.25!important;margin:0!important;animation:none!important;align-self:center!important}
 #study.messengerStudy .gifFallback .storyStage{max-height:100%!important;min-height:0!important}
+</style><style>
+#study.messengerStudy .top{display:grid!important;grid-template-columns:40px minmax(0,1fr) 40px;grid-template-rows:auto auto;gap:2px 10px;align-items:center}
+#study.messengerStudy .top #back{grid-area:1/1/3/2}
+#study.messengerStudy .top>div:has(#sTitle){grid-area:1/2;text-align:center}
+#study.messengerStudy #sCount{grid-area:2/2;text-align:center}
+#study.messengerStudy #msgReplay{grid-area:1/3/3/4}
+#study.messengerStudy .msgVideoTop{position:absolute!important;top:10px;left:10px;z-index:12;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:var(--soft)}
+#study.messengerStudy .msgVideoTop svg,#study.messengerStudy .msgMic svg{width:24px;height:24px}
+#study.messengerStudy .msgMic.recording{background:#ef284a!important;color:white!important}
 </style></head>
 <body>
 <div class="app">
@@ -1315,7 +1324,16 @@ function installMusicPlayer(el,c){
  v.className='msgVideo';v.type='button';v.setAttribute('aria-label','الفيديو');v.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg>';if(!video)v.disabled=true;
  rate.className='msgRate';rate.type='button';rate.setAttribute('aria-label','Vitesse audio');
  auto.className='msgAuto';auto.type='button';auto.setAttribute('aria-label','Lecture automatique');auto.innerHTML='<svg viewBox="0 0 32 32"><path d="M5 5 L24 16 L5 27 Z" fill="currentColor"/><circle cx="25" cy="24" r="8" class="autoBadge"/><path d="M21 28 L25 19 L29 28 M23 25 H27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
- actions.prepend(v,rate,auto);
+ const mic=document.createElement('button');mic.type='button';mic.className='msgMic';mic.setAttribute('aria-label','Enregistrer ma voix');mic.innerHTML=IC.mic;
+ const top=el.querySelector('.back .face')||el.querySelector('.back');v.classList.add('msgVideoTop');top.appendChild(v);
+ actions.prepend(mic,rate,auto);
+ let recorder=null,stream=null,recorded=null,player=null,pending=false,discard=false;
+ const resetMic=()=>{mic.classList.remove('recording');mic.innerHTML=IC.mic;mic.setAttribute('aria-label','Enregistrer ma voix')};
+ el._stopMic=()=>{discard=true;if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());if(player){player.pause();player=null}if(recorded){URL.revokeObjectURL(recorded);recorded=null}resetMic()};
+ mic.onclick=async()=>{if(pending)return;if(recorder?.state==='recording'){recorder.stop();return}if(player&&!player.paused){player.pause();resetMic();return}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('التسجيل غير مدعوم في هذا المتصفح');return}
+ vPause();discard=false;pending=true;try{stream=await navigator.mediaDevices.getUserMedia({audio:true});if(discard||!el.isConnected||curEl()!==el){stream.getTracks().forEach(t=>t.stop());return}recorder=new MediaRecorder(stream);const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{stream?.getTracks().forEach(t=>t.stop());resetMic();if(discard||!el.isConnected||!chunks.length)return;if(recorded)URL.revokeObjectURL(recorded);recorded=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType}));player=new Audio(recorded);mic.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h4v7H3zM17 13h4v7h-4z"/></svg>';player.onended=resetMic;player.play().catch(()=>{resetMic();toast('اضغط مطولاً على الميكروفون لسماع التسجيل')})};recorder.start();mic.classList.add('recording');mic.innerHTML='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';mic.setAttribute('aria-label','Arrêter');}catch(e){stream?.getTracks().forEach(t=>t.stop());resetMic();toast('اسمح باستخدام الميكروفون')}finally{pending=false}};
+ mic.addEventListener('contextmenu',e=>{e.preventDefault();if(recorded&&recorder?.state!=='recording'){player=new Audio(recorded);player.play().catch(()=>{})}});
+ mic.addEventListener('pointerdown',e=>e.stopPropagation());mic.addEventListener('click',e=>e.stopPropagation());
  const paint=()=>{rate.textContent=(S.set.rate===.75?'0.75':'1')+'×';auto.classList.toggle('on',!!S.set.auto);auto.setAttribute('aria-pressed',String(!!S.set.auto))};
  rate.onclick=()=>{S.set.rate=S.set.rate===.75?1:.75;save();paint();if(curAudio&&!curAudio.paused)curAudio.playbackRate=S.set.rate};
  auto.onclick=()=>{S.set.auto=!S.set.auto;save();paint();if(S.set.auto)el._musicStart();else{stopShadow();if(curAudio)curAudio.pause();try{speechSynthesis.cancel()}catch(e){}}};
@@ -1401,7 +1419,7 @@ function ygQuery(s){return s.replace(/[!?.…«»,]/g,' ').replace(/\s+/g,' ').t
 function ygLoad(cb){if(window.YG&&YG.Widget){cb();return}ygQ.push(cb);if(ygLoading)return;ygLoading=true;
  window.onYouglishAPIReady=()=>{ygQ.splice(0).forEach(f=>{try{f()}catch(e){}})};
  const s=document.createElement('script');s.src='https://youglish.com/public/emb/widget.js';s.onerror=()=>{ygLoading=false;ygQ=[];document.querySelectorAll('.vwrap[data-st=loading]').forEach(x=>{x.dataset.st='idle';x.querySelector('.vlbl').textContent='مقدرش أفتح YouGlish دلوقتي'})};document.head.appendChild(s)}
-function killW(el){}
+function killW(el){el?._stopMic?.()}
 let ygN=0,yW=null,yEl=null,yC=null,yTot=0,yTr=0,yTarget=1,ySpd=1,yQ='';
 const fl=()=>$('vfloat');
 function hideFloat(){}
@@ -1414,7 +1432,7 @@ addEventListener('resize',placeLater);
 function vKill(){try{yW&&yW.pause()}catch(e){}hideFloat();yEl=null}
 // Fast native audio; all previously YouTube-mapped cards have local French MP3 recordings.
 let sceneAudio=null,sceneBox=null,sceneId=null,sceneLoop=null,sceneRequested=false;
-function vPause(){stopShadow();try{curEl()?._musicStop?.()}catch(e){}stopSceneVideo();clearTimeout(sceneLoop);sceneRequested=false;if(sceneAudio)try{sceneAudio.pause()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(sceneBox)sceneBox.classList.remove('playing');sceneBox=null}
+function vPause(){curEl()?._stopMic?.();stopShadow();try{curEl()?._musicStop?.()}catch(e){}stopSceneVideo();clearTimeout(sceneLoop);sceneRequested=false;if(sceneAudio)try{sceneAudio.pause()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(sceneBox)sceneBox.classList.remove('playing');sceneBox=null}
 let videoWarmTimer=null,activeVideoIframe=null,activeVideoDeck=null;
 function stopSceneVideo(){
  if(activeVideoIframe&&activeVideoIframe.contentWindow){try{activeVideoIframe.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}), 'https://www.youtube-nocookie.com')}catch(e){}}
