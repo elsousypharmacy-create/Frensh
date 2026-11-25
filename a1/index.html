@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -506,39 +506,39 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 <div class="app">
 
 <section class="scr on" id="home">
- <header class="dashHead"><div><div class="dashBrand" dir="ltr"><span class="dashFlag"></span> Français <span>A1</span></div><h1>مذاكرة النهارده</h1><div id="dashDate" class="lb2"></div></div><span class="pill">🔥 <span id="streak">0</span> يوم</span></header>
+ <header class="dashHead"><div><div class="dashBrand" dir="ltr"><span class="dashFlag"></span> Français <span>A1</span></div><h1>Étude du jour</h1><div id="dashDate" class="lb2"></div></div><span class="pill">🔥 <span id="streak">0</span> يوم</span></header>
  <div class="dashMain">
-  <div class="dashTop"><span>جلستك اليومية</span><span id="dashState" class="lb2"></span></div>
-  <div class="dashCounts"><div><span>جمل جديدة</span><strong id="dashNew">0</strong><small>3 استرجاعات لكل جملة</small></div><div><span>مراجعة مستحقة</span><strong id="dashDue">0</strong><small>استرجاع واحد لكل جملة</small></div></div>
-  <div class="dashTotal"><span>إجمالي الاسترجاعات المخططة</span><b id="dashTotal">0</b></div>
-  <div id="gifPrep"><div><span>جاري تجهيز المشاهد…</span><b>0/10</b></div><em><i></i></em></div><button class="go2" id="goToday"><svg class="i" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></svg><span id="goT">ابدأ الجلسة</span></button>
-  <div class="dashNote">من غير تايمر · راجع على مهلك</div>
+  <div class="dashTop"><span>Session quotidienne</span><span id="dashState" class="lb2"></span></div>
+  <div class="dashCounts"><div><span>Nouvelles phrases</span><strong id="dashNew">0</strong><small>3 rappels par phrase</small></div><div><span>Révisions à faire</span><strong id="dashDue">0</strong><small>1 rappel par phrase</small></div></div>
+  <div class="dashTotal"><span>Total des rappels</span><b id="dashTotal">0</b></div>
+  <div id="gifPrep"><div><span>Préparation des scènes…</span><b>0/10</b></div><em><i></i></em></div><button class="go2" id="goToday"><svg class="i" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></svg><span id="goT">Commencer</span></button>
+  <div class="dashNote">À votre rythme</div>
  </div>
- <div class="lvl dashProgress"><div class="row sp"><b>تقدّمك في البرنامج</b><span id="lvP"></span></div><div class="pbar"><i id="pfill"></i></div><div class="row sp dashSub"><span id="lvD"></span><span id="lvW"></span></div><div class="kgrid" id="levels"></div></div>
- <button class="dashLink" id="lessonDetails"><span class="dashLinkIcon"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1 0-4h14M8 7h8M8 11h6"/></svg></span><span class="dashLinkText"><small>الدرس الحالي</small><b id="curT"></b><span id="curF" dir="ltr"></span></span><span class="dashArrow">‹</span></button>
- <button class="dashLink" id="toMap"><span class="dashLinkIcon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="dashLinkText"><b>خريطة الأربعين يوم</b><small>كل الدروس والتمارين</small></span><span class="dashArrow">‹</span></button>
+ <div class="lvl dashProgress"><div class="row sp"><b>Votre progression</b><span id="lvP"></span></div><div class="pbar"><i id="pfill"></i></div><div class="row sp dashSub"><span id="lvD"></span><span id="lvW"></span></div><div class="kgrid" id="levels"></div></div>
+ <button class="dashLink" id="lessonDetails"><span class="dashLinkIcon"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1 0-4h14M8 7h8M8 11h6"/></svg></span><span class="dashLinkText"><small>Leçon actuelle</small><b id="curT"></b><span id="curF" dir="ltr"></span></span><span class="dashArrow">‹</span></button>
+ <button class="dashLink" id="toMap"><span class="dashLinkIcon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="dashLinkText"><b>Parcours de 40 jours</b><small>Leçons et exercices</small></span><span class="dashArrow">‹</span></button>
 </section>
 
 <section class="scr" id="map">
- <div class="top"><button class="iconb" id="mback" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><div style="flex:1"><div style="font-weight:800;font-size:24px">رحلتك إلى A1</div><div class="lb2">6 أسابيع · 40 يوم · دوس على أي يوم تفتحه</div></div></div>
+ <div class="top"><button class="iconb" id="mback" aria-label="Retour"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><div style="flex:1"><div style="font-weight:800;font-size:24px">Votre parcours A1</div><div class="lb2">6 semaines · 40 jours</div></div></div>
  <div id="days" class="mapw"></div>
 </section>
 
 <section class="scr" id="day">
  <div class="top">
-  <button class="iconb" id="dback" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  <button class="iconb" id="dback" aria-label="Retour"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
   <div style="flex:1"><div style="font-size:13px;color:var(--mut);font-weight:700" id="dNum"></div><div style="font-weight:800;font-size:18px;line-height:1.35" id="dTitle"></div></div>
  </div>
  <div class="box" id="dSrc"></div>
- <div class="box" id="dGramBox"><b>القواعد باختصار</b><ul class="gram" id="dGram"></ul></div>
- <div class="box"><b>مهام اليوم</b><div id="dTasks"></div></div>
+ <div class="box" id="dGramBox"><b>Grammaire</b><ul class="gram" id="dGram"></ul></div>
+ <div class="box"><b>Activités du jour</b><div id="dTasks"></div></div>
  <div class="stick"><button class="btn" id="dCards" style="height:56px;font-size:17px"></button><button class="btn ghost" id="dQuiz" style="height:50px"></button></div>
 </section>
 
 <section class="scr" id="quiz">
  <div class="top">
-  <button class="iconb" id="qback" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-  <div style="flex:1"><div style="font-weight:800" id="qTitle">اختبار</div><div class="bar" style="margin-top:6px"><i id="qBar" style="width:0;background:var(--blue)"></i></div></div>
+  <button class="iconb" id="qback" aria-label="Retour"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  <div style="flex:1"><div style="font-weight:800" id="qTitle">Quiz</div><div class="bar" style="margin-top:6px"><i id="qBar" style="width:0;background:var(--blue)"></i></div></div>
   <div style="font-weight:700;color:var(--mut);font-size:14px" id="qCount"></div>
  </div>
  <div id="qBody" style="margin:8px 16px"></div>
@@ -546,41 +546,41 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 
 <section class="scr" id="study" style="position:relative">
  <div class="top">
-  <button class="iconb" id="back" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  <button class="iconb" id="back" aria-label="Retour"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
   <div style="flex:1"><div style="font-weight:800" id="sTitle"></div><div class="bar" style="margin-top:6px"><i id="sBar" style="width:0;background:var(--blue)"></i></div></div>
-  <div style="font-weight:700;color:var(--mut);font-size:14px" id="sCount"></div><button type="button" id="msgReplay" aria-label="إعادة سماع الجملة" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+  <div style="font-weight:700;color:var(--mut);font-size:14px" id="sCount"></div><button type="button" id="msgReplay" aria-label="Réécouter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
  </div>
  <div class="stage" id="stage"></div>
- <div class="pn"><button id="prev"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>السابقة</button><span id="pnInfo"></span><button id="nextB">التالية<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
+ <div class="pn"><button id="prev"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>Précédente</button><span id="pnInfo"></span><button id="nextB">Suivante<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
 </section>
 
 <section class="scr" id="done">
- <div class="done"><div class="big emo">🎉</div><h2 style="font-size:28px;margin:10px 0 4px">أحسنت!</h2><p style="color:var(--mut);margin:0 0 20px" id="doneT"></p>
- <button class="btn" id="doneHome" style="width:100%">رجوع</button>
- <button class="btn ghost" id="doneMore" style="width:100%;margin-top:10px">10 جمل إضافية</button></div>
+ <div class="done"><div class="big emo">🎉</div><h2 style="font-size:28px;margin:10px 0 4px">Bravo !</h2><p style="color:var(--mut);margin:0 0 20px" id="doneT"></p>
+ <button class="btn" id="doneHome" style="width:100%">Retour</button>
+ <button class="btn ghost" id="doneMore" style="width:100%;margin-top:10px">10 phrases supplémentaires</button></div>
 </section>
 
 <section class="scr" id="prog">
- <div class="top"><div style="font-weight:800;font-size:22px">تقدّمي</div></div>
+ <div class="top"><div style="font-weight:800;font-size:22px">Progression</div></div>
  <div class="stats" id="stats"></div>
- <div class="box"><div style="font-weight:800;margin-bottom:6px">حسب الموضوع</div><div id="tbars"></div></div>
+ <div class="box"><div style="font-weight:800;margin-bottom:6px">Par thème</div><div id="tbars"></div></div>
 </section>
 
 <section class="scr" id="set">
- <div class="top"><div style="font-weight:800;font-size:22px">الإعدادات</div></div>
- <div class="box"><b>سرعة الصوت العادي</b><div class="seg" id="sRate"></div></div>
- <div class="box"><b>تشغيل الصوت تلقائيًا مع كل بطاقة</b><div class="seg" id="sAuto"></div></div>
- <div class="box"><b>عن الألوان</b><div class="hint" style="margin-top:4px">الحروف <span class="sl">باللون الأحمر</span> لا تُنطق عادةً، وقد تُنطق أحيانًا عند وصل الكلمة بالتي بعدها. والحروف <i class="na">الزرقاء المسطّرة</i> صوت أنفي (nasal) مثل an وon وin وun: يخرج الصوت من الأنف ولا تُنطق n أو m.</div></div>
- <div class="box"><b>البداية من جديد</b><div class="hint">يمسح كل تقدمك في هذا الجهاز.</div><button class="btn ghost" id="reset" style="margin-top:10px;color:var(--red)">مسح التقدم</button></div>
+ <div class="top"><div style="font-weight:800;font-size:22px">Paramètres</div></div>
+ <div class="box"><b>Vitesse audio</b><div class="seg" id="sRate"></div></div>
+ <div class="box"><b>Lecture automatique</b><div class="seg" id="sAuto"></div></div>
+ <div class="box"><b>Code couleur</b><div class="hint" style="margin-top:4px">الحروف <span class="sl">باللون الأحمر</span> Non تُنطق عادةً، وقد تُنطق أحيانًا عند وصل الكلمة بالتي بعدها. والحروف <i class="na">الزرقاء المسطّرة</i> صوت أنفي (nasal) مثل an وon وin وun: يخرج الصوت من الأنف وNon تُنطق n أو m.</div></div>
+ <div class="box"><b>Réinitialiser</b><div class="hint">Efface votre progression sur cet appareil.</div><button class="btn ghost" id="reset" style="margin-top:10px;color:var(--red)">Effacer la progression</button></div>
 </section>
 
 <nav class="nav"><div>
- <button class="on" data-go="home"><svg class="i" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>البرنامج</button>
- <button data-go="review"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>مراجعة</button>
- <button data-go="prog"><svg class="i" viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>تقدّمي</button>
- <button data-go="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg>الإعدادات</button>
+ <button class="on" data-go="home"><svg class="i" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Parcours</button>
+ <button data-go="review"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Révision</button>
+ <button data-go="prog"><svg class="i" viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>Progression</button>
+ <button data-go="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg>Paramètres</button>
 </div></nav>
-<div class="modal" id="modal"><div class="box"><b style="font-size:18px">مسح كل التقدم؟</b><p class="hint">لا يمكن التراجع عن هذا.</p><div class="row" style="margin-top:12px"><button class="btn" id="mYes" style="background:var(--red);flex:1">نعم، امسح</button><button class="btn ghost" id="mNo" style="flex:1">إلغاء</button></div></div></div>
+<div class="modal" id="modal"><div class="box"><b style="font-size:18px">Effacer toute la progression ?</b><p class="hint">Cette action est irréversible.</p><div class="row" style="margin-top:12px"><button class="btn" id="mYes" style="background:var(--red);flex:1">Oui, effacer</button><button class="btn ghost" id="mNo" style="flex:1">Annuler</button></div></div></div>
 <div class="toast" id="toast"></div>
 </div>
 
@@ -1096,14 +1096,14 @@ function renderHome(){
  rollDay();
  const done=PROGRAM.filter((_,i)=>dayDone(i)).length,c=curDay(),d=PROGRAM[c],[ta,tf]=splitT(d.t),w=Math.floor(c/7),pct=Math.round(done/PROGRAM.length*100),plan=dailyPlan(c);
  $('dashDate').textContent=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
- $('lvW').textContent='الأسبوع '+(w+1);$('lvP').textContent=pct+'%';$('pfill').style.width=pct+'%';
+ $('lvW').textContent='Semaine '+(w+1);$('lvP').textContent=pct+'%';$('pfill').style.width=pct+'%';
  $('lvD').textContent=done+' / '+PROGRAM.length+' درس مكتمل';
  const today=dk(Date.now()),yest=dk(Date.now()-DAY);$('streak').textContent=S.last===today||S.last===yest?S.streak:0;
  const learned=ALL.filter(known).length;
  $('dashNew').textContent=plan.fresh.length;$('dashDue').textContent=plan.due.length;
  $('dashTotal').textContent=plan.due.length+plan.fresh.reduce((n,id)=>n+Math.max(0,3-(S.c[id]?.learning?S.c[id].hits||0:0)),0);
- $('dashState').textContent=plan.ids.length?'جاهزة للبدء':'مكتملة';$('goT').textContent=plan.ids.length?'ابدأ الجلسة':'أنهيت جلسة اليوم';$('goToday').disabled=!plan.ids.length;if(typeof gifPreparing!=='undefined'&&gifPreparing)paintGifProgress();
- $('levels').innerHTML='<button data-m="learn"><b>'+learned+'</b><span>جمل متعلّمة</span></button><button data-m="prog"><b>'+S.today.n+'</b><span>جديد اليوم</span></button><button data-m="prog"><b>'+S.today.r+'</b><span>مراجعة اليوم</span></button>';
+ $('dashState').textContent=plan.ids.length?'Prête':'Terminée';$('goT').textContent=plan.ids.length?'Commencer':'Session terminée';$('goToday').disabled=!plan.ids.length;if(typeof gifPreparing!=='undefined'&&gifPreparing)paintGifProgress();
+ $('levels').innerHTML='<button data-m="learn"><b>'+learned+'</b><span>Phrases apprises</span></button><button data-m="prog"><b>'+S.today.n+'</b><span>Nouvelles aujourd’hui</span></button><button data-m="prog"><b>'+S.today.r+'</b><span>مراجعة اليوم</span></button>';
  $('curT').textContent=ta;$('curF').textContent=tf;renderMap();
 }
 function renderMap(){const c=curDay();let h='';
@@ -1133,7 +1133,7 @@ function restoreStudy(){
   const v=JSON.parse(sessionStorage.getItem(STUDY_SESSION)||'null');
   if(!v||!Array.isArray(v.ids)||!v.ids.length||!Number.isInteger(v.index)||v.index<0||v.index>=v.ids.length||v.ids.some(id=>!Number.isInteger(id)||!CARDS[id])||Date.now()-v.ts>86400000)return false;
   if(v.date!==dk(Date.now()))return false;if(v.mode!=='day'&&v.ids.filter(id=>!S.c[id]).length>Math.max(0,10-S.today.n)){clearStudySession();start(v.mode,v.topicIdx);return true;}mode=v.mode;topicIdx=v.topicIdx;D=v.ids;idx=v.index;rounds=v.rounds||[];counted=new Set(v.counted||[]);reviewMiss=new Set(v.miss||[]);deferred=v.deferred||[];completedRecall=v.completedRecall||0;readd=new Set();
-  $('sTitle').textContent=mode==='day'&&PROGRAM[topicIdx]?'اليوم '+(topicIdx+1)+': '+PROGRAM[topicIdx].t.split(' — ')[0]:mode==='one'?'جملة رقم '+(D[0]+1):mode==='review'?'مراجعة':topicIdx>=0&&TOPICS[topicIdx]?TOPICS[topicIdx].n:'جلسة اليوم';
+  $('sTitle').textContent=mode==='day'&&PROGRAM[topicIdx]?'Jour '+(topicIdx+1)+': '+PROGRAM[topicIdx].t.split(' — ')[0]:mode==='one'?'جملة رقم '+(D[0]+1):mode==='review'?'Révision':topicIdx>=0&&TOPICS[topicIdx]?TOPICS[topicIdx].n:'جلسة اليوم';
   show('study');next();return true;
  }catch(e){return false}
 }
@@ -1148,7 +1148,7 @@ function start(m,t,fromHome=false){
   D=due.concat(newList(ids).slice(0,quota));}
  if(!D.length){toast(m==='review'?'لا توجد مراجعات الآن، أحسنت!':'أنهيت جمل اليوم! اختر موضوعًا لتتعلم المزيد');return}
  if(!S.coach){S.coach=1;save();setTimeout(()=>{const h=document.createElement('div');h.className='hintchip';h.textContent='👆 دوس على الكارت للترجمة · اسحب للي بعده';document.getElementById('study').appendChild(h);setTimeout(()=>h.remove(),4200)},900)}
- $('sTitle').textContent=m==='day'?'اليوم '+(t+1)+': '+PROGRAM[t].t.split(' — ')[0]:m==='one'?'جملة رقم '+(D[0]+1):m==='review'?'مراجعة':t>=0?TOPICS[t].n:'جلسة اليوم';
+ $('sTitle').textContent=m==='day'?'Jour '+(t+1)+': '+PROGRAM[t].t.split(' — ')[0]:m==='one'?'جملة رقم '+(D[0]+1):m==='review'?'Révision':t>=0?TOPICS[t].n:'جلسة اليوم';
  show('study');next();
 }
 function next(){
@@ -1156,7 +1156,7 @@ function next(){
  const total=10;const done=Math.min(10,S.today.n);
  $('sCount').textContent=done+'/'+total;
  $('sBar').style.width=(total?done/total*100:0)+'%';
- const c=S.c[D[idx]],phase=rounds[idx]?.phase;$('pnInfo').textContent=mode==='day'?(phase?'جديدة · استرجاع '+Math.min(3,(c?.hits||0)+1)+'/3':'مراجعة مستحقة'):!c?'جديدة':c.b>=4?'ثابتة':c.b>=1?'تعلّمتها':'تحتاج مراجعة';
+ const c=S.c[D[idx]],phase=rounds[idx]?.phase;$('pnInfo').textContent=mode==='day'?(phase?'Nouvelle · Rappel '+Math.min(3,(c?.hits||0)+1)+'/3':'Révisions à faire'):!c?'جديدة':c.b>=4?'ثابتة':c.b>=1?'تعلّمتها':'تحتاج مراجعة';
  cur=CARDS[D[idx]];preloadStudyStickers();rememberStudy();const rv=drawCard(cur);
  if(S.set.auto)play(cur,false);
 }
@@ -1188,7 +1188,7 @@ const GIF_PILOT={"Comment vous appelez-vous ?":"pElme9boDh5EkIlpf3","Quelle est 
 try{Object.assign(GIF_PILOT,JSON.parse(localStorage.getItem('frGifAccepted')||'{}'))}catch(e){}
 const gifWarm=new Map(),gifFailed=new Set();let gifPreparing=false,gifFinished=0;
 function gifURL(id){return gifWarm.get(id)||'https://media.giphy.com/media/'+id+'/giphy.mp4'}
-function paintGifProgress(){const el=document.getElementById('gifPrep');if(!el)return;const total=Object.keys(GIF_PILOT).length;el.querySelector('span').textContent=gifFinished===total?(gifFailed.size?'الجلسة جاهزة · بعض المشاهد بديلة':'الجلسة جاهزة ✓'):'جاري تجهيز المشاهد…';el.querySelector('b').textContent=gifFinished+'/'+total;el.querySelector('i').style.width=(100*gifFinished/total)+'%';const btn=$('goToday');if(gifPreparing){btn.disabled=true;$('goT').textContent='جاري التحميل…'}else if(gifFinished===total&&$('dashTotal').textContent!=='0'){btn.disabled=false;$('goT').textContent='ابدأ الجلسة'}}
+function paintGifProgress(){const el=document.getElementById('gifPrep');if(!el)return;const total=Object.keys(GIF_PILOT).length;el.querySelector('span').textContent=gifFinished===total?(gifFailed.size?'الجلسة جاهزة · بعض المشاهد بديلة':'Session prête ✓'):'Préparation des scènes…';el.querySelector('b').textContent=gifFinished+'/'+total;el.querySelector('i').style.width=(100*gifFinished/total)+'%';const btn=$('goToday');if(gifPreparing){btn.disabled=true;$('goT').textContent='Chargement…'}else if(gifFinished===total&&$('dashTotal').textContent!=='0'){btn.disabled=false;$('goT').textContent='Commencer'}}
 async function warmGifPilot(){if(gifPreparing||gifFinished)return;gifPreparing=true;paintGifProgress();const ids=Object.values(GIF_PILOT);let cursor=0;async function worker(){while(cursor<ids.length){const id=ids[cursor++];const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),12000);try{const r=await fetch('https://media.giphy.com/media/'+id+'/giphy.mp4',{signal:ac.signal});if(!r.ok)throw Error('media');const blob=await r.blob();if(!blob.size)throw Error('empty');gifWarm.set(id,URL.createObjectURL(blob))}catch(e){gifFailed.add(id)}finally{clearTimeout(timer);gifFinished++;paintGifProgress()}}}await Promise.all([worker(),worker(),worker()]);gifPreparing=false;paintGifProgress()}
 const gifQueries=['introducing yourself handshake','nationality country map','Egypt pyramids flag','job interview','pharmacist pharmacy','birthday age','married family children','parents one child','hobbies activities','listening music'];const gifOffsets={};
 async function rateGif(btn,like){const phrase=cur?.fr;if(!phrase)return;const id=GIF_PILOT[phrase],read=k=>JSON.parse(localStorage.getItem(k)||'{}'),accepted=read('frGifAccepted'),rejected=read('frGifRejected');if(like){accepted[phrase]=id;localStorage.setItem('frGifAccepted',JSON.stringify(accepted));btn.classList.add('liked');toast('تم حفظ المشهد');return}let key='8gxy62GwkzJHRGbP5djedjaDUMvBjmMn';if(!key){key=prompt('أدخل مفتاح GIPHY مرة واحدة');if(!key)return;localStorage.setItem('frGifKey',key.trim())}rejected[phrase]=[...new Set([...(rejected[phrase]||[]),id])];localStorage.setItem('frGifRejected',JSON.stringify(rejected));if(accepted[phrase]===id){delete accepted[phrase];localStorage.setItem('frGifAccepted',JSON.stringify(accepted))}btn.disabled=true;try{const query=gifQueries[Object.keys(GIF_PILOT).indexOf(phrase)]||phrase.replace(/[?!.,]/g,'');let chosen;for(let n=0;n<8&&!chosen;n++){let term=n<4?query:query.split(' ').slice(0,n<6?2:1).join(' ');let offset=gifOffsets[phrase+'|'+term]||0;const p=new URLSearchParams({api_key:key.trim(),q:term,rating:'g',limit:'50',offset:String(offset)});const res=await fetch('https://api.giphy.com/v1/gifs/search?'+p);if(!res.ok)throw Error('API '+res.status);const d=await res.json();gifOffsets[phrase+'|'+term]=offset+d.data.length;chosen=d.data.filter(g=>{const m=g.images.original;return m.mp4&&!rejected[phrase].includes(g.id)&&g.id!==id}).sort((a,b)=>Math.abs(a.images.original.width/a.images.original.height-16/9)-Math.abs(b.images.original.width/b.images.original.height-16/9)).find(g=>n>=6||g.images.original.width/g.images.original.height>=1.3);}if(!chosen){toast('لا توجد بدائل أفقية أخرى');return}GIF_PILOT[phrase]=chosen.id;accepted[phrase]=chosen.id;localStorage.setItem('frGifAccepted',JSON.stringify(accepted));if(cur?.fr===phrase){document.querySelectorAll('#study .gifPilot').forEach(el=>{const v=el.querySelector('video');v.hidden=false;el.classList.remove('gifReady');v.src=gifURL(chosen.id);v.play().catch(()=>{});el.querySelector('.gifCredit').href='https://giphy.com/gifs/'+chosen.id;el.querySelector('.liked')?.classList.remove('liked')})}}catch(e){toast('GIPHY: '+(e.message||'تعذر الاتصال'))}finally{btn.disabled=false}}
@@ -1219,8 +1219,8 @@ function installMusicPlayer(el,c){
  const row=el.querySelector('.back .learnAudio'),actions=el.querySelector('.recallActions');if(!row||!actions)return;
  const video=row.querySelector('.thumbVideo');row.remove();const rate=document.createElement('button'),auto=document.createElement('button'),v=video||document.createElement('button');
  v.className='msgVideo';v.type='button';v.setAttribute('aria-label','الفيديو');v.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg>';if(!video)v.disabled=true;
- rate.className='msgRate';rate.type='button';rate.setAttribute('aria-label','سرعة الصوت');
- auto.className='msgAuto';auto.type='button';auto.setAttribute('aria-label','التشغيل التلقائي');auto.innerHTML='<svg viewBox="0 0 32 32"><path d="M5 5 L24 16 L5 27 Z" fill="currentColor"/><circle cx="25" cy="24" r="8" class="autoBadge"/><path d="M21 28 L25 19 L29 28 M23 25 H27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+ rate.className='msgRate';rate.type='button';rate.setAttribute('aria-label','Vitesse audio');
+ auto.className='msgAuto';auto.type='button';auto.setAttribute('aria-label','Lecture automatique');auto.innerHTML='<svg viewBox="0 0 32 32"><path d="M5 5 L24 16 L5 27 Z" fill="currentColor"/><circle cx="25" cy="24" r="8" class="autoBadge"/><path d="M21 28 L25 19 L29 28 M23 25 H27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
  actions.prepend(v,rate,auto);
  const paint=()=>{rate.textContent=(S.set.rate===.75?'0.75':'1')+'×';auto.classList.toggle('on',!!S.set.auto);auto.setAttribute('aria-pressed',String(!!S.set.auto))};
  rate.onclick=()=>{S.set.rate=S.set.rate===.75?1:.75;save();paint();if(curAudio&&!curAudio.paused)curAudio.playbackRate=S.set.rate};
@@ -1231,7 +1231,7 @@ function installMusicPlayer(el,c){
  if(video){v.addEventListener('click',()=>{if(!el.classList.contains('flip')){el.classList.add('flip');vPause();el.querySelector('.scene-open-video')?.click()}})}
 }
 function buildCard(c){
- const t=c.t>=0?TOPICS[c.t]:{n:'اليوم '+(c.day+1),e:'📘',c:'#2A9FDB'};
+ const t=c.t>=0?TOPICS[c.t]:{n:'Jour '+(c.day+1),e:'📘',c:'#2A9FDB'};
  const rv=mode==='day'||(mode!=='one'&&S.c[c.id]&&S.c[c.id].b>=2);
  const el=document.createElement('div');el.className='card';el._c=c;el._rv=rv;el._v={};
  const band=`<div class="band" style="background:${t.c}1f;color:${t.c}"><span class="emo" style="font-family:inherit"><span class="emo">${t.e}</span> ${t.n}</span><span dir="ltr">#${c.id+1}</span></div>`;
@@ -1248,13 +1248,13 @@ function buildCard(c){
  if(mode==='day'){
  el.classList.add('recall-card');const first=phaseAt(c.id)===1;el._first=first;if(first)el.classList.add('learning-card');
  const face=el.querySelector('.front .body'),back=el.querySelector('.back .body');
- face.innerHTML=`<div class="fixedVisual">${cardVisual(c)}</div><div class="fixedWords"><div class="ar">${c.ar}</div></div><div class="fixedControls"><button type="button" class="revealFrench">اظهر الجملة والنطق</button></div>`;const reveal=face.querySelector(".revealFrench");reveal.addEventListener("pointerdown",e=>e.stopPropagation());reveal.addEventListener("click",e=>{e.stopPropagation();flipCard(el)});
- back.innerHTML=`<div class="learnVisual fixedVisual">${cardVisual(c)}${Y?ytF:""}</div><div class="learnWords fixedWords"><div class="fr">${c.h}</div>${pronPilot(c)}${first?'<div class="ar">'+c.ar+'</div>':''}</div><div class="learnAudio fixedControls"><button class="recallSound ab" data-a="n" aria-label="استمع">${IC.vol}</button><button class="recallSound ab" data-a="s" aria-label="استمع ببطء">0.75×</button></div>`;
+ face.innerHTML=`<div class="fixedVisual">${cardVisual(c)}</div><div class="fixedWords"><div class="ar">${c.ar}</div></div><div class="fixedControls"><button type="button" class="revealFrench">Afficher la phrase</button></div>`;const reveal=face.querySelector(".revealFrench");reveal.addEventListener("pointerdown",e=>e.stopPropagation());reveal.addEventListener("click",e=>{e.stopPropagation();flipCard(el)});
+ back.innerHTML=`<div class="learnVisual fixedVisual">${cardVisual(c)}${Y?ytF:""}</div><div class="learnWords fixedWords"><div class="fr">${c.h}</div>${pronPilot(c)}${first?'<div class="ar">'+c.ar+'</div>':''}</div><div class="learnAudio fixedControls"><button class="recallSound ab" data-a="n" aria-label="Écouter">${IC.vol}</button><button class="recallSound ab" data-a="s" aria-label="Écouter lentement">0.75×</button></div>`;
  if(Y){const v=document.createElement('button');v.className='thumbVideo';v.type='button';v.setAttribute('aria-label','تشغيل الفيديو');v.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5v14l12-7z"/></svg>';back.querySelector('.learnAudio').appendChild(v);v.addEventListener('pointerdown',e=>e.stopPropagation());v.addEventListener('click',e=>{e.stopPropagation();back.querySelector('.scene-open-video')?.click()});}
- if(first){el.classList.add('flip');el.querySelector('.back .band').firstElementChild.textContent='تعلّم الجملة';}else{el.querySelector('.front .band').firstElementChild.textContent='استرجاع الجملة';}
- const actions=document.createElement('div');actions.className='recallActions';actions.innerHTML=`<button data-g="L" aria-label="نسيتها" class="gL">${IC.x}</button><button data-g="R" aria-label="افتكرتها" class="gR">${IC.ok}</button>`;
+ if(first){el.classList.add('flip');el.querySelector('.back .band').firstElementChild.textContent='Apprendre la phrase';}else{el.querySelector('.front .band').firstElementChild.textContent='Se rappeler la phrase';}
+ const actions=document.createElement('div');actions.className='recallActions';actions.innerHTML=`<button data-g="L" aria-label="Oubliée" class="gL">${IC.x}</button><button data-g="R" aria-label="Retenue" class="gR">${IC.ok}</button>`;
  el.appendChild(actions);actions.querySelectorAll('button').forEach(btn=>{btn.addEventListener('pointerdown',e=>e.stopPropagation());btn.addEventListener('click',e=>{e.stopPropagation();grade(btn.dataset.g)})});
- if(first){actions.querySelector('[data-g=R]').disabled=false;actions.querySelector('[data-g=R]').setAttribute('aria-label','تم التعلم');}
+ if(first){actions.querySelector('[data-g=R]').disabled=false;actions.querySelector('[data-g=R]').setAttribute('aria-label','Apprise');}
 }
  const stopP=b=>b.addEventListener('pointerdown',e=>e.stopPropagation());
  el.querySelectorAll('.ab,.mine,.vplay,.vbar button,.vid,.grow button,.yg,.skipRecall').forEach(stopP);el.querySelectorAll('.yg').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));
@@ -1283,7 +1283,7 @@ function drawCard(c){
  [...st.children].forEach(x=>{if(x!==el){killW(x);x.remove()}});
  pre=null;busy=false;
  const rv=el._rv;
- $('study').classList.toggle('messengerStudy',mode==='day');$('msgReplay').hidden=mode!=='day';$('msgReplay').onclick=()=>{rateGif($('msgReplay'),false)};$('msgReplay').setAttribute('aria-label',GIF_PILOT[c.fr]?'تغيير المشهد':'إعادة سماع الجملة');
+ $('study').classList.toggle('messengerStudy',mode==='day');$('msgReplay').hidden=mode!=='day';$('msgReplay').onclick=()=>{rateGif($('msgReplay'),false)};$('msgReplay').setAttribute('aria-label',GIF_PILOT[c.fr]?'Changer la scène':'Réécouter');
  
  $('prev').hidden=mode==='day';$('nextB').hidden=mode==='day';
  hideFloat();
@@ -1410,7 +1410,7 @@ async function toggleRec(el){
 }
 function slide(el,d,fn){busy=true;hideFloat();vPause();el.style.transition='transform .25s';el.style.transform=`translateX(${d*130}%) rotate(${d*12}deg)`;setTimeout(()=>{busy=false;fn()},230)}
 function flipCard(el){if(mode==='day'){if(busy||el._first)return;el.classList.toggle('flip');vPause(el);if(el._first&&!el.classList.contains('flip'))el.querySelector('.recallActions [data-g=R]').disabled=false;if(S.set.auto){if(el._musicStart)el._musicStart();else play(el._c,false)}return;}const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');vPause();if(el.classList.contains('flip')&&S.set.auto&&el._c&&el._rv)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
-function setTag(tag,k,o){const m={R:['سهلة','#3DBE8B'],L:['نسيتها','#E5646E'],U:['صعبة','#E8A33D']}[k];if(!m){tag.style.opacity=0;return}tag.textContent=m[0];tag.style.background=m[1];tag.style.opacity=o}
+function setTag(tag,k,o){const m={R:['Facile','#3DBE8B'],L:['Oubliée','#E5646E'],U:['Difficile','#E8A33D']}[k];if(!m){tag.style.opacity=0;return}tag.textContent=m[0];tag.style.background=m[1];tag.style.opacity=o}
 let actx=null;function tick(k){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=k==='R'?880:k==='U'?660:440;g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.08,actx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.18);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.2)}catch(e){}}
 function grade(k){
  if(busy||!cur)return;busy=true;
@@ -1468,7 +1468,7 @@ function renderProg(){
 function renderSet(){
  const seg=(id,opts,val,fn)=>{$(id).innerHTML=opts.map(o=>`<button class="${o[0]===val?'on':''}" data-v="${o[0]}">${o[1]}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);save();renderSet()}};
   seg('sRate',[['0.7','بطيئة'],['0.9','متوسطة'],['1','طبيعية']],String(S.set.rate),v=>{S.set.rate=+v;speak('Bonjour, je m\'appelle Ahmed.',+v)});
- seg('sAuto',[['1','نعم'],['0','لا']],S.set.auto?'1':'0',v=>S.set.auto=v==='1');
+ seg('sAuto',[['1','Oui'],['0','Non']],S.set.auto?'1':'0',v=>S.set.auto=v==='1');
 }
 
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.go;
