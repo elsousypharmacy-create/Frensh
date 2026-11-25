@@ -1775,15 +1775,15 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 let QZ=[],qi=0,qs=0,qDay=-1,qLock=false;
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function startQuiz(di){const d=PROGRAM[di];qDay=di;const n=d.k==='final'?20:10;
- QZ=shuf(d.ids.slice()).slice(0,Math.min(n,d.ids.length));qi=0;qs=0;
+ QZ=shuf([...new Set(d.ids)].filter(id=>CARDS[id]?.fr&&CARDS[id]?.ar)).slice(0,n);if(!QZ.length){toast("لا توجد أسئلة متاحة");return;}qi=0;qs=0;
  $('qTitle').textContent=(d.k==='final'?'الاختبار النهائي':'اختبار: '+d.t);show('quiz');qShow()}
 function qShow(){qLock=false;const n=QZ.length;$('qCount').textContent=Math.min(qi+1,n)+'/'+n;$('qBar').style.width=(qi/n*100)+'%';
  if(qi>=n){const sc=Math.round(qs/n*100),s=dst(qDay);s.quiz=Math.max(s.quiz||0,sc);S.lastQuiz=sc;save();
   $('qBody').innerHTML=`<div class="done" style="padding:30px 10px"><div class="big emo">${sc>=80?'🏆':sc>=60?'👍':'💪'}</div><h2 style="font-size:30px;margin:10px 0">${sc}%</h2><p style="color:var(--mut)">${qs} من ${n} صح. ${sc>=80?'ممتاز!':sc>=60?'كويس، راجع الكروت الغلط.':'راجع كروت الأيام دي وجرّب تاني.'}</p><button class="btn" id="qDone" style="width:100%">رجوع لليوم</button><button class="btn ghost" id="qAgain" style="width:100%;margin-top:10px">اختبار تاني</button></div>`;
   $('qDone').onclick=()=>openDay(qDay);$('qAgain').onclick=()=>startQuiz(qDay);if(sc>=60)confetti();return}
- const c=CARDS[QZ[qi]],dir=qi%3===1,listen=qi%3===2;const qt=x=>cardTranslation(x)||x.ar;const pool=shuf(PROGRAM[qDay].ids.filter(id=>id!==c.id&&CARDS[id].ar!==c.ar)).slice(0,3).map(id=>CARDS[id]);
+ const c=CARDS[QZ[qi]],dir=qi%3===1,listen=qi%3===2;const qt=x=>cardTranslation(x)||x.ar;const pool=shuf([...new Set(PROGRAM[qDay].ids)].filter(id=>id!==c.id&&CARDS[id]?.fr&&CARDS[id]?.ar&&CARDS[id].ar!==c.ar)).slice(0,3).map(id=>CARDS[id]);
  const opts=shuf([c,...pool]);
- $('qBody').innerHTML=`<div class="box" style="margin:0 0 14px;text-align:center"><div class="emo" style="font-size:54px">${c.e}</div>${dir?`<div class="ar" style="margin:8px 0">${qt(c)}</div><div class="hint">اختار الجملة الفرنساوي الصح</div>`:`<div class="fr" style="margin:8px 0">${listen?"":c.h}</div><div class="snd" style="justify-content:center"><button class="s1" id="qPlay">🔊 استمع</button></div><div class="hint">اختار المعنى الصح</div>`}</div>`+opts.map(o=>`<button class="opt ${dir?'fr':''}" data-id="${o.id}">${dir?o.fr:qt(o)}</button>`).join('');
+ $('qBody').innerHTML=`<div class="box" style="margin:0 0 14px;text-align:center"><div class="emo" style="font-size:54px">${c.e}</div>${dir?`<div class="ar" style="margin:8px 0">${qt(c)}</div><div class="hint">اختار الجملة الفرنساوي الصح</div>`:`<div class="fr" style="margin:8px 0">${listen?"":c.fr}</div><div class="snd" style="justify-content:center"><button class="s1" id="qPlay">🔊 استمع</button></div><div class="hint">اختار المعنى الصح</div>`}</div>`+opts.map(o=>`<button class="opt ${dir?'fr':''}" data-id="${o.id}">${dir?o.fr:qt(o)}</button>`).join('');
  if(!dir){$('qPlay').onclick=()=>play(c,false);if(S.set.auto||listen)setTimeout(()=>play(c,false),250)}
  $('qBody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(qLock)return;qLock=true;const ok=+b.dataset.id===c.id;if(ok)qs++;b.classList.add(ok?'ok':'bad');
   if(!ok)$('qBody').querySelector(`.opt[data-id="${c.id}"]`).classList.add('ok');setTimeout(()=>{qi++;qShow()},ok?700:1600)});
