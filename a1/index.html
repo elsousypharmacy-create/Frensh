@@ -1599,11 +1599,11 @@ function buildCard(c){
  if(mode==='day')installMusicPlayer(el,c);
  let sx=0,sy=0,dx=0,dy=0,down=false;
  el.addEventListener('pointerdown',e=>{if(busy||el.classList.contains('pre'))return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;el.style.transition='none';el.style.animation='none';try{el.setPointerCapture(e.pointerId)}catch(_){}});
- el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;if(mode==='day')return;if(Math.abs(dx)>12)hideFloat();el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`});
- const up=()=>{if(!down)return;down=false;if(mode==='day'){el.style.transform='';if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)skipRecall();else if(Math.abs(dx)<12&&Math.abs(dy)<12)flipCard(el);return}el.style.transition='transform .3s';
+ el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;if(mode==='day'){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy))el.style.transform=`translateX(${dx*.55}px)`;return}if(Math.abs(dx)>12)hideFloat();el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`});
+ const up=()=>{if(!down)return;down=false;if(mode==='day'){el.style.transform='';if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25){if(dx>0)goPrev();else skipRecall();}else if(Math.abs(dx)<12&&Math.abs(dy)<12)flipCard(el);return}el.style.transition='transform .3s';
   if(Math.abs(dx)<12&&Math.abs(dy)<12){el.style.transform='';if(mode!=='day'){vPause(el);flipCard(el)}return}
   if(dx<-80){if(idx>=D.length-1){el.style.transform='';placeLater();toast('هذه آخر بطاقة');return}slide(el,-1,goNext)}else if(dx>80){if(idx<=0){el.style.transform='';placeLater();toast('هذه أول بطاقة');return}slide(el,1,goPrev)}else{el.style.transform='';placeLater()}};
- el.addEventListener('pointerup',up);el.addEventListener('pointercancel',()=>{down=false;el.style.transform=''});
+ el.style.touchAction='none';el.addEventListener('pointerup',up);el.addEventListener('pointercancel',()=>{down=false;el.style.transform=''});
  return el;
 }
 const curEl=()=>document.querySelector('#stage .card:not(.pre)');
@@ -1762,7 +1762,7 @@ function grade(k){
 function out(k){hideFloat();vPause();const el=curEl();
  if(el){setTag(el.querySelector('.tag'),k,1);el.style.transition='transform .35s';el.style.transform=k==='R'?'translate(150%,0) rotate(22deg)':k==='L'?'translate(-150%,0) rotate(-22deg)':'translate(0,-150%)'}}
 function goPrev(){busy=false;if(idx<=0){toast('هذه أول بطاقة');return}idx--;next()}
-function skipRecall(){if(busy||mode!=='day'||idx>=D.length)return;busy=true;deferred.push(rounds[idx]);idx++;vPause();next()}
+function skipRecall(){if(busy||mode!=='day'||idx>=D.length)return;busy=true;deferred.push(rounds[idx]);idx++;try{vPause()}catch(e){}next()}
 function goNext(){if(mode==='day'){skipRecall();return}busy=false;if(idx>=D.length-1){toast('هذه آخر بطاقة');return}idx++;next()}
 function finish(){
  clearStudySession();if(mode==='day'){const d=PROGRAM[topicIdx];if(d.k||d.ids.every(id=>S.c[id]&&!S.c[id].learning))dst(topicIdx).cd=1;save()}
