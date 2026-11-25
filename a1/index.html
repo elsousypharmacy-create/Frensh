@@ -398,7 +398,25 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 #study .recall-card .fixedControls:not(.learnAudio){height:48px;min-height:48px;align-self:start}
 @media(max-height:600px){#study .recall-card .face .body,#study .learning-card.flip .back .body,#study .recall-card .back .body:has(.scene-deck){padding:4px 12px 54px;gap:4px;grid-template-rows:minmax(0,1fr) 86px 44px minmax(0,.2fr)}#study .recall-card .fixedWords{height:86px}#study .recall-card .learnAudio.fixedControls{height:44px;min-height:44px}#study .recall-card .learnAudio.fixedControls .thumbVideo{right:12px;bottom:6px;width:44px;height:44px;min-height:44px}#study .recall-card .learnAudio.fixedControls .recallSound{width:44px;height:44px}}
 </style>
-</head>
+<style>
+/* Now Playing: stable artwork, lyrics and transport regions */
+#study .recall-card .face .body,#study .learning-card.flip .back .body,#study .recall-card .back .body:has(.scene-deck){grid-template-rows:minmax(0,1fr) clamp(96px,17dvh,142px) 96px;gap:10px;padding:10px 18px 16px;align-content:stretch}
+#study .recall-card .fixedVisual,#study .recall-card .fixedVisual>.artVisual{align-items:center}
+#study .recall-card .fixedVisual .storyScene{place-items:center}
+#study .recall-card .fixedVisual .storyStage{width:min(100%,330px);height:min(100%,210px);max-height:210px;aspect-ratio:16/10}
+#study .recall-card .fixedWords{height:auto;justify-content:safe center;gap:6px}
+#study .recall-card .learnAudio.fixedControls{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;grid-template-rows:34px 50px;gap:6px;position:relative;height:96px;min-height:96px;padding:0;align-self:end;align-items:center;justify-items:center}
+#study .musicSeek{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;width:100%;font:11px system-ui;color:var(--mut);gap:2px;direction:ltr}
+#study .musicSeek input{grid-column:1/-1;width:100%;height:16px;margin:0;accent-color:var(--ink);cursor:pointer}
+#study .musicSeek span:last-child{text-align:right}
+#study .recall-card .learnAudio.fixedControls .recallSound,#study .recall-card .learnAudio.fixedControls .musicButton,#study .recall-card .learnAudio.fixedControls .thumbVideo{position:static;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:0;background:transparent;color:var(--ink);box-shadow:none;justify-self:center;margin:0}
+#study .recall-card .learnAudio.fixedControls .musicMain{width:54px;height:54px;border-radius:50%;background:var(--ink);color:var(--bg)}
+#study .musicMain svg{width:28px;height:28px}
+#study .musicButton.on{color:var(--blue)!important}
+#study .recall-card .learnAudio.fixedControls:not(:has(.thumbVideo)){grid-template-columns:1fr 1fr 1.25fr 1fr 1fr}
+#study .musicButton:disabled{opacity:.25}
+@media(max-height:600px){#study .recall-card .face .body,#study .learning-card.flip .back .body,#study .recall-card .back .body:has(.scene-deck){grid-template-rows:minmax(0,1fr) 88px 84px;padding:4px 12px 8px;gap:4px}#study .recall-card .learnAudio.fixedControls{height:84px;min-height:84px;grid-template-rows:28px 46px}#study .recall-card .learnAudio.fixedControls .musicMain{width:46px;height:46px}}
+</style></head>
 <body>
 <div class="app">
 
@@ -1095,6 +1113,33 @@ function cardVisual(c){
 }
 let artSerial=0;
 
+
+function installMusicPlayer(el,c){
+ const row=el.querySelector('.back .learnAudio');if(!row)return;
+ const video=row.querySelector('.thumbVideo');row.innerHTML='';
+ row.innerHTML='<div class="musicSeek"><input type="range" min="0" max="1000" value="0" disabled aria-label="موضع الصوت"><span>0:00</span><span>—</span></div><button class="musicButton musicRate" aria-label="سرعة الصوت">0.75×</button><button class="musicButton musicRepeat" aria-label="تكرار الصوت" aria-pressed="false">'+IC.loop+'</button><button class="musicButton musicMain" aria-label="تشغيل الصوت">'+IC.play+'</button><button class="musicButton musicRestart" aria-label="إعادة من البداية">'+IC.replay+'</button>';
+ if(video){video.innerHTML='<svg class="pi" viewBox="0 0 24 24" style="fill:none;stroke:currentColor"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>';row.appendChild(video)}else{const b=document.createElement('button');b.className='musicButton';b.disabled=true;b.setAttribute('aria-label','لا يوجد فيديو');b.innerHTML='—';row.appendChild(b)}
+ const seek=row.querySelector('input'),times=row.querySelectorAll('.musicSeek span'),main=row.querySelector('.musicMain'),rate=row.querySelector('.musicRate'),repeat=row.querySelector('.musicRepeat');let speed=.75,loop=false,playing=false,a=null;
+ const fmt=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'—';
+ const paint=on=>{playing=on;main.innerHTML=on?IC.pause:IC.play;main.setAttribute('aria-label',on?'إيقاف مؤقت':'تشغيل الصوت')};
+ const sync=()=>{if(!a)return;seek.disabled=!Number.isFinite(a.duration)||a.duration<=0;seek.value=seek.disabled?0:Math.round(1000*a.currentTime/a.duration);times[0].textContent=fmt(a.currentTime);times[1].textContent=fmt(a.duration)};
+ function start(restart=false){
+  if(a&&curAudio===a&&!restart&&a.paused&&a.currentTime>0&&!a.ended){a.play().catch(()=>paint(false));return}
+  vPause();paint(true);
+  if(AUD.has(c.id)){a=new Audio('audio/'+c.id+'.mp3');curAudio=a;a.playbackRate=speed;a.preservesPitch=true;a.loop=loop;['loadedmetadata','durationchange','timeupdate'].forEach(k=>a.addEventListener(k,sync));a.addEventListener('playing',()=>paint(true));a.addEventListener('pause',()=>paint(false));a.addEventListener('ended',()=>paint(false));a.play().catch(()=>fallback());}
+  else fallback();
+ }
+ function fallback(){if(!el.isConnected)return;a=null;seek.disabled=true;times[1].textContent='—';if(!('speechSynthesis' in window)){paint(false);return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(c.fr);u.lang='fr-FR';if(voice)u.voice=voice;u.rate=speed;u.onend=()=>{paint(false);if(loop&&el.isConnected&&cur===c&&el.classList.contains('flip'))start(true)};u.onerror=()=>paint(false);speechSynthesis.speak(u);paint(true)}catch(e){paint(false)}}
+ main.onclick=()=>{if(playing){if(a)a.pause();else{speechSynthesis.cancel();paint(false)}}else start()};
+ rate.onclick=()=>{speed=speed===.75?1:.75;rate.textContent=speed+'×';if(a)a.playbackRate=speed};
+ repeat.onclick=()=>{loop=!loop;repeat.classList.toggle('on',loop);repeat.setAttribute('aria-pressed',String(loop));if(a)a.loop=loop};
+ row.querySelector('.musicRestart').onclick=()=>start(true);
+ seek.oninput=()=>{if(a&&Number.isFinite(a.duration))a.currentTime=Number(seek.value)/1000*a.duration};
+ row.addEventListener('pointerdown',e=>e.stopPropagation());row.addEventListener('click',e=>e.stopPropagation());
+ el._musicStart=()=>start(true);
+ el._musicStop=()=>{if(a){a.loop=false;a.pause()}paint(false)};
+}
+
 function buildCard(c){
  const t=c.t>=0?TOPICS[c.t]:{n:'اليوم '+(c.day+1),e:'📘',c:'#2A9FDB'};
  const rv=mode==='day'||(mode!=='one'&&S.c[c.id]&&S.c[c.id].b>=2);
@@ -1130,6 +1175,7 @@ function buildCard(c){
  if(Y&&(mode!=='day'||el.querySelector('.back .scene-deck')))initScene(el,c);
  const vp=el.querySelector('.vplay');if(vp)vp.addEventListener('click',e=>{e.stopPropagation();vShow(el,c)});
  el.querySelectorAll('.vbar button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();vCtl(el,c,b.dataset.v,b)}));
+ if(mode==='day')installMusicPlayer(el,c);
  let sx=0,sy=0,dx=0,dy=0,down=false;
  el.addEventListener('pointerdown',e=>{if(busy||el.classList.contains('pre'))return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;el.style.transition='none';el.style.animation='none';try{el.setPointerCapture(e.pointerId)}catch(_){}});
  el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;if(mode==='day')return;if(Math.abs(dx)>12)hideFloat();el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`});
@@ -1178,7 +1224,7 @@ addEventListener('resize',placeLater);
 function vKill(){try{yW&&yW.pause()}catch(e){}hideFloat();yEl=null}
 // Fast native audio; all previously YouTube-mapped cards have local French MP3 recordings.
 let sceneAudio=null,sceneBox=null,sceneId=null,sceneLoop=null,sceneRequested=false;
-function vPause(){stopSceneVideo();clearTimeout(sceneLoop);sceneRequested=false;if(sceneAudio)try{sceneAudio.pause()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(sceneBox)sceneBox.classList.remove('playing');sceneBox=null}
+function vPause(){try{curEl()?._musicStop?.()}catch(e){}stopSceneVideo();clearTimeout(sceneLoop);sceneRequested=false;if(sceneAudio)try{sceneAudio.pause()}catch(e){}if(curAudio)try{curAudio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(sceneBox)sceneBox.classList.remove('playing');sceneBox=null}
 let videoWarmTimer=null,activeVideoIframe=null,activeVideoDeck=null;
 function stopSceneVideo(){
  if(activeVideoIframe&&activeVideoIframe.contentWindow){try{activeVideoIframe.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}), 'https://www.youtube-nocookie.com')}catch(e){}}
@@ -1270,7 +1316,7 @@ async function toggleRec(el){
   recr.start();lab('وقّف',true)}catch(e){toast('اسمح للمتصفح باستخدام الميكروفون')}
 }
 function slide(el,d,fn){busy=true;hideFloat();vPause();el.style.transition='transform .25s';el.style.transform=`translateX(${d*130}%) rotate(${d*12}deg)`;setTimeout(()=>{busy=false;fn()},230)}
-function flipCard(el){if(mode==='day'){if(busy||el._first)return;el.classList.toggle('flip');vPause(el);if(el._first&&!el.classList.contains('flip'))el.querySelector('.recallActions [data-g=R]').disabled=false;if(el.classList.contains('flip')&&S.set.auto)play(el._c,false);return;}const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');vPause();if(el.classList.contains('flip')&&S.set.auto&&el._c&&el._rv)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
+function flipCard(el){if(mode==='day'){if(busy||el._first)return;el.classList.toggle('flip');vPause(el);if(el._first&&!el.classList.contains('flip'))el.querySelector('.recallActions [data-g=R]').disabled=false;if(el.classList.contains('flip')&&S.set.auto){if(el._musicStart)el._musicStart();else play(el._c,false)}return;}const inn=el.querySelector('.inner');if(!inn||inn.dataset.f)return;inn.dataset.f=1;inn.style.transform='scaleX(0)';setTimeout(()=>{el.classList.toggle('flip');vPause();if(el.classList.contains('flip')&&S.set.auto&&el._c&&el._rv)play(el._c,false);inn.style.transform='scaleX(1)';setTimeout(()=>delete inn.dataset.f,200)},200)}
 function setTag(tag,k,o){const m={R:['سهلة','#3DBE8B'],L:['نسيتها','#E5646E'],U:['صعبة','#E8A33D']}[k];if(!m){tag.style.opacity=0;return}tag.textContent=m[0];tag.style.background=m[1];tag.style.opacity=o}
 let actx=null;function tick(k){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=k==='R'?880:k==='U'?660:440;g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.08,actx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.18);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.2)}catch(e){}}
 function grade(k){
