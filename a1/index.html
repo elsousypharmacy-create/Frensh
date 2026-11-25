@@ -656,6 +656,19 @@ body .app #day.scr.on{height:calc(100dvh - 76px - env(safe-area-inset-bottom));m
 #day #lessonScope{order:-1;font-size:12px!important}
 #day #dCards{border-radius:16px!important;box-shadow:none!important}
 #day #dQuiz{height:40px!important}
+</style><style>
+body .app #day.scr.on{position:absolute!important;inset:0 0 auto!important;width:100%;height:calc(100dvh - var(--lesson-nav,76px))!important;max-height:none!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden!important}
+#day>.top{padding:16px!important;border-bottom:1px solid var(--line)}
+#day #dTitle .fr2{font-size:24px!important;text-align:left!important}
+#day #dTitle{text-align:left!important}
+#day #dNum{font-size:11px!important}
+#day>.dayScroll{overflow:auto!important;min-height:0}
+#day #dSrc,#day .box:has(#dTasks){display:none!important}
+#day #dGramBox{margin:16px!important;padding:18px!important}
+#day .gram li{list-style:none!important;position:static!important;padding:14px 0!important}
+#day .gram li:before,#day .gram li:after{content:none!important}
+#day>.stick{position:static!important;inset:auto!important;padding:12px 16px 16px!important;margin:0!important}
+#day #dCards{min-height:50px!important;box-shadow:none!important}
 </style></head>
 <body>
 <div class="app">
@@ -684,9 +697,9 @@ body .app #day.scr.on{height:calc(100dvh - 76px - env(safe-area-inset-bottom));m
   <button class="iconb" id="dback" aria-label="Retour"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
   <div style="flex:1"><div style="font-size:13px;color:var(--mut);font-weight:700" id="dNum"></div><div style="font-weight:800;font-size:18px;line-height:1.35" id="dTitle"></div></div>
  </div>
- <div class="dayScroll"><div class="box" id="dSrc"></div>
+ <div class="dayScroll"><div class="box" id="dSrc" hidden></div>
  <div class="box" id="dGramBox"><b>Grammaire</b><ul class="gram" id="dGram"></ul></div>
- <div class="box"><b>Activités du jour</b><div id="dTasks"></div></div>
+ <div class="box" hidden><b>Activités du jour</b><div id="dTasks"></div></div>
  </div><div class="stick"><button class="btn" id="dCards" style="height:56px;font-size:17px"></button><div id="lessonScope" class="lessonScope"></div><button class="btn ghost" id="dQuiz" style="height:50px"></button></div>
 </section>
 
@@ -1710,5 +1723,5 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pumpOfflin
 renderHome();restoreStudy();
 }
 </script>
-</body>
+<script>(()=>{const n=document.querySelector('.nav');if(!n)return;const fit=()=>document.documentElement.style.setProperty('--lesson-nav',n.getBoundingClientRect().height+'px');fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(n);window.addEventListener('resize',fit)})();</script></body>
 </html>
