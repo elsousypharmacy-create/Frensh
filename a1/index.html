@@ -1048,7 +1048,7 @@ const AUD=new Set();[[0, 104], [190, 219], [275, 275], [400, 459]].forEach(([a,b
 let curAudio=null;
 function play(c,slow){
  if(AUD.has(c.id)){try{speechSynthesis.cancel()}catch(e){}
-  try{if(curAudio)curAudio.pause();curAudio=new Audio('audio/'+c.id+'.mp3');curAudio.playbackRate=slow?0.65:S.set.rate;curAudio.preservesPitch=true;
+  try{if(curAudio)curAudio.pause();curAudio=new Audio('audio/'+c.id+'.mp3');curAudio.muted=false;curAudio.volume=1;curAudio.playbackRate=slow?0.65:(Number(S.set.rate)||1);curAudio.preservesPitch=true;
    curAudio.play().catch(()=>speak(c.fr,slow?SLOW:S.set.rate))}catch(e){speak(c.fr,slow?SLOW:S.set.rate)}
   return}
  speak(c.fr,slow?SLOW:S.set.rate);
@@ -1057,7 +1057,7 @@ let warned=false;
 function speak(t,r){
  if(curAudio)try{curAudio.pause()}catch(e){}
  if(!('speechSynthesis' in window)){if(!warned){toast('المتصفح لا يدعم الصوت');warned=true}return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace('…',''));u.lang='fr-FR';if(voice)u.voice=voice;u.rate=r;speechSynthesis.speak(u);
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace('…',''));u.lang='fr-FR';if(voice)u.voice=voice;u.rate=Number(r)||1;u.volume=1;speechSynthesis.resume();speechSynthesis.speak(u);
  if(!voice&&!warned){warned=true;setTimeout(()=>{pickVoice();if(!voice)toast('لا يوجد صوت فرنسي على جهازك، أضفه من إعدادات الهاتف')},600)}}catch(e){}
 }
 
@@ -1222,8 +1222,8 @@ function installMusicPlayer(el,c){
  actions.prepend(v,rate,auto);
  const paint=()=>{rate.textContent=(S.set.rate===.75?'0.75':'1')+'×';auto.classList.toggle('on',!!S.set.auto);auto.setAttribute('aria-pressed',String(!!S.set.auto))};
  rate.onclick=()=>{S.set.rate=S.set.rate===.75?1:.75;save();paint();if(curAudio&&!curAudio.paused)curAudio.playbackRate=S.set.rate};
- auto.onclick=()=>{S.set.auto=!S.set.auto;save();paint();if(S.set.auto&&el.classList.contains('flip'))el._musicStart()};
- el._musicStart=()=>{if(!el.isConnected||!el.classList.contains('flip'))return;vPause();play(c,false)};
+ auto.onclick=()=>{S.set.auto=!S.set.auto;save();paint();if(S.set.auto)el._musicStart()};
+ el._musicStart=()=>{if(!el.isConnected)return;play(c,false)};
  [v,rate,auto].forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>e.stopPropagation())});paint();
  // Video is an answer-side feature: reveal first when requested, without grading.
  if(video){v.addEventListener('click',()=>{if(!el.classList.contains('flip')){el.classList.add('flip');vPause();el.querySelector('.scene-open-video')?.click()}})}
@@ -1282,7 +1282,7 @@ function drawCard(c){
  pre=null;busy=false;
  const rv=el._rv;
  $('study').classList.toggle('messengerStudy',mode==='day');$('msgReplay').hidden=mode!=='day';$('msgReplay').onclick=()=>{if(GIF_PILOT[c.fr])rateGif($('msgReplay'),false);else if(!el.classList.contains('flip'))flipCard(el);else el._musicStart?.()};$('msgReplay').setAttribute('aria-label',GIF_PILOT[c.fr]?'تغيير المشهد':'إعادة سماع الجملة');
- if(mode==='day'&&el._first&&S.set.auto)setTimeout(()=>{if(el.isConnected&&cur===c&&S.set.auto)el._musicStart?.()},250);
+ 
  $('prev').hidden=mode==='day';$('nextB').hidden=mode==='day';
  hideFloat();
  // Emoji audio remains instant; only warm the current YouTube iframe after the card settles.
