@@ -669,7 +669,18 @@ body .app #day.scr.on{position:absolute!important;inset:0 0 auto!important;width
 #day .gram li:before,#day .gram li:after{content:none!important}
 #day>.stick{position:static!important;inset:auto!important;padding:12px 16px 16px!important;margin:0!important}
 #day #dCards{min-height:50px!important;box-shadow:none!important}
-</style><style>#study.messengerStudy>.pn{bottom:calc(max(10px, env(safe-area-inset-bottom)) + 92px)!important}#study .gifPilot:not(.gifReady)>video{visibility:hidden!important}#study .gifPilot.gifReady>video{visibility:visible!important}</style></head>
+</style><style>#study.messengerStudy>.pn{bottom:calc(max(10px, env(safe-area-inset-bottom)) + 92px)!important}#study .gifPilot:not(.gifReady)>video{visibility:hidden!important}#study .gifPilot.gifReady>video{visibility:visible!important}</style><style>
+#day #dGramBox:has(.quickReview){padding:18px 16px!important}
+#day .quickReview{display:grid;gap:14px;margin-top:14px!important}
+#day .quickReview .reviewGroup{padding:0!important;border:0!important}
+#day .reviewGroup h3{margin:0 0 6px;color:#91bee0;font-size:13px;line-height:1.5;font-weight:800;text-align:right}
+#day .reviewRows{background:#333335;border-radius:14px;overflow:hidden}
+#day .reviewRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:9px 12px;border-bottom:1px solid #ffffff10}
+#day .reviewRow:last-child{border:0}
+#day .reviewFrench{font-family:system-ui,sans-serif;font-weight:650;font-size:15px;line-height:1.4;text-align:left;overflow-wrap:anywhere}
+#day .reviewArabic{font-size:13px;line-height:1.5;color:#c7c7cd;text-align:right;max-width:35vw}
+#day .gram:not(.quickReview) li{unicode-bidi:plaintext;line-height:1.7;overflow-wrap:anywhere}
+</style></head>
 <body>
 <div class="app">
 
@@ -1289,7 +1300,15 @@ function openDay(di){dayIdx=di;const d=PROGRAM[di];
  const [ta,tf]=splitT(d.t),wc=WK[Math.floor(di/7)];
  $('dNum').innerHTML=`<span style="color:${wc}">● الأسبوع ${Math.floor(di/7)+1}</span> · اليوم ${di+1} من 40`;$('dTitle').innerHTML=ta+(tf?`<span class="fr2" style="font-size:14px;color:var(--mut);display:block;direction:ltr;text-align:right">${tf}</span>`:'');
  $('dSrc').innerHTML=d.k==='review'?'<span class="chip">🔁 مراجعة</span> كروت الأيام '+d.from+' إلى '+d.to+' مرتبة من الأضعف للأقوى، وبعدها اختبار.':d.k==='final'?'<span class="chip">🏁 النهاية</span> اختبار الكتاب في صفحات '+d.p[0]+'–'+d.p[1]+'، وبعده الاختبار النهائي هنا.':d.p?`<div class="pages"><span class="emo" style="font-size:40px">📘</span><div><div style="font-size:13px;color:var(--mut);font-weight:700">افتح الكتاب على</div><div class="big2">${d.p[0]} – ${d.p[1]}</div></div></div>`:'<span class="chip">📝 ملخص الدرس</span> '+d.src.replace('ملخص الدرس: ','');
- $('dGramBox').style.display=d.g?'':'none';$('dGram').innerHTML=(d.g||[]).map(x=>`<li>${x}</li>`).join('');
+ $('dGramBox').style.display=d.g?'':'none';
+ const quickReview=di===1?[
+  {title:'التحية',rows:[['Bonjour','الصبح والنهار'],['Bonsoir','المساء'],['Salut / Coucou','بين الأصحاب']]},
+  {title:'السؤال عن الحال',rows:[['Comment allez-vous ?','رسمي'],['Ça va ?','غير رسمي']]},
+  {title:'الشكر',rows:[['Merci beaucoup','شكرًا جزيلًا'],['Merci infiniment','شكرًا بلا حدود'],['Mille mercis','ألف شكر']]},
+  {title:'الرد على الشكر',rows:[['De rien','العفو'],['Je vous en prie','العفو · رسمي'],['Avec plaisir','بكل سرور'],['Pas de souci','لا مشكلة']]}
+ ]:null;
+ $('dGram').classList.toggle('quickReview',!!quickReview);
+ $('dGram').innerHTML=quickReview?quickReview.map(group=>`<li class="reviewGroup"><h3 dir="rtl">${group.title}</h3><div class="reviewRows">${group.rows.map(([fr,ar])=>`<div class="reviewRow"><span class="reviewFrench" lang="fr" dir="ltr">${fr}</span><span class="reviewArabic" lang="ar" dir="rtl">${ar}</span></div>`).join('')}</div></li>`).join(''):(d.g||[]).map(x=>`<li dir="auto">${x}</li>`).join('');
  $('dTasks').innerHTML=tasksOf(di).map(([k,txt])=>`<button class="task ${taskOk(di,k)?'ok':''}" data-k="${k}"><span class="chk">✓</span><span>${txt}</span></button>`).join('');
  const s=dst(di);$('dCards').textContent='Commencer';$('lessonScope').textContent=dailyLabel(di);
  $('dQuiz').style.display=d.k?'':'none';$('dQuiz').textContent=(d.k==='final'?'الاختبار النهائي':'اختبار المراجعة')+(s.quiz!=null?' · آخر نتيجة '+s.quiz+'%':'');
