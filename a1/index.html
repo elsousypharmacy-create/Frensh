@@ -848,6 +848,7 @@ body .app #day.scr.on{position:absolute!important;inset:0 0 auto!important;width
   <div style="flex:1"><div style="font-weight:800" id="sTitle"></div><div class="bar" style="margin-top:6px"><i id="sBar" style="width:0;background:var(--blue)"></i></div></div>
   <div style="font-weight:700;color:var(--mut);font-size:14px" id="sCount"></div><button type="button" id="msgReplay" aria-label="Réécouter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
  </div>
+ <button id="resumeSound" type="button" hidden>🔊 شغّل صوت الجملة</button><small id="sceneLoad" hidden></small>
  <div class="stage" id="stage"></div>
  <div class="pn"><button id="prev"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>Précédente</button><span id="pnInfo"></span><button id="nextB">Suivante<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button></div>
 </section>
@@ -1305,6 +1306,10 @@ let S={c:{},streak:0,last:'',today:{d:'',n:0,r:0},set:{newPer:10,rate:0.9,auto:t
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)S=Object.assign(S,x,{set:Object.assign(S.set,x.set||{})})}catch(e){}
 S.d=S.d||{};const dst=i=>S.d[i]||(S.d[i]={m:{}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const launchUrl=new URL(location.href);
+if(launchUrl.searchParams.get('audio')==='on'){
+ S.set.auto=true;save();launchUrl.searchParams.delete('audio');history.replaceState(history.state,'',launchUrl);
+}
 const dk=d=>new Date(d).toDateString();
 function rollDay(){const d=dk(Date.now());if(S.today.d!==d)S.today={d,n:0,r:0}}
 rollDay();
@@ -1319,10 +1324,10 @@ const SLOW=0.6;
 const AUD=new Set();[[0, 104], [190, 219], [275, 275], [400, 459]].forEach(([a,b])=>{for(let i=a;i<=b;i++)AUD.add(i)});
 let curAudio=null,shadowTimer=null,shadowToken=0;function stopShadow(){clearTimeout(shadowTimer);shadowToken++}function shadowRepeat(c,ms,token){if(!c||!S.set.auto||token!==shadowToken)return;shadowTimer=setTimeout(()=>{if(token===shadowToken&&S.set.auto&&cur===c&&$('study').classList.contains('on'))play(c,false)},Math.max(1000,ms*(Number(S.set.shadowGap)||0.5)))}
 function play(c,slow){
- stopShadow();const token=shadowToken,started=performance.now();
+ $('resumeSound').hidden=true;stopShadow();const token=shadowToken,started=performance.now();
  if(AUD.has(c.id)){try{speechSynthesis.cancel()}catch(e){}
   try{if(!curAudio)curAudio=new Audio();else curAudio.pause();curAudio.src='audio/'+c.id+'.mp3';curAudio.muted=false;curAudio.volume=1;curAudio.playbackRate=slow?0.65:(Number(S.set.rate)||1);curAudio.preservesPitch=true;
-   curAudio.onended=()=>shadowRepeat(c,performance.now()-started,token);curAudio.play().catch(err=>{if(token!==shadowToken)return;if(err.name==='NotAllowedError')toast('اضغط زر Auto لتفعيل الصوت');else speak(c.fr,slow?SLOW:S.set.rate,c,token)})}catch(e){speak(c.fr,slow?SLOW:S.set.rate,c,token)}
+   curAudio.onended=()=>shadowRepeat(c,performance.now()-started,token);curAudio.play().catch(err=>{if(token!==shadowToken)return;if(err.name==='NotAllowedError'&&$('study').classList.contains('on'))$('resumeSound').hidden=false;else speak(c.fr,slow?SLOW:S.set.rate,c,token)})}catch(e){speak(c.fr,slow?SLOW:S.set.rate,c,token)}
   return}
  speak(c.fr,slow?SLOW:S.set.rate,c,token);
 }
@@ -1330,7 +1335,7 @@ let warned=false;
 function speak(t,r,c,token){const started=performance.now();
  if(curAudio)try{curAudio.pause()}catch(e){}
  if(!('speechSynthesis' in window)){if(!warned){toast('المتصفح لا يدعم الصوت');warned=true}return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace('…',''));u.lang='fr-FR';if(voice)u.voice=voice;u.rate=Number(r)||1;u.volume=1;u.onend=()=>shadowRepeat(c,performance.now()-started,token);speechSynthesis.resume();speechSynthesis.speak(u);
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace('…',''));u.lang='fr-FR';if(voice)u.voice=voice;u.rate=Number(r)||1;u.volume=1;u.onerror=e=>{if(e.error==='not-allowed'&&token===shadowToken&&$('study').classList.contains('on'))$('resumeSound').hidden=false};u.onend=()=>shadowRepeat(c,performance.now()-started,token);speechSynthesis.resume();speechSynthesis.speak(u);
  if(!voice&&!warned){warned=true;setTimeout(()=>{pickVoice();if(!voice)toast('لا يوجد صوت فرنسي على جهازك، أضفه من إعدادات الهاتف')},600)}}catch(e){}
 }
 
@@ -1339,7 +1344,7 @@ function sousiMove(){const e=document.getElementById('sousiCompanion');if(!e||e.
 function sousiReact(ok){const e=document.getElementById('sousiCompanion');if(!e)return;e.dataset.reaction=ok?'yes':'no';setTimeout(()=>delete e.dataset.reaction,1400)}
 
 
-function show(id){try{sessionStorage.removeItem('sousi-unit');sessionStorage.setItem('sousi-route',JSON.stringify({id,day:typeof dayIdx==='number'?dayIdx:0}))}catch(e){}if(id!=='study')try{vPause()}catch(e){}document.body.classList.toggle('focus',id==='study'||id==='quiz');if(id!=='study'){try{vKill()}catch(e){}}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+function show(id){if(id!=='study'){mediaSession++;$('sceneLoad').hidden=true;$('resumeSound').hidden=true}try{sessionStorage.removeItem('sousi-unit');sessionStorage.setItem('sousi-route',JSON.stringify({id,day:typeof dayIdx==='number'?dayIdx:0}))}catch(e){}if(id!=='study')try{vPause()}catch(e){}document.body.classList.toggle('focus',id==='study'||id==='quiz');if(id!=='study'){try{vKill()}catch(e){}}document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id||(id==='day'&&b.dataset.go==='map')));
  window.scrollTo(0,0);sousiVisibility()}
 
@@ -1349,7 +1354,14 @@ function newList(ids){return ids.filter(id=>!S.c[id])}
 const ALL=CARDS.map(c=>c.id);
 // Keep the original lesson content and stable card IDs; daily practice has its own quota.
 function dailyPlan(di,fromHome=true){rollDay();const ordered=fromHome?[...new Set(PROGRAM.flatMap(d=>d.ids))]:[...new Set(PROGRAM[di].ids)];const due=dueList(ALL).filter(id=>!S.c[id]?.learning);const quota=fromHome?Math.max(0,10-S.today.n):10;const pending=ordered.filter(id=>S.c[id]?.learning===true);const fresh=pending.concat(newList(ordered).slice(0,quota));const reviews=due.filter(id=>!pending.includes(id));return {due:reviews,fresh,ids:reviews.concat(fresh)};}
-function makeRounds(p){return p.due.map(id=>({id,phase:0})).concat([1,2,3].flatMap(phase=>shuf(p.fresh.slice()).map(id=>({id,phase}))));}
+function makeRounds(p){
+ const result=p.due.map(id=>({id,phase:0}));
+ for(let phase=1;phase<=3;phase++){
+  const pending=p.fresh.filter(id=>(S.c[id]?.hits||0)<phase);
+  result.push(...shuf(pending).map(id=>({id,phase})));
+ }
+ return result;
+}
 function dailyLabel(di){const p=dailyPlan(di,false);return p.fresh.length+' جديدة + '+p.due.length+' مراجعة';}
 
 function tasksOf(di){const d=PROGRAM[di],n=d.ids.length;
@@ -1471,30 +1483,30 @@ function restoreStudy(){
   if(!v||!Array.isArray(v.ids)||!v.ids.length||!Number.isInteger(v.index)||v.index<0||v.index>=v.ids.length||v.ids.some(id=>!Number.isInteger(id)||!CARDS[id])||Date.now()-v.ts>86400000)return false;
   if(v.date!==dk(Date.now()))return false;if(v.mode!=='day'&&v.ids.filter(id=>!S.c[id]).length>Math.max(0,10-S.today.n)){clearStudySession();start(v.mode,v.topicIdx);return true;}mode=v.mode;topicIdx=v.topicIdx;if(mode==='day')dayIdx=topicIdx;D=v.ids;idx=v.index;rounds=v.rounds||[];counted=new Set(v.counted||[]);reviewMiss=new Set(v.miss||[]);deferred=v.deferred||[];completedRecall=v.completedRecall||0;readd=new Set();
   $('sTitle').textContent=mode==='day'&&PROGRAM[topicIdx]?'Jour '+(topicIdx+1)+': '+PROGRAM[topicIdx].t.split(' — ').at(-1):mode==='one'?'Phrase '+(D[0]+1):mode==='review'?'Révision':topicIdx>=0&&TOPICS[topicIdx]?TOPICS[topicIdx].n:'Session du jour';
-  show('study');next();return true;
+  show('study');next();void prepareLessonGifs(D.slice(idx));return true;
  }catch(e){return false}
 }
-let lessonLoading=false;
+let mediaSession=0;
 async function prepareLessonGifs(cards){
  const phrases=[...new Set(cards.map(id=>CARDS[id]?.fr).filter(Boolean))];if(!phrases.length)return true;
- const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#242426;display:grid;place-items:center;color:white;text-align:center;padding:24px';
- overlay.innerHTML='<div style="width:min(320px,90vw);font-family:Cairo,system-ui"><div style="font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:32px">sousi<span style="color:#ff525b">.</span></div><b style="font-size:19px">Préparation de votre session</b><p style="color:#b5b5bd;font-size:14px">جاري تجهيز جلسة المراجعة</p><progress id="lessonGifBar" max="'+phrases.length+'" value="0" style="width:100%;height:8px;accent-color:#8dafff"></progress><p id="lessonGifCount" style="font-variant-numeric:tabular-nums">0 / '+phrases.length+' · 0%</p><small id="lessonGifStatus" style="color:#b5b5bd">بنجهز الكروت عشان تذاكر بدون تقطيع</small></div>';document.body.appendChild(overlay);
- let done=0,failed=0,cursor=0,limited=false;
+ const session=++mediaSession,status=$('sceneLoad');
+ let done=0,cursor=0,limited=false;
+ function progress(){if(session===mediaSession){status.hidden=done===phrases.length;status.textContent='تحميل المشاهد · '+done+'/'+phrases.length}}
+ progress();
  async function request(url){const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);try{const r=await fetch(url,{signal:ac.signal});if(r.status===429)limited=true;if(!r.ok)throw Error('HTTP '+r.status);return r}finally{clearTimeout(timer)}}
- async function worker(){while(cursor<phrases.length){const fr=phrases[cursor++];try{let id=GIF_PILOT[fr];if(!id&&!limited){const q=englishCards[fr]||fr;const r=await request('https://api.giphy.com/v1/gifs/search?api_key=8gxy62GwkzJHRGbP5djedjaDUMvBjmMn&limit=10&rating=g&q='+encodeURIComponent(q));const data=(await r.json()).data||[];const best=data.find(x=>Number(x.images?.original?.width)/Number(x.images?.original?.height)>=1.5)||data[0];if(best){id=best.id;GIF_PILOT[fr]=id;const saved=JSON.parse(localStorage.getItem('frGifAccepted')||'{}');saved[fr]=id;localStorage.setItem('frGifAccepted',JSON.stringify(saved))}}if(!id)throw Error('missing');if(!gifWarm.has(id)){const url=sceneSource(id);let cache;try{cache=await caches.open('sousi-media-v1')}catch(e){}let r=cache?await cache.match(url):null;if(!r){r=await request(url);if(cache)try{await cache.put(url,r.clone())}catch(e){}}const blob=await r.blob();if(!blob.size)throw Error('empty');gifWarm.set(id,URL.createObjectURL(blob))}gifFailed.delete(id);
- if(!overlay.isConnected&&cur?.fr===fr&&$('study').classList.contains('on')){
+ async function worker(){while(session===mediaSession&&cursor<phrases.length){const fr=phrases[cursor++];try{let id=GIF_PILOT[fr];if(!id&&!limited){const q=englishCards[fr]||fr;const r=await request('https://api.giphy.com/v1/gifs/search?api_key=8gxy62GwkzJHRGbP5djedjaDUMvBjmMn&limit=10&rating=g&q='+encodeURIComponent(q));const data=(await r.json()).data||[];const best=data.find(x=>Number(x.images?.original?.width)/Number(x.images?.original?.height)>=1.5)||data[0];if(best){id=best.id;GIF_PILOT[fr]=id;const saved=JSON.parse(localStorage.getItem('frGifAccepted')||'{}');saved[fr]=id;localStorage.setItem('frGifAccepted',JSON.stringify(saved))}}if(!id)throw Error('missing');if(!gifWarm.has(id)){const url=sceneSource(id);let cache;try{cache=await caches.open('sousi-media-v1')}catch(e){}let r=cache?await cache.match(url):null;if(!r){r=await request(url);if(cache)try{await cache.put(url,r.clone())}catch(e){}}const blob=await r.blob();if(!blob.size)throw Error('empty');gifWarm.set(id,URL.createObjectURL(blob))}gifFailed.delete(id);
+ if(session===mediaSession&&cur?.fr===fr&&$('study').classList.contains('on')){
   curEl()?.querySelectorAll('.fixedVisual').forEach(slot=>{
    if(!slot.querySelector('.gifPilot')&&slot.firstElementChild){const t=document.createElement('template');t.innerHTML=gifVisual(cur);if(t.content.firstElementChild)slot.firstElementChild.replaceWith(t.content)}
   });
  }
- }catch(e){failed++;if(GIF_PILOT[fr])gifFailed.add(GIF_PILOT[fr])}finally{done++;overlay.querySelector('#lessonGifCount').textContent=done+' / '+phrases.length+' · '+Math.round(done*100/phrases.length)+'%';overlay.querySelector('#lessonGifBar').value=done;overlay.querySelector('#lessonGifStatus').textContent=failed?'تعذّر تحميل '+failed+' من المشاهد، هنستخدم بديل عند الحاجة.':'بنجهز الكروت عشان تذاكر بدون تقطيع'}}}
- const begin=document.createElement('button');begin.className='btn ghost';begin.textContent='ابدأ دلوقتي وكمّل التحميل';overlay.firstElementChild.append(begin);
- const enter=new Promise(resolve=>{begin.onclick=resolve});
- try{await Promise.race([Promise.all([worker(),worker(),worker()]),enter]);if(failed)setTimeout(()=>toast('بعض المشاهد لم تتحمل؛ هتظهر صور بديلة'),700);return true}finally{overlay.remove()}
+ }catch(e){if(GIF_PILOT[fr])gifFailed.add(GIF_PILOT[fr])}finally{done++;progress()}}}
+ await Promise.all([worker(),worker(),worker()]);
+
 }
 let manualCourseSession=false;
 async function start(m,t,fromHome=false,reviewOnly=false){
- if(lessonLoading)return;
+
  manualCourseSession=false;
  rollDay();mode=m;topicIdx=t;counted=new Set();readd=new Set();reviewMiss=new Set();rounds=[];deferred=[];completedRecall=0;idx=0;
  const ids=m==='day'?PROGRAM[t].ids:t>=0?TOPICS[t].ids:ALL;
@@ -1505,20 +1517,20 @@ async function start(m,t,fromHome=false,reviewOnly=false){
   const quota=m==='review'?0:Math.max(0,10-S.today.n);
   D=due.concat(newList(ids).slice(0,quota));}
  if(!D.length&&reviewOnly){toast('مفيش مراجعات مستحقة دلوقتي');return} if(!D.length&&m==='day'&&!fromHome){toast('الدرس متاح للقراءة، وصلت للحد اليومي للجمل الجديدة');return} if(!D.length){toast(m==='review'?'لا توجد مراجعات الآن، أحسنت!':'أنهيت جمل اليوم! اختر موضوعًا لتتعلم المزيد');return}
- clearStudySession();lessonLoading=true;try{await prepareLessonGifs(D)}finally{lessonLoading=false}
- if(!S.coach){S.coach=1;save();setTimeout(()=>{const h=document.createElement('div');h.className='hintchip';h.textContent='👆 دوس على الكارت للترجمة · اسحب للي بعده';document.getElementById('study').appendChild(h);setTimeout(()=>h.remove(),4200)},900)}
+ clearStudySession();
+ if(!S.coach){S.coach=1;save();setTimeout(()=>{const h=document.createElement('div');h.className='hintchip';h.textContent='اسحب للشمال لتأجيل الجملة، ولليمين علشان ترجع';document.getElementById('study').appendChild(h);setTimeout(()=>h.remove(),4200)},900)}
  $('sTitle').textContent=m==='day'?'Jour '+(t+1)+': '+PROGRAM[t].t.split(' — ').at(-1):m==='one'?'Phrase '+(D[0]+1):m==='review'?'Révision':t>=0?TOPICS[t].n:'Session du jour';
- show('study');next();
+ show('study');next();void prepareLessonGifs(D);
 }
 function next(){
  busy=false;
  if(idx>=D.length){if(mode==='day'&&deferred.length){rounds.push(...deferred);D.push(...deferred.map(x=>x.id));deferred=[];toast('رجعنا للكروت اللي أجلتها');}else{finish();return}}
- const total=10;const done=Math.min(10,S.today.n);
- $('sCount').textContent=({fr:'Objectif du jour ',en:'Daily goal ',ar:'هدف اليوم '})[S.set.lang||'fr']+done+'/'+total;
+ const total=D.length+deferred.length;const done=idx;
+ $('sCount').textContent=({fr:'Session ',en:'Session ',ar:'الجلسة '})[S.set.lang||'fr']+done+'/'+total;
  $('sBar').style.width=(total?done/total*100:0)+'%';
  const c=S.c[D[idx]],phase=rounds[idx]?.phase;$('pnInfo').textContent=mode==='day'?(phase?'Nouvelle · Rappel '+Math.min(3,(c?.hits||0)+1)+'/3':'Révisions à faire'):!c?'جديدة':c.b>=4?'ثابتة':c.b>=1?'تعلّمتها':'تحتاج مراجعة';
  cur=CARDS[D[idx]];preloadStudyStickers();rememberStudy();const rv=drawCard(cur);
- if(S.set.auto)play(cur,false);
+ $('resumeSound').hidden=true;if(S.set.auto)play(cur,false);
 }
 
 const IC={loop:'<svg class="pi" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',x:'<svg class="pi" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',up:'<svg class="pi" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>',ok:'<svg class="pi" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',replay:'<svg class="pi" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',play:'<svg class="pi fp" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',pause:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',next:'<svg class="pi" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg>',star:'<svg class="pi" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>',vol:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',vol1:'<svg class="pi" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',mic:'<svg class="pi" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>',stop:'<svg class="pi" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'};
@@ -1823,13 +1835,15 @@ function flipCard(el){if(mode==='day'){if(busy||el._first)return;el.classList.to
 function setTag(tag,k,o){const m={R:['Facile','#3DBE8B'],L:['Oubliée','#E5646E'],U:['Difficile','#E8A33D']}[k];if(!m){tag.style.opacity=0;return}tag.textContent=m[0];tag.style.background=m[1];tag.style.opacity=o}
 let actx=null;function tick(k){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=k==='R'?880:k==='U'?660:440;g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.08,actx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.18);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.2)}catch(e){}}
 function grade(k){
- if(busy||!cur)return;busy=true;sousiReact(k!=='L');
+ if(busy||!cur)return;
+ if(mode==='day'&&(rounds[idx]?.answered||rounds[idx]?.postponed)){idx++;next();return}
+ busy=true;sousiReact(k!=='L');
  rollDay();const id=cur.id,now=Date.now(),wasNew=!S.c[id];if(wasNew&&S.today.n>=10&&!manualCourseSession){busy=false;idx++;next();return;}
  if(!counted.has(id)){counted.add(id);if(wasNew)S.today.n++;else S.today.r++}
  const s=S.c[id]||{b:0,due:0};
  if(k==='L')s.misses=(s.misses||0)+1;
  if(k==='R'&&!wasNew&&!s.learning&&!(mode==='day'&&rounds[idx]?.phase))s.reviewed=true;
- if(mode==='day'){const phase=rounds[idx]?.phase||0;const success=k!=='L';const append=()=>{rounds.push({id,phase});D.push(id)};if(phase){s.learning=true;s.hits=s.hits||0;if(success)s.hits++;if(s.hits>=3){s.learning=false;s.b=1;s.due=now+DAY}else{s.due=now;if(!rounds.slice(idx+1).some(x=>x.id===id&&x.phase))append();}}else if(!success){reviewMiss.add(id);s.due=now;append()}else{const missed=reviewMiss.has(id);s.b=missed?1:Math.min(6,Math.max(1,s.b||1)+1);s.due=now+([0,1,2,4,7,16,35][s.b]||35)*DAY;}S.c[id]=s;const today=dk(now);if(S.last!==today){S.streak=S.last===dk(now-DAY)?S.streak+1:1;S.last=today}save();if(success)completedRecall++;idx++;tick(k);vPause();next();return}
+ if(mode==='day'){rounds[idx].answered=true;const phase=rounds[idx]?.phase||0;const success=k!=='L';const append=()=>{rounds.push({id,phase});D.push(id)};if(phase){s.learning=true;s.hits=s.hits||0;if(success)s.hits++;if(s.hits>=3){s.learning=false;s.b=1;s.due=now+DAY}else{s.due=now;if(!rounds.slice(idx+1).concat(deferred).some(x=>x.id===id&&x.phase))append();}}else if(!success){reviewMiss.add(id);s.due=now;append()}else{const missed=reviewMiss.has(id);s.b=missed?1:Math.min(6,Math.max(1,s.b||1)+1);s.due=now+([0,1,2,4,7,16,35][s.b]||35)*DAY;}S.c[id]=s;const today=dk(now);if(S.last!==today){S.streak=S.last===dk(now-DAY)?S.streak+1:1;S.last=today}save();if(success)completedRecall++;idx++;tick(k);vPause();next();return}
  if(k==='L'){s.b=0;s.due=now}
  else if(k==='U'){s.b=Math.max(1,s.b);s.due=now+Math.max(.5,LV[s.b]*.5)*DAY}
  else{s.b=Math.min(6,s.b+1);s.due=now+LV[s.b]*DAY}
@@ -1842,12 +1856,16 @@ function grade(k){
 function out(k){hideFloat();vPause();const el=curEl();
  if(el){setTag(el.querySelector('.tag'),k,1);el.style.transition='transform .35s';el.style.transform=k==='R'?'translate(150%,0) rotate(22deg)':k==='L'?'translate(-150%,0) rotate(-22deg)':'translate(0,-150%)'}}
 function goPrev(){busy=false;if(idx<=0){toast('هذه أول بطاقة');return}idx--;next()}
-function skipRecall(){if(busy||mode!=='day'||idx>=D.length)return;busy=true;deferred.push(rounds[idx]);idx++;try{vPause()}catch(e){}next()}
+function skipRecall(){if(busy||mode!=='day'||idx>=D.length)return;busy=true;if(!rounds[idx].answered&&!rounds[idx].postponed){deferred.push({...rounds[idx]});rounds[idx].postponed=true}idx++;try{vPause()}catch(e){}next()}
 function goNext(){if(mode==='day'){skipRecall();return}busy=false;if(idx>=D.length-1){toast('هذه آخر بطاقة');return}idx++;next()}
 function finish(){
  clearStudySession();if(mode==='day'){const d=PROGRAM[topicIdx];if(d.k||d.ids.every(id=>S.c[id]&&!S.c[id].learning))dst(topicIdx).cd=1;save()}
- $('doneT').textContent='أنهيت '+(mode==='day'?completedRecall:D.length)+' استرجاع. اليوم: '+ar(S.today.n)+' جديدة و'+ar(S.today.r)+' مراجعة.';
- $('doneMore').style.display=mode==='day'?'':'none';$('doneMore').textContent='الكروت المستحقة المتبقية';
+ const practiceIds=[...new Set(rounds.filter(r=>r.phase>0).map(r=>r.id))];
+ const learned=practiceIds.filter(id=>S.c[id]&&!S.c[id].learning).length;
+ const reviewed=new Set(rounds.filter(r=>r.phase===0).map(r=>r.id)).size;
+ $('doneT').textContent=mode==='day'?[learned?'جمل جديدة · '+learned:'',reviewed?'جمل راجعتها · '+reviewed:''].filter(Boolean).join('   |   '):'أنهيت '+D.length+' كارت.';
+ $('doneMore').style.display=mode==='day'&&dueList(ALL).some(id=>!S.c[id]?.learning)?'':'none';
+ $('doneMore').textContent='راجع الجمل المستحقة';
  show('done');confetti();
 }
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('div');c.className='conf';const col=['#2A9FDB','#E5646E','#3DBE8B','#E8A33D','#F2F4F7'];
@@ -1903,6 +1921,7 @@ function renderSet(){
 
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.go;
  if(g==='home'){renderHome();show('home')}else if(g==='map'){renderMap();show('map')}else if(g==='prog'){renderProg();show('prog')}else{renderSet();show('set')}});
+$('resumeSound').onclick=()=>{if(cur)play(cur,false)};
 $('goToday').onclick=()=>{if(restoreStudy())return;dayIdx=curDay();start('day',dayIdx,true)};
 $('lessonDetails').onclick=()=>openDay(curDay());
 $('levels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='rev'){dayIdx=-1;start('review',-1)}else{renderProg();show('prog')}});
@@ -1923,7 +1942,7 @@ $('dQuiz').onclick=()=>startQuiz(dayIdx);
 const backTo=()=>{busy=false;try{vKill()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(mode==='day'&&Number.isInteger(topicIdx)&&PROGRAM[topicIdx])openDay(topicIdx);else{renderHome();show('home')}};
 $('back').onclick=backTo;
 $('doneHome').onclick=backTo;
-$('doneMore').onclick=()=>start('day',dayIdx);
+$('doneMore').onclick=()=>start('day',dayIdx,false,true);
 $('prev').onclick=goPrev;$('nextB').onclick=()=>{if(!busy)goNext()};
 document.querySelectorAll('.act').forEach(b=>b.onclick=()=>grade(b.dataset.a));
 document.addEventListener('keydown',e=>{if(!$('study').classList.contains('on'))return;if(e.key==='ArrowRight')grade('R');else if(e.key==='ArrowLeft')grade('L');else if(e.key==='ArrowUp')grade('U');else if(e.key===' '){e.preventDefault();{const c=curEl();if(c)flipCard(c)}}});
@@ -1993,5 +2012,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline
 #days summary::before,.progressWeek summary::before{content:'‹';font-size:18px;color:var(--mut);line-height:1}
 #days details[open]>summary::before,.progressWeek[open]>summary::before{transform:rotate(-90deg)}
 #days summary small,.progressWeek summary small{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+
+#study #sceneLoad:not([hidden]){display:block;position:absolute;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;text-align:center;font-size:11px;color:var(--mut);pointer-events:none}
+#study #resumeSound:not([hidden]){position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:15;background:#a2dfc5;border:0;color:#102b21;padding:10px 16px;border-radius:20px;font-weight:700}
+@media(min-height:740px){#study.messengerStudy .recall-card .back .learnWords.fixedWords{flex:1 1 auto!important;justify-content:safe center!important;padding-bottom:24px!important}}
 </style></body>
 </html>
