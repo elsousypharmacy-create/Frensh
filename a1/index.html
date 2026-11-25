@@ -641,6 +641,21 @@ body{position:fixed;inset:0}
 #day>.dayScroll{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
 #day>.stick{flex:0 0 auto;margin:0!important;padding:10px 16px 12px!important;gap:6px;background:var(--bg)!important;border-top:1px solid var(--line)}
 #day #lessonScope{font-size:11px;padding:0 4px}
+</style><style>
+body .app #day.scr.on{height:calc(100dvh - 76px - env(safe-area-inset-bottom));max-height:calc(100dvh - 76px - env(safe-area-inset-bottom));flex:none!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden!important;animation:none}
+#day>.top{padding:12px 16px!important;direction:ltr}
+#day #dTitle{display:flex;flex-direction:column-reverse;font-size:14px!important;color:var(--mut);gap:3px}
+#day #dTitle .fr2{font-size:22px!important;color:var(--ink)!important;font-weight:800}
+#day>.dayScroll{min-height:0;overflow:auto!important}
+#day #dSrc,#day .box:has(#dTasks){display:none!important}
+#day #dGramBox{border-radius:18px!important;padding:16px!important}
+#day .gram{list-style:none;padding:0!important;margin:0!important}
+#day .gram li{padding:12px 0;margin:0!important;border-bottom:1px solid var(--line)}
+#day .gram li:last-child{border:0}
+#day>.stick{position:relative!important;inset:auto!important;margin:0!important;padding:10px 16px 12px!important;background:var(--bg)!important;border-top:1px solid var(--line);gap:8px}
+#day #lessonScope{order:-1;font-size:12px!important}
+#day #dCards{border-radius:16px!important;box-shadow:none!important}
+#day #dQuiz{height:40px!important}
 </style></head>
 <body>
 <div class="app">
@@ -1263,7 +1278,7 @@ function openDay(di){dayIdx=di;const d=PROGRAM[di];
  $('dSrc').innerHTML=d.k==='review'?'<span class="chip">🔁 مراجعة</span> كروت الأيام '+d.from+' إلى '+d.to+' مرتبة من الأضعف للأقوى، وبعدها اختبار.':d.k==='final'?'<span class="chip">🏁 النهاية</span> اختبار الكتاب في صفحات '+d.p[0]+'–'+d.p[1]+'، وبعده الاختبار النهائي هنا.':d.p?`<div class="pages"><span class="emo" style="font-size:40px">📘</span><div><div style="font-size:13px;color:var(--mut);font-weight:700">افتح الكتاب على</div><div class="big2">${d.p[0]} – ${d.p[1]}</div></div></div>`:'<span class="chip">📝 ملخص الدرس</span> '+d.src.replace('ملخص الدرس: ','');
  $('dGramBox').style.display=d.g?'':'none';$('dGram').innerHTML=(d.g||[]).map(x=>`<li>${x}</li>`).join('');
  $('dTasks').innerHTML=tasksOf(di).map(([k,txt])=>`<button class="task ${taskOk(di,k)?'ok':''}" data-k="${k}"><span class="chk">✓</span><span>${txt}</span></button>`).join('');
- const s=dst(di);$('dCards').textContent='ابدأ كروت الدرس ('+dailyLabel(di)+')';$('lessonScope').textContent=d.k?'دي مجموعة مراجعة من الأيام السابقة، ومش معناها جمل جديدة كلها.':'الدرس يحتوي على '+new Set(d.ids).size+' جملة. البدء من هنا يفتح كروت الدرس كلها؛ زر الرئيسية يطبق هدف 10 جمل يوميًا.';
+ const s=dst(di);$('dCards').textContent='Commencer';$('lessonScope').textContent=dailyLabel(di);
  $('dQuiz').style.display=d.k?'':'none';$('dQuiz').textContent=(d.k==='final'?'الاختبار النهائي':'اختبار المراجعة')+(s.quiz!=null?' · آخر نتيجة '+s.quiz+'%':'');
  show('day');
 }
