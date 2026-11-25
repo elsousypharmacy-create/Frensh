@@ -1045,7 +1045,7 @@ function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^f
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 const SLOW=0.6;
 const AUD=new Set();[[0, 104], [190, 219], [275, 275], [400, 459]].forEach(([a,b])=>{for(let i=a;i<=b;i++)AUD.add(i)});
-let curAudio=null,shadowTimer=null,shadowToken=0;function stopShadow(){clearTimeout(shadowTimer);shadowToken++}function shadowRepeat(c,ms,token){if(!c||!S.set.auto||token!==shadowToken)return;shadowTimer=setTimeout(()=>{if(token===shadowToken&&S.set.auto&&cur===c&&$('study').classList.contains('on'))play(c,false)},Math.max(1500,ms+1000))}
+let curAudio=null,shadowTimer=null,shadowToken=0;function stopShadow(){clearTimeout(shadowTimer);shadowToken++}function shadowRepeat(c,ms,token){if(!c||!S.set.auto||token!==shadowToken)return;shadowTimer=setTimeout(()=>{if(token===shadowToken&&S.set.auto&&cur===c&&$('study').classList.contains('on'))play(c,false)},Math.max(1000,ms*0.5))}
 function play(c,slow){
  stopShadow();const token=shadowToken,started=performance.now();
  if(AUD.has(c.id)){try{speechSynthesis.cancel()}catch(e){}
