@@ -381,6 +381,23 @@ body:has(#study.on) .app{height:100dvh;min-height:0;overflow:hidden}
 #study .recall-card .learnAudio.fixedControls .recallSound{width:48px;height:48px}
 @media(max-height:600px){#study .recall-card .face .body,#study .learning-card.flip .back .body,#study .recall-card .back .body:has(.scene-deck){grid-template-rows:minmax(0,1fr) minmax(0,1fr) 48px;gap:6px;padding:4px 12px 8px}#study .recall-card .fixedWords{padding:4px 0;gap:4px}#study .recall-card .fixedControls,#study .recall-card .learnAudio.fixedControls{height:48px;min-height:48px}}
 </style>
+<style>
+/* One centered composition, with a separate fixed video affordance. */
+#study .recall-card .face .body,#study .learning-card.flip .back .body,#study .recall-card .back .body:has(.scene-deck){
+ grid-template-rows:minmax(0,1fr) minmax(0,.68fr) 48px;
+ gap:10px;padding:12px 16px 64px;align-content:stretch;
+}
+#study .recall-card .fixedVisual,#study .recall-card .fixedVisual>.artVisual{align-items:center}
+#study .recall-card .fixedVisual .storyScene{place-items:center}
+#study .recall-card .fixedVisual .storyStage{width:min(100%,320px);height:min(100%,190px);max-height:190px;min-height:0;aspect-ratio:16/9;border-radius:18px}
+#study .recall-card .fixedWords{justify-content:safe center;gap:6px;padding:2px 0}
+#study .recall-card .fixedWords>.fr{font-size:clamp(21px,5.5vw,29px);font-weight:650}
+#study .recall-card .learnAudio.fixedControls{position:static;display:flex;justify-content:center;gap:10px;padding:0;height:48px;min-height:48px;align-self:start}
+#study .recall-card .learnAudio.fixedControls .thumbVideo{position:absolute;right:16px;bottom:12px;width:48px;height:48px}
+#study .recall-card .learnAudio.fixedControls .recallSound{width:48px;height:48px}
+#study .recall-card .fixedControls:not(.learnAudio){height:48px;min-height:48px;align-self:start}
+@media(max-height:600px){#study .recall-card .face .body,#study .learning-card.flip .back .body,#study .recall-card .back .body:has(.scene-deck){padding:4px 12px 54px;gap:4px;grid-template-rows:minmax(0,1fr) minmax(0,1fr) 44px}#study .recall-card .learnAudio.fixedControls .thumbVideo{right:12px;bottom:6px;width:44px;height:44px;min-height:44px}#study .recall-card .learnAudio.fixedControls .recallSound{width:44px;height:44px}}
+</style>
 </head>
 <body>
 <div class="app">
