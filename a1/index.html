@@ -597,7 +597,7 @@ body{position:fixed;inset:0}
 #study.messengerStudy .recall-card .recallActions .msgAuto{width:clamp(52px,16vw,64px);height:clamp(52px,16vw,64px)}
 #study.messengerStudy .recall-card .recallActions .msgAuto svg{width:32px;height:32px}
 #study.messengerStudy .recall-card .recallActions :is(.gL,.gR){width:clamp(44px,13vw,50px);height:clamp(44px,13vw,50px)}
-</style></head>
+</style><style>#study.messengerStudy .top{direction:ltr}#study.messengerStudy .top #sTitle{direction:ltr}#study.messengerStudy .top #back svg{transform:none!important}#study.messengerStudy .msgVideoTop{background:#414143;color:#fff;border:0;width:38px;height:38px;padding:8px}#study.messengerStudy .msgVideoTop:disabled{opacity:.35}</style></head>
 <body>
 <div class="app">
 
@@ -642,7 +642,7 @@ body{position:fixed;inset:0}
 
 <section class="scr" id="study" style="position:relative">
  <div class="top">
-  <button class="iconb" id="back" aria-label="Retour"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  <button class="iconb" id="back" aria-label="Retour"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
   <div style="flex:1"><div style="font-weight:800" id="sTitle"></div><div class="bar" style="margin-top:6px"><i id="sBar" style="width:0;background:var(--blue)"></i></div></div>
   <div style="font-weight:700;color:var(--mut);font-size:14px" id="sCount"></div><button type="button" id="msgReplay" aria-label="Réécouter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
  </div>
@@ -1234,7 +1234,7 @@ function restoreStudy(){
   const v=JSON.parse(sessionStorage.getItem(STUDY_SESSION)||'null');
   if(!v||!Array.isArray(v.ids)||!v.ids.length||!Number.isInteger(v.index)||v.index<0||v.index>=v.ids.length||v.ids.some(id=>!Number.isInteger(id)||!CARDS[id])||Date.now()-v.ts>86400000)return false;
   if(v.date!==dk(Date.now()))return false;if(v.mode!=='day'&&v.ids.filter(id=>!S.c[id]).length>Math.max(0,10-S.today.n)){clearStudySession();start(v.mode,v.topicIdx);return true;}mode=v.mode;topicIdx=v.topicIdx;D=v.ids;idx=v.index;rounds=v.rounds||[];counted=new Set(v.counted||[]);reviewMiss=new Set(v.miss||[]);deferred=v.deferred||[];completedRecall=v.completedRecall||0;readd=new Set();
-  $('sTitle').textContent=mode==='day'&&PROGRAM[topicIdx]?'Jour '+(topicIdx+1)+': '+PROGRAM[topicIdx].t.split(' — ')[0]:mode==='one'?'جملة رقم '+(D[0]+1):mode==='review'?'Révision':topicIdx>=0&&TOPICS[topicIdx]?TOPICS[topicIdx].n:'جلسة اليوم';
+  $('sTitle').textContent=mode==='day'&&PROGRAM[topicIdx]?'Jour '+(topicIdx+1)+': '+PROGRAM[topicIdx].t.split(' — ').at(-1):mode==='one'?'Phrase '+(D[0]+1):mode==='review'?'Révision':topicIdx>=0&&TOPICS[topicIdx]?TOPICS[topicIdx].n:'Session du jour';
   show('study');next();return true;
  }catch(e){return false}
 }
@@ -1263,7 +1263,7 @@ async function start(m,t,fromHome=false){
  if(!D.length&&m==='day'&&!fromHome){toast('الدرس متاح للقراءة، وصلت للحد اليومي للجمل الجديدة');return} if(!D.length){toast(m==='review'?'لا توجد مراجعات الآن، أحسنت!':'أنهيت جمل اليوم! اختر موضوعًا لتتعلم المزيد');return}
  lessonLoading=true;try{await prepareLessonGifs(D)}finally{lessonLoading=false}
  if(!S.coach){S.coach=1;save();setTimeout(()=>{const h=document.createElement('div');h.className='hintchip';h.textContent='👆 دوس على الكارت للترجمة · اسحب للي بعده';document.getElementById('study').appendChild(h);setTimeout(()=>h.remove(),4200)},900)}
- $('sTitle').textContent=m==='day'?'Jour '+(t+1)+': '+PROGRAM[t].t.split(' — ')[0]:m==='one'?'جملة رقم '+(D[0]+1):m==='review'?'Révision':t>=0?TOPICS[t].n:'جلسة اليوم';
+ $('sTitle').textContent=m==='day'?'Jour '+(t+1)+': '+PROGRAM[t].t.split(' — ').at(-1):m==='one'?'Phrase '+(D[0]+1):m==='review'?'Révision':t>=0?TOPICS[t].n:'Session du jour';
  show('study');next();
 }
 function next(){
@@ -1338,7 +1338,7 @@ let artSerial=0;
 function installMusicPlayer(el,c){
  const row=el.querySelector('.back .learnAudio'),actions=el.querySelector('.recallActions');if(!row||!actions)return;
  const video=row.querySelector('.thumbVideo');row.remove();const rate=document.createElement('button'),auto=document.createElement('button'),v=video||document.createElement('button');
- v.className='msgVideo';v.type='button';v.setAttribute('aria-label','الفيديو');v.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg>';if(!video)v.disabled=true;
+ v.className='msgVideo';v.type='button';v.setAttribute('aria-label','الفيديو');v.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>';if(!video)v.disabled=true;
  rate.className='msgRate';rate.type='button';rate.setAttribute('aria-label','Vitesse audio');
  auto.className='msgAuto';auto.type='button';auto.setAttribute('aria-label','Lecture automatique');auto.innerHTML='<svg viewBox="0 0 32 32"><path d="M5 5 L24 16 L5 27 Z" fill="currentColor"/><circle cx="25" cy="24" r="8" class="autoBadge"/><path d="M21 28 L25 19 L29 28 M23 25 H27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
  const mic=document.createElement('button');mic.type='button';mic.className='msgMic';mic.setAttribute('aria-label','Enregistrer ma voix');mic.innerHTML=IC.mic;
