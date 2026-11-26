@@ -27,15 +27,339 @@ function dailyNew(){
  const used=Object.values(state.cards).filter(r=>r.first===today).length;
  return units.flatMap((u,i)=>u.cards.map((_,j)=>id(i+1,j))).filter(k=>!state.cards[k]).slice(0,Math.max(0,10-used));
 }
+const formDrills=[
+ [
+  "vouloir",
+  "Je ___ un croissant. (vouloir، صيغة طلب مهذبة)",
+  "voudrais",
+  "___ baguette et ___ croissant. (أداة نكرة)",
+  "Une baguette et un croissant."
+ ],
+ [
+  "prendre",
+  "Nous ___ deux kilos de pommes. (présent)",
+  "prenons",
+  "Un kilo ___ pommes.",
+  "de"
+ ],
+ [
+  "coûter",
+  "Ces cahiers ___ trois euros. (présent)",
+  "coûtent",
+  "___ coûte ce stylo ? (بكام؟)",
+  "Combien"
+ ],
+ [
+  "commander",
+  "Vous ___ un café. (présent)",
+  "commandez",
+  "Un café ___ moi, merci.",
+  "pour"
+ ],
+ [
+  "réserver",
+  "Nous ___ une chambre. (présent)",
+  "réservons",
+  "___ sont les horaires ? (أيّ؟)",
+  "Quels"
+ ],
+ [
+  "essayer",
+  "Vous ___ cette veste. (présent)",
+  "essayez",
+  "Cette veste est ___ petite. (صغيرة زيادة)",
+  "trop"
+ ],
+ [
+  "croire",
+  "Je ___ que ce bouquet est joli. (présent)",
+  "crois",
+  "Je voudrais ___ ces fleurs. (acheter)",
+  "acheter، لأن الفعل التاني مصدر."
+ ],
+ [
+  "venir",
+  "Vous ___ lundi ? (présent)",
+  "venez",
+  "J’ai rendez-vous ___ neuf heures.",
+  "à"
+ ],
+ [
+  "pouvoir",
+  "Où ___-vous acheter un ticket ? (présent)",
+  "pouvez",
+  "Je descends ___ la gare. (عند المحطة)",
+  "à"
+ ],
+ [
+  "devoir",
+  "Tu ___ signer ici. (présent)",
+  "dois",
+  "Il faut ___ ici. (signer)",
+  "signer، بعد il faut بنستخدم المصدر هنا."
+ ],
+ [
+  "permettre",
+  "On ne ___ pas de fumer ici. (présent)",
+  "permet",
+  "Il est interdit ___ fumer.",
+  "de"
+ ],
+ [
+  "être",
+  "Vous ___ bien le moniteur ? (présent)",
+  "êtes",
+  "Il y a ___ une piscine ? (للتأكد)",
+  "bien"
+ ],
+ [
+  "aller",
+  "Je ___ parler au directeur. (présent)",
+  "vais",
+  "Nous allons ___ demain. (partir)",
+  "partir، المستقبل القريب بياخد مصدر."
+ ],
+ [
+  "compter",
+  "Nous ___ visiter Lyon. (présent)",
+  "comptons",
+  "J’ai l’intention ___ partir.",
+  "de"
+ ],
+ [
+  "chercher",
+  "Vous ___ la gare ? (présent)",
+  "cherchez",
+  "Le billet est ___ mon sac. (داخل)",
+  "dans"
+ ],
+ [
+  "avoir",
+  "Vous ___ un garage ? (présent)",
+  "avez",
+  "Vous avez un balcon ? Oui, j’___ ai un.",
+  "en"
+ ],
+ [
+  "préférer",
+  "Je ___ cette chambre. (présent)",
+  "préfère",
+  "Cette chambre est moins chère ___ l’autre.",
+  "que"
+ ],
+ [
+  "choisir",
+  "Nous ___ la tasse blanche. (présent)",
+  "choisissons",
+  "Quelle tasse ? ___ de droite. (اللي على اليمين)",
+  "Celle"
+ ],
+ [
+  "faire",
+  "S’il ___ beau, on sortira. (présent)",
+  "fait",
+  "S’il ___ demain, on restera ici. (pleuvoir)",
+  "pleut، بعد si هنا بنستخدم المضارع."
+ ],
+ [
+  "falloir",
+  "Il nous ___ deux chaises. (présent)",
+  "faut",
+  "J’ai besoin ___ papier.",
+  "de"
+ ],
+ [
+  "s’appeler",
+  "Comment vous ___ ? (présent، اكتب الضمير والفعل بعد vous)",
+  "vous appelez",
+  "Je suis ___ pharmacien. (هل نضيف أداة؟)",
+  "Je suis pharmacien. المهنة هنا من غير أداة."
+ ],
+ [
+  "oublier",
+  "Hier, j’ai ___ mes clés. (participe passé)",
+  "oublié",
+  "Pardon ___ mon retard.",
+  "pour"
+ ],
+ [
+  "rappeler",
+  "Je vous ___ demain. (présent)",
+  "rappelle",
+  "Je téléphone à Léa. Je ___ téléphone.",
+  "lui"
+ ],
+ [
+  "lever",
+  "___ la main, madame. (lever، impératif)",
+  "Levez",
+  "___ bougez pas ! (نفي الأمر)",
+  "Ne"
+ ],
+ [
+  "voir",
+  "Je n’ai pas ___ ton livre. (participe passé)",
+  "vu",
+  "Je n’ai ___ mangé. (ماكلتش أي حاجة)",
+  "rien"
+ ],
+ [
+  "inviter",
+  "Nous vous ___ à dîner. (présent)",
+  "invitons",
+  "On ___ déjeuner ? (aller، présent)",
+  "va، حتى لما on معناها إحنا."
+ ],
+ [
+  "aider",
+  "Tu m’___ un instant ? (présent)",
+  "aides",
+  "Il dit ___ le bureau est fermé.",
+  "que"
+ ],
+ [
+  "proposer",
+  "Je ___ une promenade. (présent)",
+  "propose",
+  "Et si on ___ au parc ? (aller)",
+  "allait، الاقتراح بـ Et si on بياخد imparfait."
+ ],
+ [
+  "tomber",
+  "Hier, elle est ___. (tomber)",
+  "tombée",
+  "J’ai mal ___ gorge.",
+  "à la"
+ ],
+ [
+  "aimer",
+  "Vous ___ nager ? (présent)",
+  "aimez",
+  "J’ai envie ___ sortir.",
+  "de"
+ ],
+ [
+  "savoir",
+  "Je ___ conduire. (présent)",
+  "sais",
+  "Je sais ___ une équipe. (organiser)",
+  "organiser، بعد savoir للتعبير عن مهارة بنستخدم المصدر."
+ ],
+ [
+  "penser",
+  "Que ___-vous de ce projet ? (présent)",
+  "pensez",
+  "Je viens ___ finir. (لسه مخلص)",
+  "de"
+ ],
+ [
+  "attendre",
+  "Je ne m’___ pas à ce cadeau. (imparfait)",
+  "attendais",
+  "___ bonne surprise ! (يا لها من مفاجأة)",
+  "Quelle"
+ ],
+ [
+  "sembler",
+  "Il me ___ que c’est ici. (présent)",
+  "semble",
+  "Je suis sûr ___ la date. (متأكد من)",
+  "de"
+ ],
+ [
+  "porter",
+  "Il ___ des lunettes quand je l’ai vu. (imparfait)",
+  "portait",
+  "Elle a les cheveux ___. (court)",
+  "courts، الصفة بتتبع cheveux الجمع."
+ ],
+ [
+  "aller",
+  "Ces couleurs te ___ bien. (présent)",
+  "vont",
+  "___ belle veste ! (يا له من جاكيت جميل)",
+  "Quelle"
+ ],
+ [
+  "féliciter",
+  "Nous te ___ ! (présent)",
+  "félicitons",
+  "___ mes félicitations ! (كل تهانيّ)",
+  "Toutes"
+ ],
+ [
+  "réussir",
+  "Tu ___ la prochaine fois. (futur simple)",
+  "réussiras",
+  "Le match a été gagné ___ notre équipe.",
+  "par"
+ ],
+ [
+  "perdre",
+  "Nous avons ___ le match. (participe passé)",
+  "perdu",
+  "___ à toi, nous avons gagné. (بفضلك)",
+  "Grâce"
+ ],
+ [
+  "adorer",
+  "J’ai ___ le spectacle. (participe passé)",
+  "adoré",
+  "___ beau spectacle ! (يا له من عرض جميل)",
+  "Quel"
+ ]
+];
+const dayMs=86400000;
+function dueForms(){
+ return Object.entries(state.forms||{}).filter(([,r])=>r.due<=Date.now()).sort((a,b)=>a[1].due-b[1].due).map(([k])=>k);
+}
+function beginForms(day){
+ const list=day?[day+'.0',day+'.1']:dueForms().slice(0,10);
+ if(!list.length)return;
+ state.formSession={list,pos:0,show:false};save();location.hash='forms';render();
+}
+function formsScreen(){
+ const f=state.formSession;
+ if(!f||f.pos>=f.list.length)return '<section class="hero"><h1>خلصت التدريب</h1>'+href('plan','كمّل خطة اليوم','btn primary')+'</section>';
+ const [day,kind]=f.list[f.pos].split('.').map(Number),r=formDrills[day-1];
+ return href('plan','‹ خطة اليوم','crumb')+'<section class="panel"><small>وحدة '+day+' · '+(f.pos+1)+' / '+f.list.length+'</small><h2>'+ (kind?'طبّق القاعدة':'صرّف الفعل · '+safe(r[0]))+'</h2><p dir="auto">'+safe(r[kind?3:1])+'</p>'+
+ (f.show?'<p dir="auto"><strong>'+safe(r[kind?4:2])+'</strong></p><div class="controls">'+btn('formAgain','نسيتها')+btn('formGood','افتكرتها','primary')+'</div>':btn('formReveal','اكشف الإجابة','primary'))+'</section>';
+}
+function rateForm(ok){
+ const f=state.formSession;if(!f||!f.show||f.pos>=f.list.length)return;
+ const k=f.list[f.pos],records=state.forms||=( {} ),old=records[k]||{level:0,due:0};
+ if(!ok||old.due<=Date.now()){
+  const level=ok?Math.min(6,old.level+1):0;
+  records[k]={level,due:Date.now()+(level?[0,1,3,7,14,30,60][level]*dayMs:600000)};
+ }
+ f.pos++;f.show=false;save();render();
+}
+const steps40=['راجع الجمل المستحقة','اسمع الحوار وردّد','ذاكر القاعدة والمفردات','درّب نفسك على الكلام'];
+const minutes40=[10,15,20,15];
+function next40(){return (state.planSteps??0);}
+function plan40(){
+ const cursor=next40();
+ if(cursor>=160)return '<section class="hero"><h1>خلصت خطة الـ٤٠ يوم</h1>'+href('home','الرئيسية')+'</section>';
+ const day=1+Math.floor(cursor/4),step=cursor%4,u=units[day-1];
+ let material='';
+ if(step===0)material=due().length?btn('planReview','ابدأ المراجعة · '+Math.min(10,due().length)):'<p>مفيش مراجعة مستحقة. تقدر تبدأ الحوار دلوقتي.</p>';
+ if(step===0&&dueForms().length)material='<div class="controls">'+btn('dueForms','مراجعة الأفعال والقواعد · '+dueForms().length,'primary')+'</div>'+material;
+ if(step===1)material='<p>افتح صفحة '+u.page+' في كتاب المحادثة، واسمع الجزء الخاص بالوحدة '+day+' من تجميعة الوحدات '+range(groupFor(day))+'. اختار جملتين وردّدهم مع التسجيل.</p>'+ext(bookURL,'كتاب المحادثة')+' '+ext('https://www.youtube.com/watch?v='+videos[groupFor(day)],'استماع على يوتيوب');
+ if(step===2)material='<ul class="notes">'+u.notes.map(x=>'<li>'+safe(x)+'</li>').join('')+'</ul><p>'+u.grammar.map(i=>'قواعد '+i+' · '+safe(grammarNames[i-1])+': '+safe(grammarExamples[i-1])).join('<br>')+'</p><p>'+u.vocab.map(i=>'مفردات ص '+vocabPages[i-1]+' · '+safe(vocabExamples[i-1])).join('<br>')+'</p><small>أمثلة مرافقة للدرس. روابط الكتب في صفحة الوحدة.</small>';
+ if(step===2)material+='<div class="controls">'+btn('forms:'+day,'تدرّب على الفعل والقاعدة','primary')+'</div>';
+ if(step===3)material='<p>راجع العشر جمل، وبعدها اقفل النص وقول جملتين من عندك في نفس الموقف.</p>'+btn('planCards:'+day,'افتح كروت الوحدة');
+ return href('home','‹ الرئيسية','crumb')+'<section class="hero"><small>اليوم '+day+' / 40 · '+safe(u.ar)+'</small><h1>'+steps40[step]+'</h1><p>الخطوة '+(step+1)+' / 4 · '+minutes40[step]+' دقيقة</p></section><section class="panel">'+material+'</section><div class="controls">'+btn('planDone:'+cursor,step===3?'أنهيت الوحدة':'أنهيت الخطوة','primary')+href('unit/'+day,'تفاصيل الوحدة')+'</div>';
+}
 function home(){
- const n=state.last,u=units[n-1],count=due().length,fresh=dailyNew().length;
+ const n=Math.min(40,1+Math.floor(next40()/4)),u=units[n-1],count=due().length,fresh=u.cards.filter((_,i)=>!state.cards[id(n,i)]).length;
  const today=new Date().toLocaleDateString('en-CA');
  const learned=Object.values(state.cards).filter(c=>c.first===today).length;
  const session=state.session,resume=session&&session.pos<session.queue.length;
- return `<section class="dashboard"><div class="dailyRing" style="--arc:${Math.min(10,learned)*10}%"><div><strong dir="ltr">${learned}/10</strong><small>Aujourd’hui</small></div></div>
+ return `<section class="dashboard"><div class="dailyRing" style="--arc:${Math.floor(next40()/4)*2.5}%"><div><strong dir="ltr">${Math.floor(next40()/4)}/40</strong><small>وحدة مكتملة</small></div></div>
  <div class="dashCounts"><div><strong>${fresh}</strong><span>جمل جديدة</span></div><div><strong>${count}</strong><span>مراجعة مستحقة</span></div></div>
  ${href('unit/'+n,'<span class="tileIcon">▤</span><span><small>الوحدة الحالية · '+n+'</small><b>'+safe(u.ar)+'</b><small lang="fr">'+safe(u.fr)+'</small></span><i>‹</i>','lessonLink')}
- ${resume?href('study','▷ كمّل الجلسة','btn primary'):count||fresh?btn('daily','▷ ابدأ جلسة اليوم','primary'):href('unit/'+n,'راجع الوحدة','btn primary')}
+ ${href('plan',next40()>=160?'عرض الخطة المكتملة':'كمّل خطة الـ٤٠ يوم · اليوم '+n,'btn primary')}
+ ${resume?href('study','كمّل الكروت المفتوحة','btn'):''}
  ${count?btn('review','راجع المستحق · '+count,'quiet'):''}
  </section><nav class="bottomNav">${href('home','<span>⌂</span>الرئيسية','active')}${href('group/'+(groupFor(n)+1),'<span>⚑</span>خريطة المنهج','')}${href('unit/'+n,'<span>▤</span>وحدتي','')}</nav>`;
 }
@@ -107,7 +431,7 @@ const unitIcons=["🥐", "🍅", "🏷️", "☕", "🏨", "👗", "💐", "🗓
 const phraseIcons={"Comment vous appelez-vous ?": "🙋", "Quelle est votre nationalité ?": "🌍", "Je suis d'origine égyptienne.": "🇪🇬", "Que faites-vous dans la vie ?": "💼", "Je travaille dans une pharmacie.": "💊", "Vous avez quel âge ?": "🎂", "Vous êtes marié ? Vous avez des enfants ?": "💍", "Je suis marié, j'ai un enfant.": "👨‍👩‍👦", "Quels sont vos loisirs ?": "🎨", "J'aime la musique.": "🎵", "Quelles langues parlez-vous ?": "🗣️", "Je parle arabe, anglais et un peu français.": "🗣️", "Mon adresse mail est…": "📧", "Comment allez-vous ?": "🙂", "Je vais bien, merci. Et vous ?": "😊", "Coucou !": "👋", "Merci infiniment.": "🙏", "Mille mercis.": "🙏", "Je vous remercie.": "🤝", "Merci du fond du cœur.": "❤️", "C'est gentil de votre part.": "😊", "Je n'oublierai jamais votre aide.": "🤲", "Je vous en prie.": "🙂", "Avec plaisir.": "😄", "Pas de souci.": "👌", "Il n'y a pas de quoi.": "🙂", "Tout le plaisir est pour moi.": "😊", "Ça me fait plaisir.": "😄", "Le chien est petit.": "🐕", "La voiture est rouge.": "🚗", "L'homme est grand.": "🧍", "Les enfants sont à la maison.": "🏠", "J'ai un ami et une amie.": "👫", "Il y a des images sur la table.": "🖼️", "Tu es gentil.": "😊", "Elle est égyptienne.": "👩", "Nous sommes amis.": "🤝", "Vous êtes étudiants ?": "🧑‍🎓", "Ils ont une grande maison.": "🏡", "Nous avons deux voitures.": "🚙", "En Égypte, on parle arabe.": "🇪🇬", "Je voudrais un croissant, s'il vous plaît.": "🥐", "Et avec ceci ?": "🤔", "Je vais prendre une tarte aux fraises.": "🍓", "Je voudrais envoyer ce paquet.": "📦", "Est-ce que vous avez des timbres ?": "✉️", "Ce sera tout ?": "✅", "Donnez-moi un carnet de timbres.": "📮", "Je voudrais un kilo de tomates.": "🍅", "Une livre de fraises, s'il vous plaît.": "🍓", "Je voudrais aussi un peu de persil.": "🌿", "Il me faut une douzaine d'œufs.": "🥚", "Je vais prendre deux bouteilles d'eau.": "💧", "Il me faut du jambon et de la crème.": "🛒", "J'ai beaucoup d'amis.": "👥", "Ce stylo fait combien ?": "🖊️", "Ça fait combien ?": "💶", "Vous pouvez répéter ?": "🔁", "C'est pour offrir.": "🎁", "Je voudrais commander un plateau de fruits de mer.": "🦐", "Pour combien de personnes ?": "👥", "C'est à quel nom ?": "📝", "Vous avez choisi ?": "🍽️", "Je vais prendre le menu à douze euros.": "📋", "Et comme boisson ?": "🥤", "Une carafe d'eau, s'il vous plaît.": "💧", "Est-ce que vous avez une chambre libre ?": "🏨", "Le petit-déjeuner est compris ?": "🍳", "Désolé, l'hôtel est complet.": "🚫", "Je voudrais un aller-retour Paris-Lille.": "🎫", "Quels sont les horaires ?": "🕐", "En première ou en seconde ?": "🚆", "Est-ce que je peux essayer cette jupe ?": "👗", "C'est trop court.": "📏", "Quelle taille faites-vous ?": "📐", "Cette couleur vous va très bien.": "🎨", "Quelle pointure faites-vous ?": "👟", "Vous avez ce modèle en trente-neuf ?": "👞", "Je vais réfléchir.": "🤔", "Je ne sais pas vraiment.": "🤷", "Je crois que ce modèle est bien.": "💭", "J'hésite un peu.": "😕", "Vous croyez ?": "🧐", "Je voudrais prendre rendez-vous.": "📅", "Le plus tôt possible, s'il vous plaît.": "⏩", "Lundi à dix-huit heures trente, ça vous convient ?": "🕡", "C'est la première fois que je viens.": "1️⃣", "J'avais rendez-vous mercredi.": "📆", "J'ai un empêchement.": "⚠️", "Je voudrais reporter mon rendez-vous.": "🔄", "Où est-ce que je peux acheter des tickets ?": "🎟️", "À quelle station est-ce que je dois descendre ?": "🚇", "Vous devez changer à Palais-Royal.": "🔀", "C'est direct ?": "➡️", "Je voudrais des renseignements, s'il vous plaît.": "ℹ️", "Est-ce que vous avez une brochure ?": "📄", "Les inscriptions commencent à partir du premier juin.": "📝", "Qu'est-ce qui se passe ?": "❓", "À quelle heure est-ce que ça commence ?": "🕗", "D'où est-ce que vous venez ?": "🌍", "Qu'est-ce que je dois faire ?": "🤔", "Vous devez aller à l'ambassade.": "🏛️", "Il faut un visa.": "🛂", "Je téléphone à ma femme.": "📞", "Est-ce que je peux prendre une photo ?": "📷", "Il est interdit de fumer.": "🚭", "C'est dangereux.": "⚠️", "Ce n'est pas autorisé.": "🚫", "Vous êtes bien le moniteur ?": "🏊", "Il y a bien une piscine ?": "🏊‍♂️", "Tu es sûr ?": "🧐", "Ce n'est pas normal !": "😠", "Vous plaisantez !": "😤", "Je vais en parler au directeur.": "👔", "Nous allons partir en vacances.": "🏖️", "Nous avons l'intention de louer des vélos.": "🚲", "Je vous rends le chèque.": "💳", "Tu ne me comprends pas !": "😩", "Je voudrais ouvrir un compte.": "🏦", "Un jour, j'achèterai une maison.": "🏡", "Je dois d'abord faire des économies.": "💰", "Je cherche le rayon papeterie.": "🔎", "C'est au fond du magasin.": "🏬", "C'est au deuxième étage, à gauche.": "⬅️", "Ils sont derrière vous.": "🔙", "Nous sommes perdus.": "😕", "C'est loin d'ici ?": "📍", "Vous prenez la deuxième rue à droite.": "➡️", "Je ne trouve plus mon portefeuille.": "👛", "Je l'ai perdu.": "😟", "On m'a volé mon sac.": "👜", "Je dois aller au commissariat.": "👮", "Je vous téléphone à propos de l'annonce.": "📞", "La cuisine est équipée ?": "🍳", "Il y a un garage ? — Oui, il y en a un.": "🚗", "Vous avez des enfants ? — Oui, j'en ai un.": "👶", "La Bretagne est plus belle que la Normandie.": "🏞️", "C'est moins loin.": "📍", "Il y a autant de choses à voir.": "👀", "Je préfère celui-ci.": "👆", "Celle qui est dans le placard.": "🗄️", "S'il fait beau, nous irons à la plage.": "🏖️", "Si j'ai le temps, je téléphonerai à ma cousine.": "📞", "Il fait gris.": "☁️", "Même s'il pleut, ce sera agréable.": "🌧️", "De quoi avons-nous besoin ?": "🤔", "Il nous faut deux ordinateurs.": "💻", "J'ai besoin d'un téléphone mobile.": "📱", "Ça fait plaisir de te voir !": "😄", "Vous vous connaissez ?": "🤝", "Voici Léo, mon voisin.": "🏘️", "Dis bonjour à Renaud de ma part !": "👋", "Je suis désolé d'être en retard.": "⏰", "Ce n'est pas grave.": "🙂", "Il n'y a pas de mal !": "👌", "Est-ce que je pourrais parler à Guillaume ?": "📞", "Il n'est pas là.": "🚪", "Je peux prendre un message ?": "📝", "D'accord, je lui dirai !": "✅", "C'est de la part de qui ?": "☎️", "Ne quittez pas, je vous le passe.": "🔀", "Son poste est occupé.": "📵", "Je le rappellerai plus tard.": "🔁", "Levez la jambe droite.": "🦵", "N'oubliez pas de souffler !": "💨", "Allongez-vous par terre.": "🧘", "Viens avec moi !": "🚶", "Prends le ballon !": "⚽", "Ne le mets pas dans ta bouche !": "🚫", "Je n'ai pas cassé le plat !": "🍽️", "Ce n'est pas moi !": "🙅", "Je ne l'ai pas vu.": "👀", "Je n'ai rien mangé.": "🍪", "Vous êtes libres vendredi soir ?": "📅", "C'est gentil de nous inviter.": "😊", "Je viendrai avec plaisir.": "😄", "Je suis vraiment désolé, je ne serai pas là.": "😔", "Une autre fois, j'espère !": "🤞", "Tu es libre pour déjeuner ?": "🍽️", "On va déjeuner ?": "🥗", "Vous pouvez lui dire que je serai en retard ?": "⏰", "Je m'en occupe tout de suite.": "⚡", "Ça t'ennuierait de répondre au téléphone ?": "📞", "Et si on faisait un pique-nique ?": "🧺", "On pourrait aller dans la forêt.": "🌲", "Bonne idée !": "💡", "Qu'est-ce que tu dirais d'un café ?": "☕", "Je voudrais quelque chose pour la digestion.": "💊", "Vous avez de la fièvre ?": "🤒", "Prenez deux comprimés, deux fois par jour.": "💊", "Il tousse et il a mal à la gorge.": "😷", "Qu'est-ce qui vous est arrivé ?": "❓", "Je me suis cassé la jambe.": "🦵", "Je suis tombée dans l'escalier.": "🪜", "Qu'est-ce qui ne va pas ?": "🩺", "Je me suis fait mal à la cheville.": "🦶", "Quand j'appuie là, ça fait mal ?": "👆", "Je vais vous prescrire une radio.": "🩻", "J'aime bien sortir.": "🚶", "Je déteste faire la queue.": "😤", "J'ai horreur du cirque.": "🎪", "Je sais conduire.": "🚗", "Je connais bien les enfants.": "👶", "Je suis libre tous les soirs.": "🌙", "Qu'est-ce que tu penses de ce projet ?": "💭", "À mon avis, c'est trop cher.": "💸", "Je trouve que c'est intéressant.": "👍", "Je viens d'arriver.": "🚪", "Quelle bonne surprise !": "🎉", "Ça alors !": "😲", "Je suis étonné.": "😮", "J'en suis sûr !": "💯", "Il sait ce qu'il veut.": "🎯", "Ce qui est certain, c'est qu'il trouvera du travail.": "✅", "Je ne me rappelle pas bien.": "🤔", "Il me semble que j'ai entendu du bruit.": "👂", "Vous n'êtes pas sorti ?": "🚪", "Il était assez grand et brun.": "🧍", "Il portait des lunettes de soleil.": "🕶️", "Quand il est arrivé, il faisait beau.": "☀️", "Je n'ai rien remarqué de spécial.": "🔍", "Qu'il est beau, ce collier !": "📿", "Ça te va très bien.": "😍", "Que tu es élégante !": "✨", "J'ai une bonne nouvelle !": "📣", "Bravo ! Je te félicite !": "👏", "Toutes mes félicitations !": "🎊", "Tout va bien.": "👍", "Courage ! Tu feras mieux la prochaine fois.": "💪", "Ne t'inquiète pas.": "🤗", "Ce n'est pas grave, c'est juste un match.": "⚽", "Le match a été gagné par notre équipe.": "🏆", "À cause de la pluie, le match est annulé.": "🌧️", "Grâce à toi, nous avons gagné.": "🙌", "Je ne suis pas d'accord.": "🙅", "C'était magnifique !": "🤩", "Quel beau spectacle !": "🎭", "J'ai adoré !": "❤️", "Les acteurs sont extraordinaires.": "🎬", "C'est un peu long, mais c'est génial.": "⏳", "Je suis impressionné.": "😮"};
 function study(){
  const s=state.session;if(!s)return home();
- const back=s.n?'unit/'+s.n:'home';
+ const back=s.fromPlan?'plan':s.n?'unit/'+s.n:'home';
  if(s.pos>=s.queue.length)return '<section class="hero"><h1>خلصت الجلسة</h1><p>سجّلت تقييم '+s.graded+' من '+s.queue.length+' كروت.</p>'+href(back,'ارجع للمنهج','btn primary')+'</section>';
  const c=current(),n=Number(s.queue[s.pos].split('.')[0]);
  const photos={4:'coffee',8:'date',21:'bonjour',27:'handshake'};
@@ -118,6 +442,8 @@ function render(){
  const [page,arg]=(location.hash.slice(1)||'home').split('/'),n=Number(arg);
  if(page==='unit'&&Number.isInteger(n)&&n>=1&&n<=40)screen.innerHTML=unit(n);
  else if(page==='group'&&Number.isInteger(n)&&n>=1&&n<=8)screen.innerHTML=group(n-1);
+ else if(page==='forms')screen.innerHTML=formsScreen();
+ else if(page==='plan')screen.innerHTML=plan40();
  else if(page==='study')screen.innerHTML=study();
  else screen.innerHTML=home();
 }
@@ -139,6 +465,11 @@ function advance(action){
 screen.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const [a,v]=b.dataset.act.split(':');
+ if(a==='forms'||a==='dueForms')return beginForms(Number(v)||0);
+ if(a==='formReveal'){state.formSession.show=true;save();render();return;}
+ if(a==='formAgain'||a==='formGood')return rateForm(a==='formGood');
+ if(a==='planDone'){if(Number(v)===next40()&&next40()<160){state.planSteps=next40()+1;save();render();window.scrollTo(0,0);}return;}
+ if(a==='planCards'||a==='planReview'){start(a==='planCards'?Number(v):0);if(state.session){state.session.fromPlan=true;save();render();}return;}
  if(a==='daily')return start(0,true);
  if(a==='start'||a==='review')return start(Number(v)||0);
  if(a==='play'){document.querySelector('#player').innerHTML='<iframe title="فيديو الاستماع" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen" allowfullscreen src="https://www.youtube-nocookie.com/embed/'+videos[Number(v)]+'?autoplay=1&playsinline=1"></iframe>';b.hidden=true;b.style.display='none';return;}
