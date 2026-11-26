@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sousi-comm-a1-v2';
+const CACHE_NAME = 'sousi-comm-a1-v3';
 const PRECACHE = [
   './',
   './index.html',

@@ -32,7 +32,18 @@ COMM_DATA.units.forEach((u, idx) => {
   assert.equal(u.cards.length, 10, `Unit ${u.id} must have 10 cards`);
   assert.ok(u.notes.length >= 1, `Unit ${u.id} must have notes`);
   assert.ok(u.exercises.length >= 4, `Unit ${u.id} must have >= 4 exercises`);
+  assert.ok(u.exercises.some((ex) => ex.type === 'order'), `Unit ${u.id} must have a word-order exercise`);
   assert.ok(u.mission && u.modelAnswer, `Unit ${u.id} missing mission/modelAnswer`);
+
+  const stripHtml = (html) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/‿/g, '');
+  u.cards.forEach(([fr]) => {
+    const rendered = stripHtml(COMM_PRON.render(fr, true));
+    assert.equal(rendered, fr, `Pronunciation text mismatch for "${fr}": got "${rendered}"`);
+  });
+  u.dialogue.forEach((turn) => {
+    const rendered = stripHtml(COMM_PRON.render(turn.fr, true));
+    assert.equal(rendered, turn.fr, `Pronunciation dialogue mismatch for "${turn.fr}": got "${rendered}"`);
+  });
 
   u.exercises.forEach((ex, ei) => {
     if (ex.type === 'mcq') {

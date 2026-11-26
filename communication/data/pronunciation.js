@@ -8,18 +8,33 @@
     });
   }
 
-  function renderAnnotated(entry) {
-    return entry
-      .split('|')
-      .map(function (chunk) {
-        return chunk.replace(/\{([^}]+)\}|\[([^\]]+)\]|([+?>=])([a-z]+)/g, function (_, nasal, silent, mark) {
-          if (nasal) return '<span class="na">' + esc(nasal) + '</span>';
-          if (silent) return '<span class="sl">' + esc(silent) + '</span>';
-          if (mark === '+' || mark === '>') return '<span class="liaison" aria-hidden="true">‿</span>';
-          return '';
-        });
-      })
-      .join('');
+  function renderAnnotated(entry, original) {
+    var pos = 0;
+    var out = '';
+    var chunks = entry.split('|');
+    for (var i = 0; i < chunks.length; i++) {
+      var chunk = chunks[i];
+      var plain = chunk
+        .replace(/\{([^}]+)\}/g, '$1')
+        .replace(/\[([^\]]+)\]/g, '$1')
+        .replace(/([+?>=])([a-z]+)/g, '');
+      var leadingSpace = '';
+      if (i > 0 && pos < original.length && /\s/.test(original.charAt(pos)) && !/^\s/.test(plain)) {
+        while (pos < original.length && /\s/.test(original.charAt(pos))) {
+          leadingSpace += original.charAt(pos);
+          pos++;
+        }
+      }
+      var html = chunk.replace(/\{([^}]+)\}|\[([^\]]+)\]|([+?>=])([a-z]+)/g, function (_, nasal, silent, mark) {
+        if (nasal) return '<span class="na">' + esc(nasal) + '</span>';
+        if (silent) return '<span class="sl">' + esc(silent) + '</span>';
+        if (mark === '+' || mark === '>') return '<span class="liaison" aria-hidden="true">‿</span>';
+        return '';
+      });
+      out += leadingSpace + html;
+      pos += plain.length;
+    }
+    return out;
   }
 
   function renderHeuristicWord(word) {
@@ -59,7 +74,7 @@
   function render(sentence, enabled) {
     if (!enabled) return esc(sentence);
     var entry = MAP.get(sentence);
-    if (entry) return renderAnnotated(entry);
+    if (entry) return renderAnnotated(entry, sentence);
     return String(sentence).split(' ').map(renderHeuristicWord).join(' ');
   }
 
