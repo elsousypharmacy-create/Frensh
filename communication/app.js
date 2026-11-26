@@ -22,7 +22,8 @@
       streak: { count: 0, lastDate: '' },
       dailyDone: {},
       prefs: { pronColors: true, rate: 1, autoShowAr: false },
-      missionNotes: {}
+      missionNotes: {},
+      unitTimes: {}
     };
   }
 
@@ -39,6 +40,7 @@
         base.srs = raw.srs || {};
         base.dailyDone = raw.dailyDone || {};
         base.missionNotes = raw.missionNotes || {};
+        base.unitTimes = raw.unitTimes || {};
       }
     } catch (_) {}
     return base;
@@ -60,6 +62,13 @@
     dialogueArOpen: {},
     dialoguePlaying: false,
     dialogueTurn: -1,
+    blindListen: false,
+    videoUrls: {},
+    videoChecked: {},
+    videoRate: 1,
+    abA: null,
+    abB: null,
+    videoNote: '',
     quizState: {},
     showModelAnswer: false,
     reviewQueue: [],
@@ -395,21 +404,41 @@
     let bodyHtml = '';
 
     if (stage === 0) {
-      // Stage 1: Dialogue & Audio + YouTube Compilation
+      // Stage 1: Dialogue & Audio + Local Original Video + YouTube Fallback
+      const grp = u.group;
+      if (!ui.videoUrls[grp] && !ui.videoChecked[grp]) {
+        ui.videoChecked[grp] = true;
+        videoStore(grp, null).then((f) => {
+          if (f) {
+            ui.videoUrls[grp] = URL.createObjectURL(f);
+            render();
+          }
+        }).catch(() => {});
+      }
+      const savedSec = Number(state.unitTimes[uid] || 0);
+      const vidSrc = ui.videoUrls[grp] || '';
+      const fmtSec = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
       bodyHtml = `
         <section class="card">
-          <div class="rowBetween" style="margin-bottom:10px">
+          <div class="rowBetween" style="margin-bottom:10px;flex-wrap:wrap">
             <h2>1. الحوار التفاعلي</h2>
-            <button type="button" class="btnGold miniAudioBtn" id="playDialogueAllBtn">
-              ${ui.dialoguePlaying ? '⏹ إيقاف' : '▶ تشغيل الحوار كامل'}
-            </button>
+            <div class="rowGap">
+              <button type="button" class="btnSoft miniAudioBtn" id="blindToggleBtn">
+                ${ui.blindListen ? '👁 إظهار الفرنسي' : '🎧 وضع الاستماع'}
+              </button>
+              <button type="button" class="btnGold miniAudioBtn" id="playDialogueAllBtn">
+                ${ui.dialoguePlaying ? '⏹ إيقاف' : '▶ تشغيل الحوار'}
+              </button>
+            </div>
           </div>
-          <small class="mut" style="margin-bottom:10px">اضغط على الجملة لإظهار أو إخفاء الترجمة العربية</small>
+          <small class="mut" style="margin-bottom:10px">اضغط على الجملة لإظهار الترجمة العربية${ui.blindListen ? ' وكشف النص الفرنسي' : ''}</small>
           ${u.dialogue.map((turn, idx) => {
             const isOpen = state.prefs.autoShowAr || !!ui.dialogueArOpen[uid + '-' + idx];
             const activeTurn = ui.dialogueTurn === idx;
+            const masked = ui.blindListen && !isOpen;
             return `
-              <div class="bubble ${idx % 2 === 1 ? 'alt' : ''}" style="${activeTurn ? 'outline:2px solid var(--mint)' : ''}">
+              <div class="bubble ${idx % 2 === 1 ? 'alt' : ''}" style="${activeTurn ? 'outline:2px solid var(--cyan)' : ''}">
                 <div class="bubbleHead">
                   <span class="speakerTag">${esc(turn.speaker)}</span>
                   <div class="rowGap">
@@ -417,20 +446,44 @@
                     <button type="button" class="miniAudioBtn" data-speak-text="${esc(turn.fr)}">🔊 اسمع</button>
                   </div>
                 </div>
-                <div class="bubbleFr" data-toggle-turn="${idx}">${frHtml(turn.fr)}</div>
+                <div class="bubbleFr ${masked ? 'blindMask' : ''}" data-toggle-turn="${idx}">${frHtml(turn.fr)}</div>
                 <div class="bubbleAr" ${isOpen ? '' : 'hidden'}>${esc(turn.ar)}</div>
               </div>
             `;
           }).join('')}
         </section>
 
-        <details class="card">
-          <summary>🎬 فيديو يوتيوب للحوار الأصلي (المجموعة ${u.group + 1})</summary>
-          <small class="mut">تسجيل المجموعة (الوحدات ${u.group * 5 + 1}–${u.group * 5 + 5}) من الكتاب</small>
-          <iframe class="ytFrame" loading="lazy" title="YouTube Dialogue Player"
-            src="https://www.youtube-nocookie.com/embed/${esc(u.videoId)}?playsinline=1&rel=0"
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-        </details>
+        <section class="card">
+          <div class="rowBetween" style="margin-bottom:6px;flex-wrap:wrap">
+            <div>
+              <h2>🎥 الفيديو الأصلي (المجموعة ${grp + 1}: وحدات ${grp * 5 + 1}–${grp * 5 + 5})</h2>
+              <small class="mut">${vidSrc ? 'محفوظ محليًا لهذه المجموعة' + (savedSec ? ' · بداية الوحدة عند ' + fmtSec(savedSec) : '') : 'اربط ملف MP4 من جهازك مرة واحدة للمجموعة كلها'}</small>
+            </div>
+            <label class="btn btnGold miniAudioBtn fileLabel">
+              ${vidSrc ? 'تغيير الفيديو' : '📂 اختر ملف MP4'}
+              <input type="file" id="groupVideoInput" data-group="${grp}" accept="video/*,.mp4" hidden>
+            </label>
+          </div>
+          ${vidSrc ? `
+            <video id="unitVideoEl" class="videoPlayer" controls playsinline src="${vidSrc}"></video>
+            <div class="videoBar">
+              ${[0.75, 0.9, 1].map((r) => `<button type="button" class="miniAudioBtn ${ui.videoRate === r ? 'btnGold' : ''}" data-vrate="${r}">${r}×</button>`).join('')}
+              <button type="button" class="miniAudioBtn" data-vseek="-5">↺ 5ث</button>
+              <button type="button" class="miniAudioBtn" data-vseek="5">↻ 5ث</button>
+              <button type="button" class="miniAudioBtn btnGold" id="saveUnitTimeBtn">📍 احفظ بداية الوحدة</button>
+              <button type="button" class="miniAudioBtn ${ui.abA !== null ? 'btnGold' : ''}" id="setLoopABtn">A${ui.abA !== null ? ' (' + fmtSec(ui.abA) + ')' : ''}</button>
+              <button type="button" class="miniAudioBtn ${ui.abB !== null ? 'btnGold' : ''}" id="setLoopBBtn">B${ui.abB !== null ? ' (' + fmtSec(ui.abB) + ')' : ''}</button>
+              ${(ui.abA !== null || ui.abB !== null) ? '<button type="button" class="miniAudioBtn" id="clearLoopBtn">إلغاء A-B</button>' : ''}
+            </div>
+          ` : ''}
+          ${ui.videoNote ? `<div class="feedbackBox">${esc(ui.videoNote)}</div>` : ''}
+          <details style="margin-top:10px">
+            <summary>▶ أو شغّل يوتيوب (المجموعة ${grp + 1})</summary>
+            <iframe class="ytFrame" loading="lazy" title="YouTube Dialogue Player"
+              src="https://www.youtube-nocookie.com/embed/${esc(u.videoId)}?playsinline=1&rel=0"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+          </details>
+        </section>
       `;
     } else if (stage === 1) {
       // Stage 2: Key Phrases Flashcards + SRS
@@ -675,7 +728,7 @@
     `;
   }
 
-  // IndexedDB for local book PDF
+  // IndexedDB for local book PDF & original group videos
   function pdfStore(file) {
     return new Promise((resolve, reject) => {
       if (typeof indexedDB === 'undefined') { resolve(null); return; }
@@ -691,6 +744,50 @@
         tx.onerror = () => { db.close(); reject(tx.error); };
       };
     });
+  }
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      };
+    });
+  }
+
+  function videoStore(groupIdx, file) {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') { resolve(null); return; }
+      const req = indexedDB.open('sousi-comm-media-v1', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('videos');
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction('videos', file ? 'readwrite' : 'readonly');
+        const store = tx.objectStore('videos');
+        const k = 'group-' + groupIdx;
+        const op = file ? store.put(file, k) : store.get(k);
+        tx.oncomplete = () => { db.close(); resolve(file || op.result || null); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      };
+    });
+  }
+
+  function attachVideoPlayer(uid) {
+    const vid = document.getElementById('unitVideoEl');
+    if (!vid) return;
+    vid.playbackRate = ui.videoRate || 1;
+    const saved = Number(state.unitTimes[uid] || 0);
+    if (saved > 0 && vid.dataset.seekedFor !== String(uid)) {
+      const seek = () => {
+        try {
+          if (vid.duration && saved < vid.duration) vid.currentTime = saved;
+          vid.dataset.seekedFor = String(uid);
+        } catch (_) {}
+      };
+      if (vid.readyState >= 1) seek();
+      else vid.addEventListener('loadedmetadata', seek, { once: true });
+    }
+    vid.ontimeupdate = () => {
+      if (ui.abA !== null && ui.abB !== null && ui.abB > ui.abA && vid.currentTime >= ui.abB) {
+        vid.currentTime = ui.abA;
+      }
+    };
   }
 
   function renderBook(page) {
@@ -740,6 +837,7 @@
     else if (route.name === 'unit') app.innerHTML = renderUnit(route.uid, route.stage);
     else if (route.name === 'review') app.innerHTML = renderReview();
     else if (route.name === 'book') app.innerHTML = renderBook(route.page);
+    if (route.name === 'unit' && route.stage === 0) attachVideoPlayer(route.uid);
     updateChrome();
     syncModalChips();
   }
@@ -1034,6 +1132,63 @@
       return;
     }
 
+    if (t.closest('#blindToggleBtn')) {
+      ui.blindListen = !ui.blindListen;
+      render();
+      return;
+    }
+
+    const vrateBtn = t.closest('[data-vrate]');
+    if (vrateBtn) {
+      ui.videoRate = Number(vrateBtn.dataset.vrate) || 1;
+      const vid = document.getElementById('unitVideoEl');
+      if (vid) vid.playbackRate = ui.videoRate;
+      render();
+      return;
+    }
+
+    const vseekBtn = t.closest('[data-vseek]');
+    if (vseekBtn) {
+      const vid = document.getElementById('unitVideoEl');
+      if (vid) vid.currentTime = Math.max(0, vid.currentTime + Number(vseekBtn.dataset.vseek));
+      return;
+    }
+
+    if (t.closest('#saveUnitTimeBtn')) {
+      const vid = document.getElementById('unitVideoEl');
+      const route = parseRoute();
+      if (vid && route.uid) {
+        state.unitTimes[route.uid] = Math.floor(vid.currentTime);
+        ui.videoNote = 'تم حفظ بداية الوحدة ' + route.uid + ' عند الثانية ' + state.unitTimes[route.uid] + '.';
+        save();
+        render();
+      }
+      return;
+    }
+
+    if (t.closest('#setLoopABtn')) {
+      const vid = document.getElementById('unitVideoEl');
+      if (vid) { ui.abA = Math.floor(vid.currentTime * 10) / 10; render(); }
+      return;
+    }
+
+    if (t.closest('#setLoopBBtn')) {
+      const vid = document.getElementById('unitVideoEl');
+      if (vid) {
+        ui.abB = Math.floor(vid.currentTime * 10) / 10;
+        if (ui.abA !== null && ui.abB > ui.abA) vid.currentTime = ui.abA;
+        render();
+      }
+      return;
+    }
+
+    if (t.closest('#clearLoopBtn')) {
+      ui.abA = null;
+      ui.abB = null;
+      render();
+      return;
+    }
+
     if (t.closest('#pronToggleBtn') || t.closest('#modalPronToggle')) {
       state.prefs.pronColors = !state.prefs.pronColors;
       save();
@@ -1094,6 +1249,21 @@
       ui.bookPage = Number(e.target.value) || 8;
       location.hash = '#book/' + ui.bookPage;
     }
+    if (e.target.id === 'groupVideoInput') {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const grp = Number(e.target.dataset.group);
+      videoStore(grp, file).then(() => {
+        if (ui.videoUrls[grp]) { try { URL.revokeObjectURL(ui.videoUrls[grp]); } catch (_) {} }
+        ui.videoUrls[grp] = URL.createObjectURL(file);
+        ui.videoNote = 'تم ربط الفيديو وحفظه محليًا للمجموعة ' + (grp + 1) + '!';
+        render();
+      }).catch(() => {
+        ui.videoUrls[grp] = URL.createObjectURL(file);
+        ui.videoNote = 'تم فتح الفيديو لهذه الجلسة.';
+        render();
+      });
+    }
     if (e.target.id === 'bookFileInput') {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -1129,6 +1299,9 @@
     ui.cardFlipped = false;
     ui.showModelAnswer = false;
     ui.shadowStatus = '';
+    ui.abA = null;
+    ui.abB = null;
+    ui.videoNote = '';
     render();
   });
 

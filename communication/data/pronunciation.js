@@ -42,6 +42,10 @@
     var m = word.match(/^([^\p{L}]*)([\p{L}'’-]+)([^\p{L}]*)$/u);
     if (!m) return esc(word);
     var pre = m[1], core = m[2], post = m[3];
+    if (/^monsieurs?$/i.test(core)) {
+      var rIdx = core.toLowerCase().lastIndexOf('r');
+      return esc(pre) + esc(core.slice(0, rIdx)) + '<span class="sl">' + esc(core.slice(rIdx)) + '</span>' + esc(core.slice(rIdx + 1)) + esc(post);
+    }
     // Mark silent final -e, -es, -ent, or silent final consonant s/t/d/x/z/p on words > 2 chars
     var silentTail = '';
     var stem = core;
@@ -57,11 +61,14 @@
       silentTail = core.slice(-1);
     }
 
-    // Highlight nasal vowels inside stem (not followed by a vowel or doubled n/m)
+    // Check nasal lookahead against FULL core (so 'une', 'madame', 'pomme' stay non-nasal)
     var html = '';
-    var reNasal = /(oin|ain|aim|ein|an|am|en|em|in|im|on|om|un|um)(?![aeiouyàâäéèêëîïôöùûüÿhnm])/gi;
+    var reNasal = /(oin|ain|aim|ein|an|am|en|em|in|im|on|om|un|um)/gi;
     var last = 0, match;
     while ((match = reNasal.exec(stem)) !== null) {
+      var after = core.charAt(match.index + match[0].length);
+      var isNasal = !after || !/[aeiouyàâäéèêëîïôöùûüÿhnm]/i.test(after);
+      if (!isNasal) continue;
       html += esc(stem.slice(last, match.index));
       html += '<span class="na">' + esc(match[0]) + '</span>';
       last = match.index + match[0].length;

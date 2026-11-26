@@ -70,20 +70,25 @@ assert.ok(!plain.includes('<script>'), 'Must escape HTML when disabled');
 const heuristic = COMM_PRON.render('Bonjour monsieur <img onerror=x>', true);
 assert.ok(!heuristic.includes('<img'), 'Must escape HTML when enabled');
 assert.ok(heuristic.includes('class="na"'), 'Fallback heuristic should highlight nasal "on" in Bonjour');
+for (const nonNasal of ['madame', 'une', 'monsieur', 'pomme', 'semaine']) {
+  const out = COMM_PRON.render(nonNasal, true);
+  assert.ok(!out.includes('class="na"'), `"${nonNasal}" must NOT be marked nasal: ${out}`);
+}
 
 // 3. Validate manifest.json & sw.js scope + relative paths + zero secrets
 const manifest = JSON.parse(fs.readFileSync(path.join(COMM_DIR, 'manifest.json'), 'utf8'));
 assert.equal(manifest.start_url, './', 'manifest start_url must be ./');
 assert.equal(manifest.scope, './', 'manifest scope must be ./');
 assert.ok(manifest.icons.every((ic) => ic.src.startsWith('./')), 'manifest icon paths must be relative');
+assert.ok(fs.existsSync(path.join(COMM_DIR, 'logo.png')), 'communication/logo.png must exist');
 
 const swCode = fs.readFileSync(path.join(COMM_DIR, 'sw.js'), 'utf8');
 assert.ok(swCode.includes('self.registration.scope'), 'sw.js must restrict fetch interception to registration scope');
 assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute paths');
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
-for (const ref of ['./manifest.json', './icon.svg', './styles.css', './data/pronunciation.js', './data/units.js', './app.js']) {
-  assert.ok(html.includes(ref), `index.html missing relative reference ${ref}`);
+for (const ref of ['./manifest.json', './logo.png', './styles.css?v=4', './data/pronunciation.js?v=4', './data/units.js?v=4', './app.js?v=4', 'family=Cairo']) {
+  assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
 assert.ok(!/(?:href|src)=["']\/(?!\/)/.test(html), 'index.html must not contain root-absolute / paths');
 

@@ -1,13 +1,13 @@
-const CACHE_NAME = 'sousi-comm-a1-v3';
+const CACHE_NAME = 'sousi-comm-a1-v4';
 const PRECACHE = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
-  './data/units.js',
-  './data/pronunciation.js',
+  './styles.css?v=4',
+  './app.js?v=4',
+  './data/units.js?v=4',
+  './data/pronunciation.js?v=4',
   './manifest.json',
-  './icon.svg'
+  './logo.png'
 ];
 
 self.addEventListener('install', (event) => {
