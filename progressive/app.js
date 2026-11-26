@@ -321,9 +321,9 @@ function beginForms(day){
 function formsScreen(){
  const f=state.formSession;
  if(!f||f.pos>=f.list.length)return '<section class="hero"><h1>خلصت التدريب</h1>'+href('plan','كمّل خطة اليوم','btn primary')+'</section>';
- const [day,kind]=f.list[f.pos].split('.').map(Number),r=formDrills[day-1];
- return href('plan','‹ خطة اليوم','crumb')+'<section class="panel"><small>وحدة '+day+' · '+(f.pos+1)+' / '+f.list.length+'</small><h2>'+ (kind?'طبّق القاعدة':'صرّف الفعل · '+safe(r[0]))+'</h2><p dir="auto">'+safe(r[kind?3:1])+'</p>'+
- (f.show?'<p dir="auto"><strong>'+safe(r[kind?4:2])+'</strong></p><div class="controls">'+btn('formAgain','نسيتها')+btn('formGood','افتكرتها','primary')+'</div>':btn('formReveal','اكشف الإجابة','primary'))+'</section>';
+ const [day,kind]=f.list[f.pos].split('.').map(Number),r=formDrills[day-1],personal=state.personal?.[f.list[f.pos]];
+ return href('plan','‹ خطة اليوم','crumb')+'<section class="panel"><small>'+ (personal?'من كروتك':'وحدة '+day)+' · '+(f.pos+1)+' / '+f.list.length+'</small><h2>'+ (personal?'استرجع التعبير':kind?'طبّق القاعدة':'صرّف الفعل · '+safe(r[0]))+'</h2><p dir="auto">'+safe(personal?personal[0]:r[kind?3:1])+'</p>'+
+ (f.show?'<p>إجابتك: '+safe(f.draft||'—')+'</p><p dir="auto"><strong>'+safe(personal?personal[1]:r[kind?4:2])+'</strong></p><div class="controls">'+btn('formAgain','نسيتها')+btn('formGood','افتكرتها','primary')+'</div>':'<label>إجابتك <input id="typedForm" dir="ltr" value="'+safe(f.draft||'')+'"></label> '+btn('formReveal','قارن بالإجابة','primary'))+'</section>';
 }
 function rateForm(ok){
  const f=state.formSession;if(!f||!f.show||f.pos>=f.list.length)return;
@@ -332,23 +332,103 @@ function rateForm(ok){
   const level=ok?Math.min(6,old.level+1):0;
   records[k]={level,due:Date.now()+(level?[0,1,3,7,14,30,60][level]*dayMs:600000)};
  }
- f.pos++;f.show=false;save();render();
+ f.pos++;f.show=false;f.draft="";save();render();
 }
+const fullGrammar='https://studylib.net/doc/28218947/grammaire-progressive-debutant-complet-text';
+const fullVocab='https://staff.tiiame.uz/storage/users/92/books/IhaMXpCagsqGsHHgqp3KSFHX6ggcs4q80fhVqa8m.pdf';
+const gPages=[8,10,12,14,18,20,22,24,26,28,30,32,34,38,40,42,44,46,48,50,52,54,56,58,60,62,64,66,68,70,72,74,76,78,80,82,84,86,88,90,92,94,98,100,102,104];
+// Group each numbered lesson with a relevant dialogue; balance repeated links across days.
+function distribute(field,count){
+ const days=Array.from({length:40},()=>[]);
+ for(let i=1;i<=count;i++){
+  const options=days.map((_,j)=>j).filter(j=>units[j][field].includes(i));
+  const index=options.sort((a,b)=>days[a].length-days[b].length||a-b)[0];
+  days[index].push(i);
+ }
+ return days;
+}
+const grammarDays=distribute('grammar',46),vocabDays=distribute('vocab',29);
+function bookWork(day){
+ const u=units[day-1],items=[];
+ function add(k,title,a,b,url){items.push({k,title,a,b,url});}
+ add('c'+day,'المحادثة · '+u.ar,u.page,(units[day]?.page||122)-1,bookURL+'#page='+u.page);
+ for(const i of grammarDays[day-1])add('g'+i,'القواعد '+i+' · '+grammarNames[i-1],gPages[i-1],(gPages[i]||106)-1,fullGrammar);
+ for(const i of vocabDays[day-1]){
+  const p=vocabPages[i-1];
+  add('v'+i,'المفردات '+i+' · '+vocabNames[i-1],p,i===13?45:(vocabPages[i]||104)-1,fullVocab+'#page='+(p+1));
+ }
+ const extras={
+  16:['vb1','مراجعة المفردات الأولى',46,47,fullVocab+'#page=47'],
+  35:['ga','ملاحق القواعد والتصريف',106,112,fullGrammar],
+  36:['vb2','مراجعة المفردات الثانية',104,105,fullVocab+'#page=105'],
+  37:['gt1','اختبار القواعد الأول',113,113,fullGrammar],
+  38:['gt2','اختبار القواعد الثاني',114,114,fullGrammar],
+  39:['gt3','اختبار القواعد الثالث',115,115,fullGrammar],
+  40:['vt','التقييم النهائي للمفردات',106,108,fullVocab+'#page=107']
+ };
+ if(extras[day])add(...extras[day]);
+ return items;
+}
+const allWork=Array.from({length:40},(_,i)=>bookWork(i+1)).flat();
+function workList(day,communication){
+ const items=bookWork(day).filter(x=>x.k.startsWith('c')===communication);
+ return items.map(x=>'<article class="panel"><b>'+safe(x.title)+'</b><p>الصفحات المطبوعة '+x.a+'–'+x.b+' · اقرأ وحلّ التمارين الموجودة على الصفحات.</p>'+ext(x.url,'افتح الكتاب')+'<p><label>إجاباتي <textarea dir="auto" data-notes="'+x.k+'" rows="2" style="display:block;width:100%;font:inherit">'+safe(state.bookNotes?.[x.k]||'')+'</textarea></label></p><label><input type="checkbox" data-finished="'+x.k+'" '+(state.bookDone?.[x.k]?'checked':'')+'> خلّصت الصفحات وتمارينها</label></article>').join('');
+}
+function booksScreen(){
+ const missing=Array.from({length:40},(_,i)=>i+1).filter(n=>bookWork(n).some(x=>!state.bookDone?.[x.k]));
+ return href('home','‹ الرئيسية','crumb')+'<section class="hero"><h1>إنجاز الكتب الثلاثة</h1><p>'+allWork.filter(x=>state.bookDone?.[x.k]).length+' / '+allWork.length+' تكليف مؤشّر كمكتمل</p></section>'+ (missing.length?missing.map(n=>'<details class="panel"><summary>اليوم '+n+' · '+safe(units[n-1].ar)+'</summary>'+workList(n,true)+workList(n,false)+'</details>').join(''):'<p>أنهيت جميع الصفحات والتمارين المقررة.</p>')+href('assessment','تقييم الجاهزية A1','btn primary');
+}
+const skillsA1=['الاستماع','القراءة','الكتابة','الكلام'];
+function assessment(){
+ const grades=state.a1Grades||{},values=skillsA1.map((_,i)=>grades[i]);
+ const complete=values.every(v=>typeof v==='number');
+ const total=complete?values.reduce((a,b)=>a+b,0):0;
+ return href('home','‹ الرئيسية','crumb')+'<section class="panel"><h1>تقييم الجاهزية A1</h1><p>خصّص جلسة أطول للاختبار التجريبي في آخر يوم.</p><p>اختار نموذج DELF A1 tout public جديد، وحلّه بالتوقيت بتاعه. صحّح الفهم بمفتاح الإجابة، واطلب من مدرّس تقييم الكتابة والكلام بشبكة التصحيح.</p>'+ext('https://www.delf-dalf.ambafrance-ca.org/fr/exemples-de-sujets','نماذج الامتحان وملفات الصوت')+skillsA1.map((name,i)=>'<p><label>'+name+' / 25 <input aria-label="'+name+'" type="number" min="0" max="25" step="any" data-score="'+i+'" value="'+(grades[i]??'')+'"></label></p>').join('')+'<p id="gradeStatus">'+(complete?total+'/100 · '+(total>=50&&Math.min(...values)>=5?'حققت حد النجاح في النموذج التدريبي':'راجع المهارات الأضعف وجرّب نموذجًا جديدًا'):'سجّل الدرجات الأربع بعد التصحيح.')+'</p></section>';
+}
+function beginQuiz(n){
+ const outstanding=due(),list=n?units[n-1].cards.map((_,i)=>id(n,i)):outstanding.slice(0,10);
+ if(!list.length)return;
+ const grouped=list.map(k=>{
+  const [d,i]=k.split('.').map(Number),input=units[d-1].cards[i];
+  const candidates=[...new Set(units[d-1].cards.map(c=>c[0]))].filter(v=>v!==input[0]);
+  function mix(a){for(let j=a.length-1;j>0;j--){const p=Math.floor(Math.random()*(j+1));[a[p],a[j]]=[a[j],a[p]];}return a;}
+  return {k,choices:mix([input[0],...mix(candidates).slice(0,2)])};
+ });
+ state.answerQuiz={items:grouped,pos:0,hits:0};save();location.hash='questions';render();
+}
+function questionScreen(){
+ const q=state.answerQuiz;
+ if(!q||q.pos>=q.items.length)return '<section class="panel"><h1>نتيجة الأسئلة</h1><p>'+(q?q.hits+' / '+q.items.length:'')+'</p>'+href('plan','كمّل خطة اليوم')+'</section>';
+ const item=q.items[q.pos],[n,i]=item.k.split('.').map(Number),c=units[n-1].cards[i];
+ return href('plan','‹ خطة اليوم','crumb')+'<section class="panel"><small>سؤال '+(q.pos+1)+' / '+q.items.length+'</small><h2>'+safe(c[1])+'</h2><p>اختار التعبير الفرنسي المقصود.</p>'+item.choices.map((v,j)=>'<p>'+btn('choose:'+j,'<span lang="fr">'+safe(v)+'</span>')+'</p>').join('')+(item.answer===undefined?'':'<p role="status">'+(item.choices[item.answer]===c[0]?'صح ✓':'الإجابة الصحيحة: '+safe(c[0]))+'</p>'+btn('nextQ','التالي'))+'</section>';
+}
+function markChoice(j){
+ const q=state.answerQuiz,item=q?.items[q.pos];if(!item||item.answer!==undefined||!item.choices[j])return;
+ const [n,i]=item.k.split('.').map(Number),ok=item.choices[j]===units[n-1].cards[i][0];
+ item.answer=j;if(ok)q.hits++;
+ const old=state.cards[item.k]||{level:0,due:0};
+ if(!ok||old.due<=Date.now()){
+  const level=ok?Math.min(6,old.level+1):0;
+  state.cards[item.k]={first:old.first||new Date().toLocaleDateString('en-CA'),level,due:Date.now()+(ok?[0,1,3,7,14,30,60][level]*dayMs:600000)};
+ }
+ save();render();
+}
+
 const steps40=['راجع الجمل المستحقة','اسمع الحوار وردّد','ذاكر القاعدة والمفردات','درّب نفسك على الكلام'];
 const minutes40=[10,15,20,15];
 function next40(){return (state.planSteps??0);}
 function plan40(){
  const cursor=next40();
- if(cursor>=160)return '<section class="hero"><h1>خلصت خطة الـ٤٠ يوم</h1>'+href('home','الرئيسية')+'</section>';
+ if(cursor>=160)return booksScreen()+(dueForms().length?btn('dueForms','راجع الأفعال والتعبيرات المستحقة'):'')+(due().length?btn('quizDue','مراجعة الجمل بالأسئلة'):'');
  const day=1+Math.floor(cursor/4),step=cursor%4,u=units[day-1];
  let material='';
  if(step===0)material=due().length?btn('planReview','ابدأ المراجعة · '+Math.min(10,due().length)):'<p>مفيش مراجعة مستحقة. تقدر تبدأ الحوار دلوقتي.</p>';
  if(step===0&&dueForms().length)material='<div class="controls">'+btn('dueForms','مراجعة الأفعال والقواعد · '+dueForms().length,'primary')+'</div>'+material;
- if(step===1)material='<p>افتح صفحة '+u.page+' في كتاب المحادثة، واسمع الجزء الخاص بالوحدة '+day+' من تجميعة الوحدات '+range(groupFor(day))+'. اختار جملتين وردّدهم مع التسجيل.</p>'+ext(bookURL,'كتاب المحادثة')+' '+ext('https://www.youtube.com/watch?v='+videos[groupFor(day)],'استماع على يوتيوب');
- if(step===2)material='<ul class="notes">'+u.notes.map(x=>'<li>'+safe(x)+'</li>').join('')+'</ul><p>'+u.grammar.map(i=>'قواعد '+i+' · '+safe(grammarNames[i-1])+': '+safe(grammarExamples[i-1])).join('<br>')+'</p><p>'+u.vocab.map(i=>'مفردات ص '+vocabPages[i-1]+' · '+safe(vocabExamples[i-1])).join('<br>')+'</p><small>أمثلة مرافقة للدرس. روابط الكتب في صفحة الوحدة.</small>';
- if(step===2)material+='<div class="controls">'+btn('forms:'+day,'تدرّب على الفعل والقاعدة','primary')+'</div>';
- if(step===3)material='<p>راجع العشر جمل، وبعدها اقفل النص وقول جملتين من عندك في نفس الموقف.</p>'+btn('planCards:'+day,'افتح كروت الوحدة');
- return href('home','‹ الرئيسية','crumb')+'<section class="hero"><small>اليوم '+day+' / 40 · '+safe(u.ar)+'</small><h1>'+steps40[step]+'</h1><p>الخطوة '+(step+1)+' / 4 · '+minutes40[step]+' دقيقة</p></section><section class="panel">'+material+'</section><div class="controls">'+btn('planDone:'+cursor,step===3?'أنهيت الوحدة':'أنهيت الخطوة','primary')+href('unit/'+day,'تفاصيل الوحدة')+'</div>';
+ if(step===0&&due().length)material+=btn('quizDue','مراجعة بأسئلة اختيار');
+ if(step===1)material=workList(day,true)+ext('https://www.youtube.com/watch?v='+videos[groupFor(day)],'اسمع حوار المجموعة');
+ if(step===2)material=workList(day,false)+ext('https://progressive.cle-international.com/9782090362565','صوت القواعد من الناشر')+' '+ext('https://progressive.cle-international.com/9782090382181','صوت المفردات من الناشر')+' '+btn('forms:'+day,'جاوب على الفعل والقاعدة','primary')+'<details class="panel"><summary>احفظ فعل أو تعبير من الصفحات للمراجعة</summary><label>سؤال أو معنى بالعربي <input id="personalPrompt"></label><p><label>الإجابة بالفرنسي <input id="personalAnswer" dir="ltr"></label></p>'+btn('remember','أضف للتكرار المتباعد')+'<p id="personalStatus" role="status"></p></details>';
+ if(step===3)material=btn('quiz:'+day,'جاوب على ١٠ أسئلة','primary')+'<p>اكتب جملتين من عندك بالفعل والتعبير اللي اتعلمتهم، وبعدها استخدمهم في حوار بصوتك.</p><textarea rows="3" aria-label="تعبيري الكتابي" data-notes="write'+day+'" style="width:100%;font:inherit">'+safe(state.bookNotes?.['write'+day]||'')+'</textarea>'+btn('planCards:'+day,'تدريب الكروت')+(day===40?href('assessment','نموذج الجاهزية A1'):'');
+ return href('home','‹ الرئيسية','crumb')+'<section class="hero"><small>اليوم '+day+' / 40 · '+safe(u.ar)+'</small><h1>'+steps40[step]+'</h1><p>الخطوة '+(step+1)+' / 4 · '+minutes40[step]+' دقيقة مقترحة · حسب عدد التمارين</p></section><section class="panel">'+material+'</section><div class="controls">'+btn('planDone:'+cursor,step===3?'أنهيت تدريب اليوم':'أنهيت الخطوة','primary')+href('unit/'+day,'تفاصيل الوحدة')+'</div>';
 }
 function home(){
  const n=Math.min(40,1+Math.floor(next40()/4)),u=units[n-1],count=due().length,fresh=u.cards.filter((_,i)=>!state.cards[id(n,i)]).length;
@@ -360,6 +440,7 @@ function home(){
  ${href('unit/'+n,'<span class="tileIcon">▤</span><span><small>الوحدة الحالية · '+n+'</small><b>'+safe(u.ar)+'</b><small lang="fr">'+safe(u.fr)+'</small></span><i>‹</i>','lessonLink')}
  ${href('plan',next40()>=160?'عرض الخطة المكتملة':'كمّل خطة الـ٤٠ يوم · اليوم '+n,'btn primary')}
  ${resume?href('study','كمّل الكروت المفتوحة','btn'):''}
+ ${href('books','متابعة صفحات الكتب')} ${href('assessment','تقييم الجاهزية A1')}
  ${count?btn('review','راجع المستحق · '+count,'quiet'):''}
  </section><nav class="bottomNav">${href('home','<span>⌂</span>الرئيسية','active')}${href('group/'+(groupFor(n)+1),'<span>⚑</span>خريطة المنهج','')}${href('unit/'+n,'<span>▤</span>وحدتي','')}</nav>`;
 }
@@ -415,7 +496,7 @@ function unit(n){
  const u=units[n-1],g=groupFor(n);
  state.last=n;save();
  const vurl='https://www.youtube.com/watch?v='+videos[g]+'&amp;list=PLc_2878LTvUN6jFcoe-Lg0-8zKK0brCZF';
- return href('group/'+(g+1),'‹ '+groupNames[g],'crumb')+'<section class="hero"><span class="meta">وحدة '+n+' / 40</span><h1>'+safe(u.ar)+'</h1><p lang="fr">'+safe(u.fr)+'</p><div class="controls">'+btn('start:'+n,'ابدأ الكروت · 10','primary')+'</div><p class="count">مراجعة مستحقة '+due().filter(k=>k.startsWith(n+'.')).length+' · جديد '+(10-seen(n))+'</p></section><section class="panel"><div class="row"><h2>استماع الوحدة</h2><span class="tag">تجميعة '+(g+1)+' · الوحدات '+range(g)+'</span></div><p class="muted">الفيديو يجمع خمس وحدات. وحدتك رقم '+(n%5||5)+' في التجميعة.</p><div id="player"></div><div class="controls">'+btn('play:'+g,'▶ شغّل الفيديو','soft')+ext(vurl,'افتح في يوتيوب ↗')+'</div></section><section class="panel"><h2>القواعد في الموقف</h2><ul class="notes">'+u.notes.map(s=>'<li>'+safe(s)+'</li>').join('')+'</ul><h3>من كتاب القواعد A1.1</h3><div class="refs">'+u.grammar.map(i=>ext(grammarURL+'#page='+(i<=20?5:i<=41?6:7),'درس '+i+' · '+grammarNames[i-1]+' — '+grammarExamples[i-1])).join('')+'</div><small class="muted">الرابط بيفتح موضع الدرس في فهرس عيّنة الكتاب.</small></section><section class="panel"><h2>من كتاب المفردات A1.1</h2><div class="refs">'+u.vocab.map(i=>ext(vocabURL+'#page='+(i<=24?2:3),'درس '+i+' · '+vocabNames[i-1]+' — '+vocabExamples[i-1])).join('')+'</div><small class="muted">عيّنة الكتاب بتفتح على الفهرس. صفحة الدرس في النسخة الكاملة: '+u.vocab.map(i=>vocabPages[i-1]).join('، ')+'.</small></section><section class="panel"><h2>الحوار في الكتاب</h2>'+ext(bookURL,'كتاب المحادثة · صفحة '+u.page+' حسب الترقيم المطبوع')+'</section>'+nav(n);
+ return href('group/'+(g+1),'‹ '+groupNames[g],'crumb')+'<section class="hero"><span class="meta">وحدة '+n+' / 40</span><h1>'+safe(u.ar)+'</h1><p lang="fr">'+safe(u.fr)+'</p><div class="controls">'+btn('start:'+n,'ابدأ الكروت · 10','primary')+'</div><p class="count">مراجعة مستحقة '+due().filter(k=>k.startsWith(n+'.')).length+' · جديد '+(10-seen(n))+'</p></section><section class="panel"><div class="row"><h2>استماع الوحدة</h2><span class="tag">تجميعة '+(g+1)+' · الوحدات '+range(g)+'</span></div><p class="muted">الفيديو يجمع خمس وحدات. وحدتك رقم '+(n%5||5)+' في التجميعة.</p><div id="player"></div><div class="controls">'+btn('play:'+g,'▶ شغّل الفيديو','soft')+ext(vurl,'افتح في يوتيوب ↗')+'</div></section><section class="panel"><h2>القواعد في الموقف</h2><ul class="notes">'+u.notes.map(s=>'<li>'+safe(s)+'</li>').join('')+'</ul><h3>من كتاب القواعد A1.1</h3><div class="refs">'+u.grammar.map(i=>ext(fullGrammar,'درس '+i+' · '+grammarNames[i-1]+' — '+grammarExamples[i-1])).join('')+'</div><small class="muted">ترقيم خطة الصفحات حسب طبعة ٢٠١٥.</small></section><section class="panel"><h2>من كتاب المفردات A1.1</h2><div class="refs">'+u.vocab.map(i=>ext(fullVocab+'#page='+(vocabPages[i-1]+1),'درس '+i+' · '+vocabNames[i-1]+' — '+vocabExamples[i-1])).join('')+'</div><small class="muted">الصفحات المطبوعة: '+u.vocab.map(i=>vocabPages[i-1]).join('، ')+'.</small></section><section class="panel"><h2>الحوار في الكتاب</h2>'+ext(bookURL+'#page='+u.page,'كتاب المحادثة · صفحة '+u.page+' حسب الترقيم المطبوع')+'</section>'+nav(n);
 }
 function start(n,daily=false){
  const list=n?units[n-1].cards.map((_,i)=>id(n,i)):daily?due().concat(dailyNew()):due().slice(0,10);
@@ -442,6 +523,9 @@ function render(){
  const [page,arg]=(location.hash.slice(1)||'home').split('/'),n=Number(arg);
  if(page==='unit'&&Number.isInteger(n)&&n>=1&&n<=40)screen.innerHTML=unit(n);
  else if(page==='group'&&Number.isInteger(n)&&n>=1&&n<=8)screen.innerHTML=group(n-1);
+ else if(page==='books')screen.innerHTML=booksScreen();
+ else if(page==='assessment')screen.innerHTML=assessment();
+ else if(page==='questions')screen.innerHTML=questionScreen();
  else if(page==='forms')screen.innerHTML=formsScreen();
  else if(page==='plan')screen.innerHTML=plan40();
  else if(page==='study')screen.innerHTML=study();
@@ -462,13 +546,40 @@ function advance(action){
  }
  s.flipped=false;save();window.speechSynthesis?.cancel();render();speakCurrent();
 }
+screen.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.hasAttribute('data-notes')){(state.bookNotes||={})[el.dataset.notes]=el.value;save();}
+ if(el.id==='typedForm'){state.formSession.draft=el.value;save();}
+});
+screen.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.hasAttribute('data-finished')){(state.bookDone||={})[el.dataset.finished]=el.checked;el.setCustomValidity('');save();if(location.hash==='#books')render();}
+ if(el.hasAttribute('data-score')){
+  const g=state.a1Grades||={};if(el.value===''||!el.validity.valid)delete g[el.dataset.score];else g[el.dataset.score]=el.valueAsNumber;
+  save();if(el.validity.valid)render();else el.reportValidity();
+ }
+});
 screen.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const [a,v]=b.dataset.act.split(':');
+ if(a==='quiz'||a==='quizDue')return beginQuiz(Number(v)||0);
+ if(a==='choose')return markChoice(Number(v));
+ if(a==='nextQ'){const q=state.answerQuiz;if(q?.items[q.pos]?.answer!==undefined){q.pos++;save();render();}return;}
+ if(a==='remember'){
+  const p=screen.querySelector('#personalPrompt'),ans=screen.querySelector('#personalAnswer'),msg=screen.querySelector('#personalStatus');
+  if(!p.value.trim()||!ans.value.trim()){msg.textContent='اكتب السؤال والإجابة الأول.';return;}
+  state.personal||={};const k='extra:'+JSON.stringify([p.value.trim(),ans.value.trim()]);
+  if(!state.personal[k]){state.personal[k]=[p.value.trim(),ans.value.trim()];(state.forms||={})[k]={level:0,due:Date.now()};save();}
+  msg.textContent='اتحفظ في مراجعة الأفعال والتعبيرات.';p.value='';ans.value='';return;
+ }
  if(a==='forms'||a==='dueForms')return beginForms(Number(v)||0);
  if(a==='formReveal'){state.formSession.show=true;save();render();return;}
  if(a==='formAgain'||a==='formGood')return rateForm(a==='formGood');
- if(a==='planDone'){if(Number(v)===next40()&&next40()<160){state.planSteps=next40()+1;save();render();window.scrollTo(0,0);}return;}
+ if(a==='planDone'){
+ const step=next40()%4,day=Math.floor(next40()/4)+1;
+ if((step===1||step===2)&&bookWork(day).some(x=>x.k.startsWith('c')===(step===1)&&!state.bookDone?.[x.k])){
+  const box=screen.querySelector('input[data-finished]:not(:checked)');if(box){box.focus();box.scrollIntoView({block:'center'});box.setCustomValidity('علّم الصفحات بعد ما تخلص تمارينها');box.reportValidity();}return;
+ }if(Number(v)===next40()&&next40()<160){state.planSteps=next40()+1;save();render();window.scrollTo(0,0);}return;}
  if(a==='planCards'||a==='planReview'){start(a==='planCards'?Number(v):0);if(state.session){state.session.fromPlan=true;save();render();}return;}
  if(a==='daily')return start(0,true);
  if(a==='start'||a==='review')return start(Number(v)||0);
