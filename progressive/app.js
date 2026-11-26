@@ -459,7 +459,8 @@ function applyLanguage(){
  const words={'الرئيسية':'Accueil','المسار':'Parcours','التقدّم':'Progression','كروت اليوم':'Cartes du jour','تقييم A1':'Évaluation A1','جمل جديدة':'Nouvelles phrases','مراجعة مستحقة':'Révisions à faire','وحدة مكتملة':'Unités terminées','السابق':'Précédente','التالي':'Suivante','افتكرتها':'Retenu','نسيتها':'Oublié','تخطّي':'Passer','قارن بالإجابة':'Comparer la réponse','اكشف الإجابة':'Afficher la réponse','إجابتك':'Votre réponse','كمّل الكروت المفتوحة':'Reprendre les cartes','جاوب على الأسئلة':'Exercices','القواعد والأفعال':'Grammaire et verbes','مفردات الوحدة':'Vocabulaire','اقرأ الحوار':'Lire le dialogue','كروت الدرس':'Cartes de la leçon','تدرّب على التصريف':'Conjugaison','› خريطة الدروس':'‹ Parcours','كمّل خطة اليوم':'Continuer le programme','اقرأ الصفحات وحلّ التمارين':'Pages et exercices','إجاباتي':'Mes réponses','خلّصت الصفحات وتمارينها':'Pages et exercices terminés','أنهيت الخطوة':'Étape terminée','أنهيت تدريب اليوم':'Séance terminée','تفاصيل الوحدة':'Détails de l’unité','تسجيلات القواعد':'Audio de grammaire','تسجيلات المفردات':'Audio de vocabulaire'};
  const walker=document.createTreeWalker(screen,NodeFilter.SHOW_TEXT);let node;
  while(node=walker.nextNode()){
-  if(node.parentElement.closest('textarea,input,[lang="fr"],.flash,.notes'))continue;
+  const content=node.parentElement.closest('textarea,input,[lang="fr"],.flash,.notes');
+  if(content&&screen.contains(content))continue;
   const value=node.nodeValue.trim();
   if(words[value])node.nodeValue=node.nodeValue.replace(value,words[value]);
   else if(value.startsWith('الوحدة الحالية · '))node.nodeValue=value.replace('الوحدة الحالية','Leçon actuelle');
