@@ -1,3 +1,98 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151515"><title>Pas de Sousi — Communication</title><style>*{box-sizing:border-box}body{margin:0;background:#151515;color:#eee;font:16px system-ui}main{max-width:540px;margin:auto;padding:16px 16px 100px}header,footer{position:sticky;background:#151515;z-index:2;padding:14px 0}header{top:0;display:flex;align-items:center;justify-content:space-between;color:#dfc197}footer{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,540px);padding:12px 16px;display:flex;gap:8px}button,select{font:inherit;border:0;border-radius:12px;padding:13px;background:#292929;color:#eee;touch-action:manipulation}button{cursor:pointer}button.primary{background:#dfc197;color:#151515;flex:1;font-weight:700}.panel{background:#242424;border-radius:18px;padding:18px;margin:12px 0}small{color:#aaa}h1{font-size:26px}h2{font-size:20px}.bubble{max-width:90%;margin:10px 0;padding:14px;border-radius:16px;background:#252525}.bubble:nth-child(even){margin-left:auto;background:#382f24}.ar{direction:rtl;color:#ccc;margin-top:8px}.bar{height:4px;background:#333;border-radius:5px}.bar b{display:block;height:4px;background:#dfc197}iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}button:disabled{opacity:.4} .opts{display:grid;gap:10px}a{color:#dfc197}</style><main><header><b>Pas de Sousi</b><button onclick="home()">⌂</button><button onclick="alert('Choisissez une situation, puis avancez étape par étape. اضغط على الجملة للترجمة. المراجعة تحفظ محليا.')">ⓘ</button></header><div id="app"></div></main><footer id="nav"></footer><script>
-const data=[{name:'À la boulangerie',words:[['un croissant','كرواسون'],['une brioche','بريوش'],['une tarte','تارت'],['une baguette','باجيت'],['un pain au chocolat','مخبوز بالشوكولاتة']],dialog:[['Bonjour, je voudrais un croissant au beurre.','صباح الخير، عايز كرواسون بالزبدة.'],['Et avec ceci ?','وحاجة تانية؟'],['Je vais prendre aussi une tarte.','هاخد كمان تارت.'],['Une tarte aux fraises, s’il vous plaît.','تارت فراولة من فضلك.']],rules:['un + masculin : un croissant','une + féminin : une tarte','des + pluriel : des gâteaux','au beurre · à la crème · aux fraises'],quiz:[['___ baguette','une','un','des'],['___ bonbons','des','un','une'],['Une tarte ___ pommes','aux','au','à la'],['Un éclair ___ chocolat','au','aux','à la']],task:'اطلب باجيت واثنين من مخبوزات الشوكولاتة وكرواسون.'},{name:'À la poste',words:[['un colis','طرد'],['un timbre','طابع'],['une lettre','خطاب'],['le tarif','التعريفة'],['le code postal','الرمز البريدي'],['une fiche de douane','استمارة جمركية']],dialog:[['Je voudrais envoyer ce paquet aux États-Unis.','عايز أبعت الطرد ده لأمريكا.'],['En tarif normal ou en prioritaire ?','بالبريد العادي ولا السريع؟'],['En prioritaire, s’il vous plaît.','بالسريع من فضلك.'],['Vous devez remplir cette fiche de douane.','لازم تملى استمارة الجمارك.']],rules:['Avez-vous des timbres ? — registre élevé','Est-ce que vous avez des timbres ? — registre normal','Vous avez des timbres ? — registre familier'],quiz:[['En ___ normal ?','tarif','prix'],['Un ___ de Grèce','colis','carnet'],['Une fiche de ___','douane','timbre'],['Le code ___','postal','prioritaire']],task:'اطلب عشرة طوابع وطابعين للسنغال وإرسال طرد لألمانيا.'}];
-const stages=['Dialogue','Vocabulaire','Grammaire','Activités','À vous !'];let state=JSON.parse(localStorage.getItem('sousi.communication.state')||'null')||{scene:0,stage:0,i:0,home:true};let reviews=JSON.parse(localStorage.getItem('sousi.communication.review')||'{}');let flipped=false,feedback='';const app=document.getElementById('app'),nav=document.getElementById('nav');function save(){localStorage.setItem('sousi.communication.state',JSON.stringify(state))}function home(){state.home=true;render()}function start(s){state={scene:s,stage:0,i:0,home:false};render()}function next(n){state.stage=Math.max(0,Math.min(4,state.stage+n));state.i=0;flipped=false;feedback='';render()}function card(n){state.i=Math.max(0,state.i+n);flipped=false;feedback='';render()}function rate(ok){let key=state.scene+'-'+state.i;let old=reviews[key]||{level:0};let level=ok?Math.min(old.level+1,5):0;reviews[key]={level,due:Date.now()+[1,3,7,14,30,60][level]*86400000};localStorage.setItem('sousi.communication.review',JSON.stringify(reviews));card(1)}function review(){let due=Object.keys(reviews).filter(k=>reviews[k].due<=Date.now());if(!due.length){alert('لا توجد مراجعات مستحقة حاليا');return}let [s,i]=due[0].split('-').map(Number);state={scene:s,stage:1,i,home:false};render()}function render(){save();let d=data[state.scene];nav.innerHTML='';if(state.home){app.innerHTML='<small>COMMUNICATION · A1</small><h1>Faire les courses</h1><div class="panel"><small>LEÇON 01</small><h2>Demander des articles</h2><button class="primary" onclick="state.home=false;render()">Continuer →</button></div>'+data.map((x,j)=>'<div class="panel"><button onclick="start('+j+')">'+x.name+' →</button></div>').join('')+'<button onclick="review()">Révision · '+Object.values(reviews).filter(x=>x.due<=Date.now()).length+' dues</button><p><small>Prototype pédagogique · contenu adapté et abrégé · pages 8–11</small></p>';return}app.innerHTML='<small>UNITÉ 01 · LEÇON 01</small><h1>'+d.name+'</h1><div class="bar"><b style="width:'+((state.stage+1)*20)+'%"></b></div><h2>'+stages[state.stage]+'</h2>';if(state.stage===0){app.innerHTML+=d.dialog.map(x=>'<div class="bubble" onclick="this.lastElementChild.hidden=!this.lastElementChild.hidden">'+x[0]+'<div class="ar" hidden>'+x[1]+'</div></div>').join('')+'<details class="panel"><summary>Audio original · playlist</summary><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLc_2878LTvUN6jFcoe-Lg0-8zKK0brCZF" allow="autoplay; encrypted-media" allowfullscreen></iframe><small>التوقيت الخاص بالدرس غير مؤكد.</small></details>'}if(state.stage===1){if(state.i>=d.words.length){app.innerHTML+='<div class="panel">Terminé !</div>'}else{let w=d.words[state.i];app.innerHTML+='<small>'+(state.i+1)+' / '+d.words.length+'</small><div class="panel" style="min-height:180px;display:grid;place-items:center" onclick="flipped=!flipped;render()"><h2>'+(flipped?w[1]:w[0])+'</h2><small>Appuyez pour retourner</small></div><div class="opts"><button onclick="rate(false)">نسيتها</button><button onclick="rate(true)">افتكرتها</button><button onclick="card(1)">Passer</button></div>'}}if(state.stage===2)app.innerHTML+=d.rules.map(x=>'<div class="panel">'+x+'</div>').join('');if(state.stage===3){let q=d.quiz[state.i];if(q){app.innerHTML+='<div class="panel"><small>'+(state.i+1)+' / '+d.quiz.length+'</small><h2>'+q[0]+'</h2><div class="opts">'+q.slice(1).sort().map(x=>'<button onclick="feedback=this.textContent===data[state.scene].quiz[state.i][1]?\'Très bien !\':\'Correction : \'+data[state.scene].quiz[state.i][1];render()">'+x+'</button>').join('')+'</div><p>'+feedback+'</p><button onclick="card(1)">Question suivante →</button></div>'}else app.innerHTML+='<div class="panel">Terminé !</div>'}if(state.stage===4)app.innerHTML+='<div class="panel" dir="rtl">'+d.task+'</div><textarea style="width:100%;background:#242424;color:white;padding:15px;border-radius:12px" rows="5" placeholder="Votre réponse…"></textarea>';nav.innerHTML='<button onclick="next(-1)">‹</button><button class="primary" onclick="'+(state.stage===4?'home()':'next(1)')+'">'+(state.stage===4?'Terminer':'Continuer →')+'</button>'}render();</script></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#18181b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Pas de Sousi — Communication Progressive A1</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Pas de Sousi — الرئيسية">
+      <img src="./icon.svg" width="32" height="32" alt="">
+      <div>
+        <strong>Pas de Sousi</strong>
+        <small>Communication A1</small>
+      </div>
+    </a>
+    <div class="topActions">
+      <span class="streakPill" id="streakBadge" title="سلسلة المذاكرة اليومية">🔥 0</span>
+      <button type="button" class="iconBtn" id="pronToggleBtn" title="تلوين النطق (الصامت أحمر · الأنفي أزرق)" aria-pressed="true">Aa</button>
+      <button type="button" class="iconBtn" id="settingsBtn" title="الإعدادات والنسخ الاحتياطي" aria-label="الإعدادات">⚙</button>
+    </div>
+  </header>
+
+  <main id="app" aria-live="polite"></main>
+
+  <nav class="bottomNav" id="bottomNav" aria-label="التنقل الرئيسي">
+    <a href="#home" data-tab="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+      <span>اليوم</span>
+    </a>
+    <a href="#units" data-tab="units">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v17H6a2 2 0 0 0-2 2zm4-12h7M8 11h5"/></svg>
+      <span>الوحدات</span>
+    </a>
+    <a href="#review" data-tab="review">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7zm4-3h10a2 2 0 0 1 2 2v9"/></svg>
+      <span>مراجعة</span>
+      <em class="navBadge" id="dueNavBadge" hidden>0</em>
+    </a>
+    <a href="#book" data-tab="book">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm9 0v4h4M8 12h8M8 16h6"/></svg>
+      <span>الكتاب</span>
+    </a>
+  </nav>
+
+  <div class="modalBackdrop" id="settingsModal" hidden>
+    <section class="modalCard" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="rowBetween">
+        <h2 id="settingsTitle">إعدادات الخطة والصوت</h2>
+        <button type="button" class="iconBtn" id="closeSettingsBtn" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="settingBlock">
+        <label>خطة إنهاء الكتاب (40 وحدة)</label>
+        <div class="chipRow" id="paceChips">
+          <button type="button" class="chip" data-pace="10">10 أيام (4 وحدات/يوم)</button>
+          <button type="button" class="chip" data-pace="20">20 يومًا (وحدتان/يوم)</button>
+          <button type="button" class="chip" data-pace="40">40 يومًا (وحدة/يوم)</button>
+        </div>
+      </div>
+      <div class="settingBlock">
+        <label>سرعة النطق الفرنسي (TTS)</label>
+        <div class="chipRow" id="rateChips">
+          <button type="button" class="chip" data-rate="0.75">0.75× بطيء</button>
+          <button type="button" class="chip" data-rate="0.9">0.9× واضح</button>
+          <button type="button" class="chip" data-rate="1">1.0× طبيعي</button>
+        </div>
+      </div>
+      <div class="settingBlock rowBetween">
+        <div>
+          <strong>تلوين النطق الفرنسي</strong>
+          <small class="mut">الأحمر = حرف صامت · الأزرق = صوت أنفي</small>
+        </div>
+        <button type="button" class="chip" id="modalPronToggle"></button>
+      </div>
+      <div class="settingBlock">
+        <label>نسخ احتياطي للتقدم</label>
+        <div class="rowGap">
+          <button type="button" class="btnSoft" id="exportBtn">تصدير التقدم (JSON)</button>
+          <label class="btnSoft fileLabel">استيراد ملف<input type="file" id="importInput" accept="application/json,.json" hidden></label>
+        </div>
+      </div>
+      <div class="settingBlock">
+        <button type="button" class="btnDanger" id="resetProgressBtn">تصفير التقدم بالكامل</button>
+      </div>
+    </section>
+  </div>
+
+  <script defer src="./data/pronunciation.js"></script>
+  <script defer src="./data/units.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>

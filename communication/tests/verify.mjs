@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const COMM_DIR = path.resolve(import.meta.dirname, '..');
+
+function loadWindowScript(relPath, sandbox) {
+  const code = fs.readFileSync(path.join(COMM_DIR, relPath), 'utf8');
+  vm.runInContext(code, sandbox);
+}
+
+// 1. Validate data/units.js & data/pronunciation.js in clean VM
+const sandbox = vm.createContext({ window: {} });
+loadWindowScript('data/pronunciation.js', sandbox);
+loadWindowScript('data/units.js', sandbox);
+
+const { COMM_DATA, COMM_PRON } = sandbox.window;
+assert.ok(COMM_DATA, 'window.COMM_DATA must be defined');
+assert.equal(COMM_DATA.groups.length, 8, 'Must have 8 book groups');
+assert.equal(COMM_DATA.videos.length, 8, 'Must have 8 YouTube playlist/video IDs');
+assert.equal(COMM_DATA.units.length, 40, 'Must have all 40 units');
+
+let totalCards = 0;
+let totalExercises = 0;
+COMM_DATA.units.forEach((u, idx) => {
+  assert.equal(u.id, idx + 1, `Unit ID mismatch at ${idx}`);
+  assert.ok(u.fr && u.ar, `Unit ${u.id} missing fr/ar title`);
+  assert.ok(u.page >= 8, `Unit ${u.id} missing valid page`);
+  assert.ok(u.videoId && u.videoId.length >= 6, `Unit ${u.id} missing videoId`);
+  assert.ok(u.dialogue.length >= (u.id <= 5 ? 6 : 4), `Unit ${u.id} dialogue too short`);
+  assert.equal(u.cards.length, 10, `Unit ${u.id} must have 10 cards`);
+  assert.ok(u.notes.length >= 1, `Unit ${u.id} must have notes`);
+  assert.ok(u.exercises.length >= 4, `Unit ${u.id} must have >= 4 exercises`);
+  assert.ok(u.mission && u.modelAnswer, `Unit ${u.id} missing mission/modelAnswer`);
+
+  u.exercises.forEach((ex, ei) => {
+    if (ex.type === 'mcq') {
+      assert.ok(ex.options.includes(ex.answer), `Unit ${u.id} ex ${ei} answer not in options`);
+      assert.equal(new Set(ex.options).size, ex.options.length, `Unit ${u.id} ex ${ei} duplicate options`);
+    } else if (ex.type === 'order') {
+      assert.ok(ex.tokens.length >= 3, `Unit ${u.id} order ex too short`);
+      assert.equal(ex.tokens.slice().sort().join('|'), ex.answer.slice().sort().join('|'), `Unit ${u.id} order tokens mismatch`);
+    } else {
+      assert.fail(`Unknown exercise type ${ex.type}`);
+    }
+    totalExercises++;
+  });
+  totalCards += u.cards.length;
+});
+assert.equal(totalCards, 400, 'Total cards across 40 units must be 400');
+
+// 2. Validate pronunciation rendering & XSS escaping
+assert.ok(COMM_PRON && typeof COMM_PRON.render === 'function', 'COMM_PRON.render required');
+const mapped = COMM_PRON.render("Je voudrais un croissant, s'il vous plaît.", true);
+assert.ok(mapped.includes('class="na"') || mapped.includes('class="sl"'), 'Mapped sentence should highlight nasal/silent');
+const plain = COMM_PRON.render('Bonjour <script>alert(1)</script>', false);
+assert.ok(!plain.includes('<script>'), 'Must escape HTML when disabled');
+const heuristic = COMM_PRON.render('Bonjour monsieur <img onerror=x>', true);
+assert.ok(!heuristic.includes('<img'), 'Must escape HTML when enabled');
+assert.ok(heuristic.includes('class="na"'), 'Fallback heuristic should highlight nasal "on" in Bonjour');
+
+// 3. Validate manifest.json & sw.js scope + relative paths + zero secrets
+const manifest = JSON.parse(fs.readFileSync(path.join(COMM_DIR, 'manifest.json'), 'utf8'));
+assert.equal(manifest.start_url, './', 'manifest start_url must be ./');
+assert.equal(manifest.scope, './', 'manifest scope must be ./');
+assert.ok(manifest.icons.every((ic) => ic.src.startsWith('./')), 'manifest icon paths must be relative');
+
+const swCode = fs.readFileSync(path.join(COMM_DIR, 'sw.js'), 'utf8');
+assert.ok(swCode.includes('self.registration.scope'), 'sw.js must restrict fetch interception to registration scope');
+assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute paths');
+
+const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
+for (const ref of ['./manifest.json', './icon.svg', './styles.css', './data/pronunciation.js', './data/units.js', './app.js']) {
+  assert.ok(html.includes(ref), `index.html missing relative reference ${ref}`);
+}
+assert.ok(!/(?:href|src)=["']\/(?!\/)/.test(html), 'index.html must not contain root-absolute / paths');
+
+const appCode = fs.readFileSync(path.join(COMM_DIR, 'app.js'), 'utf8');
+assert.ok(appCode.includes("register('./sw.js', { scope: './' })"), 'app.js must register ./sw.js with scope ./');
+
+for (const fname of ['index.html', 'styles.css', 'app.js', 'sw.js', 'manifest.json', 'data/units.js', 'data/pronunciation.js']) {
+  const txt = fs.readFileSync(path.join(COMM_DIR, fname), 'utf8');
+  assert.ok(!/AIza[0-9A-Za-z_-]{20,}|sk-[0-9A-Za-z]{20,}|ghp_[0-9A-Za-z]{20,}/.test(txt), `Potential secret found in ${fname}`);
+}
+
+console.log(`PASS: 40 units, ${totalCards} cards, ${totalExercises} exercises, ${COMM_PRON.count} pron entries, manifest/SW scope & security checks ok.`);
