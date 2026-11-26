@@ -745,10 +745,6 @@
       };
     });
   }
-        tx.onerror = () => { db.close(); reject(tx.error); };
-      };
-    });
-  }
 
   function videoStore(groupIdx, file) {
     return new Promise((resolve, reject) => {

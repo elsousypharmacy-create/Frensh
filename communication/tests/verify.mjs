@@ -93,6 +93,8 @@ for (const ref of ['./manifest.json', './logo.png', './styles.css?v=4', './data/
 assert.ok(!/(?:href|src)=["']\/(?!\/)/.test(html), 'index.html must not contain root-absolute / paths');
 
 const appCode = fs.readFileSync(path.join(COMM_DIR, 'app.js'), 'utf8');
+new vm.Script(appCode, { filename: 'app.js' });
+new vm.Script(swCode, { filename: 'sw.js' });
 assert.ok(appCode.includes("register('./sw.js', { scope: './' })"), 'app.js must register ./sw.js with scope ./');
 
 for (const fname of ['index.html', 'styles.css', 'app.js', 'sw.js', 'manifest.json', 'data/units.js', 'data/pronunciation.js']) {
