@@ -2124,5 +2124,18 @@ body:has(#day.on) .nav button.on{color:#a7cbee}
 .journeyJump{min-height:44px;border:1px solid #476455;background:#293d33;color:#c6f0d9;font:650 13px/1.2 system-ui;border-radius:12px;padding:0 13px}
 .journeyJump span{font-size:17px;margin-inline-start:5px}
 @media(max-width:350px){#map #days{padding-inline:8px}.journeyJump{padding-inline:8px}.worldScore{gap:3px}}
-</style></body>
+</style><style id="quiz-viewport-fix">
+html,body,button,a,[role="button"]{touch-action:manipulation}
+body .app #quiz.scr.on{box-sizing:border-box;display:flex!important;flex-direction:column;height:100dvh;max-height:100dvh;min-height:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;overflow:hidden!important;animation:none}
+#quiz>.top{flex:0 0 auto;position:relative;box-sizing:border-box;padding:10px 16px;gap:10px}
+#quiz>.top>div:nth-child(2){min-width:0}
+#quiz #qTitle{font-size:clamp(14px,4vw,18px);line-height:1.4;overflow-wrap:anywhere}
+#quiz #qCount{flex-shrink:0}
+#quiz #qBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:8px 16px!important;padding-bottom:12px;touch-action:pan-y pinch-zoom}
+#quiz #qBody>.box{padding:clamp(12px,2.5dvh,24px)}
+#quiz #qBody>.box .fr{font-size:clamp(22px,6vw,30px);line-height:1.35;overflow-wrap:anywhere}
+#quiz #qBody>.box .emo{font-size:clamp(32px,6dvh,48px)!important}
+#quiz .opt{min-height:48px;font-size:clamp(15px,4.4vw,18px);line-height:1.5;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+</style>
+</body>
 </html>
