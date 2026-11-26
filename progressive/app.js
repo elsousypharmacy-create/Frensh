@@ -429,6 +429,44 @@ function plan40(){
  if(step===3)material=btn('quiz:'+day,'جاوب على ١٠ أسئلة','primary')+'<p>اكتب جملتين من عندك بالفعل والتعبير اللي اتعلمتهم، وبعدها استخدمهم في حوار بصوتك.</p><textarea rows="3" aria-label="تعبيري الكتابي" data-notes="write'+day+'" style="width:100%;font:inherit">'+safe(state.bookNotes?.['write'+day]||'')+'</textarea>'+btn('planCards:'+day,'تدريب الكروت')+(day===40?href('assessment','نموذج الجاهزية A1'):'');
  return href('home','‹ الرئيسية','crumb')+'<section class="hero"><small>اليوم '+day+' / 40 · '+safe(u.ar)+'</small><h1>'+steps40[step]+'</h1><p>الخطوة '+(step+1)+' / 4 · '+minutes40[step]+' دقيقة مقترحة · حسب عدد التمارين</p></section><section class="panel planMaterial">'+material+'</section><div class="controls">'+btn('planDone:'+cursor,step===3?'أنهيت تدريب اليوم':'أنهيت الخطوة','primary')+href('unit/'+day,'تفاصيل الوحدة')+'</div>';
 }
+
+const ui=(ar,fr)=>state.language==='fr'?fr:ar;
+function settingsScreen(){
+ return href('home',ui('› الرئيسية','‹ Accueil'),'crumb')+'<section class="panel"><h1>'+ui('الإعدادات','Paramètres')+'</h1><label for="appLanguage">'+ui('لغة الواجهة','Langue de l’application')+'</label><select id="appLanguage"><option value="ar" '+(state.language!=='fr'?'selected':'')+'>العربية</option><option value="fr" '+(state.language==='fr'?'selected':'')+'>Français</option></select></section>';
+}
+function helpScreen(){
+ const items=state.language==='fr'?[
+ ['Le programme','Une unité par jour pendant 40 jours. Le bouton du programme reprend la prochaine étape.'],
+ ['Votre séance','Révisions, dialogue et écoute, grammaire et vocabulaire, puis exercices et expression.'],
+ ['Livres et réponses','Lisez les pages dans le lecteur et saisissez vos réponses. Elles sont enregistrées sur cet appareil. Cochez le travail après avoir terminé les exercices.'],
+ ['Révisions espacées','Une réponse oubliée revient après 10 minutes. Les réponses retenues reviennent après 1, 3, 7, 14, 30 puis 60 jours. Ouvrez les révisions pour répondre.'],
+ ['Cartes','Touchez pour afficher le sens. Utilisez les flèches ou glissez pour changer de carte.']
+ ]:[
+ ['خطة المذاكرة','وحدة كل يوم لمدة ٤٠ يوم. زر كمّل الخطة يفتح أول خطوة لسه مخلّصتهاش.'],
+ ['خطوات اليوم','مراجعة، ثم الحوار والاستماع، ثم القواعد والمفردات، وبعدها الأسئلة والتعبير.'],
+ ['الكتب والإجابات','اقرأ الصفحات جوّه القارئ واكتب إجاباتك. الحفظ على الجهاز الحالي. علّم التكليف مكتمل بعد حل تمارين الصفحات.'],
+ ['التكرار المتباعد','لو نسيت السؤال يستحق بعد ١٠ دقايق. لو افتكرته تتدرّج المراجعات بعد يوم، ٣، ٧، ١٤، ٣٠، و٦٠ يوم. افتح المراجعة عشان تجاوب المستحق.'],
+ ['الكروت','المس الكارت لعرض الترجمة، واستخدم الأسهم أو السحب للتنقّل.']
+ ];
+ return href('home',ui('› الرئيسية','‹ Accueil'),'crumb')+'<h1>'+ui('طريقة الاستخدام','Mode d’emploi')+'</h1>'+items.map(([a,b])=>'<section class="panel"><h2>'+a+'</h2><p>'+b+'</p></section>').join('');
+}
+function applyLanguage(){
+ const fr=state.language==='fr';document.documentElement.lang=fr?'fr':'ar';document.documentElement.dir=fr?'ltr':'rtl';
+ const actions=document.querySelector('#homeActions');actions.hidden=document.body.dataset.screen!=='home';
+ actions.children[0].setAttribute('aria-label',ui('إعدادات اللغة','Paramètres de langue'));
+ actions.children[1].setAttribute('aria-label',ui('تعليمات الاستخدام','Mode d’emploi'));
+ if(!fr)return;
+ const words={'الرئيسية':'Accueil','المسار':'Parcours','التقدّم':'Progression','كروت اليوم':'Cartes du jour','تقييم A1':'Évaluation A1','جمل جديدة':'Nouvelles phrases','مراجعة مستحقة':'Révisions à faire','وحدة مكتملة':'Unités terminées','السابق':'Précédente','التالي':'Suivante','افتكرتها':'Retenu','نسيتها':'Oublié','تخطّي':'Passer','قارن بالإجابة':'Comparer la réponse','اكشف الإجابة':'Afficher la réponse','إجابتك':'Votre réponse','كمّل الكروت المفتوحة':'Reprendre les cartes','جاوب على الأسئلة':'Exercices','القواعد والأفعال':'Grammaire et verbes','مفردات الوحدة':'Vocabulaire','اقرأ الحوار':'Lire le dialogue','كروت الدرس':'Cartes de la leçon','تدرّب على التصريف':'Conjugaison','› خريطة الدروس':'‹ Parcours','كمّل خطة اليوم':'Continuer le programme','اقرأ الصفحات وحلّ التمارين':'Pages et exercices','إجاباتي':'Mes réponses','خلّصت الصفحات وتمارينها':'Pages et exercices terminés','أنهيت الخطوة':'Étape terminée','أنهيت تدريب اليوم':'Séance terminée','تفاصيل الوحدة':'Détails de l’unité','تسجيلات القواعد':'Audio de grammaire','تسجيلات المفردات':'Audio de vocabulaire'};
+ const walker=document.createTreeWalker(screen,NodeFilter.SHOW_TEXT);let node;
+ while(node=walker.nextNode()){
+  if(node.parentElement.closest('textarea,input,[lang="fr"],.flash,.notes'))continue;
+  const value=node.nodeValue.trim();
+  if(words[value])node.nodeValue=node.nodeValue.replace(value,words[value]);
+  else if(value.startsWith('الوحدة الحالية · '))node.nodeValue=value.replace('الوحدة الحالية','Leçon actuelle');
+  else if(value.startsWith('كمّل خطة الـ٤٠ يوم · اليوم '))node.nodeValue=value.replace('كمّل خطة الـ٤٠ يوم · اليوم','Programme de 40 jours · Jour');
+ }
+ const title=screen.querySelector('.lessonLink b');if(title)title.textContent=units[Math.min(39,Math.floor(next40()/4))].fr;
+}
 function home(){
  const n=Math.min(40,1+Math.floor(next40()/4)),u=units[n-1],count=due().length,fresh=u.cards.filter((_,i)=>!state.cards[id(n,i)]).length;
  const today=new Date().toLocaleDateString('en-CA');
@@ -525,6 +563,8 @@ function render(){
  else if(page==='group'&&Number.isInteger(n)&&n>=1&&n<=8)screen.innerHTML=group(n-1);
  else if(page==='reader'){screen.innerHTML=readerScreen(arg);attachReader(arg);}
  else if(page==='listen')screen.innerHTML=listenScreen(arg,Number(track));
+ else if(page==='settings')screen.innerHTML=settingsScreen();
+ else if(page==='help')screen.innerHTML=helpScreen();
  else if(page==='books')screen.innerHTML=booksScreen();
  else if(page==='assessment')screen.innerHTML=assessment();
  else if(page==='questions')screen.innerHTML=questionScreen();
@@ -533,6 +573,7 @@ function render(){
  else if(page==='study')screen.innerHTML=study();
  else screen.innerHTML=home();
  if(['home','group','books','unit','plan','assessment'].includes(page))screen.insertAdjacentHTML('beforeend',courseNav(page));
+ applyLanguage();
 }
 function advance(action){
  const s=state.session;if(!s||s.pos>=s.queue.length)return;
@@ -556,6 +597,7 @@ screen.addEventListener('input',e=>{
 });
 screen.addEventListener('change',e=>{
  const el=e.target;
+ if(el.id==='appLanguage'){state.language=el.value==='fr'?'fr':'ar';save();render();return;}
  if(el.hasAttribute('data-finished')){(state.bookDone||={})[el.dataset.finished]=el.checked;el.setCustomValidity('');save();if(location.hash==='#books')render();}
  if(el.hasAttribute('data-score')){
   const g=state.a1Grades||={};if(el.value===''||!el.validity.valid)delete g[el.dataset.score];else g[el.dataset.score]=el.valueAsNumber;
