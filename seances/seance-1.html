@@ -601,7 +601,7 @@ function paintNav(){document.getElementById('cnt').textContent=(idx+1)+' / '+N;d
 function upd(){const w=deck.clientWidth||1;const i=Math.max(0,Math.min(N-1,Math.round(Math.abs(deck.scrollLeft)/w)));if(i!==idx)stop();idx=i;paintNav();try{localStorage.setItem(KEY,idx)}catch(e){}history.replaceState(null,'','#'+(idx+1))}
 let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(upd,80)});
 setInterval(()=>{if(Date.now()<lock)return;const i=Math.round(Math.abs(deck.scrollLeft)/(deck.clientWidth||1));if(i!==idx&&i>=0&&i<N)upd()},250);
-function go(d){const t=Math.max(0,Math.min(N-1,idx+d));if(t===idx)return;stop();idx=t;lock=Date.now()+900;paintNav();show(t,true)}
+function go(d){const t=Math.max(0,Math.min(N-1,idx+d));if(t===idx)return;stop();idx=t;lock=Date.now()+1600;paintNav();show(t,true)}
 document.getElementById('prev').onclick=()=>go(-1);document.getElementById('next').onclick=()=>go(1);
 const sh=document.getElementById('sheet');document.getElementById('toc').onclick=()=>sh.classList.add('on');
 sh.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b){sh.classList.remove('on');show(+b.dataset.go,false);return}if(e.target===sh)sh.classList.remove('on')});
