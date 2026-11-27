@@ -8,7 +8,7 @@
     });
   }
 
-  function renderAnnotated(entry, original) {
+  function renderAnnotated(entry, original, withSyllables) {
     var pos = 0;
     var out = '';
     var chunks = entry.split('|');
@@ -27,26 +27,29 @@
       }
       var html = chunk.replace(/\{([^}]+)\}|\[([^\]]+)\]|([+?>=])([a-z]+)/g, function (_, nasal, silent, mark) {
         if (nasal) return '<span class="na">' + esc(nasal) + '</span>';
-        if (silent) return '<span class="sl">' + esc(silent) + '</span>';
+        if (silent) return '<span class="sl' + (withSyllables ? ' sylSl' : '') + '">' + esc(silent) + '</span>';
         if (mark === '+' || mark === '>') return '<span class="liaison" aria-hidden="true">‿</span>';
         return '';
       });
-      out += leadingSpace + html;
+      if (withSyllables && i > 0) {
+        out += '<span class="sylSep"> | </span>' + html;
+      } else {
+        out += leadingSpace + html;
+      }
       pos += plain.length;
     }
     return out;
   }
 
-  function renderHeuristicWord(word) {
-    // Highlight common nasal vowels and silent final letters safely on plain French words
-    var m = word.match(/^([^\p{L}]*)([\p{L}'’-]+)([^\p{L}]*)$/u);
-    if (!m) return esc(word);
-    var pre = m[1], core = m[2], post = m[3];
+  function formatWordParts(core, sylSl) {
     if (/^monsieurs?$/i.test(core)) {
       var rIdx = core.toLowerCase().lastIndexOf('r');
-      return esc(pre) + esc(core.slice(0, rIdx)) + '<span class="sl">' + esc(core.slice(rIdx)) + '</span>' + esc(core.slice(rIdx + 1)) + esc(post);
+      return {
+        stem: core.slice(0, rIdx),
+        silentTail: core.slice(rIdx, rIdx + 1) + core.slice(rIdx + 1),
+        directHtml: esc(core.slice(0, rIdx)) + '<span class="sl' + (sylSl ? ' sylSl' : '') + '">' + esc(core.slice(rIdx)) + '</span>'
+      };
     }
-    // Mark silent final -e, -es, -ent, or silent final consonant s/t/d/x/z/p on words > 2 chars
     var silentTail = '';
     var stem = core;
     if (core.length > 3 && /(?:ent|es)$/i.test(core) && !/^(?:les|des|mes|tes|ses|ces|nos|vos|est)$/i.test(core)) {
@@ -60,33 +63,127 @@
       stem = core.slice(0, -1);
       silentTail = core.slice(-1);
     }
+    return { stem: stem, silentTail: silentTail };
+  }
 
-    // Check nasal lookahead against FULL core (so 'une', 'madame', 'pomme' stay non-nasal)
+  function colorSegment(seg, nextCharInWord) {
     var html = '';
     var reNasal = /(oin|ain|aim|ein|an|am|en|em|in|im|on|om|un|um)/gi;
     var last = 0, match;
-    while ((match = reNasal.exec(stem)) !== null) {
-      var after = core.charAt(match.index + match[0].length);
+    while ((match = reNasal.exec(seg)) !== null) {
+      var afterPos = match.index + match[0].length;
+      var after = afterPos < seg.length ? seg.charAt(afterPos) : nextCharInWord;
       var isNasal = !after || !/[aeiouyàâäéèêëîïôöùûüÿhnm]/i.test(after);
       if (!isNasal) continue;
-      html += esc(stem.slice(last, match.index));
+      html += esc(seg.slice(last, match.index));
       html += '<span class="na">' + esc(match[0]) + '</span>';
       last = match.index + match[0].length;
     }
-    html += esc(stem.slice(last));
-    if (silentTail) html += '<span class="sl">' + esc(silentTail) + '</span>';
+    html += esc(seg.slice(last));
+    return html;
+  }
+
+  function renderHeuristicWord(word) {
+    var m = word.match(/^([^\p{L}]*)([\p{L}'’-]+)([^\p{L}]*)$/u);
+    if (!m) return esc(word);
+    var pre = m[1], core = m[2], post = m[3];
+    var parts = formatWordParts(core, false);
+    if (parts.directHtml) return esc(pre) + parts.directHtml + esc(post);
+    var html = colorSegment(parts.stem, parts.silentTail.charAt(0));
+    if (parts.silentTail) html += '<span class="sl">' + esc(parts.silentTail) + '</span>';
     return esc(pre) + html + esc(post);
+  }
+
+  function splitFrenchSyllables(stem) {
+    if (stem.length <= 3) return [stem];
+    var V = /[aeiouyàâäéèêëîïôöùûüÿœæ]/i;
+    var C = /[^aeiouyàâäéèêëîïôöùûüÿœæ'’-]/i;
+    var CLUSTERS = /^(?:bl|br|ch|cl|cr|dr|fl|fr|gl|gr|gn|ph|pl|pr|qu|th|tr|vr)/i;
+    var syls = [];
+    var cur = '';
+    for (var i = 0; i < stem.length; i++) {
+      var ch = stem.charAt(i);
+      cur += ch;
+      if (ch === '-' || ch === "'" || ch === '’') {
+        if (cur.length > 0 && i < stem.length - 1) {
+          if (cur.length >= 2) { syls.push(cur); cur = ''; }
+        }
+        continue;
+      }
+      // Split after a vowel cluster when followed by CV or CCV
+      if (V.test(ch) && i + 1 < stem.length && !V.test(stem.charAt(i + 1))) {
+        var rest = stem.slice(i + 1);
+        var restV = rest.search(V);
+        if (restV > 0) {
+          // Vowel follows ahead: decide consonant split
+          if (restV === 1) {
+            // V-CV (unless single C + apostrophe)
+            if (cur.length >= 1 && rest.length >= 2) {
+              syls.push(cur);
+              cur = '';
+            }
+          } else if (restV === 2 && CLUSTERS.test(rest)) {
+            syls.push(cur);
+            cur = '';
+          } else if (restV >= 2 && C.test(rest.charAt(0))) {
+            // VC-CV: keep first consonant with current syllable
+            cur += stem.charAt(i + 1);
+            i++;
+            if (i + 1 < stem.length) {
+              syls.push(cur);
+              cur = '';
+            }
+          }
+        }
+      }
+    }
+    if (cur) {
+      if (syls.length > 0 && /^[^aeiouyàâäéèêëîïôöùûüÿœæ]+$/i.test(cur)) {
+        syls[syls.length - 1] += cur;
+      } else {
+        syls.push(cur);
+      }
+    }
+    return syls.length ? syls : [stem];
+  }
+
+  function syllabifyHeuristicWord(word) {
+    var m = word.match(/^([^\p{L}]*)([\p{L}'’-]+)([^\p{L}]*)$/u);
+    if (!m) return esc(word);
+    var pre = m[1], core = m[2], post = m[3];
+    var parts = formatWordParts(core, true);
+    if (parts.directHtml) return esc(pre) + parts.directHtml + esc(post);
+    var rawSyls = splitFrenchSyllables(parts.stem);
+    var offset = 0;
+    var rendered = rawSyls.map(function (syl, idx) {
+      var nextCh = (idx < rawSyls.length - 1) ? rawSyls[idx + 1].charAt(0) : parts.silentTail.charAt(0);
+      var out = colorSegment(syl, nextCh);
+      offset += syl.length;
+      if (idx === rawSyls.length - 1 && parts.silentTail) {
+        out += '<span class="sl sylSl">' + esc(parts.silentTail) + '</span>';
+      }
+      return out;
+    });
+    return esc(pre) + rendered.join('<span class="sylSep"> | </span>') + esc(post);
   }
 
   function render(sentence, enabled) {
     if (!enabled) return esc(sentence);
     var entry = MAP.get(sentence);
-    if (entry) return renderAnnotated(entry, sentence);
+    if (entry) return renderAnnotated(entry, sentence, false);
     return String(sentence).split(' ').map(renderHeuristicWord).join(' ');
+  }
+
+  function syllables(sentence, enabled) {
+    if (!enabled) return esc(sentence);
+    var entry = MAP.get(sentence);
+    if (entry) return renderAnnotated(entry, sentence, true);
+    return String(sentence).split(' ').map(syllabifyHeuristicWord).join('<span class="sylSep"> | </span>');
   }
 
   window.COMM_PRON = {
     count: MAP.size,
-    render: render
+    render: render,
+    syllables: syllables
   };
 })();

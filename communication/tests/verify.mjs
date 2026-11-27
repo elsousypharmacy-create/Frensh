@@ -15,9 +15,14 @@ const sandbox = vm.createContext({ window: {} });
 loadWindowScript('data/pronunciation.js', sandbox);
 loadWindowScript('data/units.js', sandbox);
 loadWindowScript('data/full_g1.js', sandbox);
+loadWindowScript('data/verbs.js', sandbox);
 
-const { COMM_DATA, COMM_PRON } = sandbox.window;
+const { COMM_DATA, COMM_PRON, COMM_VERBS } = sandbox.window;
 assert.ok(COMM_DATA, 'window.COMM_DATA must be defined');
+assert.ok(COMM_VERBS && Array.isArray(COMM_VERBS.verbs) && COMM_VERBS.verbs.length >= 20, 'COMM_VERBS must contain >= 20 A1 verbs');
+COMM_VERBS.verbs.forEach((v) => {
+  assert.ok(v.id && v.cat && v.inf && v.ar && Array.isArray(v.forms) && v.forms.length >= 4 && v.example?.fr && v.example?.ar, `Verb ${v.id} incomplete`);
+});
 assert.equal(COMM_DATA.groups.length, 8, 'Must have 8 book groups');
 assert.equal(COMM_DATA.videos.length, 8, 'Must have 8 YouTube playlist/video IDs');
 assert.equal(COMM_DATA.units.length, 40, 'Must have all 40 units');
@@ -72,7 +77,11 @@ COMM_DATA.units.forEach((u, idx) => {
     u.dialogues.forEach((d) => {
       assert.ok(d.audio && d.audio.startsWith('./audio/'), `Unit ${u.id} dialogue "${d.title}" missing native MP3 audio`);
       const audioPath = path.join(COMM_DIR, d.audio.replace('./', ''));
-      assert.ok(fs.existsSync(audioPath) && fs.statSync(audioPath).size > 10000, `Audio file missing or too small: ${audioPath}`);
+      assert.ok(fs.existsSync(audioPath) && fs.statSync(audioPath).size > 150000, `Audio file missing or clipped/too small: ${audioPath}`);
+      if (d.audio.endsWith('u1_d1.mp3')) {
+        assert.ok(fs.statSync(audioPath).size > 250000, 'u1_d1.mp3 must be full 36s track (>250KB)');
+      }
+      assert.ok(d.turns.every((t) => Array.isArray(t.clip) && t.clip.length === 2 && t.clip[0] >= 0 && t.clip[1] > t.clip[0]), `Unit ${u.id} dialogue "${d.title}" missing valid turn clip [start, end]`);
       assert.ok(d.image && d.image.startsWith('./img/'), `Unit ${u.id} dialogue "${d.title}" missing illustration`);
       const imgPath = path.join(COMM_DIR, d.image.replace('./', ''));
       assert.ok(fs.existsSync(imgPath) && fs.statSync(imgPath).size > 10000, `Image file missing or too small: ${imgPath}`);
@@ -101,10 +110,12 @@ COMM_DATA.units.forEach((u, idx) => {
 });
 assert.ok(totalCards >= 400, 'Total cards across 40 units must be >= 400');
 
-// 2. Validate pronunciation rendering & XSS escaping
-assert.ok(COMM_PRON && typeof COMM_PRON.render === 'function', 'COMM_PRON.render required');
+// 2. Validate pronunciation rendering, syllables & XSS escaping
+assert.ok(COMM_PRON && typeof COMM_PRON.render === 'function' && typeof COMM_PRON.syllables === 'function', 'COMM_PRON.render and .syllables required');
 const mapped = COMM_PRON.render("Je voudrais un croissant, s'il vous plaît.", true);
 assert.ok(mapped.includes('class="na"') || mapped.includes('class="sl"'), 'Mapped sentence should highlight nasal/silent');
+const sylOut = COMM_PRON.syllables('Merci beaucoup ! <script>alert(1)</script>', true);
+assert.ok(sylOut.includes('sylSep') && !sylOut.includes('<script>'), 'Syllables must include sylSep and escape HTML');
 const plain = COMM_PRON.render('Bonjour <script>alert(1)</script>', false);
 assert.ok(!plain.includes('<script>'), 'Must escape HTML when disabled');
 const heuristic = COMM_PRON.render('Bonjour monsieur <img onerror=x>', true);
@@ -127,9 +138,10 @@ assert.ok(swCode.includes('self.registration.scope'), 'sw.js must restrict fetch
 assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute paths');
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
-for (const ref of ['./manifest.json', './logo.png', './styles.css?v=8', './data/pronunciation.js?v=8', './data/units.js?v=8', './data/full_g1.js?v=8', './app.js?v=8', 'family=Cairo']) {
+for (const ref of ['./manifest.json', './logo.png', './styles.css?v=9', './data/pronunciation.js?v=9', './data/units.js?v=9', './data/full_g1.js?v=9', './data/verbs.js?v=9', './app.js?v=9', 'href="#verbs"', 'family=Cairo']) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
+assert.ok(!html.includes('href="#book"'), 'index.html bottomNav must NOT include #book');
 assert.ok(!/(?:href|src)=["']\/(?!\/)/.test(html), 'index.html must not contain root-absolute / paths');
 
 const appCode = fs.readFileSync(path.join(COMM_DIR, 'app.js'), 'utf8');
@@ -141,7 +153,7 @@ const RAW_EMOJI_RE = /🔊|🎬|🎧|📖|🔥|⚙|📚|⚡|🎙|📂|💡|📘|
 assert.ok(!RAW_EMOJI_RE.test(html), 'index.html must not contain raw UI emojis');
 assert.ok(!RAW_EMOJI_RE.test(appCode), 'app.js must not contain raw UI emojis');
 
-for (const fname of ['index.html', 'styles.css', 'app.js', 'sw.js', 'manifest.json', 'data/units.js', 'data/full_g1.js', 'data/pronunciation.js']) {
+for (const fname of ['index.html', 'styles.css', 'app.js', 'sw.js', 'manifest.json', 'data/units.js', 'data/full_g1.js', 'data/pronunciation.js', 'data/verbs.js']) {
   const txt = fs.readFileSync(path.join(COMM_DIR, fname), 'utf8');
   assert.ok(!/AIza[0-9A-Za-z_-]{20,}|sk-[0-9A-Za-z]{20,}|ghp_[0-9A-Za-z]{20,}/.test(txt), `Potential secret found in ${fname}`);
 }

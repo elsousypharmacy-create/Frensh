@@ -3,9 +3,10 @@
 (function () {
   const DATA = window.COMM_DATA;
   const PRON = window.COMM_PRON;
+  const VERBS = window.COMM_VERBS || { categories: [], verbs: [] };
   const STORAGE_KEY = 'sousi_comm_a1_v2';
   const SRS_DAYS = [0, 1, 3, 7, 16, 35, 80];
-  const STAGES = ['الحوار', 'الجمل', 'الشرح', 'الترديد', 'التمارين'];
+  const STAGES = ['الحوار', 'الشرح', 'التمارين'];
 
   const todayStr = () => new Date().toLocaleDateString('en-CA');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
@@ -20,6 +21,7 @@
     chevRight: '<polyline points="9 18 15 12 9 6"/>',
     check: '<polyline points="20 6 9 17 4 12"/>',
     checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
     play: '<polygon points="6 3 20 12 6 21 6 3"/>',
     pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
     stop: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
@@ -33,7 +35,7 @@
     info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
     bookmark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
     upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
-    external: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
     sparkles: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>'
   };
   function ico(name, size = 18, cls = '') {
@@ -42,7 +44,7 @@
 
   function defaultState() {
     return {
-      pace: 20,
+      pace: 40,
       currentUnit: 1,
       currentStage: 0,
       completedUnits: {},
@@ -51,7 +53,7 @@
       dailyDone: {},
       prefs: { pronColors: true, rate: 1, autoShowAr: true },
       missionNotes: {},
-      unitTimes: {}
+      verbMastery: {}
     };
   }
 
@@ -68,16 +70,14 @@
         base.srs = raw.srs || {};
         base.dailyDone = raw.dailyDone || {};
         base.missionNotes = raw.missionNotes || {};
-        base.unitTimes = raw.unitTimes || {};
+        base.verbMastery = raw.verbMastery || {};
       }
     } catch (_) {}
     return base;
   }
 
   function save() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     updateChrome();
   }
 
@@ -85,48 +85,50 @@
     search: '',
     filter: 'all',
     dlgIdx: 0,
-    dlgTurnIdx: 0,
+    dlgCardIdx: 0, // 0 = الانترو, 1..turns.length = كروت الجمل
     dlgView: 'cards', // 'cards' | 'chat'
     dlgShowAr: true,
     blindListen: false,
     dialogueArOpen: {},
-    dialoguePlaying: false,
     dialogueTurn: -1,
-    cardIdx: 0,
-    cardFlipped: false,
-    studyTab: 'manieres', // 'manieres' | 'grammar' | 'vocab'
+    cardGradeToast: '',
+    studyTab: 'manieres',
     actCardIdx: 0,
     showCardAr: true,
     quizState: {},
     showModelAnswer: false,
     reviewQueue: [],
     reviewFlipped: false,
-    shadowIdx: 0,
     shadowStatus: '',
     shadowRecording: false,
     shadowUrl: '',
     videoUrls: {},
-    videoChecked: {},
-    videoRate: 1,
-    abA: null,
-    abB: null,
-    videoNote: '',
-    bookUrl: '',
-    bookPage: 8,
-    bookStatus: ''
+    verbsCat: 'all',
+    verbsView: 'table', // 'table' | 'drill'
+    verbDrillIdx: 0,
+    verbDrillPicked: null,
+    verbDrillScore: 0,
+    verbDrillTotal: 0
   };
 
-  // Persistent native MP3 player singleton so UI re-renders never interrupt audio
+  // Native MP3 segment player singleton (ZERO TTS for native dialogues)
   const nativeAudio = typeof Audio !== 'undefined' ? new Audio() : null;
   let nativeAudioSrc = '';
   let nativeAudioRate = 1;
+  let nativeClipEnd = null;
 
   if (nativeAudio) {
-    nativeAudio.addEventListener('timeupdate', updateAudioBarDom);
+    nativeAudio.addEventListener('timeupdate', () => {
+      if (nativeClipEnd !== null && nativeAudio.currentTime >= nativeClipEnd) {
+        nativeAudio.pause();
+        nativeClipEnd = null;
+      }
+      updateAudioBarDom();
+    });
     nativeAudio.addEventListener('loadedmetadata', updateAudioBarDom);
     nativeAudio.addEventListener('play', updateAudioBarDom);
     nativeAudio.addEventListener('pause', updateAudioBarDom);
-    nativeAudio.addEventListener('ended', updateAudioBarDom);
+    nativeAudio.addEventListener('ended', () => { nativeClipEnd = null; updateAudioBarDom(); });
   }
 
   function fmtTime(sec) {
@@ -143,16 +145,53 @@
     }
   }
 
+  function playNativeSegment(src, startSec, endSec) {
+    if (!nativeAudio || !src) return;
+    speechSession++;
+    if (typeof speechSynthesis !== 'undefined') {
+      try { speechSynthesis.cancel(); } catch (_) {}
+    }
+    const targetStart = Number.isFinite(startSec) ? Math.max(0, startSec) : 0;
+    const targetEnd = Number.isFinite(endSec) ? endSec : null;
+
+    if (nativeAudioSrc === src && !nativeAudio.paused && nativeClipEnd === targetEnd && Math.abs(nativeAudio.currentTime - targetStart) < (targetEnd ? targetEnd - targetStart + 1 : 999)) {
+      nativeAudio.pause();
+      updateAudioBarDom();
+      return;
+    }
+
+    syncNativeAudio(src);
+    nativeClipEnd = targetEnd;
+    const go = () => {
+      try { nativeAudio.currentTime = targetStart; } catch (_) {}
+      nativeAudio.playbackRate = nativeAudioRate;
+      nativeAudio.play().catch(() => {});
+      updateAudioBarDom();
+    };
+    if (nativeAudio.readyState >= 1) go();
+    else {
+      const onMeta = () => { nativeAudio.removeEventListener('loadedmetadata', onMeta); go(); };
+      nativeAudio.addEventListener('loadedmetadata', onMeta);
+      try { nativeAudio.load(); } catch (_) {}
+    }
+  }
+
   function updateAudioBarDom() {
     if (!nativeAudio) return;
-    const btn = document.getElementById('nativePlayBtn');
+    const playing = !nativeAudio.paused;
+    document.querySelectorAll('.dockBtn.playMain, #nativePlayBtn').forEach((btn) => {
+      const st = playing ? 'playing' : 'paused';
+      if (btn.dataset.state !== st) {
+        btn.dataset.state = st;
+        const sz = btn.classList.contains('playMain') ? 24 : 16;
+        btn.innerHTML = playing ? ico('pause', sz, 'fill') : ico('play', sz, 'fill');
+      }
+      if (btn.classList.contains('playMain')) btn.classList.toggle('playing', playing);
+    });
+    document.querySelectorAll('.sceneWrap').forEach((w) => w.classList.toggle('playing', playing));
+
     const timeEl = document.getElementById('nativeTimeEl');
     const scrub = document.getElementById('nativeScrub');
-    const stateStr = nativeAudio.paused ? 'paused' : 'playing';
-    if (btn && btn.dataset.state !== stateStr) {
-      btn.dataset.state = stateStr;
-      btn.innerHTML = nativeAudio.paused ? ico('play', 16, 'fill') : ico('pause', 16, 'fill');
-    }
     if (timeEl) timeEl.textContent = fmtTime(nativeAudio.currentTime) + ' / ' + fmtTime(nativeAudio.duration || 0);
     if (scrub && nativeAudio.duration) {
       scrub.max = String(Math.ceil(nativeAudio.duration));
@@ -168,7 +207,7 @@
 
   function stopAudio() {
     speechSession++;
-    ui.dialoguePlaying = false;
+    nativeClipEnd = null;
     ui.dialogueTurn = -1;
     if (typeof speechSynthesis !== 'undefined') {
       try { speechSynthesis.cancel(); } catch (_) {}
@@ -178,11 +217,9 @@
     }
   }
 
-  function speak(text, rateOverride, onEnd) {
-    if (typeof speechSynthesis === 'undefined') {
-      if (onEnd) onEnd();
-      return;
-    }
+  // Used only in non-dialogue views (Stage 1 explanations, Verbs tab, Units 6-40 summary items)
+  function speak(text, rateOverride) {
+    if (typeof speechSynthesis === 'undefined') return;
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
@@ -191,14 +228,8 @@
       const voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
       const frVoice = voices.find((v) => /^fr/i.test(v.lang));
       if (frVoice) u.voice = frVoice;
-      if (onEnd) {
-        u.onend = onEnd;
-        u.onerror = onEnd;
-      }
       speechSynthesis.speak(u);
-    } catch (_) {
-      if (onEnd) onEnd();
-    }
+    } catch (_) {}
   }
 
   function getDialogues(unit) {
@@ -213,37 +244,6 @@
       .replace(/\s+/g, ' ')
       .trim()
       .toLowerCase();
-  }
-
-  function playDialogueSequence(unit, dIdx) {
-    const targetKey = String(dIdx || 0);
-    if (ui.dialoguePlaying && ui.dialoguePlaying === targetKey) {
-      stopAudio();
-      render();
-      return;
-    }
-    stopAudio();
-    const list = getDialogues(unit)[Number(dIdx) || 0]?.turns || [];
-    const token = ++speechSession;
-    ui.dialoguePlaying = targetKey;
-    let i = 0;
-    function nextTurn() {
-      if (token !== speechSession) return;
-      if (i >= list.length) {
-        ui.dialoguePlaying = false;
-        ui.dialogueTurn = -1;
-        render();
-        return;
-      }
-      ui.dialogueTurn = targetKey + '-' + i;
-      render();
-      const line = list[i].fr;
-      i++;
-      speak(line, state.prefs.rate, () => {
-        if (token === speechSession) setTimeout(nextTurn, 350);
-      });
-    }
-    nextTurn();
   }
 
   function touchStreak(unitId) {
@@ -290,16 +290,44 @@
   }
 
   function cardByKey(cardKey) {
-    const [uStr, iStr] = cardKey.split('.');
+    const dm = String(cardKey).match(/^(\d+)\.d(\d+)\.t(\d+)$/);
+    if (dm) {
+      const u = DATA.units[Number(dm[1]) - 1];
+      const dlg = u && getDialogues(u)[Number(dm[2])];
+      const turn = dlg && dlg.turns[Number(dm[3])];
+      if (!u || !turn) return null;
+      return {
+        key: cardKey,
+        unit: u,
+        speaker: turn.speaker || u.ar,
+        fr: turn.fr,
+        ar: turn.ar,
+        audio: dlg.audio || '',
+        clip: turn.clip || null,
+        image: dlg.image || '',
+        meta: state.srs[cardKey] || { level: 0 }
+      };
+    }
+    const [uStr, iStr] = String(cardKey).split('.');
     const u = DATA.units[Number(uStr) - 1];
     if (!u) return null;
     const pair = u.cards[Number(iStr)];
     if (!pair) return null;
-    return { key: cardKey, unit: u, fr: pair[0], ar: pair[1], meta: state.srs[cardKey] || { level: 0 } };
+    return {
+      key: cardKey,
+      unit: u,
+      speaker: u.ar,
+      fr: pair[0],
+      ar: pair[1],
+      audio: '',
+      clip: null,
+      image: (u.dialogues && u.dialogues[0]?.image) || '',
+      meta: state.srs[cardKey] || { level: 0 }
+    };
   }
 
   function dailyUnitGoal() {
-    return Math.max(1, Math.ceil(40 / (state.pace || 20)));
+    return Math.max(1, Math.ceil(40 / (state.pace || 40)));
   }
 
   function nextPendingUnit() {
@@ -315,13 +343,10 @@
     const route = parts[0];
     if (route === 'unit') {
       const uid = Math.min(40, Math.max(1, Number(parts[1]) || state.currentUnit || 1));
-      const stage = Math.min(4, Math.max(0, Number(parts[2]) || 0));
+      const stage = Math.min(2, Math.max(0, Number(parts[2]) || 0));
       return { name: 'unit', uid, stage };
     }
-    if (route === 'book') {
-      return { name: 'book', page: Number(parts[1]) || ui.bookPage || 8 };
-    }
-    if (['home', 'units', 'review'].includes(route)) return { name: route };
+    if (['home', 'units', 'review', 'verbs'].includes(route)) return { name: route };
     return { name: 'home' };
   }
 
@@ -358,7 +383,7 @@
     const activeUnitId = state.completedUnits[state.currentUnit] ? nextPendingUnit() : state.currentUnit;
     const u = DATA.units[activeUnitId - 1];
     const remaining = Math.max(0, 40 - doneCount);
-    const estDays = Math.ceil(remaining / goal);
+    const dayNum = Math.min(40, doneCount + 1);
     const due = dueCards().length;
 
     return `
@@ -371,31 +396,22 @@
             </div>
           </div>
           <div>
-            <small class="mut">خطة ${state.pace} يومًا · الكروت السريعة</small>
-            <h1>أهلاً بك في مسار A1</h1>
-            <small class="mut">${remaining === 0 ? 'أتممت الـ 40 وحدة بالكامل!' : 'متبقي ' + remaining + ' وحدة (≈ ' + estDays + ' يوم)'}</small>
+            <small class="mut">خطة ${state.pace} يومًا · اليوم ${dayNum} من 40</small>
+            <h1>مسار Communication A1</h1>
+            <small class="mut">${remaining === 0 ? 'أتممت الـ 40 وحدة بالكامل!' : 'متبقي ' + remaining + ' وحدة حتى إنهاء الكتاب'}</small>
           </div>
         </div>
 
         <div class="metricStrip">
           <div><strong>${doneCount}/40</strong><span>وحدة منجزة</span></div>
-          <div><strong>${Object.keys(state.srs).length}</strong><span>جملة محفوظة</span></div>
-          <div><strong>${due}</strong><span>مراجعة الآن</span></div>
+          <div><strong>${Object.keys(state.srs).length}</strong><span>كارت محفوظ</span></div>
+          <div><strong>${due}</strong><span>مراجعة اليوم</span></div>
         </div>
 
+        ${due > 0 ? `<a class="pillBtn accent" style="min-height:46px;justify-content:center" href="#review">1. مراجعة التكرار المتباعد (${due} كارت مستحق)</a>` : ''}
         <a class="ctaBtn" href="#unit/${u.id}/0">
-          ${doneCount === 0 ? 'ابدأ الوحدة 1 الآن' : 'تابع الوحدة ' + u.id + ': ' + esc(u.ar)}
+          ${due > 0 ? '2. ' : ''}${doneCount === 0 ? 'ابدأ الوحدة 1: ' + esc(u.ar) : 'وحدة اليوم ' + u.id + ': ' + esc(u.ar)}
         </a>
-      </section>
-
-      <section class="surface">
-        <div class="rowBetween" style="margin-bottom:10px">
-          <h2>وتيرة الإنجاز</h2>
-          <small class="mut">${goal} وحدات / يوم</small>
-        </div>
-        <div class="iosSeg">
-          ${[10, 20, 40].map((p) => `<button type="button" class="${state.pace === p ? 'active' : ''}" data-set-pace="${p}">${p} يوم</button>`).join('')}
-        </div>
       </section>
 
       <div class="iosList">
@@ -410,23 +426,23 @@
         <a class="iosRow" href="#review">
           <div class="iosRowIcon violet">${ico('zap', 18)}</div>
           <div class="iosRowText">
-            <strong>مراجعة الكروت (SRS)</strong>
-            <small>${due > 0 ? 'لديك ' + due + ' بطاقة مستحقة للتثبيت' : 'جلسة مراجعة حرة سريعة'}</small>
+            <strong>مراجعة التكرار المتباعد (SRS)</strong>
+            <small>${due > 0 ? 'لديك ' + due + ' بطاقة مستحقة للتثبيت' : 'جلسة مراجعة حرة للكروت'}</small>
           </div>
           <span class="chevron">${ico('chevLeft', 16)}</span>
         </a>
-        <a class="iosRow" href="#book">
-          <div class="iosRowIcon mint">${ico('book', 18)}</div>
+        <a class="iosRow" href="#verbs">
+          <div class="iosRowIcon mint">${ico('edit', 18)}</div>
           <div class="iosRowText">
-            <strong>صفحات الكتاب الأصلية (PDF)</strong>
-            <small>اربط ملف الكتاب مرة واحدة للانتقال السريع لأي صفحة</small>
+            <strong>مختبر تصريف الأفعال (A1)</strong>
+            <small>المجموعة -er · أهم 16 فعلًا · المستقبل والماضي</small>
           </div>
           <span class="chevron">${ico('chevLeft', 16)}</span>
         </a>
       </div>
 
       <div class="legend">
-        <span><b class="sl">أحمر</b> = حرف صامت</span>
+        <span><b class="sl">أحمر / مشطوب</b> = حرف صامت</span>
         <span><b class="na">أزرق</b> = صوت أنفي</span>
       </div>
     `;
@@ -551,100 +567,52 @@
           <small>الوحدة ${u.id} · ص ${u.bookPages || u.page}</small>
           <h1>${esc(u.ar)}</h1>
         </div>
-        <button type="button" class="iconBtn" id="focusPronBtn" aria-pressed="${!!state.prefs.pronColors}" title="تلوين النطق">Aa</button>
-        <a class="iconBtn" href="#book/${u.page}" title="فتح صفحة الكتاب">${ico('book', 17)}</a>
+        <button type="button" class="iconBtn" id="focusPronBtn" aria-pressed="${!!state.prefs.pronColors}" title="تلوين النطق والمقاطع">Aa</button>
+        <button type="button" class="iconBtn" id="resetDlgBtn" title="العودة للانترو">${ico('rewind', 16)}</button>
       </div>
       <div class="iosSeg stageSeg">
         ${STAGES.map((label, i) => `<button type="button" class="${i === stage ? 'active' : ''}" data-goto-stage="${i}">${label}</button>`).join('')}
       </div>
-      <div class="progressTrack" style="margin-bottom:10px"><div class="progressFill" style="width:${(stage + 1) * 20}%"></div></div>
+      <div class="progressTrack" style="margin-bottom:10px"><div class="progressFill" style="width:${Math.round(((stage + 1) / STAGES.length) * 100)}%"></div></div>
     `;
 
     let bodyHtml = '';
 
     if (stage === 0) {
-      // Stage 1: Decluttered Single-Row Audio + Illustrated Dialogue Focus Card + Video Modal
+      // Stage 0: Full-Height Single-Card Focus Deck (Card 0 = الانترو, Cards 1..N = Human Audio Turns)
       const dialogues = getDialogues(u);
       const dIdx = Math.min(dialogues.length - 1, Math.max(0, ui.dlgIdx));
       const dlg = dialogues[dIdx];
       const turns = dlg.turns || [];
-      const tIdx = Math.min(turns.length - 1, Math.max(0, ui.dlgTurnIdx));
+      const cIdx = Math.min(turns.length, Math.max(0, ui.dlgCardIdx));
       if (dlg.audio) syncNativeAudio(dlg.audio);
 
-      const turn = turns[tIdx] || { speaker: '', fr: '', ar: '' };
-      const turnKey = uid + '-' + dIdx + '-' + tIdx;
-      const showAr = ui.dlgShowAr || !!ui.dialogueArOpen[turnKey];
-      const masked = ui.blindListen && !ui.dialogueArOpen[turnKey];
-
-      bodyHtml = `
-        ${dlg.audio ? `
-          <div class="nativeAudioBar">
-            <button type="button" class="playCircle" id="nativePlayBtn" data-state="${nativeAudio && !nativeAudio.paused ? 'playing' : 'paused'}" aria-label="تشغيل الصوت الأصلي">${nativeAudio && !nativeAudio.paused ? ico('pause', 16, 'fill') : ico('play', 16, 'fill')}</button>
-            <div class="audioMeta">
-              <input type="range" class="audioScrub" id="nativeScrub" min="0" max="${nativeAudio && nativeAudio.duration ? Math.ceil(nativeAudio.duration) : 100}" value="${nativeAudio ? Math.floor(nativeAudio.currentTime) : 0}">
-              <span class="audioTime" id="nativeTimeEl">${nativeAudio ? fmtTime(nativeAudio.currentTime) : '0:00'}</span>
-            </div>
-            <button type="button" class="miniPill" id="nativeSpeedBtn" title="تبديل السرعة"><span class="icoNum">${nativeAudioRate}×</span></button>
-            <button type="button" class="miniPill" id="nativeRewindBtn" title="ترجيع 5 ثوانٍ"><span class="icoNum">${ico('rewind', 14)}5</span></button>
-          </div>
-        ` : ''}
-
-        <div class="ctrlStrip">
-          ${dialogues.length > 1 ? `
-            <div class="iosSeg" style="flex:1">
-              ${dialogues.map((d, i) => `<button type="button" class="${i === dIdx ? 'active' : ''}" data-pick-dlg="${i}">حوار ${i + 1}</button>`).join('')}
-            </div>
-          ` : `
-            <div class="iosSeg" style="flex:1;max-width:190px">
-              <button type="button" class="${ui.dlgView === 'cards' ? 'active' : ''}" data-dlg-view="cards">كارت بكارت</button>
-              <button type="button" class="${ui.dlgView === 'chat' ? 'active' : ''}" data-dlg-view="chat">كل الحوار</button>
-            </div>
-          `}
-          <div class="rowGap">
-            ${dialogues.length > 1 ? `<button type="button" class="miniPill ${ui.dlgView === 'chat' ? 'active' : ''}" id="toggleChatModeBtn" title="تبديل العرض">${ui.dlgView === 'chat' ? ico('cards', 15) + '<span>كروت</span>' : ico('list', 15) + '<span>نص</span>'}</button>` : ''}
-            <button type="button" class="miniPill ${ui.blindListen ? 'active' : ''}" id="blindToggleBtn" title="وضع الاستماع">${ico('headphones', 16)}</button>
-            <button type="button" class="miniPill" id="openVideoBtn" title="فيديو الحوار">${ico('video', 16)}</button>
-          </div>
+      const switcherHtml = dialogues.length > 1 ? `
+        <div class="iosSeg" style="margin-bottom:10px">
+          ${dialogues.map((d, i) => `<button type="button" class="${i === dIdx ? 'active' : ''}" data-pick-dlg="${i}">حوار ${i + 1}</button>`).join('')}
         </div>
+      ` : '';
 
-        ${ui.dlgView === 'cards' ? `
-          <div class="focusCard">
-            <div class="rowBetween">
-              <span class="speakerTag">${esc(turn.speaker)}</span>
-              <span class="mut">${tIdx + 1} / ${turns.length}</span>
-            </div>
-            ${dlg.image ? `<img class="sceneImg" src="${esc(dlg.image)}?v=8" alt="${esc(dlg.title)}">` : ''}
-            <div class="focusBody" data-toggle-turn="${dIdx}-${tIdx}" style="cursor:pointer">
-              <div class="focusFr ${masked ? 'blindMask' : ''}">${frHtml(turn.fr)}</div>
-              ${showAr ? `<div class="focusAr">${esc(turn.ar)}</div>` : '<small class="mut">اضغط لإظهار الترجمة</small>'}
-            </div>
-            <div class="circleActions">
-              <button type="button" class="circleBtn" data-speak-text="${esc(turn.fr)}" data-rate="0.75" title="نطق بطيء"><span class="icoNum">0.75×</span></button>
-              <button type="button" class="circleBtn primary" data-speak-text="${esc(turn.fr)}" title="نطق الجملة">${ico('volume', 20)}</button>
-            </div>
-            <div class="cardPager">
-              <button type="button" class="pillBtn" id="prevTurnBtn" ${tIdx === 0 ? 'disabled' : ''}>${ico('chevRight', 15)}<span>السابق</span></button>
-              <button type="button" class="pillBtn accent" id="nextTurnBtn" ${tIdx >= turns.length - 1 ? 'disabled' : ''}><span>التالي</span>${ico('chevLeft', 15)}</button>
-            </div>
-          </div>
-        ` : `
-          <div class="rowBetween" style="margin-bottom:8px">
+      if (ui.dlgView === 'chat') {
+        bodyHtml = `
+          ${switcherHtml}
+          <div class="rowBetween" style="margin-bottom:10px">
             <small class="mut">${esc(dlg.title)}</small>
-            <button type="button" class="pillBtn accent" style="min-height:34px" data-play-dialogue="${dIdx}">${ui.dialoguePlaying === String(dIdx) ? ico('stop', 13, 'fill') + '<span>إيقاف</span>' : ico('play', 13, 'fill') + '<span>قراءة متسلسلة</span>'}</button>
+            <button type="button" class="pillBtn accent" style="min-height:34px" id="toggleTranscriptBtn">${ico('cards', 14)}<span>العودة للكروت</span></button>
           </div>
-          ${dlg.image ? `<img class="sceneImg" style="margin-bottom:10px" src="${esc(dlg.image)}?v=8" alt="${esc(dlg.title)}">` : ''}
+          ${dlg.image ? `<div class="sceneWrap" style="margin-bottom:10px"><img class="sceneImg compact" src="${esc(dlg.image)}?v=9" alt="${esc(dlg.title)}"></div>` : ''}
           ${turns.map((tItem, idx) => {
             const k = uid + '-' + dIdx + '-' + idx;
             const openAr = ui.dlgShowAr || !!ui.dialogueArOpen[k];
             const msk = ui.blindListen && !ui.dialogueArOpen[k];
-            const activeTurn = ui.dialogueTurn === (dIdx + '-' + idx);
             return `
-              <div class="bubble ${idx % 2 === 1 ? 'alt' : ''}" style="${activeTurn ? 'box-shadow:inset 0 0 0 1.5px var(--cyan)' : ''}">
+              <div class="bubble ${idx % 2 === 1 ? 'alt' : ''}">
                 <div class="rowBetween">
                   <span class="speakerTag">${esc(tItem.speaker)}</span>
                   <div class="rowGap">
-                    <button type="button" class="pillBtn" style="min-height:30px;padding:0 10px" data-speak-text="${esc(tItem.fr)}" data-rate="0.75"><span class="icoNum">0.75×</span></button>
-                    <button type="button" class="pillBtn" style="min-height:30px;padding:0 10px" data-speak-text="${esc(tItem.fr)}">${ico('volume', 15)}</button>
+                    ${dlg.audio && tItem.clip
+                      ? `<button type="button" class="pillBtn" style="min-height:30px;padding:0 10px" data-play-clip="${dIdx}-${idx}">${ico('play', 12, 'fill')}<span>استماع</span></button>`
+                      : `<button type="button" class="pillBtn" style="min-height:30px;padding:0 10px" data-speak-text="${esc(tItem.fr)}">${ico('volume', 14)}</button>`}
                   </div>
                 </div>
                 <div class="bubbleFr ${msk ? 'blindMask' : ''}" data-toggle-turn="${dIdx}-${idx}">${frHtml(tItem.fr)}</div>
@@ -652,51 +620,88 @@
               </div>
             `;
           }).join('')}
-        `}
-      `;
-    } else if (stage === 1) {
-      // Stage 2: Apple Focus Flashcards + SRS
-      const idx = Math.min(u.cards.length, Math.max(0, ui.cardIdx));
-      if (idx >= u.cards.length) {
+        `;
+      } else if (cIdx === 0) {
+        // CARD 0: الانترو (Cinematic Scene + Full Native Human Audio)
+        const durSec = nativeAudio && nativeAudio.duration ? Math.ceil(nativeAudio.duration) : 100;
+        const curSec = nativeAudio ? Math.floor(nativeAudio.currentTime) : 0;
         bodyHtml = `
-          <div class="focusCard" style="text-align:center">
-            <div class="focusBody">
-              <div class="doneEmblem">${ico('sparkles', 28)}</div>
-              <h2>أتممت جمل الوحدة (${u.cards.length})</h2>
-              <p class="mut">تم حفظها جميعًا في جدول المراجعة المتباعدة.</p>
-              <button type="button" class="pillBtn" id="restartCardsBtn">إعادة المرور</button>
+          ${switcherHtml}
+          <section class="a1Card">
+            <div class="a1CardTop">
+              <button type="button" class="iconBtn" id="openVideoBtn" title="فيديو الوحدة">${ico('video', 16)}</button>
+              <span class="a1CardTitle">الانترو</span>
+              <button type="button" class="iconBtn" id="toggleTranscriptBtn" title="عرض النص الكامل">${ico('list', 16)}</button>
             </div>
-          </div>
+            <div class="focusBody" style="gap:10px">
+              ${dlg.image ? `<div class="sceneWrap"><img class="sceneImg" src="${esc(dlg.image)}?v=9" alt="${esc(dlg.title)}"></div>` : ''}
+              <h2 lang="fr" style="font-size:17px">${esc(dlg.title)}</h2>
+              <small class="mut">${dlg.audio ? 'استمع للحوار كاملاً بالصوت البشري الأصلي قبل الانتقال للكروت' : 'استمع وتدرّب على جمل الوحدة كارت بكارت'}</small>
+              ${dlg.audio ? `
+                <div class="introScrubRow">
+                  <span class="audioTime" id="nativeTimeEl">${fmtTime(curSec)} / ${fmtTime(nativeAudio && nativeAudio.duration || 0)}</span>
+                  <input type="range" class="audioScrub" id="nativeScrub" min="0" max="${durSec}" value="${curSec}">
+                </div>
+              ` : ''}
+            </div>
+            <div class="actionDock">
+              <button type="button" class="dockBtn" id="dockSpeedBtn" title="سرعة الصوت"><span class="icoNum">${nativeAudioRate}×</span></button>
+              <button type="button" class="dockBtn" id="nativeRewindBtn" title="ترجيع 5 ثوانٍ"><span class="icoNum">${ico('rewind', 14)}5</span></button>
+              <button type="button" class="dockBtn playMain" id="introPlayBtn" data-state="${nativeAudio && !nativeAudio.paused ? 'playing' : 'paused'}" aria-label="تشغيل الحوار كامل">${nativeAudio && !nativeAudio.paused ? ico('pause', 24, 'fill') : ico('play', 24, 'fill')}</button>
+              <button type="button" class="dockBtn ${ui.blindListen ? 'active' : ''}" id="blindToggleBtn" title="وضع الاستماع" style="${ui.blindListen ? 'color:var(--cyan)' : ''}">${ico('headphones', 17)}</button>
+              <button type="button" class="dockBtn good" id="startCardsBtn" title="ابدأ كروت الجمل">${ico('chevLeft', 20)}</button>
+            </div>
+          </section>
         `;
       } else {
-        const pair = u.cards[idx];
-        const cardKey = u.id + '.' + idx;
+        // TURN CARD 1..N (Single-Card Focus UI modeled on Screenshot 1)
+        const turnIdx = cIdx - 1;
+        const turn = turns[turnIdx] || { speaker: '', fr: '', ar: '' };
+        const turnKey = uid + '-' + dIdx + '-' + turnIdx;
+        const turnSrsKey = u.fullBook ? (uid + '.d' + dIdx + '.t' + turnIdx) : (uid + '.' + Math.min(u.cards.length - 1, turnIdx));
+        const srsMeta = state.srs[turnSrsKey] || { level: 0 };
+        const mastered = (srsMeta.level || 0) >= 1;
+        const showAr = ui.dlgShowAr || !!ui.dialogueArOpen[turnKey];
+        const masked = ui.blindListen && !ui.dialogueArOpen[turnKey];
+
         bodyHtml = `
-          <div class="focusCard" id="unitFlashCard" role="button" tabindex="0">
-            <div class="rowBetween">
-              <span class="mut">جملة أساسية</span>
-              <span class="mut">${idx + 1} / ${u.cards.length}</span>
+          ${switcherHtml}
+          <section class="a1Card ${mastered ? 'mastered' : ''}">
+            <div class="a1CardTop">
+              <button type="button" class="iconBtn" id="openVideoBtn" title="فيديو الوحدة">${ico('video', 16)}</button>
+              <span class="a1CardTitle">${esc(turn.speaker)}</span>
+              <span class="a1CardCount">${cIdx} / ${turns.length}</span>
             </div>
-            <div class="focusBody">
-              <div class="focusFr">${frHtml(pair[0])}</div>
-              ${ui.cardFlipped
-                ? `<div class="focusAr mint">${esc(pair[1])}</div>`
-                : `<small class="mut">اضغط لإظهار المعنى</small>`}
+            <div class="focusBody" data-toggle-turn="${dIdx}-${turnIdx}" style="cursor:pointer;gap:10px">
+              ${dlg.image ? `<div class="sceneWrap"><img class="sceneImg compact" src="${esc(dlg.image)}?v=9" alt="${esc(dlg.title)}"></div>` : ''}
+              <div class="focusFr ${masked ? 'blindMask' : ''}">${esc(turn.fr)}</div>
+              ${!masked
+                ? `<div class="syllableBar" lang="fr">${PRON.syllables(turn.fr, state.prefs.pronColors)}</div>`
+                : '<small class="mut">وضع الاستماع — اضغط هنا لإظهار النص والترجمة</small>'}
+              ${!masked && showAr ? `<div class="focusAr">${esc(turn.ar)}</div>` : ''}
+              ${ui.cardGradeToast ? `<small class="mut" style="color:var(--amber)">${esc(ui.cardGradeToast)}</small>` : ''}
+              ${ui.shadowStatus ? `<small class="mut" style="color:var(--cyan)">${esc(ui.shadowStatus)}</small>` : ''}
+              ${ui.shadowUrl ? `<audio controls src="${ui.shadowUrl}" style="width:100%;height:34px"></audio>` : ''}
             </div>
-            <div class="circleActions">
-              <button type="button" class="circleBtn" data-speak-text="${esc(pair[0])}" data-rate="0.75"><span class="icoNum">0.75×</span></button>
-              <button type="button" class="circleBtn primary" data-speak-text="${esc(pair[0])}">${ico('volume', 20)}</button>
+            <div>
+              <div class="rowBetween" style="margin-bottom:10px;padding:0 4px">
+                <button type="button" class="miniPill" id="prevTurnBtn">${ico('chevRight', 14)}<span>${cIdx === 1 ? 'الانترو' : 'السابق'}</span></button>
+                <small class="mut" style="font-size:11px">${mastered ? 'متقنة · م' + srsMeta.level : 'كارت جديد'}</small>
+                <button type="button" class="miniPill" id="nextTurnBtn" ${cIdx >= turns.length ? 'disabled' : ''}><span>التالي</span>${ico('chevLeft', 14)}</button>
+              </div>
+              <div class="actionDock">
+                <button type="button" class="dockBtn" id="dockSpeedBtn" title="تبديل السرعة"><span class="icoNum">${nativeAudioRate}×</span></button>
+                <button type="button" class="dockBtn bad" id="cardAgainBtn" data-srs-key="${esc(turnSrsKey)}" title="نسيتها — راجعها اليوم">${ico('x', 20)}</button>
+                <button type="button" class="dockBtn playMain" id="cardPlayBtn" data-state="paused" aria-label="تشغيل الصوت الأصلي للجملة">${ico('play', 24, 'fill')}</button>
+                <button type="button" class="dockBtn good" id="cardGoodBtn" data-srs-key="${esc(turnSrsKey)}" title="أتقنتها — التالي">${ico('check', 20)}</button>
+                <button type="button" class="dockBtn ${ui.shadowRecording ? 'recActive' : ''}" id="shadowRecordBtn" title="سجّل نطقك وقارن">${ui.shadowRecording ? ico('stop', 18, 'fill') : ico('mic', 19)}</button>
+              </div>
             </div>
-          </div>
-          <div class="gradeRow">
-            <button type="button" class="gradeBtn again" data-rate-card="${cardKey}" data-grade="again">نسيتها</button>
-            <button type="button" class="gradeBtn hard" data-rate-card="${cardKey}" data-grade="hard">صعبة</button>
-            <button type="button" class="gradeBtn good" data-rate-card="${cardKey}" data-grade="good">افتكرتها</button>
-          </div>
+          </section>
         `;
       }
-    } else if (stage === 2) {
-      // Stage 3: Segmented Reference (Manières / Grammaire / Vocabulaire)
+    } else if (stage === 1) {
+      // Stage 1: Segmented Explanations (Manières / Grammaire / Vocabulaire) + Link to Verbs Lab
       if (u.fullBook) {
         const tabs = [
           ['manieres', 'التعبيرات'],
@@ -754,7 +759,7 @@
         bodyHtml = `
           ${heroImg ? `
             <div class="lessonBanner">
-              <img class="lessonHeroImg" src="${esc(heroImg)}?v=8" alt="${esc(u.fr)}">
+              <img class="lessonHeroImg" src="${esc(heroImg)}?v=9" alt="${esc(u.fr)}">
               <div class="rowBetween" style="padding:0 4px">
                 <strong lang="fr" style="font-size:14px">${esc(u.fr)}</strong>
                 <small class="mut">ص ${u.bookPages || u.page}</small>
@@ -771,6 +776,16 @@
               ${u.culturalNotes.map((n) => `<p class="mut" style="margin-bottom:4px;color:#cbd5e1">${esc(n)}</p>`).join('')}
             </div>
           ` : ''}
+          <div class="iosList">
+            <a class="iosRow" href="#verbs">
+              <div class="iosRowIcon mint">${ico('edit', 17)}</div>
+              <div class="iosRowText">
+                <strong>تدرب على تصريف أفعال A1</strong>
+                <small>جداول الأفعال الأساسية وتدريب سريع</small>
+              </div>
+              <span class="chevron">${ico('chevLeft', 16)}</span>
+            </a>
+          </div>
         `;
       } else {
         bodyHtml = `
@@ -784,39 +799,8 @@
           </div>
         `;
       }
-    } else if (stage === 3) {
-      // Stage 4: Shadowing Focus Card
-      const allLines = [];
-      getDialogues(u).forEach((d) => d.turns.forEach((t) => { if (!allLines.includes(t.fr)) allLines.push(t.fr); }));
-      u.cards.forEach((c) => { if (!allLines.includes(c[0])) allLines.push(c[0]); });
-      const sel = Math.min(allLines.length - 1, Math.max(0, ui.shadowIdx));
-      const targetFr = allLines[sel];
-      bodyHtml = `
-        <div class="focusCard">
-          <div class="rowBetween">
-            <span class="mut">استوديو الترديد (Shadowing)</span>
-            <span class="mut">${sel + 1} / ${allLines.length}</span>
-          </div>
-          <div class="focusBody">
-            <div class="focusFr">${frHtml(targetFr)}</div>
-            ${ui.shadowStatus ? `<div class="feedbackBox">${esc(ui.shadowStatus)}</div>` : '<small class="mut">اسمع الجملة ثم سجّل صوتك فورًا للمقارنة</small>'}
-            ${ui.shadowUrl ? `<audio controls src="${ui.shadowUrl}" style="width:100%"></audio>` : ''}
-          </div>
-          <div class="circleActions">
-            <button type="button" class="circleBtn" data-speak-text="${esc(targetFr)}" data-rate="0.75"><span class="icoNum">0.75×</span></button>
-            <button type="button" class="circleBtn primary" data-speak-text="${esc(targetFr)}">${ico('volume', 20)}</button>
-            <button type="button" class="circleBtn ${ui.shadowRecording ? 'recActive' : 'rec'}" id="shadowRecordBtn" title="سجّل صوتك">
-              ${ui.shadowRecording ? ico('stop', 18, 'fill') : ico('mic', 20)}
-            </button>
-          </div>
-          <div class="cardPager">
-            <button type="button" class="pillBtn" id="prevShadowBtn" ${sel === 0 ? 'disabled' : ''}>${ico('chevRight', 15)}<span>الجملة السابقة</span></button>
-            <button type="button" class="pillBtn accent" id="nextShadowBtn" ${sel >= allLines.length - 1 ? 'disabled' : ''}><span>التالية</span>${ico('chevLeft', 15)}</button>
-          </div>
-        </div>
-      `;
-    } else if (stage === 4) {
-      // Stage 5: One-Card-at-a-Time Focus Exercise Deck!
+    } else {
+      // Stage 2: Full Unabridged Book Exercises (One-Card-at-a-Time Focus Deck)
       const { cards, jumps } = flattenActivities(uid, u);
       const cIdx = Math.min(cards.length - 1, Math.max(0, ui.actCardIdx));
       const cur = cards[cIdx];
@@ -840,7 +824,7 @@
     const footerHtml = `
       <div class="lessonFooter">
         ${stage > 0 ? `<button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>${STAGES[stage - 1]}</span></button>` : ''}
-        ${stage < 4
+        ${stage < STAGES.length - 1
           ? `<button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: ${STAGES[stage + 1]}</span>${ico('chevLeft', 18)}</button>`
           : `<button type="button" class="ctaBtn" id="completeUnitBtn">${ico('check', 18)}<span>إنهاء الوحدة ${uid} والانتقال للتالية</span></button>`}
       </div>
@@ -928,7 +912,6 @@
       `;
     }
 
-    // Full-book numbered activity card
     const act = cur.act;
     const item = cur.item;
     const st = ui.quizState[act.id] || {};
@@ -967,7 +950,7 @@
         <div class="focusCard">
           ${head}
           <div class="focusBody">
-            ${act.image ? `<img class="sceneImg ${act.id === 'u2_p15_3' ? 'gridImg' : ''}" src="${esc(act.image)}?v=8" alt="">` : ''}
+            ${act.image ? `<img class="sceneImg ${act.id === 'u2_p15_3' ? 'gridImg' : ''}" src="${esc(act.image)}?v=9" alt="">` : ''}
             <div class="focusFr" style="font-size:19px">${esc(item.prompt)}</div>
             ${ui.showCardAr && item.ar ? `<div class="focusAr">${esc(item.ar)}</div>` : ''}
             <input type="text" class="${cls}" data-fill-id="${esc(act.id)}" data-idx="${cur.itemIdx}" value="${esc(val)}" placeholder="اكتب الإجابة بالفرنسية…" autocomplete="off" autocapitalize="off">
@@ -1039,7 +1022,6 @@
       `;
     }
 
-    // Order activity
     const chosen = st.indices || [];
     const remaining = act.tokens.map((t, i) => ({ t, i })).filter((x) => !chosen.includes(x.i));
     return `
@@ -1068,10 +1050,11 @@
   function ensureReviewQueue() {
     if (ui.reviewQueue.length > 0) return;
     const due = dueCards();
-    if (due.length > 0) { ui.reviewQueue = due.slice(0, 20); return; }
+    if (due.length > 0) { ui.reviewQueue = due.slice(0, 25); return; }
     const studied = Object.keys(state.srs);
-    if (studied.length > 0) { ui.reviewQueue = studied.slice(0, 10); return; }
-    ui.reviewQueue = DATA.units[0].cards.slice(0, 8).map((_, i) => '1.' + i);
+    if (studied.length > 0) { ui.reviewQueue = studied.slice(0, 12); return; }
+    const u1Turns = getDialogues(DATA.units[0])[0]?.turns || [];
+    ui.reviewQueue = u1Turns.length ? u1Turns.map((_, i) => '1.d0.t' + i) : DATA.units[0].cards.slice(0, 8).map((_, i) => '1.' + i);
   }
 
   function renderReview() {
@@ -1079,60 +1062,170 @@
     const dueCount = dueCards().length;
     if (ui.reviewQueue.length === 0) {
       return `
-        <div class="focusCard" style="text-align:center">
+        <section class="a1Card mastered" style="text-align:center">
           <div class="focusBody">
             <div class="doneEmblem">${ico('checkCircle', 28)}</div>
             <h1>انتهت مراجعة اليوم!</h1>
             <p class="mut">كل البطاقات المجدولة تمت مراجعتها بنجاح.</p>
-            <a class="ctaBtn" href="#home">العودة للوحة اليوم</a>
+            <div class="rowGap" style="justify-content:center">
+              <a class="pillBtn accent" href="#verbs">تدريب الأفعال</a>
+              <a class="ctaBtn" style="min-width:180px" href="#home">وحدة اليوم</a>
+            </div>
           </div>
-        </div>
+        </section>
       `;
     }
     const item = cardByKey(ui.reviewQueue[0]);
     if (!item) { ui.reviewQueue.shift(); return renderReview(); }
+    if (item.audio) syncNativeAudio(item.audio);
     const reverse = (item.meta.level || 0) >= 2;
-    const frontHtml = reverse ? `<div class="focusAr mint">${esc(item.ar)}</div>` : `<div class="focusFr">${frHtml(item.fr)}</div>`;
-    const backHtml = reverse ? `<div class="focusFr">${frHtml(item.fr)}</div>` : `<div class="focusAr mint">${esc(item.ar)}</div>`;
+    const mastered = (item.meta.level || 0) >= 2;
 
     return `
-      <div class="focusCard" id="reviewFlashCard" role="button" tabindex="0">
-        <div class="rowBetween">
-          <span class="mut">المستحق: ${dueCount} · الجلسة: ${ui.reviewQueue.length}</span>
-          <span class="mut">وحدة ${item.unit.id} · م${item.meta.level || 0}</span>
+      <section class="a1Card ${mastered ? 'mastered' : ''}">
+        <div class="a1CardTop">
+          <span class="mut" style="font-size:11px">م${item.meta.level || 0}</span>
+          <span class="a1CardTitle">مراجعة وحدة ${item.unit.id} · ${esc(item.speaker)}</span>
+          <span class="a1CardCount">${ui.reviewQueue.length}</span>
         </div>
-        <div class="focusBody">
-          ${frontHtml}
-          ${ui.reviewFlipped ? backHtml : '<small class="mut">اضغط لكشف الإجابة</small>'}
+        <div class="focusBody" id="reviewFlashCard" role="button" tabindex="0" style="gap:10px">
+          ${item.image ? `<div class="sceneWrap"><img class="sceneImg compact" src="${esc(item.image)}?v=9" alt=""></div>` : ''}
+          ${reverse ? `
+            <div class="focusAr mint">${esc(item.ar)}</div>
+            ${ui.reviewFlipped ? `<div class="focusFr">${esc(item.fr)}</div><div class="syllableBar" lang="fr">${PRON.syllables(item.fr, state.prefs.pronColors)}</div>` : '<small class="mut">اضغط لكشف الجملة بالفرنسية</small>'}
+          ` : `
+            <div class="focusFr">${esc(item.fr)}</div>
+            <div class="syllableBar" lang="fr">${PRON.syllables(item.fr, state.prefs.pronColors)}</div>
+            ${ui.reviewFlipped ? `<div class="focusAr mint">${esc(item.ar)}</div>` : '<small class="mut">اضغط لإظهار الترجمة</small>'}
+          `}
+          <small class="mut" style="font-size:11px">المستحق الآن: ${dueCount}</small>
+          ${ui.shadowUrl ? `<audio controls src="${ui.shadowUrl}" style="width:100%;height:34px"></audio>` : ''}
         </div>
-        <div class="circleActions">
-          <button type="button" class="circleBtn" data-speak-text="${esc(item.fr)}" data-rate="0.75"><span class="icoNum">0.75×</span></button>
-          <button type="button" class="circleBtn primary" data-speak-text="${esc(item.fr)}">${ico('volume', 20)}</button>
+        <div class="actionDock">
+          <button type="button" class="dockBtn" id="dockSpeedBtn" title="تبديل السرعة"><span class="icoNum">${nativeAudioRate}×</span></button>
+          <button type="button" class="dockBtn bad" data-review-grade="again" title="نسيتها — أعدها اليوم">${ico('x', 20)}</button>
+          <button type="button" class="dockBtn playMain" id="reviewPlayBtn" data-state="paused" aria-label="تشغيل الصوت">${ico('play', 24, 'fill')}</button>
+          <button type="button" class="dockBtn good" data-review-grade="good" title="أتقنتها (${SRS_DAYS[Math.min(6, (item.meta.level || 0) + 1)]} ي)">${ico('check', 20)}</button>
+          <button type="button" class="dockBtn ${ui.shadowRecording ? 'recActive' : ''}" id="shadowRecordBtn" title="سجّل نطقك">${ui.shadowRecording ? ico('stop', 18, 'fill') : ico('mic', 19)}</button>
         </div>
-      </div>
-      <div class="gradeRow">
-        <button type="button" class="gradeBtn again" data-review-grade="again">نسيتها</button>
-        <button type="button" class="gradeBtn hard" data-review-grade="hard">صعبة (يوم)</button>
-        <button type="button" class="gradeBtn good" data-review-grade="good">ممتاز (${SRS_DAYS[Math.min(6, (item.meta.level || 0) + 1)]} ي)</button>
-      </div>
+      </section>
     `;
   }
 
-  function pdfStore(file) {
-    return new Promise((resolve, reject) => {
-      if (typeof indexedDB === 'undefined') { resolve(null); return; }
-      const req = indexedDB.open('sousi-comm-pdf-v1', 1);
-      req.onupgradeneeded = () => req.result.createObjectStore('books');
-      req.onerror = () => reject(req.error);
-      req.onsuccess = () => {
-        const db = req.result;
-        const tx = db.transaction('books', file ? 'readwrite' : 'readonly');
-        const store = tx.objectStore('books');
-        const op = file ? store.put(file, 'comm-a1') : store.get('comm-a1');
-        tx.oncomplete = () => { db.close(); resolve(file || op.result || null); };
-        tx.onerror = () => { db.close(); reject(tx.error); };
-      };
+  function buildVerbDrills() {
+    const all = VERBS.verbs.filter((v) => ui.verbsCat === 'all' || v.cat === ui.verbsCat);
+    const items = [];
+    all.forEach((v) => {
+      const formSet = v.forms.map((f) => f[1]);
+      v.forms.forEach(([pro, ans]) => {
+        const pool = Array.from(new Set(
+          formSet.concat(VERBS.verbs.flatMap((ov) => ov.forms.map((x) => x[1])))
+        )).filter((x) => x !== ans);
+        // Pick deterministic distractors based on inf + pronoun char sum
+        const seed = (v.inf + pro).split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+        const distractors = [];
+        for (let k = 0; distractors.length < 3 && k < pool.length; k++) {
+          const pick = pool[(seed + k * 7) % pool.length];
+          if (!distractors.includes(pick)) distractors.push(pick);
+        }
+        const opts = [ans].concat(distractors).sort();
+        items.push({ id: v.id + '_' + pro, vId: v.id, inf: v.inf, ar: v.ar, tip: v.tip, pro, ans, opts, example: v.example });
+      });
     });
+    return items;
+  }
+
+  function renderVerbs() {
+    const cats = VERBS.categories || [];
+    const list = VERBS.verbs.filter((v) => ui.verbsCat === 'all' || v.cat === ui.verbsCat);
+    const masteredCount = Object.keys(state.verbMastery).length;
+
+    const topBar = `
+      <section class="surface">
+        <div class="rowBetween" style="margin-bottom:10px">
+          <div>
+            <h1>مختبر تصريف الأفعال</h1>
+            <small class="mut">أتقنت ${masteredCount} تصريفًا · بدون حفظ أعمى</small>
+          </div>
+          <span class="pillBtn">${list.length} فعل</span>
+        </div>
+        <div class="iosSeg" style="margin-bottom:10px">
+          <button type="button" class="${ui.verbsView === 'table' ? 'active' : ''}" data-verbs-view="table">جداول التصريف</button>
+          <button type="button" class="${ui.verbsView === 'drill' ? 'active' : ''}" data-verbs-view="drill">تدريب سريع (${ui.verbDrillScore}/${ui.verbDrillTotal})</button>
+        </div>
+        <div class="jumpStrip" style="margin-bottom:0;padding-bottom:0">
+          ${cats.map((c) => `<button type="button" class="jumpChip ${ui.verbsCat === c.id ? 'active' : ''}" data-verb-cat="${esc(c.id)}">${esc(c.label)}</button>`).join('')}
+        </div>
+      </section>
+    `;
+
+    if (ui.verbsView === 'drill') {
+      const drills = buildVerbDrills();
+      const idx = ui.verbDrillIdx % Math.max(1, drills.length);
+      const q = drills[idx];
+      if (!q) return topBar;
+      const picked = ui.verbDrillPicked;
+      const has = typeof picked === 'string';
+      return topBar + `
+        <section class="a1Card ${has && picked === q.ans ? 'mastered' : ''}" style="min-height:auto">
+          <div class="a1CardTop">
+            <span class="mut" style="font-size:12px">${idx + 1}/${drills.length}</span>
+            <span class="a1CardTitle">${esc(q.inf)}</span>
+            <button type="button" class="iconBtn" data-speak-text="${esc(q.pro + ' ' + q.ans)}">${ico('volume', 16)}</button>
+          </div>
+          <div class="focusBody" style="align-items:stretch;gap:12px">
+            <div style="text-align:center">
+              <div class="focusFr" lang="fr">${esc(q.pro)} + <span style="color:var(--cyan)">${esc(q.inf)}</span></div>
+              <small class="mut">${esc(q.ar)}</small>
+            </div>
+            <div>
+              ${q.opts.map((opt) => {
+                let cls = 'optBtn';
+                if (has) {
+                  if (opt === q.ans) cls += ' correct';
+                  else if (picked === opt) cls += ' wrong';
+                }
+                return `<button type="button" class="${cls}" data-verb-opt="${esc(opt)}" data-verb-ans="${esc(q.ans)}" data-verb-key="${esc(q.id)}"><span>${esc(q.pro)} <strong>${esc(opt)}</strong></span></button>`;
+              }).join('')}
+            </div>
+            ${has ? `<div class="feedbackBox">${picked === q.ans ? '✓ ممتاز!' : '✕ الصحيح: ' + esc(q.pro + ' ' + q.ans)} — ${esc(q.tip)}</div>` : ''}
+          </div>
+          <div class="cardPager">
+            <button type="button" class="pillBtn" id="prevVerbDrillBtn" ${ui.verbDrillIdx === 0 ? 'disabled' : ''}>${ico('chevRight', 15)}<span>السابق</span></button>
+            <button type="button" class="pillBtn accent" id="nextVerbDrillBtn"><span>التالي</span>${ico('chevLeft', 15)}</button>
+          </div>
+        </section>
+      `;
+    }
+
+    const cardsHtml = list.map((v) => `
+      <section class="surface">
+        <div class="rowBetween">
+          <div>
+            <h2 lang="fr" style="color:var(--cyan);font-size:19px">${esc(v.inf)}</h2>
+            <small class="mut">${esc(v.ar)}</small>
+          </div>
+          <button type="button" class="circleBtn" style="width:40px;height:40px" data-speak-text="${esc(v.example.fr)}">${ico('volume', 16)}</button>
+        </div>
+        <div class="verbGrid">
+          ${v.forms.map(([pro, form]) => `
+            <div class="verbCell">
+              <small>${esc(pro)}</small>
+              <strong>${frHtml(form)}</strong>
+            </div>
+          `).join('')}
+        </div>
+        <div class="feedbackBox" style="margin-bottom:8px">${esc(v.tip)}</div>
+        <div class="rowBetween" style="padding:0 2px">
+          <div>
+            <div lang="fr" style="font-size:14px;font-weight:700">${frHtml(v.example.fr)}</div>
+            <small class="mut">${esc(v.example.ar)}</small>
+          </div>
+        </div>
+      </section>
+    `).join('');
+
+    return topBar + cardsHtml;
   }
 
   function videoStore(groupIdx, file) {
@@ -1153,42 +1246,6 @@
     });
   }
 
-  function renderBook(page) {
-    ui.bookPage = Math.max(1, page || ui.bookPage || 8);
-    if (!ui.bookUrl && !ui.bookChecked) {
-      ui.bookChecked = true;
-      pdfStore(null).then((f) => {
-        if (f) { ui.bookUrl = URL.createObjectURL(f); render(); }
-      }).catch(() => {});
-    }
-
-    return `
-      <section class="surface">
-        <h1>كتاب Communication A1</h1>
-        <small class="mut" style="margin:4px 0 12px">اختر ملف PDF من جهازك مرة واحدة ليُحفظ محليًا وتنتقل لصفحة أي وحدة مباشرة.</small>
-        <div class="rowGap">
-          <label class="pillBtn accent fileLabel">
-            ${ico('upload', 15)}<span>اختر ملف PDF</span>
-            <input type="file" id="bookFileInput" accept="application/pdf,.pdf" hidden>
-          </label>
-          <select id="bookUnitJump" style="min-height:40px;border-radius:999px;background:var(--soft);color:var(--ink);border:0;padding:0 14px;max-width:100%;font:inherit">
-            ${DATA.units.map((u) => `<option value="${u.page}" ${u.page === ui.bookPage ? 'selected' : ''}>وحدة ${u.id}: ${esc(u.ar)} (ص ${u.page})</option>`).join('')}
-          </select>
-        </div>
-        ${ui.bookStatus ? `<div class="feedbackBox" style="margin-top:10px">${esc(ui.bookStatus)}</div>` : ''}
-      </section>
-      ${ui.bookUrl ? `
-        <section class="surface">
-          <div class="rowBetween" style="margin-bottom:8px">
-            <strong>صفحة ${ui.bookPage}</strong>
-            <a class="pillBtn" style="min-height:34px" href="${ui.bookUrl}#page=${ui.bookPage}" target="_blank" rel="noopener"><span>فتح في تبويب</span>${ico('external', 14)}</a>
-          </div>
-          <iframe class="pdfFrame" title="Communication Progressive A1 PDF" src="${ui.bookUrl}#page=${ui.bookPage}"></iframe>
-        </section>
-      ` : ''}
-    `;
-  }
-
   function render() {
     const app = document.getElementById('app');
     const route = parseRoute();
@@ -1196,7 +1253,7 @@
     else if (route.name === 'units') app.innerHTML = renderUnits();
     else if (route.name === 'unit') app.innerHTML = renderUnit(route.uid, route.stage);
     else if (route.name === 'review') app.innerHTML = renderReview();
-    else if (route.name === 'book') app.innerHTML = renderBook(route.page);
+    else if (route.name === 'verbs') app.innerHTML = renderVerbs();
     updateAudioBarDom();
     updateChrome();
     syncModalChips();
@@ -1239,7 +1296,7 @@
         if (ui.shadowUrl) { try { URL.revokeObjectURL(ui.shadowUrl); } catch (_) {} }
         const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
         ui.shadowUrl = URL.createObjectURL(blob);
-        ui.shadowStatus = 'تم التسجيل! استمع لتسجيلك وقارن.';
+        ui.shadowStatus = 'تم التسجيل! اسمع صوتك وقارن بالصوت الأصلي.';
         ui.shadowRecording = false;
         if (mediaStream) mediaStream.getTracks().forEach((tr) => tr.stop());
         render();
@@ -1259,16 +1316,10 @@
     const t = e.target;
 
     const paceBtn = t.closest('[data-set-pace],[data-pace]');
-    if (paceBtn) {
-      state.pace = Number(paceBtn.dataset.setPace || paceBtn.dataset.pace);
-      save(); render(); return;
-    }
+    if (paceBtn) { state.pace = Number(paceBtn.dataset.setPace || paceBtn.dataset.pace); save(); render(); return; }
 
     const rateChip = t.closest('#rateChips [data-rate]');
-    if (rateChip) {
-      state.prefs.rate = Number(rateChip.dataset.rate);
-      save(); syncModalChips(); return;
-    }
+    if (rateChip) { state.prefs.rate = Number(rateChip.dataset.rate); save(); syncModalChips(); return; }
 
     const filterBtn = t.closest('[data-filter]');
     if (filterBtn) { ui.filter = filterBtn.dataset.filter; render(); return; }
@@ -1288,43 +1339,146 @@
       return;
     }
 
+    const playClipBtn = t.closest('[data-play-clip]');
+    if (playClipBtn) {
+      const [di, ti] = playClipBtn.dataset.playClip.split('-').map(Number);
+      const route = parseRoute();
+      const dlg = getDialogues(DATA.units[(route.uid || 1) - 1])[di];
+      const turn = dlg && dlg.turns[ti];
+      if (dlg && dlg.audio && turn && turn.clip) playNativeSegment(dlg.audio, turn.clip[0], turn.clip[1]);
+      return;
+    }
+
     const pickDlg = t.closest('[data-pick-dlg]');
     if (pickDlg) {
       stopAudio();
       ui.dlgIdx = Number(pickDlg.dataset.pickDlg) || 0;
-      ui.dlgTurnIdx = 0;
+      ui.dlgCardIdx = 0;
+      ui.cardGradeToast = '';
+      ui.shadowStatus = '';
       render();
       return;
     }
 
-    const dlgView = t.closest('[data-dlg-view]');
-    if (dlgView) { ui.dlgView = dlgView.dataset.dlgView; render(); return; }
-    if (t.closest('#toggleChatModeBtn')) { ui.dlgView = ui.dlgView === 'chat' ? 'cards' : 'chat'; render(); return; }
+    if (t.closest('#resetDlgBtn')) {
+      stopAudio();
+      ui.dlgCardIdx = 0;
+      ui.dlgView = 'cards';
+      ui.cardGradeToast = '';
+      const route = parseRoute();
+      if (route.stage !== 0) location.hash = '#unit/' + route.uid + '/0';
+      else render();
+      return;
+    }
 
-    if (t.closest('#toggleDlgArBtn')) { ui.dlgShowAr = !ui.dlgShowAr; render(); return; }
+    if (t.closest('#toggleTranscriptBtn')) {
+      ui.dlgView = ui.dlgView === 'chat' ? 'cards' : 'chat';
+      render();
+      return;
+    }
+
     if (t.closest('#blindToggleBtn')) { ui.blindListen = !ui.blindListen; render(); return; }
 
-    if (t.closest('#prevTurnBtn')) { ui.dlgTurnIdx = Math.max(0, ui.dlgTurnIdx - 1); render(); return; }
-    if (t.closest('#nextTurnBtn')) { ui.dlgTurnIdx += 1; render(); return; }
-
-    if (t.closest('#nativePlayBtn') && nativeAudio) {
-      if (nativeAudio.paused) nativeAudio.play().catch(() => {});
-      else nativeAudio.pause();
-      updateAudioBarDom();
+    if (t.closest('#startCardsBtn')) {
+      stopAudio();
+      ui.dlgCardIdx = 1;
+      ui.cardGradeToast = '';
+      ui.shadowStatus = '';
+      render();
       return;
     }
 
-    if (t.closest('#nativeSpeedBtn') && nativeAudio) {
-      const speeds = [1, 0.9, 0.75];
-      nativeAudioRate = speeds[(speeds.indexOf(nativeAudioRate) + 1) % speeds.length];
-      nativeAudio.playbackRate = nativeAudioRate;
+    if (t.closest('#prevTurnBtn')) {
+      stopAudio();
+      ui.dlgCardIdx = Math.max(0, ui.dlgCardIdx - 1);
+      ui.cardGradeToast = '';
+      ui.shadowStatus = '';
       render();
+      return;
+    }
+
+    if (t.closest('#nextTurnBtn')) {
+      stopAudio();
+      ui.dlgCardIdx += 1;
+      ui.cardGradeToast = '';
+      ui.shadowStatus = '';
+      render();
+      return;
+    }
+
+    if (t.closest('#introPlayBtn')) {
+      const route = parseRoute();
+      const u = DATA.units[(route.uid || 1) - 1];
+      const dlg = getDialogues(u)[Math.min(getDialogues(u).length - 1, ui.dlgIdx)];
+      if (dlg && dlg.audio) playNativeSegment(dlg.audio, 0, null);
+      return;
+    }
+
+    if (t.closest('#cardPlayBtn')) {
+      const route = parseRoute();
+      const u = DATA.units[(route.uid || 1) - 1];
+      const dlg = getDialogues(u)[Math.min(getDialogues(u).length - 1, ui.dlgIdx)];
+      const turn = dlg && dlg.turns[ui.dlgCardIdx - 1];
+      if (dlg && dlg.audio && turn && turn.clip) {
+        playNativeSegment(dlg.audio, turn.clip[0], turn.clip[1]);
+      } else if (turn) {
+        speak(turn.fr, nativeAudioRate);
+      }
+      return;
+    }
+
+    if (t.closest('#reviewPlayBtn')) {
+      const item = cardByKey(ui.reviewQueue[0]);
+      if (item) {
+        if (item.audio && item.clip) playNativeSegment(item.audio, item.clip[0], item.clip[1]);
+        else speak(item.fr, nativeAudioRate);
+      }
+      return;
+    }
+
+    if (t.closest('#dockSpeedBtn')) {
+      nativeAudioRate = nativeAudioRate === 1 ? 0.75 : 1;
+      if (nativeAudio) nativeAudio.playbackRate = nativeAudioRate;
+      const btn = document.getElementById('dockSpeedBtn');
+      if (btn) btn.innerHTML = `<span class="icoNum">${nativeAudioRate}×</span>`;
       return;
     }
 
     if (t.closest('#nativeRewindBtn') && nativeAudio) {
       nativeAudio.currentTime = Math.max(0, nativeAudio.currentTime - 5);
       updateAudioBarDom();
+      return;
+    }
+
+    const againBtn = t.closest('#cardAgainBtn');
+    if (againBtn) {
+      rateSrs(againBtn.dataset.srsKey, 'again');
+      ui.cardGradeToast = 'تمت إضافتها للمراجعة المتكررة اليوم';
+      render();
+      return;
+    }
+
+    const goodBtn = t.closest('#cardGoodBtn');
+    if (goodBtn) {
+      stopAudio();
+      rateSrs(goodBtn.dataset.srsKey, 'good');
+      const route = parseRoute();
+      const u = DATA.units[(route.uid || 1) - 1];
+      const dlgs = getDialogues(u);
+      const dIdx = Math.min(dlgs.length - 1, ui.dlgIdx);
+      const turns = dlgs[dIdx]?.turns || [];
+      ui.cardGradeToast = '';
+      ui.shadowStatus = '';
+      if (ui.dlgCardIdx < turns.length) {
+        ui.dlgCardIdx += 1;
+        render();
+      } else if (dIdx + 1 < dlgs.length) {
+        ui.dlgIdx = dIdx + 1;
+        ui.dlgCardIdx = 0;
+        render();
+      } else {
+        location.hash = '#unit/' + (route.uid || 1) + '/1';
+      }
       return;
     }
 
@@ -1368,13 +1522,6 @@
       return;
     }
 
-    const dlgPlayBtn = t.closest('[data-play-dialogue]');
-    if (dlgPlayBtn) {
-      const route = parseRoute();
-      playDialogueSequence(DATA.units[(route.uid || 1) - 1], dlgPlayBtn.dataset.playDialogue);
-      return;
-    }
-
     const turnEl = t.closest('[data-toggle-turn]');
     if (turnEl) {
       const route = parseRoute();
@@ -1384,26 +1531,34 @@
       return;
     }
 
-    if (t.closest('#unitFlashCard')) { ui.cardFlipped = !ui.cardFlipped; render(); return; }
-    if (t.closest('#restartCardsBtn')) { ui.cardIdx = 0; ui.cardFlipped = false; render(); return; }
-
-    const rateCardBtn = t.closest('[data-rate-card]');
-    if (rateCardBtn) {
-      rateSrs(rateCardBtn.dataset.rateCard, rateCardBtn.dataset.grade);
-      ui.cardIdx += 1;
-      ui.cardFlipped = false;
-      render();
-      return;
-    }
-
     const sTab = t.closest('[data-study-tab]');
     if (sTab) { ui.studyTab = sTab.dataset.studyTab; render(); return; }
 
-    if (t.closest('#prevShadowBtn')) { ui.shadowIdx = Math.max(0, ui.shadowIdx - 1); ui.shadowStatus = ''; render(); return; }
-    if (t.closest('#nextShadowBtn')) { ui.shadowIdx += 1; ui.shadowStatus = ''; render(); return; }
     if (t.closest('#shadowRecordBtn')) { toggleRecording(); return; }
 
-    // One-card exercises navigation & grading
+    // Verbs tab interactions
+    const vView = t.closest('[data-verbs-view]');
+    if (vView) { ui.verbsView = vView.dataset.verbsView; ui.verbDrillPicked = null; render(); return; }
+    const vCat = t.closest('[data-verb-cat]');
+    if (vCat) { ui.verbsCat = vCat.dataset.verbCat; ui.verbDrillIdx = 0; ui.verbDrillPicked = null; render(); return; }
+    const vOpt = t.closest('[data-verb-opt]');
+    if (vOpt) {
+      const opt = vOpt.dataset.verbOpt, ans = vOpt.dataset.verbAns, key = vOpt.dataset.verbKey;
+      if (typeof ui.verbDrillPicked === 'string') return;
+      ui.verbDrillPicked = opt;
+      ui.verbDrillTotal += 1;
+      if (opt === ans) {
+        ui.verbDrillScore += 1;
+        state.verbMastery[key] = true;
+        save();
+      }
+      render();
+      return;
+    }
+    if (t.closest('#prevVerbDrillBtn')) { ui.verbDrillIdx = Math.max(0, ui.verbDrillIdx - 1); ui.verbDrillPicked = null; render(); return; }
+    if (t.closest('#nextVerbDrillBtn')) { ui.verbDrillIdx += 1; ui.verbDrillPicked = null; render(); return; }
+
+    // Exercises navigation & grading
     if (t.closest('#toggleActArBtn')) { ui.showCardAr = !ui.showCardAr; render(); return; }
     if (t.closest('#prevActCardBtn')) { ui.actCardIdx = Math.max(0, ui.actCardIdx - 1); render(); return; }
     if (t.closest('#nextActCardBtn')) { ui.actCardIdx += 1; render(); return; }
@@ -1588,8 +1743,8 @@
     if (t.closest('#nextStageBtn')) {
       stopAudio();
       const route = parseRoute();
-      ui.cardIdx = 0; ui.cardFlipped = false; ui.actCardIdx = 0;
-      location.hash = '#unit/' + route.uid + '/' + Math.min(4, route.stage + 1);
+      ui.actCardIdx = 0;
+      location.hash = '#unit/' + route.uid + '/' + Math.min(STAGES.length - 1, route.stage + 1);
       return;
     }
 
@@ -1601,15 +1756,24 @@
       const { cards } = flattenActivities(uid, u);
       const score = calcTotalScore(uid, cards);
       state.completedUnits[uid] = { completedAt: Date.now(), bestScore: score.ok, totalQuestions: score.total };
-      u.cards.forEach((_, ci) => {
-        const ck = uid + '.' + ci;
-        if (!state.srs[ck]) state.srs[ck] = { level: 1, due: Date.now() + 86400000, reps: 1, first: todayStr() };
-      });
+      if (u.fullBook) {
+        getDialogues(u).forEach((d, di) => {
+          d.turns.forEach((_, ti) => {
+            const dk = uid + '.d' + di + '.t' + ti;
+            if (!state.srs[dk]) state.srs[dk] = { level: 1, due: Date.now() + 86400000, reps: 1, first: todayStr() };
+          });
+        });
+      } else {
+        u.cards.forEach((_, ci) => {
+          const ck = uid + '.' + ci;
+          if (!state.srs[ck]) state.srs[ck] = { level: 1, due: Date.now() + 86400000, reps: 1, first: todayStr() };
+        });
+      }
       touchStreak(uid);
       const nextId = uid < 40 ? uid + 1 : 1;
       state.currentUnit = nextId;
       state.currentStage = 0;
-      ui.cardIdx = 0; ui.cardFlipped = false; ui.actCardIdx = 0; ui.dlgIdx = 0; ui.dlgTurnIdx = 0; ui.showModelAnswer = false;
+      ui.actCardIdx = 0; ui.dlgIdx = 0; ui.dlgCardIdx = 0; ui.showModelAnswer = false;
       save();
       location.hash = uid < 40 ? '#unit/' + nextId + '/0' : '#home';
       return;
@@ -1619,13 +1783,14 @@
 
     const revGrade = t.closest('[data-review-grade]');
     if (revGrade) {
+      stopAudio();
       const grade = revGrade.dataset.reviewGrade;
       const curKey = ui.reviewQueue.shift();
       if (curKey) {
         rateSrs(curKey, grade);
         if (grade === 'again') ui.reviewQueue.push(curKey);
       }
-      ui.reviewFlipped = false; render(); return;
+      ui.reviewFlipped = false; ui.shadowStatus = ''; render(); return;
     }
 
     if (t.closest('#pronToggleBtn') || t.closest('#modalPronToggle') || t.closest('#focusPronBtn')) {
@@ -1655,6 +1820,7 @@
 
   document.addEventListener('input', (e) => {
     if (e.target.id === 'nativeScrub' && nativeAudio) {
+      nativeClipEnd = null;
       nativeAudio.currentTime = Number(e.target.value) || 0;
       updateAudioBarDom();
     }
@@ -1687,7 +1853,6 @@
   });
 
   document.addEventListener('change', (e) => {
-    if (e.target.id === 'bookUnitJump') { ui.bookPage = Number(e.target.value) || 8; location.hash = '#book/' + ui.bookPage; }
     if (e.target.id === 'groupVideoInput') {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -1697,16 +1862,6 @@
         ui.videoUrls[grp] = URL.createObjectURL(file);
         render();
       }).catch(() => { ui.videoUrls[grp] = URL.createObjectURL(file); render(); });
-    }
-    if (e.target.id === 'bookFileInput') {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      pdfStore(file).then(() => {
-        if (ui.bookUrl) { try { URL.revokeObjectURL(ui.bookUrl); } catch (_) {} }
-        ui.bookUrl = URL.createObjectURL(file);
-        ui.bookStatus = 'تم حفظ الكتاب محليًا في المتصفح!';
-        render();
-      }).catch(() => { ui.bookUrl = URL.createObjectURL(file); ui.bookStatus = 'تم فتح الكتاب لهذه الجلسة.'; render(); });
     }
     if (e.target.id === 'importInput') {
       const file = e.target.files && e.target.files[0];
@@ -1723,8 +1878,8 @@
 
   window.addEventListener('hashchange', () => {
     stopAudio();
-    ui.cardIdx = 0; ui.cardFlipped = false; ui.actCardIdx = 0;
-    ui.dlgIdx = 0; ui.dlgTurnIdx = 0; ui.showModelAnswer = false; ui.shadowStatus = '';
+    ui.actCardIdx = 0; ui.dlgIdx = 0; ui.dlgCardIdx = 0; ui.showModelAnswer = false;
+    ui.shadowStatus = ''; ui.cardGradeToast = ''; ui.dlgView = 'cards';
     render();
   });
 

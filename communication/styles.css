@@ -77,7 +77,7 @@ button:disabled { opacity: 0.35; cursor: default; transform: none; }
   gap: 8px;
 }
 
-.brand { display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
 .brand img {
   border-radius: 11px;
   flex-shrink: 0;
@@ -406,6 +406,17 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
 .miniPill.active { background: rgba(56, 189, 248, 0.2); color: var(--cyan); }
 
 /* Dark-Matched Cinematic Scenes */
+.sceneWrap {
+  overflow: hidden;
+  border-radius: 18px;
+  border: 0.5px solid var(--line);
+  background: #0d0f15;
+  width: 100%;
+}
+.sceneWrap img { transition: transform 0.6s ease; }
+.sceneWrap.playing img { animation: kenBurns 12s ease-in-out infinite alternate; }
+@keyframes kenBurns { from { transform: scale(1); } to { transform: scale(1.07); } }
+
 .sceneImg {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -414,13 +425,130 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
   background: #0d0f15;
   border-radius: 18px;
   display: block;
-  border: 0.5px solid var(--line);
 }
+.sceneWrap .sceneImg { border: 0; border-radius: 0; }
+.sceneImg.compact { max-height: 158px; }
 .sceneImg.gridImg {
   object-fit: contain;
   max-height: 224px;
   background: #12141b;
+  border: 0.5px solid var(--line);
 }
+
+/* Full-Height Single-Card Focus Composition */
+.a1Card {
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 28px;
+  padding: 16px 16px 18px;
+  min-height: calc(100dvh - 156px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: var(--sh);
+  margin-bottom: 10px;
+  animation: cardIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.a1Card.mastered { border-color: rgba(52, 211, 153, 0.36); }
+.a1CardTop {
+  display: grid;
+  grid-template-columns: 38px 1fr 38px;
+  align-items: center;
+  gap: 8px;
+}
+.a1CardTitle {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cyan);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.a1CardCount { text-align: end; font-size: 12px; color: var(--mut); font-variant-numeric: tabular-nums; }
+
+.syllableBar {
+  width: 100%;
+  padding: 9px 6px;
+  margin: 2px 0;
+  border-top: 0.5px solid var(--line);
+  border-bottom: 0.5px solid var(--line);
+  text-align: center;
+  font-size: clamp(14px, 3.8vw, 17px);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #e2e8f0;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.sylSep { color: rgba(255, 255, 255, 0.26); font-weight: 400; }
+.sylSl { color: #94a3b8; text-decoration: line-through; text-decoration-color: rgba(251, 113, 133, 0.72); font-weight: 500; }
+
+.actionDock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+  gap: 8px;
+}
+.dockBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.dockBtn.bad { width: 48px; height: 48px; background: #e11d48; color: #fff; }
+.dockBtn.good { width: 48px; height: 48px; background: #16a34a; color: #fff; }
+.dockBtn.playMain {
+  width: 62px;
+  height: 62px;
+  background: #ffffff;
+  color: #08090c;
+  box-shadow: 0 8px 24px rgba(255, 255, 255, 0.16);
+}
+.dockBtn.playMain.playing {
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.38), 0 8px 24px rgba(255, 255, 255, 0.18);
+}
+.dockBtn.recActive { background: #ef4444; color: #fff; animation: pulse 1s infinite; }
+
+.introScrubRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: #0d0f15;
+}
+
+.verbGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  direction: ltr;
+  margin: 10px 0;
+}
+.verbCell {
+  background: #0d0f15;
+  border-radius: 12px;
+  padding: 8px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+}
+.verbCell small { color: var(--mut); font-size: 12px; }
+.verbCell strong { font-weight: 700; color: var(--ink); }
 .lessonBanner {
   background: var(--card);
   border-radius: 22px;
