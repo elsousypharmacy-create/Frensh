@@ -815,28 +815,44 @@
     }
 
     if (stage === 1) {
-      // STAGE 1: الكلمات (Vocabulaire — scoped to active lesson)
+      // STAGE 1: الكلمات (Vocabulaire — 1-to-1 paired rows scoped to active lesson)
       const vocabList = (u.vocabBoxes || []).filter((b) => b.dlgIdx === undefined || b.dlgIdx === dIdx);
       const vocabHtml = u.fullBook
         ? (vocabList.map((box) => `
             <section class="bookBox">
               <div class="bookBoxHead">
-                <span class="bookBoxTag vocab">Vocabulaire</span>
+                <span class="bookBoxTag vocab">${esc(box.arTitle || 'الكلمات')}</span>
                 <strong lang="fr" style="font-size:13px">${esc(box.title)}</strong>
               </div>
-              <div>
-                ${box.items.map((it) => renderBookItem(it.fr, it.ar)).join('')}
+              <div class="vocabList">
+                ${box.items.map((it) => `
+                  <button type="button" class="vocabRow" data-speak-text="${esc(it.fr)}">
+                    <span class="vocabAr">${esc(it.ar)}</span>
+                    <span class="vocabFrSide">
+                      <span class="vocabFrText" lang="fr">${frHtml(it.fr)}</span>
+                      <span class="vocabIco">${ico('volume', 14)}</span>
+                    </span>
+                  </button>
+                `).join('')}
               </div>
             </section>
           `).join('') || '<section class="bookBox"><p class="mut">لا توجد قوائم مفردات إضافية لهذا الدرس.</p></section>')
         : `
             <section class="bookBox">
               <div class="bookBoxHead">
-                <span class="bookBoxTag vocab">Vocabulaire</span>
-                <strong style="font-size:13px">الكلمات والعبارات</strong>
+                <span class="bookBoxTag vocab">الكلمات والعبارات</span>
+                <strong lang="fr" style="font-size:13px">Vocabulaire</strong>
               </div>
-              <div>
-                ${(u.cards || []).map(([fr, ar]) => renderBookItem(fr, ar)).join('')}
+              <div class="vocabList">
+                ${(u.cards || []).map(([fr, ar]) => `
+                  <button type="button" class="vocabRow" data-speak-text="${esc(fr)}">
+                    <span class="vocabAr">${esc(ar)}</span>
+                    <span class="vocabFrSide">
+                      <span class="vocabFrText" lang="fr">${frHtml(fr)}</span>
+                      <span class="vocabIco">${ico('volume', 14)}</span>
+                    </span>
+                  </button>
+                `).join('')}
               </div>
             </section>
           `;

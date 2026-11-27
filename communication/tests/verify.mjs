@@ -153,7 +153,7 @@ assert.ok(swCode.includes('self.registration.scope'), 'sw.js must restrict fetch
 assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute paths');
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
-for (const ref of ['./manifest.json', './logo.png', './styles.css?v=15', './data/pronunciation.js?v=15', './data/units.js?v=15', './data/full_g1.js?v=15', './data/verbs.js?v=15', './app.js?v=15', 'href="#verbs"', 'family=Cairo']) {
+for (const ref of ['./manifest.json', './logo.png', './styles.css?v=16', './data/pronunciation.js?v=16', './data/units.js?v=16', './data/full_g1.js?v=16', './data/verbs.js?v=16', './app.js?v=16', 'href="#verbs"', 'family=Cairo']) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
 assert.ok(!html.includes('id="notesModal"'), 'index.html must NOT contain #notesModal');
@@ -161,10 +161,10 @@ assert.ok(!html.includes('href="#book"'), 'index.html bottomNav must NOT include
 assert.ok(!/(?:href|src)=["']\/(?!\/)/.test(html), 'index.html must not contain root-absolute / paths');
 
 const cssCode = fs.readFileSync(path.join(COMM_DIR, 'styles.css'), 'utf8');
-assert.ok(cssCode.includes('100dvh') && cssCode.includes('overflow: hidden') && cssCode.includes('.a1CardFooter') && cssCode.includes('.stageTabs') && cssCode.includes('.todayHero') && cssCode.includes('.wordChips'), 'styles.css must lock mobile app-shell viewport and include Apple UI & chip primitives');
+assert.ok(cssCode.includes('100dvh') && cssCode.includes('overflow: hidden') && cssCode.includes('.a1CardFooter') && cssCode.includes('.stageTabs') && cssCode.includes('.todayHero') && cssCode.includes('.wordChips') && cssCode.includes('.vocabRow'), 'styles.css must lock mobile app-shell viewport and include Apple UI, vocabRow & chip primitives');
 
 const appCode = fs.readFileSync(path.join(COMM_DIR, 'app.js'), 'utf8');
-for (const stTitle of ['الحوار', 'الكلمات', 'التعبيرات', 'القواعد', 'التمرين', 'Manières de dire', 'Grammaire', 'Vocabulaire', 'Remarque culturelle', 'syncChatToAudio', 'requestAnimationFrame', 'scrollIntoView', 'toggleDlgArBtn', 'todayHero', 'stageTabs', 'renderBookItem']) {
+for (const stTitle of ['الحوار', 'الكلمات', 'التعبيرات', 'القواعد', 'التمرين', 'Manières de dire', 'Grammaire', 'Vocabulaire', 'Remarque culturelle', 'syncChatToAudio', 'requestAnimationFrame', 'scrollIntoView', 'toggleDlgArBtn', 'todayHero', 'stageTabs', 'renderBookItem', 'vocabRow']) {
   assert.ok(appCode.includes(stTitle), `app.js missing expected stage/marker ${stTitle}`);
 }
 new vm.Script(appCode, { filename: 'app.js' });

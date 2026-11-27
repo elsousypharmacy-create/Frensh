@@ -90,27 +90,65 @@
       vocabBoxes: [
         {
           dlgIdx: 0,
-          title: "Boulangerie-pâtisserie (ص 8)",
+          title: "du pain (ص 8)",
+          arTitle: "الخبز",
           items: [
-            { fr: "du pain : une baguette, un pain complet, un pain de mie...", ar: "الخبز: باجيت، خبز أسمر كامل، توست..." },
-            { fr: "des viennoiseries : un croissant, une brioche, un pain au chocolat, un chausson aux pommes...", ar: "المخبوزات الصباحية: كرواسون، بريوش، بان أو شوكولا، فطيرة تفاح..." },
-            { fr: "des gâteaux : un éclair au café, un millefeuille, un chou à la crème...", ar: "الحلويات: إكلير بالقهوة، ميل فوي، شو بالكريمة..." },
-            { fr: "des tartes... au citron, aux fraises, aux pommes, aux abricots...", ar: "تارت... بالليمون، بالفراولة، بالتفاح، بالمشمش..." },
-            { fr: "des bonbons, du chocolat, des glaces", ar: "حلويات وبونبون، شوكولاتة، آيس كريم" }
+            { fr: "une baguette", ar: "باجيت" },
+            { fr: "un pain complet", ar: "خبز أسمر كامل" },
+            { fr: "un pain de mie", ar: "خبز توست" }
+          ]
+        },
+        {
+          dlgIdx: 0,
+          title: "des viennoiseries (ص 8)",
+          arTitle: "المخبوزات الصباحية",
+          items: [
+            { fr: "un croissant", ar: "كرواسون" },
+            { fr: "une brioche", ar: "بريوش" },
+            { fr: "un pain au chocolat", ar: "بان أو شوكولا" },
+            { fr: "un chausson aux pommes", ar: "فطيرة تفاح" }
+          ]
+        },
+        {
+          dlgIdx: 0,
+          title: "des gâteaux (ص 8)",
+          arTitle: "الحلويات",
+          items: [
+            { fr: "un éclair au café", ar: "إكلير بالقهوة" },
+            { fr: "un millefeuille", ar: "ميل فوي" },
+            { fr: "un chou à la crème", ar: "شو بالكريمة" }
+          ]
+        },
+        {
+          dlgIdx: 0,
+          title: "des tartes & douceurs (ص 8)",
+          arTitle: "التارت والحلويات",
+          items: [
+            { fr: "une tarte au citron", ar: "تارت بالليمون" },
+            { fr: "une tarte aux fraises", ar: "تارت بالفراولة" },
+            { fr: "une tarte aux pommes", ar: "تارت بالتفاح" },
+            { fr: "une tarte aux abricots", ar: "تارت بالمشمش" },
+            { fr: "des bonbons", ar: "بونبون" },
+            { fr: "du chocolat", ar: "شوكولاتة" },
+            { fr: "des glaces", ar: "آيس كريم" }
           ]
         },
         {
           dlgIdx: 1,
           title: "À la poste (ص 10)",
+          arTitle: "في مكتب البريد",
           items: [
             { fr: "le tarif = le prix", ar: "التعريفة = السعر" },
-            { fr: "en tarif normal ≠ prioritaire", ar: "بالتعريفة العادية ≠ البريد السريع (الأولوية)" },
+            { fr: "tarif normal ≠ prioritaire", ar: "تعريفة عادية ≠ بريد سريع" },
             { fr: "un paquet = un colis", ar: "طرد بريدي" },
-            { fr: "un timbre à 0,60 € (« soixante centimes »)", ar: "طابع بـ 0.60 يورو (ستون سنتيمًا)" },
-            { fr: "un carnet de timbres = 10 timbres", ar: "دفتر طوابع = 10 طوابع" },
-            { fr: "envoyer une lettre, une carte postale ≠ recevoir une lettre", ar: "يرسل خطابًا أو بطاقة بريدية ≠ يستلم خطابًا" },
+            { fr: "un timbre à 0,60 €", ar: "طابع بـ 0.60 يورو" },
+            { fr: "un carnet de timbres", ar: "دفتر طوابع (10 طوابع)" },
+            { fr: "envoyer ≠ recevoir", ar: "يرسل ≠ يستلم" },
+            { fr: "une lettre", ar: "خطاب" },
+            { fr: "une carte postale", ar: "بطاقة بريدية" },
             { fr: "l'expéditeur ≠ le destinataire", ar: "المُرسِل ≠ المُرسَل إليه" },
-            { fr: "le code postal · une fiche de douane", ar: "الرمز البريدي · استمارة الجمارك" }
+            { fr: "le code postal", ar: "الرمز البريدي" },
+            { fr: "une fiche de douane", ar: "استمارة الجمارك" }
           ]
         }
       ],
@@ -359,21 +397,106 @@
       vocabBoxes: [
         {
           dlgIdx: 0,
-          title: "Fruits, légumes & herbes (ص 12)",
+          title: "Quelques légumes (ص 12)",
+          arTitle: "خضروات",
           items: [
-            { fr: "quelques légumes : une pomme de terre, une courgette, un oignon, une aubergine, une tomate, un chou-fleur, une carotte, un poivron rouge/vert, un poireau, un brocoli, une salade, des haricots verts, des champignons...", ar: "خضروات: بطاطس، كوسة، بصل، باذنجان، طماطم، قرنبيط، جزر، فلفل أحمر/أخضر، كرات، بروكلي، خس، فاصوليا خضراء، مشروم" },
-            { fr: "quelques fruits : une pomme, une orange, un citron, un pamplemousse, une poire, une pêche, des cerises, des fraises, un abricot, une banane, du raisin...", ar: "فواكه: تفاح، برتقال، ليمون، جريب فروت، كمثرى، خوخ، كرز، فراولة، مشمش، موز، عنب" },
-            { fr: "quelques herbes : le persil, la menthe, le basilic, les herbes de Provence (thym, romarin, laurier...)", ar: "أعشاب: بقدونس، نعناع، ريحان، أعشاب بروفانس (زعتر، روزماري، ورق لورا)" }
+            { fr: "une pomme de terre", ar: "بطاطس" },
+            { fr: "une courgette", ar: "كوسة" },
+            { fr: "un oignon", ar: "بصل" },
+            { fr: "une aubergine", ar: "باذنجان" },
+            { fr: "une tomate", ar: "طماطم" },
+            { fr: "un chou-fleur", ar: "قرنبيط" },
+            { fr: "une carotte", ar: "جزر" },
+            { fr: "un poivron rouge / vert", ar: "فلفل أحمر / أخضر" },
+            { fr: "un poireau", ar: "كرات" },
+            { fr: "un brocoli", ar: "بروكلي" },
+            { fr: "une salade", ar: "خس / سلطة" },
+            { fr: "des haricots verts", ar: "فاصوليا خضراء" },
+            { fr: "des champignons", ar: "مشروم" }
+          ]
+        },
+        {
+          dlgIdx: 0,
+          title: "Quelques fruits (ص 12)",
+          arTitle: "فواكه",
+          items: [
+            { fr: "une pomme", ar: "تفاحة" },
+            { fr: "une orange", ar: "برتقالة" },
+            { fr: "un citron", ar: "ليمونة" },
+            { fr: "un pamplemousse", ar: "جريب فروت" },
+            { fr: "une poire", ar: "كمثرى" },
+            { fr: "une pêche", ar: "خوخ" },
+            { fr: "des cerises", ar: "كرز" },
+            { fr: "des fraises", ar: "فراولة" },
+            { fr: "un abricot", ar: "مشمش" },
+            { fr: "une banane", ar: "موزة" },
+            { fr: "du raisin", ar: "عنب" }
+          ]
+        },
+        {
+          dlgIdx: 0,
+          title: "Quelques herbes (ص 12)",
+          arTitle: "أعشاب عطرية",
+          items: [
+            { fr: "le persil", ar: "بقدونس" },
+            { fr: "la menthe", ar: "نعناع" },
+            { fr: "le basilic", ar: "ريحان" },
+            { fr: "le thym", ar: "زعتر" },
+            { fr: "le romarin", ar: "روزماري (إكليل الجبل)" },
+            { fr: "le laurier", ar: "ورق لورا" }
           ]
         },
         {
           dlgIdx: 1,
-          title: "À l'épicerie (ص 14)",
+          title: "Produits de base (ص 14)",
+          arTitle: "سلع أساسية",
           items: [
-            { fr: "des produits de base : le riz, les pâtes, le sucre, la farine, la confiture, le miel, les conserves, la sauce tomate, la mayonnaise, l'huile, le vinaigre, le sel, le poivre, l'eau minérale, le vin, la bière...", ar: "سلع أساسية: أرز، مكرونة، سكر، دقيق، مربى، عسل، معلبات، صلصة، مايونيز، زيت، خل، ملح، فلفل، مياه معدنية..." },
-            { fr: "des produits frais : le jambon, le fromage, le lait, le beurre, les yaourts, la crème fraîche, les œufs, les fruits, les légumes...", ar: "منتجات طازجة: جامبون، جبن، حليب، زبدة، زبادي، قشطة، بيض..." },
-            { fr: "la viande : le porc, le bœuf, l'agneau, le veau, le poulet...", ar: "اللحوم: لحم بقري (bœuf)، ضأن (agneau)، بتلو (veau)، دجاج (poulet)" },
-            { fr: "le poisson : le saumon, la truite, le thon, la sole...", ar: "الأسماك: سلمون، سلمون مرقط، تونة، سمك موسى" }
+            { fr: "le riz", ar: "أرز" },
+            { fr: "les pâtes", ar: "مكرونة" },
+            { fr: "le sucre", ar: "سكر" },
+            { fr: "la farine", ar: "دقيق" },
+            { fr: "la confiture", ar: "مربى" },
+            { fr: "le miel", ar: "عسل" },
+            { fr: "les conserves", ar: "معلبات" },
+            { fr: "la sauce tomate", ar: "صلصة طماطم" },
+            { fr: "la mayonnaise", ar: "مايونيز" },
+            { fr: "l'huile", ar: "زيت" },
+            { fr: "le vinaigre", ar: "خل" },
+            { fr: "le sel", ar: "ملح" },
+            { fr: "le poivre", ar: "فلفل أسود" },
+            { fr: "l'eau minérale", ar: "مياه معدنية" },
+            { fr: "le vin", ar: "نبيذ" },
+            { fr: "la bière", ar: "بيرة" }
+          ]
+        },
+        {
+          dlgIdx: 1,
+          title: "Produits frais (ص 14)",
+          arTitle: "منتجات طازجة",
+          items: [
+            { fr: "le jambon", ar: "جامبون" },
+            { fr: "le fromage", ar: "جبن" },
+            { fr: "le lait", ar: "حليب" },
+            { fr: "le beurre", ar: "زبدة" },
+            { fr: "les yaourts", ar: "زبادي" },
+            { fr: "la crème fraîche", ar: "قشطة طازجة" },
+            { fr: "les œufs", ar: "بيض" }
+          ]
+        },
+        {
+          dlgIdx: 1,
+          title: "Viande & poisson (ص 14)",
+          arTitle: "اللحوم والأسماك",
+          items: [
+            { fr: "le porc", ar: "لحم خنزير" },
+            { fr: "le bœuf", ar: "لحم بقري" },
+            { fr: "l'agneau", ar: "لحم ضأن" },
+            { fr: "le veau", ar: "لحم بتلو" },
+            { fr: "le poulet", ar: "دجاج" },
+            { fr: "le saumon", ar: "سلمون" },
+            { fr: "la truite", ar: "سلمون مرقط" },
+            { fr: "le thon", ar: "تونة" },
+            { fr: "la sole", ar: "سمك موسى" }
           ]
         }
       ],
@@ -604,12 +727,20 @@
         {
           dlgIdx: 0,
           title: "Dans une papeterie (ص 16)",
+          arTitle: "في المكتبة",
           items: [
-            { fr: "un stylo (à plume) et des cartouches (bleues, noires...), un stylo-bille, un Bic", ar: "قلم حبر (وريشة) وعبوات حبر، قلم جاف" },
-            { fr: "un porte-mine, un crayon, un crayon de couleur", ar: "قلم سنون، قلم رصاص، قلم ألوان" },
-            { fr: "une gomme", ar: "أستيكة (ممحاة)" },
-            { fr: "du papier à lettres, des enveloppes", ar: "ورق رسائل، أظرف" },
-            { fr: "un classeur, un dossier, des chemises cartonnées...", ar: "ملف حلقات (كلاسور)، حافظة أوراق، ملفات كرتونية" }
+            { fr: "un stylo à plume", ar: "قلم حبر (ريشة)" },
+            { fr: "des cartouches", ar: "عبوات حبر" },
+            { fr: "un stylo-bille / un Bic", ar: "قلم جاف" },
+            { fr: "un porte-mine", ar: "قلم سنون" },
+            { fr: "un crayon", ar: "قلم رصاص" },
+            { fr: "un crayon de couleur", ar: "قلم تلوين" },
+            { fr: "une gomme", ar: "ممحاة (أستيكة)" },
+            { fr: "du papier à lettres", ar: "ورق رسائل" },
+            { fr: "des enveloppes", ar: "أظرف" },
+            { fr: "un classeur", ar: "ملف حلقات (كلاسور)" },
+            { fr: "un dossier", ar: "حافظة أوراق" },
+            { fr: "des chemises cartonnées", ar: "ملفات كرتونية" }
           ]
         }
       ],
@@ -786,21 +917,60 @@
       vocabBoxes: [
         {
           dlgIdx: 0,
-          title: "Chez le poissonnier (ص 18)",
+          title: "Du poisson (ص 18)",
+          arTitle: "الأسماك",
           items: [
-            { fr: "du poisson : la sole, la truite, le saumon, le thon, la sardine... un filet", ar: "الأسماك: سمك موسى، تروت، سلمون، تونة، سردين... فيليه" },
-            { fr: "des coquillages : les huîtres, les moules...", ar: "المحاريات: المحار، بلح البحر" },
-            { fr: "des crustacés : les crevettes, les langoustines, le crabe, le homard...", ar: "القشريات: جمبري، لانجوستين، سلطعون، إستاكوزا" },
-            { fr: "un plateau de fruits de mer · préparer le poisson (= le vider, enlever les arêtes)", ar: "طبق مأكولات بحرية · تنظيف السمك وإزالة الشوك" }
+            { fr: "la sole", ar: "سمك موسى" },
+            { fr: "la truite", ar: "سمك تروت" },
+            { fr: "le saumon", ar: "سلمون" },
+            { fr: "le thon", ar: "تونة" },
+            { fr: "la sardine", ar: "سردين" },
+            { fr: "un filet", ar: "شريحة فيليه" }
+          ]
+        },
+        {
+          dlgIdx: 0,
+          title: "Coquillages & crustacés (ص 18)",
+          arTitle: "المحاريات والقشريات",
+          items: [
+            { fr: "les huîtres", ar: "المحار" },
+            { fr: "les moules", ar: "بلح البحر" },
+            { fr: "les crevettes", ar: "الجمبري" },
+            { fr: "les langoustines", ar: "لانجوستين" },
+            { fr: "le crabe", ar: "السلطعون (كابوريا)" },
+            { fr: "le homard", ar: "إستاكوزا" },
+            { fr: "un plateau de fruits de mer", ar: "طبق مأكولات بحرية" },
+            { fr: "préparer le poisson", ar: "تنظيف السمك وإزالة الشوك" }
           ]
         },
         {
           dlgIdx: 1,
-          title: "Au café (ص 20)",
+          title: "Les boissons (ص 20)",
+          arTitle: "المشروبات",
           items: [
-            { fr: "les boissons : une limonade, une carafe d'eau, un jus de fruit, un café, un déca, un café-crème...", ar: "المشروبات: ليمونادة، إبريق ماء، عصير فواكه، قهوة، قهوة منزوعة الكافيين، قهوة بالكريمة" },
-            { fr: "les plats : un croque-monsieur, un croque-madame, une omelette au jambon/fromage, une assiette de crudités, une entrecôte...", ar: "الأطباق: توست بالجبن، أومليت، طبق خضروات نيئة، شريحة لحم" },
-            { fr: "la carte, le menu · une entrée, un plat du jour, un dessert", ar: "قائمة الطعام، القائمة المجمعة · مقبلات، طبق اليوم، حلوى" }
+            { fr: "une limonade", ar: "ليمونادة" },
+            { fr: "une carafe d'eau", ar: "إبريق ماء" },
+            { fr: "un jus de fruit", ar: "عصير فواكه" },
+            { fr: "un café", ar: "قهوة" },
+            { fr: "un déca", ar: "قهوة منزوعة الكافيين" },
+            { fr: "un café-crème", ar: "قهوة بالكريمة" }
+          ]
+        },
+        {
+          dlgIdx: 1,
+          title: "Les plats & le menu (ص 20)",
+          arTitle: "الأطباق والقائمة",
+          items: [
+            { fr: "un croque-monsieur", ar: "توست محمص بالجبن والجامبون" },
+            { fr: "un croque-madame", ar: "توست بالجبن مع بيضة" },
+            { fr: "une omelette", ar: "أومليت" },
+            { fr: "une assiette de crudités", ar: "طبق خضروات نيئة" },
+            { fr: "une entrecôte", ar: "شريحة لحم بقري" },
+            { fr: "la carte", ar: "قائمة الطعام" },
+            { fr: "le menu", ar: "القائمة المجمّعة" },
+            { fr: "une entrée", ar: "مقبلات" },
+            { fr: "un plat du jour", ar: "طبق اليوم" },
+            { fr: "un dessert", ar: "حلوى" }
           ]
         }
       ],
@@ -1042,22 +1212,41 @@
         {
           dlgIdx: 0,
           title: "À l'hôtel (ص 22)",
+          arTitle: "في الفندق",
           items: [
-            { fr: "un hôtel 3 étoiles · une chambre simple ≠ double", ar: "فندق 3 نجوم · غرفة فردية ≠ مزدوجة" },
-            { fr: "une chambre à deux lits, avec un grand lit, salle de bains, douche, W.-C. séparés, vue sur la mer / la montagne", ar: "غرفة بسريرين / سرير كبير، بحمام ودش ومرحاض منفصل، بإطلالة على البحر أو الجبل" },
-            { fr: "un fax, un courriel de confirmation · le petit-déjeuner est compris", ar: "فاكس/إيميل تأكيد · الإفطار مشمول" },
-            { fr: "il y a de la place dans l'hôtel ≠ l'hôtel est complet", ar: "توجد غرف متاحة ≠ الفندق ممتلئ" }
+            { fr: "un hôtel 3 étoiles", ar: "فندق 3 نجوم" },
+            { fr: "une chambre simple", ar: "غرفة فردية" },
+            { fr: "une chambre double", ar: "غرفة مزدوجة" },
+            { fr: "une chambre à deux lits", ar: "غرفة بسريرين" },
+            { fr: "avec un grand lit", ar: "بسرير كبير" },
+            { fr: "une salle de bains", ar: "حمام" },
+            { fr: "une douche", ar: "دش" },
+            { fr: "des W.-C. séparés", ar: "مرحاض منفصل" },
+            { fr: "vue sur la mer", ar: "إطلالة على البحر" },
+            { fr: "vue sur la montagne", ar: "إطلالة على الجبل" },
+            { fr: "un fax / un courriel de confirmation", ar: "فاكس / إيميل تأكيد" },
+            { fr: "le petit-déjeuner est compris", ar: "الإفطار مشمول" },
+            { fr: "il y a de la place", ar: "توجد غرف متاحة" },
+            { fr: "l'hôtel est complet", ar: "الفندق ممتلئ" }
           ]
         },
         {
           dlgIdx: 1,
           title: "À la gare (ص 24)",
+          arTitle: "في المحطة",
           items: [
-            { fr: "le TGV (train à grande vitesse) · On attend le train sur le quai · On doit composter le billet", ar: "القطار السريع · ننتظر على الرصيف · يجب ختم التذكرة" },
-            { fr: "le départ ≠ l'arrivée · les horaires de train", ar: "المغادرة ≠ الوصول · مواعيد القطار" },
-            { fr: "un aller simple (A → B) · un aller-retour (A → B → A)", ar: "ذهاب فقط · ذهاب وعودة" },
-            { fr: "une réduction (-20 %) · en première / en seconde (classe)", ar: "تخفيض · درجة أولى / درجة ثانية" },
-            { fr: "remboursable ≠ non-remboursable · échangeable ≠ non-échangeable", ar: "قابل للاسترداد ≠ غير قابل · قابل للتبديل ≠ غير قابل" }
+            { fr: "le TGV", ar: "القطار السريع" },
+            { fr: "sur le quai", ar: "على الرصيف" },
+            { fr: "composter le billet", ar: "ختم التذكرة" },
+            { fr: "le départ ≠ l'arrivée", ar: "المغادرة ≠ الوصول" },
+            { fr: "les horaires de train", ar: "مواعيد القطار" },
+            { fr: "un aller simple", ar: "ذهاب فقط" },
+            { fr: "un aller-retour", ar: "ذهاب وعودة" },
+            { fr: "une réduction (-20 %)", ar: "تخفيض (خصم 20٪)" },
+            { fr: "en première classe", ar: "درجة أولى" },
+            { fr: "en seconde classe", ar: "درجة ثانية" },
+            { fr: "remboursable ≠ non-remboursable", ar: "قابل للاسترداد ≠ غير قابل" },
+            { fr: "échangeable ≠ non-échangeable", ar: "قابل للتبديل ≠ غير قابل" }
           ]
         }
       ],
