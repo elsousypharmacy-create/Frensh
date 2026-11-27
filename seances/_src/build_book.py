@@ -63,14 +63,17 @@ CSS = r"""
 :root{--gold:#a8843c;--navy:#14213d;--paper:#fbf8f1;--card:#fbf6ea;--bd:#e3d8bf;--head:#f1e8d3;--soft:#f4ecda;--sl:#c0392b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{margin:0;background:#e9e4d8;font-family:"Source Sans 3",Cairo,sans-serif;color:var(--navy);font-size:18px;line-height:1.55}
+body{margin:0;background:#e9e4d8;scroll-padding-top:10px;font-family:"Source Sans 3",Cairo,sans-serif;color:var(--navy);font-size:18px;line-height:1.55}
 .sheet{max-width:780px;margin:18px auto;background:var(--paper);padding:26px 24px 40px;box-shadow:0 8px 30px rgba(60,45,10,.15)}
 .ar{font-family:Cairo,sans-serif;direction:rtl;unicode-bidi:isolate}
 .t{background:linear-gradient(90deg,#f6efdc,#fbf8f1);border:1px solid var(--bd);border-radius:12px;text-align:center;padding:14px 10px;margin-bottom:12px}
 .t h1{margin:0;font-size:25px;color:var(--gold)}
 .t .sub{font-family:Cairo;direction:rtl;font-size:18px;color:var(--navy)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 0}
-.chips a{font:600 13.5px Cairo;color:var(--navy);text-decoration:none;background:#fff;border:1px solid var(--bd);border-radius:20px;padding:1px 11px}
+.toc{background:#fff;border:1px solid var(--bd);border-right:3px solid var(--gold);direction:rtl;margin:0 0 10px;padding:6px 14px 8px}
+.toc b{display:block;font:700 16px Cairo;color:var(--gold);margin-bottom:2px}
+.toc a{display:flex;gap:10px;align-items:baseline;font:600 16.5px Cairo;color:var(--navy);text-decoration:none;padding:4px 0;border-bottom:1px dotted #e1d6bb}
+.toc a:last-child{border:0}
+.toc a i{font:700 13px 'Source Sans 3';font-style:normal;color:var(--gold);width:22px;height:22px;border:1.3px solid var(--gold);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .tools{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:#7a735f;margin:6px 2px 4px}
 .spd{border:1px solid var(--bd);background:#fff;border-radius:20px;font:600 13.5px Cairo;padding:1px 12px;cursor:pointer;color:var(--navy)}
 .intro{font-family:Cairo;direction:rtl;text-align:right;font-size:17px;color:#5a5441;margin:8px 0 4px}
@@ -135,11 +138,23 @@ TEMPLATE = """<!doctype html><html lang="fr" dir="ltr"><head><meta charset="utf-
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>{css}</style></head><body><div class="sheet">
-<div class="t"><h1>{title} · A1.2 · {date}</h1><div class="sub">{sub}</div><div class="chips">{chips}</div></div>
+<div class="t"><h1>{title} · A1.2 · {date}</h1><div class="sub">{sub}</div></div>
+<nav class="toc"><b>فهرس الحصة</b>{chips}</nav>
 <div class="tools"><a href="index.html" style="color:inherit">← كل الحصص</a><button class="spd" id="spd">🐇 عادي</button></div>
 {body}
 <footer>sousi. · Level A1 · Group 120</footer></div>
 <script>{js}</script></body></html>"""
+
+
+def plain(text):
+    """Arabic text with French runs kept LTR (not tappable) - for index/headings"""
+    out, last = [], 0
+    for m in LATIN.finditer(text):
+        out.append(html.escape(text[last:m.start()]))
+        out.append(f'<bdi dir="ltr">{html.escape(m.group(0))}</bdi>')
+        last = m.end()
+    out.append(html.escape(text[last:]))
+    return "".join(out)
 
 
 def row(fr_, ar, note=""):
@@ -220,7 +235,7 @@ def build(n):
     close()
     if intro:
         body.insert(0, f'<div class="intro">{inline(" ".join(intro))}</div>')
-    chips = "".join(f'<a href="#{k}">{ic} {html.escape(re.sub(r"^.*?،","",nm) if False else nm)}</a>' for k, ic, nm in toc)
+    chips = "".join(f'<a href="#{k}"><i>{j}</i><span>{plain(nm)}</span></a>' for j, (k, ic, nm) in enumerate(toc, 1))
     have = sorted(p.stem for p in AUDIO.glob("*.mp3")) if AUDIO.exists() else []
     page = TEMPLATE.format(title=html.escape(title), sub=html.escape(sub), date=html.escape(date), chips=chips,
                            body="\n".join(body), css=CSS, js=JS.replace("__HAVE__", json.dumps(have)))
@@ -229,43 +244,30 @@ def build(n):
 
 
 INDEX = """<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة الحصص · A1</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Source+Sans+3:wght@600;700&display=swap">
+<title>حصص A1</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
 <style>
-:root{{--gold:#a8843c;--navy:#14213d;--paper:#fbf8f1;--card:#fbf6ea;--bd:#e3d8bf}}
-*{{box-sizing:border-box}}body{{margin:0;background:var(--paper);color:var(--navy);font-family:Cairo,sans-serif;line-height:1.6}}
-.w{{max-width:720px;margin:auto;padding:22px 14px 50px}}
-h1{{margin:0;font-size:28px;color:var(--gold)}}.sub{{color:#7a735f;margin:0 0 16px}}
-.prog{{background:var(--card);border:1px solid var(--bd);border-right:3px solid var(--gold);padding:12px 16px;margin-bottom:18px}}
-.bar{{height:10px;background:#eadfc4;border-radius:10px;overflow:hidden;margin:6px 0 4px}}.bar i{{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}}
-.small{{font-size:14px;color:#7a735f}}
-.cd{{background:var(--card);border:1px solid var(--bd);border-right:3px solid var(--gold);padding:14px 16px;margin:0 0 12px}}
-.cd.soon{{border-right-color:#cfc6ad;background:#fdfbf6;opacity:.85}}
-.cd h2{{margin:0;font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:8px}}
-.cd h2 span{{font:700 13px "Source Sans 3";color:var(--gold);direction:ltr}}
-.cd .d{{color:#7a735f;font-size:14px}}
-.tp{{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}}.tp a{{font-size:13.5px;color:var(--navy);text-decoration:none;background:#fff;border:1px solid var(--bd);border-radius:20px;padding:0 10px}}
-.row{{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}}
-.b{{border:0;background:var(--gold);color:#fff;border-radius:20px;padding:3px 18px;font:700 15px Cairo;text-decoration:none;cursor:pointer}}
-.b.o{{background:#fff;color:var(--navy);border:1px solid var(--bd)}}.b.ok{{background:#2e8b57;color:#fff;border-color:#2e8b57}}
-.badge{{font-size:12.5px;border-radius:20px;padding:0 10px;font-weight:700}}.g{{background:#e1f3e8;color:#1f6b40}}.y{{background:#f6ecd0;color:#8a6a1e}}
-.note{{margin-top:18px;font-size:14px;color:#7a735f}}
-</style></head><body><div class="w">
-<h1>لوحة حصص A1</h1><p class="sub">Level A1 · Group 120 · teacher linda safia</p>
-<div class="prog"><b id="pt">0 من {total} حصص اتذاكرت</b><div class="bar"><i id="pb"></i></div><div class="small">{ready} جاهزة · {soon} مستنية ملفات المدرسة</div></div>
+*{{box-sizing:border-box}}body{{margin:0;background:#fbf8f1;color:#14213d;font-family:Cairo,sans-serif;line-height:1.6}}
+.w{{max-width:640px;margin:auto;padding:26px 14px 50px}}
+h1{{margin:0 0 16px;font-size:26px;color:#a8843c}}
+.cd{{display:flex;align-items:center;gap:12px;background:#fbf6ea;border:1px solid #e3d8bf;border-right:4px solid #a8843c;padding:14px 16px;margin:0 0 10px;text-decoration:none;color:#14213d}}
+.cd .n{{flex:none;width:38px;height:38px;border-radius:50%;background:#a8843c;color:#fff;font:800 18px Cairo;display:flex;align-items:center;justify-content:center}}
+.cd .t{{flex:1;font-weight:700;font-size:19px;line-height:1.35}}.cd .t small{{display:block;font-weight:400;font-size:13.5px;color:#7a735f}}
+.cd.done .n{{background:#2e8b57}}
+.ck{{flex:none;width:30px;height:30px;border-radius:50%;border:1.6px solid #c8b98f;background:#fff;color:#fff;font-size:16px;cursor:pointer;line-height:1}}
+.cd.done .ck{{background:#2e8b57;border-color:#2e8b57}}
+.cd.soon{{opacity:.5;border-right-color:#cfc6ad;pointer-events:none}}.cd.soon .n{{background:#cfc6ad}}
+</style></head><body><div class="w"><h1>حصص A1</h1>
 {items}
-<div class="note">لما المدرسة تبعت ملفات حصة جديدة، بتتضاف هنا وبتتحول من "قريباً" لـ "جاهزة".</div>
 </div>
 <script>
 const K='a1-done',D=JSON.parse(localStorage.getItem(K)||'{{}}');
-function paint(){{document.querySelectorAll('[data-n]').forEach(b=>{{const n=b.dataset.n;b.classList.toggle('ok',!!D[n]);b.textContent=D[n]?'✓ اتذاكرت':'علّم إني ذاكرتها'}});
-const r={ready};const c=Object.keys(D).filter(k=>D[k]).length;document.getElementById('pt').textContent=c+' من '+{total}+' حصص اتذاكرت';document.getElementById('pb').style.width=(c/{total}*100)+'%'}}
-document.addEventListener('click',e=>{{const b=e.target.closest('[data-n]');if(!b)return;D[b.dataset.n]=!D[b.dataset.n];localStorage.setItem(K,JSON.stringify(D));paint()}});
+function paint(){{document.querySelectorAll('[data-n]').forEach(c=>{{const n=c.dataset.n;c.classList.toggle('done',!!D[n]);c.querySelector('.ck').textContent=D[n]?'✓':''}})}}
+document.addEventListener('click',e=>{{const k=e.target.closest('.ck');if(!k)return;e.preventDefault();const n=k.closest('[data-n]').dataset.n;D[n]=!D[n];localStorage.setItem(K,JSON.stringify(D));paint()}});
 paint();
 </script></body></html>"""
 
-CARD = """<div class="cd"><h2><span>SÉANCE {n}</span>{title}</h2><div class="d">{date} · <span class="badge g">جاهزة</span> · {cnt} جملة فرنساوي تتسمع</div>
-<div class="tp">{chips}</div><div class="row"><a class="b" href="seance-{n}.html">افتح الحصة</a><button class="b o" data-n="{n}">علّم إني ذاكرتها</button></div></div>"""
-SOON = """<div class="cd soon"><h2><span>SÉANCE {n}</span>الحصة {n}</h2><div class="d"><span class="badge y">قريباً</span> مستنية ملفات المدرسة</div></div>"""
+CARD = """<a class="cd" data-n="{n}" href="seance-{n}.html"><span class="n">{n}</span><span class="t">{title}<small>{date}</small></span><button class="ck" aria-label="ذاكرتها"></button></a>"""
+SOON = """<div class="cd soon"><span class="n">{n}</span><span class="t">الحصة {n}<small>قريباً</small></span></div>"""
 UPCOMING = 3  # placeholder slots after the last ready séance
 
 if __name__ == "__main__":
@@ -274,11 +276,10 @@ if __name__ == "__main__":
     for n in ns:
         lines_fr.clear(); seen.clear()
         t, s_, d, toc = build(n)
-        chips = "".join(f'<a href="seance-{n}.html#{k}">{ic} {html.escape(nm)}</a>' for k, ic, nm in toc)
-        cards.append(CARD.format(n=n, title=html.escape(s_), date=html.escape(d), cnt=len(lines_fr), chips=chips))
+        cards.append(CARD.format(n=n, title=html.escape(s_), date=html.escape(d)))
         (OUT / "elevenlabs" / f"seance-{n}.txt").write_text(chr(10).join(x[1] for x in lines_fr) + chr(10), encoding="utf-8")
         (OUT / "elevenlabs" / f"ids-{n}.json").write_text(json.dumps(lines_fr, ensure_ascii=False, indent=0), encoding="utf-8")
         print(f"seance-{n}: {len(lines_fr)} French lines")
     soon = [SOON.format(n=ns[-1] + i) for i in range(1, UPCOMING + 1)]
     total = len(ns) + UPCOMING
-    (OUT / "index.html").write_text(INDEX.format(items="".join(cards + soon), total=total, ready=len(ns), soon=UPCOMING), encoding="utf-8")
+    (OUT / "index.html").write_text(INDEX.format(items="".join(cards + soon)), encoding="utf-8")

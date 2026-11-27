@@ -7,14 +7,17 @@
 :root{--gold:#a8843c;--navy:#14213d;--paper:#fbf8f1;--card:#fbf6ea;--bd:#e3d8bf;--head:#f1e8d3;--soft:#f4ecda;--sl:#c0392b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{margin:0;background:#e9e4d8;font-family:"Source Sans 3",Cairo,sans-serif;color:var(--navy);font-size:18px;line-height:1.55}
+body{margin:0;background:#e9e4d8;scroll-padding-top:10px;font-family:"Source Sans 3",Cairo,sans-serif;color:var(--navy);font-size:18px;line-height:1.55}
 .sheet{max-width:780px;margin:18px auto;background:var(--paper);padding:26px 24px 40px;box-shadow:0 8px 30px rgba(60,45,10,.15)}
 .ar{font-family:Cairo,sans-serif;direction:rtl;unicode-bidi:isolate}
 .t{background:linear-gradient(90deg,#f6efdc,#fbf8f1);border:1px solid var(--bd);border-radius:12px;text-align:center;padding:14px 10px;margin-bottom:12px}
 .t h1{margin:0;font-size:25px;color:var(--gold)}
 .t .sub{font-family:Cairo;direction:rtl;font-size:18px;color:var(--navy)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 0}
-.chips a{font:600 13.5px Cairo;color:var(--navy);text-decoration:none;background:#fff;border:1px solid var(--bd);border-radius:20px;padding:1px 11px}
+.toc{background:#fff;border:1px solid var(--bd);border-right:3px solid var(--gold);direction:rtl;margin:0 0 10px;padding:6px 14px 8px}
+.toc b{display:block;font:700 16px Cairo;color:var(--gold);margin-bottom:2px}
+.toc a{display:flex;gap:10px;align-items:baseline;font:600 16.5px Cairo;color:var(--navy);text-decoration:none;padding:4px 0;border-bottom:1px dotted #e1d6bb}
+.toc a:last-child{border:0}
+.toc a i{font:700 13px 'Source Sans 3';font-style:normal;color:var(--gold);width:22px;height:22px;border:1.3px solid var(--gold);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .tools{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:#7a735f;margin:6px 2px 4px}
 .spd{border:1px solid var(--bd);background:#fff;border-radius:20px;font:600 13.5px Cairo;padding:1px 12px;cursor:pointer;color:var(--navy)}
 .intro{font-family:Cairo;direction:rtl;text-align:right;font-size:17px;color:#5a5441;margin:8px 0 4px}
@@ -56,7 +59,8 @@ footer{text-align:center;color:#9a917a;font-size:13px;margin-top:30px}
 .rw .m{margin:2px 0 0;background:var(--soft);border-radius:6px;padding:0 10px;text-align:right;font-size:18px}
 .cg{grid-template-columns:1fr 1fr}.cg .p{font-size:19px}}
 </style></head><body><div class="sheet">
-<div class="t"><h1>Séance 1 · A1.2 · 19 نوفمبر</h1><div class="sub">أول خطوة في الفرنساوي</div><div class="chips"><a href="#s1">👋 التحيات</a><a href="#s2">🙏 الشكر والرد عليه</a><a href="#s3">🙋 تقدّم نفسك، Se présenter</a><a href="#s4">🌍 المدن والدول</a><a href="#s5">👤 الضمائر، Les pronoms sujets</a><a href="#s6">⭐ أهم فعلين: être و avoir</a><a href="#s7">📘 أدوات التعريف والتنكير</a><a href="#s8">📚 كلمات مهمة</a><a href="#s9">✏️ تمارين</a></div></div>
+<div class="t"><h1>Séance 1 · A1.2 · 19 نوفمبر</h1><div class="sub">أول خطوة في الفرنساوي</div></div>
+<nav class="toc"><b>فهرس الحصة</b><a href="#s1"><i>1</i><span>التحيات</span></a><a href="#s2"><i>2</i><span>الشكر والرد عليه</span></a><a href="#s3"><i>3</i><span>تقدّم نفسك، <bdi dir="ltr">Se présenter</bdi></span></a><a href="#s4"><i>4</i><span>المدن والدول</span></a><a href="#s5"><i>5</i><span>الضمائر، <bdi dir="ltr">Les pronoms sujets</bdi></span></a><a href="#s6"><i>6</i><span>أهم فعلين: <bdi dir="ltr">être</bdi> و <bdi dir="ltr">avoir</bdi></span></a><a href="#s7"><i>7</i><span>أدوات التعريف والتنكير</span></a><a href="#s8"><i>8</i><span>كلمات مهمة</span></a><a href="#s9"><i>9</i><span>تمارين</span></a></nav>
 <div class="tools"><a href="index.html" style="color:inherit">← كل الحصص</a><button class="spd" id="spd">🐇 عادي</button></div>
 <div class="intro">الحصة دي هدفها إنك تسلّم على حد، وتعرّفه بنفسك، وتفهم الأساسيات اللي كل اللي جاي مبني عليها. دوس على أي جملة فرنساوي عشان تسمع نطقها.</div>
 <h2 id="s1"><span>👋</span>التحيات</h2>
