@@ -6,7 +6,7 @@
   const VERBS = window.COMM_VERBS || { categories: [], verbs: [] };
   const STORAGE_KEY = 'sousi_comm_a1_v2';
   const SRS_DAYS = [0, 1, 3, 7, 16, 35, 80];
-  const STAGES = ['الحوار', 'القواعد', 'الكلمات', 'التعبيرات', 'التمارين'];
+  const STAGES = ['الحوار', 'الكلمات', 'التعبيرات', 'القواعد', 'التمرين'];
 
   const todayStr = () => new Date().toLocaleDateString('en-CA');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
@@ -111,11 +111,93 @@
     verbDrillTotal: 0
   };
 
-  // Native MP3 segment player singleton (ZERO TTS for native dialogues)
+  // Native MP3 segment & 60fps synced karaoke player (ZERO TTS for native dialogues)
   const nativeAudio = typeof Audio !== 'undefined' ? new Audio() : null;
   let nativeAudioSrc = '';
   let nativeAudioRate = 1;
   let nativeClipEnd = null;
+  let syncRafId = 0;
+  let lastSyncedTurn = -1;
+  let activeDialogueMeta = null;
+
+  function getDialogueRange(dlg) {
+    const turns = (dlg && dlg.turns) || [];
+    const firstClip = turns[0] && Array.isArray(turns[0].clip) ? turns[0].clip[0] : null;
+    const startSec = Number.isFinite(firstClip) ? firstClip : (dlg && Number.isFinite(dlg.introEnd) ? dlg.introEnd : 0);
+    const lastTurn = turns[turns.length - 1];
+    const dur = (nativeAudio && Number.isFinite(nativeAudio.duration) && nativeAudio.duration > 0) ? nativeAudio.duration : 0;
+    const endSec = (lastTurn && Array.isArray(lastTurn.clip)) ? lastTurn.clip[1] + 0.35 : dur;
+    return { startSec, endSec: Math.max(startSec + 1, endSec) };
+  }
+
+  function stopSyncLoop() {
+    if (syncRafId && typeof cancelAnimationFrame !== 'undefined') {
+      cancelAnimationFrame(syncRafId);
+      syncRafId = 0;
+    }
+  }
+
+  function syncChatToAudio(forceScroll) {
+    if (!nativeAudio || !activeDialogueMeta) return;
+    const meta = activeDialogueMeta;
+    const cur = nativeAudio.currentTime || 0;
+    const turns = meta.turns || [];
+    if (!turns.length || (meta.audio && nativeAudioSrc && !nativeAudioSrc.endsWith(meta.audio.replace('./', '')) && nativeAudioSrc !== meta.audio)) return;
+
+    if (nativeClipEnd === null && !nativeAudio.paused && meta.endSec && cur >= meta.endSec) {
+      nativeAudio.pause();
+      stopSyncLoop();
+      updateAudioBarDom();
+      return;
+    }
+
+    let foundIdx = -1;
+    if (!nativeAudio.paused || cur >= meta.startSec - 0.1) {
+      for (let i = 0; i < turns.length; i++) {
+        const c = turns[i].clip;
+        if (!Array.isArray(c)) continue;
+        if (cur >= c[0] - 0.08 && cur <= c[1] + 0.14) {
+          foundIdx = i;
+          break;
+        }
+      }
+      if (foundIdx === -1 && turns[0] && Array.isArray(turns[0].clip) && cur >= turns[0].clip[0] - 0.08) {
+        for (let i = turns.length - 1; i >= 0; i--) {
+          const c = turns[i].clip;
+          if (Array.isArray(c) && cur >= c[0] - 0.08) {
+            foundIdx = i;
+            break;
+          }
+        }
+      }
+    }
+
+    if (foundIdx >= 0 && (foundIdx !== lastSyncedTurn || forceScroll)) {
+      lastSyncedTurn = foundIdx;
+      ui.activeLineIdx = meta.dIdx + '-' + foundIdx;
+      let activeEl = null;
+      document.querySelectorAll('.dlgLine[data-turn-idx]').forEach((el) => {
+        const match = Number(el.dataset.turnIdx) === foundIdx;
+        el.classList.toggle('activeLine', match);
+        if (match) activeEl = el;
+      });
+      if (activeEl) {
+        try { activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+      }
+    }
+  }
+
+  function startSyncLoop() {
+    stopSyncLoop();
+    if (typeof requestAnimationFrame === 'undefined') return;
+    const tick = () => {
+      if (!nativeAudio || nativeAudio.paused) { syncRafId = 0; return; }
+      updateAudioBarDom();
+      syncChatToAudio(false);
+      syncRafId = requestAnimationFrame(tick);
+    };
+    syncRafId = requestAnimationFrame(tick);
+  }
 
   if (nativeAudio) {
     nativeAudio.addEventListener('timeupdate', () => {
@@ -124,11 +206,12 @@
         nativeClipEnd = null;
       }
       updateAudioBarDom();
+      syncChatToAudio(false);
     });
     nativeAudio.addEventListener('loadedmetadata', updateAudioBarDom);
-    nativeAudio.addEventListener('play', updateAudioBarDom);
-    nativeAudio.addEventListener('pause', updateAudioBarDom);
-    nativeAudio.addEventListener('ended', () => { nativeClipEnd = null; updateAudioBarDom(); });
+    nativeAudio.addEventListener('play', () => { updateAudioBarDom(); startSyncLoop(); });
+    nativeAudio.addEventListener('pause', () => { stopSyncLoop(); updateAudioBarDom(); });
+    nativeAudio.addEventListener('ended', () => { nativeClipEnd = null; stopSyncLoop(); updateAudioBarDom(); });
   }
 
   function fmtTime(sec) {
@@ -167,6 +250,7 @@
       nativeAudio.playbackRate = nativeAudioRate;
       nativeAudio.play().catch(() => {});
       updateAudioBarDom();
+      syncChatToAudio(false);
     };
     if (nativeAudio.readyState >= 1) go();
     else {
@@ -183,7 +267,7 @@
       const st = playing ? 'playing' : 'paused';
       if (btn.dataset.state !== st) {
         btn.dataset.state = st;
-        const sz = btn.classList.contains('playMain') ? 24 : 16;
+        const sz = btn.classList.contains('playMain') ? 17 : 16;
         btn.innerHTML = playing ? ico('pause', sz, 'fill') : ico('play', sz, 'fill');
       }
       if (btn.classList.contains('playMain')) btn.classList.toggle('playing', playing);
@@ -192,10 +276,14 @@
 
     const timeEl = document.getElementById('nativeTimeEl');
     const scrub = document.getElementById('nativeScrub');
-    if (timeEl) timeEl.textContent = fmtTime(nativeAudio.currentTime) + ' / ' + fmtTime(nativeAudio.duration || 0);
-    if (scrub && nativeAudio.duration) {
-      scrub.max = String(Math.ceil(nativeAudio.duration));
-      scrub.value = String(Math.floor(nativeAudio.currentTime));
+    const startSec = activeDialogueMeta ? activeDialogueMeta.startSec : 0;
+    const endSec = activeDialogueMeta ? activeDialogueMeta.endSec : (nativeAudio.duration || 0);
+    const span = Math.max(1, endSec - startSec);
+    const rel = Math.max(0, Math.min(span, (nativeAudio.currentTime || startSec) - startSec));
+    if (timeEl) timeEl.textContent = fmtTime(rel) + ' / ' + fmtTime(span);
+    if (scrub) {
+      scrub.max = String(Math.ceil(span));
+      scrub.value = String(Math.floor(rel));
     }
   }
 
@@ -207,7 +295,10 @@
 
   function stopAudio() {
     speechSession++;
+    stopSyncLoop();
     nativeClipEnd = null;
+    lastSyncedTurn = -1;
+    ui.activeLineIdx = -1;
     ui.dialogueTurn = -1;
     if (typeof speechSynthesis !== 'undefined') {
       try { speechSynthesis.cancel(); } catch (_) {}
@@ -361,7 +452,8 @@
     if (route === 'unit') {
       const uid = Math.min(40, Math.max(1, Number(parts[1]) || state.currentUnit || 1));
       const stage = Math.min(STAGES.length - 1, Math.max(0, Number(parts[2]) || 0));
-      return { name: 'unit', uid, stage };
+      const dIdx = Math.max(0, Number(parts[3]) || 0);
+      return { name: 'unit', uid, stage, dIdx };
     }
     if (route === 'verbs') {
       return { name: 'verbs', verbId: parts[1] || '' };
@@ -532,11 +624,12 @@
     `;
   }
 
-  function flattenActivities(uid, u) {
+  function flattenActivities(uid, u, dIdx = 0) {
     const cards = [];
     const jumps = [];
     if (u.fullBook && Array.isArray(u.activities)) {
-      u.activities.forEach((act) => {
+      const scopedActs = u.activities.filter((act) => act.dlgIdx === undefined || act.dlgIdx === dIdx);
+      scopedActs.forEach((act) => {
         const startIdx = cards.length;
         if (act.type === 'tf' || act.type === 'fill' || act.type === 'mcq_group') {
           act.items.forEach((item, itemIdx) => {
@@ -580,27 +673,51 @@
     return { ok, total };
   }
 
-  function buildDialogueDeck(uid, u, dIdx) {
-    const dlgs = getDialogues(u);
-    const dlg = dlgs[dIdx] || dlgs[0];
-    const turns = dlg.turns || [];
-    return turns.map((t, i) => ({
-      kind: 'line',
-      badge: t.speaker || u.ar,
-      srsKey: u.fullBook ? (uid + '.d' + dIdx + '.t' + i) : (uid + '.' + Math.min(u.cards.length - 1, i)),
-      fr: t.fr,
-      ar: t.ar,
-      audio: dlg.audio || '',
-      clip: t.clip || null,
-      image: dlg.image || ''
-    }));
-  }
-
-  function renderUnit(uid, stage) {
+  function renderUnit(uid, stage, routeDIdx) {
     const u = DATA.units[uid - 1];
     state.currentUnit = uid;
     state.currentStage = stage;
     save();
+
+    const dialogues = getDialogues(u);
+    const dIdx = Math.min(dialogues.length - 1, Math.max(0, Number.isFinite(routeDIdx) ? routeDIdx : ui.dlgIdx));
+    ui.dlgIdx = dIdx;
+    const dlg = dialogues[dIdx];
+    const turns = dlg.turns || [];
+
+    if (stage === 0) {
+      if (dlg.audio) syncNativeAudio(dlg.audio);
+      const rng = getDialogueRange(dlg);
+      activeDialogueMeta = { dIdx, audio: dlg.audio || '', turns, startSec: rng.startSec, endSec: rng.endSec };
+    } else {
+      activeDialogueMeta = null;
+    }
+
+    const lessonPickerHtml = dialogues.length > 1 ? `
+      <div class="iosSeg lessonPicker">
+        ${dialogues.map((d, i) => `<button type="button" class="${i === dIdx ? 'active' : ''}" data-pick-dlg="${i}">${i + 1}. ${esc(d.shortTitle || ('درس ' + (i + 1)))}</button>`).join('')}
+      </div>
+    ` : '';
+
+    const pinnedAudioHtml = (stage === 0 && dlg.audio) ? (() => {
+      const span = Math.max(1, activeDialogueMeta.endSec - activeDialogueMeta.startSec);
+      const rel = Math.max(0, Math.min(span, (nativeAudio ? nativeAudio.currentTime : 0) - activeDialogueMeta.startSec));
+      const playing = nativeAudio && !nativeAudio.paused;
+      return `
+        <div class="inlineAudioBar">
+          <button type="button" class="dockBtn playMain" id="introPlayBtn" data-state="${playing ? 'playing' : 'paused'}" aria-label="تشغيل الحوار كامل">${playing ? ico('pause', 17, 'fill') : ico('play', 17, 'fill')}</button>
+          <input type="range" class="audioScrub" id="nativeScrub" min="0" max="${Math.ceil(span)}" value="${Math.floor(rel)}">
+          <span class="audioTime" id="nativeTimeEl">${fmtTime(rel)} / ${fmtTime(span)}</span>
+          <button type="button" class="miniPill" id="dockSpeedBtn" title="سرعة الصوت"><span class="icoNum">${nativeAudioRate}×</span></button>
+          <button type="button" class="miniPill ${ui.dlgShowAr ? 'active' : ''}" id="toggleDlgArBtn" title="إظهار أو إخفاء الترجمة">ترجمة</button>
+        </div>
+      `;
+    })() : (stage === 0 ? `
+      <div class="rowBetween" style="margin-bottom:4px">
+        <small class="mut">اضغط أي جملة للاستماع</small>
+        <button type="button" class="miniPill ${ui.dlgShowAr ? 'active' : ''}" id="toggleDlgArBtn">ترجمة</button>
+      </div>
+    ` : '');
 
     const headerHtml = `
       <div class="studyHead">
@@ -612,179 +729,59 @@
         <button type="button" class="iconBtn" id="focusPronBtn" aria-pressed="${!!state.prefs.pronColors}" title="تلوين النطق والمقاطع">Aa</button>
         <button type="button" class="iconBtn" id="openVideoBtn" title="فيديو الوحدة">${ico('video', 16)}</button>
       </div>
+      ${lessonPickerHtml}
       <div class="iosSeg stageSeg">
         ${STAGES.map((label, i) => `<button type="button" class="${i === stage ? 'active' : ''}" data-goto-stage="${i}">${label}</button>`).join('')}
       </div>
-      <div class="progressTrack" style="margin-bottom:7px"><div class="progressFill" style="width:${Math.round(((stage + 1) / STAGES.length) * 100)}%"></div></div>
+      <div class="progressTrack" style="margin-bottom:6px"><div class="progressFill" style="width:${Math.round(((stage + 1) / STAGES.length) * 100)}%"></div></div>
+      ${pinnedAudioHtml}
     `;
 
-    const dialogues = getDialogues(u);
-    const dIdx = Math.min(dialogues.length - 1, Math.max(0, ui.dlgIdx));
-    const dlg = dialogues[dIdx];
-
     if (stage === 0) {
-      const subBarHtml = `
-        <div class="dlgSubBar">
-          ${dialogues.length > 1 ? `
-            <div class="iosSeg">
-              ${dialogues.map((d, i) => `<button type="button" class="${i === dIdx ? 'active' : ''}" data-pick-dlg="${i}">حوار ${i + 1}</button>`).join('')}
-            </div>
-          ` : ''}
-          <div class="iosSeg">
-            <button type="button" class="${ui.dlgView === 'full' ? 'active' : ''}" data-dlg-view="full">الحوار كامل</button>
-            <button type="button" class="${ui.dlgView === 'cards' ? 'active' : ''}" data-dlg-view="cards">كارت بكارت</button>
-          </div>
-        </div>
-      `;
-
-      if (ui.dlgView === 'cards') {
-        const deck = buildDialogueDeck(uid, u, dIdx);
-        const idx = Math.min(deck.length - 1, Math.max(0, ui.dlgCardIdx));
-        const card = deck[idx] || { kind: 'line', badge: u.ar, srsKey: uid + '.0', fr: '', ar: '', audio: '', clip: null, image: '' };
-        if (card.audio) syncNativeAudio(card.audio);
-        const srsMeta = state.srs[card.srsKey] || { level: 0 };
-        const mastered = (srsMeta.level || 0) >= 1;
-        const turnKey = uid + '-c-' + dIdx + '-' + idx;
-        const showAr = ui.dlgShowAr || !!ui.dialogueArOpen[turnKey];
-        const masked = ui.blindListen && !ui.dialogueArOpen[turnKey];
-
-        return `
-          <div class="focusHeader">${headerHtml}${subBarHtml}</div>
-          <section class="a1Card ${mastered ? 'mastered' : ''}">
-            <div class="a1CardTop">
-              <button type="button" class="iconBtn" id="blindToggleBtn" title="وضع الاستماع" style="${ui.blindListen ? 'color:var(--cyan)' : ''}">${ico('headphones', 16)}</button>
-              <span class="a1CardTitle">${esc(card.badge)}</span>
-              <span class="a1CardCount">${idx + 1} / ${deck.length}</span>
-            </div>
-            <div class="a1CardBody" data-toggle-turn="c-${dIdx}-${idx}" style="cursor:pointer">
-              ${card.image ? `<div class="sceneWrap"><img class="sceneImg compact" src="${esc(card.image)}?v=9" alt="${esc(u.fr)}"></div>` : ''}
-              <div class="focusFr ${masked ? 'blindMask' : ''}" lang="fr">${esc(card.fr)}</div>
-              ${!masked
-                ? `<div class="syllableBar" lang="fr">${PRON.syllables(card.fr, state.prefs.pronColors)}</div>`
-                : '<small class="mut">وضع الاستماع — اضغط لإظهار النص والترجمة</small>'}
-              ${!masked && showAr ? `<div class="focusAr">${esc(card.ar)}</div>` : ''}
-              ${ui.cardGradeToast ? `<small class="mut" style="color:var(--amber)">${esc(ui.cardGradeToast)}</small>` : ''}
-              ${ui.shadowStatus ? `<small class="mut" style="color:var(--cyan)">${esc(ui.shadowStatus)}</small>` : ''}
-              ${ui.shadowUrl ? `<audio controls src="${ui.shadowUrl}" style="width:100%;height:34px"></audio>` : ''}
-            </div>
-            <div class="a1CardFooter">
-              <div class="rowBetween" style="margin-bottom:8px;padding:0 4px">
-                <button type="button" class="miniPill" id="prevTurnBtn" ${idx === 0 ? 'disabled' : ''}>${ico('chevRight', 14)}<span>السابق</span></button>
-                <small class="mut" style="font-size:11px">${mastered ? 'متقنة · م' + srsMeta.level : 'كارت جديد'}</small>
-                <button type="button" class="miniPill" id="nextTurnBtn" ${idx >= deck.length - 1 ? 'disabled' : ''}><span>التالي</span>${ico('chevLeft', 14)}</button>
-              </div>
-              <div class="actionDock">
-                <button type="button" class="dockBtn" id="dockSpeedBtn" title="تبديل السرعة"><span class="icoNum">${nativeAudioRate}×</span></button>
-                <button type="button" class="dockBtn bad" id="cardAgainBtn" data-srs-key="${esc(card.srsKey)}" title="نسيتها — راجعها اليوم">${ico('x', 20)}</button>
-                <button type="button" class="dockBtn playMain" id="cardPlayBtn" data-state="paused" aria-label="تشغيل الصوت">${ico('play', 24, 'fill')}</button>
-                <button type="button" class="dockBtn good" id="cardGoodBtn" data-srs-key="${esc(card.srsKey)}" title="أتقنتها — التالي">${ico('check', 20)}</button>
-                <button type="button" class="dockBtn ${ui.shadowRecording ? 'recActive' : ''}" id="shadowRecordBtn" title="سجّل نطقك وقارن">${ui.shadowRecording ? ico('stop', 18, 'fill') : ico('mic', 19)}</button>
-              </div>
-            </div>
-          </section>
-        `;
-      }
-
-      const turns = dlg.turns || [];
-      if (dlg.audio) syncNativeAudio(dlg.audio);
-      const durSec = nativeAudio && nativeAudio.duration ? Math.ceil(nativeAudio.duration) : 100;
-      const curSec = nativeAudio ? Math.floor(nativeAudio.currentTime) : 0;
-
+      // STAGE 0: الحوار (Synced Karaoke Chat)
       const fullDialogueHtml = `
-        ${dlg.image ? `<div class="sceneWrap"><img class="sceneImg" src="${esc(dlg.image)}?v=9" alt="${esc(dlg.title)}"></div>` : ''}
-        ${dlg.audio ? `
-          <div class="inlineAudioBar">
-            <button type="button" class="dockBtn playMain" id="introPlayBtn" data-state="${nativeAudio && !nativeAudio.paused ? 'playing' : 'paused'}" aria-label="تشغيل الحوار كامل">${nativeAudio && !nativeAudio.paused ? ico('pause', 16, 'fill') : ico('play', 16, 'fill')}</button>
-            <input type="range" class="audioScrub" id="nativeScrub" min="0" max="${durSec}" value="${curSec}">
-            <span class="audioTime" id="nativeTimeEl">${fmtTime(curSec)} / ${fmtTime(nativeAudio && nativeAudio.duration || 0)}</span>
-            <button type="button" class="miniPill" id="dockSpeedBtn" title="سرعة الصوت"><span class="icoNum">${nativeAudioRate}×</span></button>
-            <button type="button" class="miniPill" id="nativeRewindBtn" title="ترجيع 5 ثوانٍ"><span class="icoNum">${ico('rewind', 13)}5</span></button>
-          </div>
-        ` : ''}
-        <div class="rowBetween" style="margin:8px 2px">
+        <div class="rowBetween" style="margin:2px 2px 6px">
           <strong lang="fr" style="font-size:14px">${esc(dlg.title)}</strong>
-          <small class="mut" style="font-size:11px">${dlg.audio ? 'اضغط أي سطر للاستماع بالصوت الأصلي' : 'اضغط أي سطر للنطق'}</small>
+          <small class="mut" style="font-size:11px">${turns.length} جمل</small>
         </div>
-        ${turns.map((tItem, idx) => {
-          const isCur = ui.activeLineIdx === dIdx + '-' + idx;
-          const actAttr = (dlg.audio && tItem.clip)
-            ? `data-play-clip="${dIdx}-${idx}"`
-            : `data-speak-text="${esc(tItem.fr)}"`;
-          return `
-            <div class="dlgLine ${idx % 2 === 1 ? 'alt' : ''} ${isCur ? 'activeLine' : ''}" ${actAttr}>
-              <div class="rowBetween" style="margin-bottom:4px">
-                <span class="speakerTag">${esc(tItem.speaker)}</span>
-                <span class="mut" style="display:inline-flex;align-items:center;gap:4px;font-size:11px">${ico('volume', 13)}<span>${idx + 1}</span></span>
+        ${dlg.image ? `<div class="sceneWrap" style="margin-bottom:4px"><img class="sceneImg compact" src="${esc(dlg.image)}?v=9" alt="${esc(dlg.title)}"></div>` : ''}
+        <div class="chatStream">
+          ${turns.map((tItem, idx) => {
+            const isCur = ui.activeLineIdx === dIdx + '-' + idx;
+            const actAttr = (dlg.audio && tItem.clip)
+              ? `data-play-clip="${dIdx}-${idx}"`
+              : `data-speak-text="${esc(tItem.fr)}"`;
+            return `
+              <div class="dlgLine ${idx % 2 === 1 ? 'alt' : ''} ${isCur ? 'activeLine' : ''}" data-turn-idx="${idx}" ${actAttr}>
+                <div class="rowBetween" style="margin-bottom:3px">
+                  <span class="speakerTag">${esc(tItem.speaker)}</span>
+                  <span style="display:inline-flex;align-items:center;gap:6px">
+                    <span class="liveEq" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="mut" style="display:inline-flex;align-items:center;gap:4px;font-size:11px">${ico('volume', 13)}<span>${idx + 1}</span></span>
+                  </span>
+                </div>
+                <div class="bubbleFr" lang="fr">${frHtml(tItem.fr)}</div>
+                ${ui.dlgShowAr ? `<div class="bubbleAr">${esc(tItem.ar)}</div>` : ''}
               </div>
-              <div class="bubbleFr" lang="fr">${frHtml(tItem.fr)}</div>
-              <div class="bubbleAr">${esc(tItem.ar)}</div>
-            </div>
-          `;
-        }).join('')}
-      `;
-
-      return `
-        <div class="focusHeader">${headerHtml}${subBarHtml}</div>
-        <div class="focusScroll">${fullDialogueHtml}</div>
-        <div class="lessonFooter">
-          <button type="button" class="pillBtn" style="min-height:50px;padding:0 16px" data-dlg-view="cards">${ico('cards', 16)}<span>كارت بكارت</span></button>
-          <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: القواعد</span>${ico('chevLeft', 18)}</button>
+            `;
+          }).join('')}
         </div>
       `;
-    }
-
-    if (stage === 1) {
-      // STAGE 1: القواعد (Grammaire)
-      const grammarHtml = u.fullBook
-        ? ((u.grammarBoxes || []).map((box) => `
-            <section class="bookBox">
-              <div class="bookBoxHead">
-                <span class="bookBoxTag gram">Grammaire</span>
-                <strong lang="fr" style="font-size:13px">${esc(box.title)}</strong>
-              </div>
-              <div class="iosList" style="margin-bottom:0;background:transparent">
-                ${box.items.map((it) => `
-                  <div class="iosRow" style="padding:10px 2px">
-                    <div class="iosRowText">
-                      <div lang="fr" style="font-size:15px;font-weight:700">${frHtml(it.fr)}</div>
-                      <small style="margin-top:3px">${esc(it.ar)}</small>
-                    </div>
-                    <button type="button" class="circleBtn" style="width:36px;height:36px" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button>
-                  </div>
-                `).join('')}
-              </div>
-            </section>
-          `).join('') || '<section class="bookBox"><p class="mut">لا توجد صناديق قواعد إضافية لهذه الوحدة.</p></section>')
-        : `
-            <section class="bookBox">
-              <div class="bookBoxHead">
-                <span class="bookBoxTag gram">Grammaire</span>
-                <strong style="font-size:13px">القواعد والملاحظات</strong>
-              </div>
-              <div class="iosList" style="margin-bottom:0;background:transparent">
-                ${(u.notes || []).map((n) => `
-                  <div class="iosRow" style="padding:10px 2px">
-                    <div class="iosRowText"><strong>${esc(n)}</strong></div>
-                  </div>
-                `).join('')}
-              </div>
-            </section>
-          `;
 
       return `
         <div class="focusHeader">${headerHtml}</div>
-        <div class="focusScroll">${grammarHtml}</div>
+        <div class="focusScroll">${fullDialogueHtml}</div>
         <div class="lessonFooter">
-          <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>الحوار</span></button>
           <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: الكلمات</span>${ico('chevLeft', 18)}</button>
         </div>
       `;
     }
 
-    if (stage === 2) {
-      // STAGE 2: الكلمات (Vocabulaire)
+    if (stage === 1) {
+      // STAGE 1: الكلمات (Vocabulaire — scoped to active lesson)
+      const vocabList = (u.vocabBoxes || []).filter((b) => b.dlgIdx === undefined || b.dlgIdx === dIdx);
       const vocabHtml = u.fullBook
-        ? ((u.vocabBoxes || []).map((box) => `
+        ? (vocabList.map((box) => `
             <section class="bookBox">
               <div class="bookBoxHead">
                 <span class="bookBoxTag vocab">Vocabulaire</span>
@@ -802,7 +799,7 @@
                 `).join('')}
               </div>
             </section>
-          `).join('') || '<section class="bookBox"><p class="mut">لا توجد قوائم مفردات إضافية لهذه الوحدة.</p></section>')
+          `).join('') || '<section class="bookBox"><p class="mut">لا توجد قوائم مفردات إضافية لهذا الدرس.</p></section>')
         : `
             <section class="bookBox">
               <div class="bookBoxHead">
@@ -827,23 +824,28 @@
         <div class="focusHeader">${headerHtml}</div>
         <div class="focusScroll">${vocabHtml}</div>
         <div class="lessonFooter">
-          <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>القواعد</span></button>
+          <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>الحوار</span></button>
           <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: التعبيرات</span>${ico('chevLeft', 18)}</button>
         </div>
       `;
     }
 
-    if (stage === 3) {
-      // STAGE 3: التعبيرات (Manières de dire + Remarque culturelle)
+    if (stage === 2) {
+      // STAGE 2: التعبيرات (Manières de dire + Remarque culturelle — scoped to active lesson)
       const exprList = u.fullBook
-        ? (u.manieres || []).map((m, i) => ({ fr: m.fr, ar: m.ar, key: uid + '.m' + i }))
+        ? (u.manieres || []).map((m, i) => ({ fr: m.fr, ar: m.ar, dlgIdx: m.dlgIdx, key: uid + '.m' + i }))
+            .filter((m) => m.dlgIdx === undefined || m.dlgIdx === dIdx)
         : (u.cards || []).map((c, i) => ({ fr: c[0], ar: c[1], key: uid + '.' + i }));
 
-      const culturalHtml = (u.fullBook && Array.isArray(u.culturalNotes) && u.culturalNotes.length > 0)
+      const notesList = (u.culturalNotes || [])
+        .map((n) => (typeof n === 'string' ? { text: n } : n))
+        .filter((n) => n.dlgIdx === undefined || n.dlgIdx === dIdx);
+
+      const culturalHtml = (u.fullBook && notesList.length > 0)
         ? `
           <div class="culturalBox">
             <strong lang="fr">Remarque culturelle · ملاحظة ثقافية</strong>
-            ${u.culturalNotes.map((n) => `<div>${esc(n)}</div>`).join('')}
+            ${notesList.map((n) => `<div>${esc(n.text)}</div>`).join('')}
           </div>
         `
         : '';
@@ -880,13 +882,62 @@
         <div class="focusScroll">${exprHtml}</div>
         <div class="lessonFooter">
           <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>الكلمات</span></button>
-          <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: التمارين</span>${ico('chevLeft', 18)}</button>
+          <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: القواعد</span>${ico('chevLeft', 18)}</button>
         </div>
       `;
     }
 
-    // STAGE 4: التمارين (Activités)
-    const { cards, jumps } = flattenActivities(uid, u);
+    if (stage === 3) {
+      // STAGE 3: القواعد (Grammaire — scoped to active lesson)
+      const gramList = (u.grammarBoxes || []).filter((b) => b.dlgIdx === undefined || b.dlgIdx === dIdx);
+      const grammarHtml = u.fullBook
+        ? (gramList.map((box) => `
+            <section class="bookBox">
+              <div class="bookBoxHead">
+                <span class="bookBoxTag gram">Grammaire</span>
+                <strong lang="fr" style="font-size:13px">${esc(box.title)}</strong>
+              </div>
+              <div class="iosList" style="margin-bottom:0;background:transparent">
+                ${box.items.map((it) => `
+                  <div class="iosRow" style="padding:10px 2px">
+                    <div class="iosRowText">
+                      <div lang="fr" style="font-size:15px;font-weight:700">${frHtml(it.fr)}</div>
+                      <small style="margin-top:3px">${esc(it.ar)}</small>
+                    </div>
+                    <button type="button" class="circleBtn" style="width:36px;height:36px" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          `).join('') || '<section class="bookBox"><p class="mut">لا توجد صناديق قواعد إضافية لهذا الدرس.</p></section>')
+        : `
+            <section class="bookBox">
+              <div class="bookBoxHead">
+                <span class="bookBoxTag gram">Grammaire</span>
+                <strong style="font-size:13px">القواعد والملاحظات</strong>
+              </div>
+              <div class="iosList" style="margin-bottom:0;background:transparent">
+                ${(u.notes || []).map((n) => `
+                  <div class="iosRow" style="padding:10px 2px">
+                    <div class="iosRowText"><strong>${esc(n)}</strong></div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          `;
+
+      return `
+        <div class="focusHeader">${headerHtml}</div>
+        <div class="focusScroll">${grammarHtml}</div>
+        <div class="lessonFooter">
+          <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>التعبيرات</span></button>
+          <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: التمرين</span>${ico('chevLeft', 18)}</button>
+        </div>
+      `;
+    }
+
+    // STAGE 4: التمرين (Activités — scoped to active lesson)
+    const { cards, jumps } = flattenActivities(uid, u, dIdx);
     const cIdx = Math.min(cards.length - 1, Math.max(0, ui.actCardIdx));
     const cur = cards[cIdx];
     const score = calcTotalScore(uid, cards);
@@ -905,12 +956,17 @@
       ${renderFocusExerciseCard(uid, u, cur, cIdx, cards.length)}
     `;
 
+    const hasNextLesson = dialogues.length > 1 && dIdx + 1 < dialogues.length;
+    const footerPrimary = hasNextLesson
+      ? `<button type="button" class="ctaBtn" id="nextLessonBtn" data-next-dlg="${dIdx + 1}"><span>التالي: الدرس ${dIdx + 2} (${esc(dialogues[dIdx + 1].shortTitle || '')})</span>${ico('chevLeft', 18)}</button>`
+      : `<button type="button" class="ctaBtn" id="completeUnitBtn">${ico('check', 18)}<span>إنهاء اليوم ${uid} والانتقال للتالي</span></button>`;
+
     return `
       <div class="focusHeader">${headerHtml}</div>
       <div class="focusScroll">${exBody}</div>
       <div class="lessonFooter">
-        <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>التعبيرات</span></button>
-        <button type="button" class="ctaBtn" id="completeUnitBtn">${ico('check', 18)}<span>إنهاء اليوم ${uid} والانتقال للتالي</span></button>
+        <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>القواعد</span></button>
+        ${footerPrimary}
       </div>
     `;
   }
@@ -1344,9 +1400,10 @@
   function render() {
     const app = document.getElementById('app');
     const route = parseRoute();
+    if (route.name !== 'unit') activeDialogueMeta = null;
     if (route.name === 'home') app.innerHTML = renderHome();
     else if (route.name === 'units') app.innerHTML = renderUnits();
-    else if (route.name === 'unit') app.innerHTML = renderUnit(route.uid, route.stage);
+    else if (route.name === 'unit') app.innerHTML = renderUnit(route.uid, route.stage, route.dIdx);
     else if (route.name === 'review') app.innerHTML = renderReview();
     else if (route.name === 'verbs') app.innerHTML = renderVerbs(route.verbId);
     updateAudioBarDom();
@@ -1423,7 +1480,8 @@
     if (stageBtn) {
       stopAudio();
       const route = parseRoute();
-      location.hash = '#unit/' + (route.uid || state.currentUnit) + '/' + stageBtn.dataset.gotoStage;
+      const uid = route.uid || state.currentUnit;
+      location.hash = '#unit/' + uid + '/' + stageBtn.dataset.gotoStage + '/' + (route.dIdx || 0);
       return;
     }
 
@@ -1440,33 +1498,30 @@
       const route = parseRoute();
       const dlg = getDialogues(DATA.units[(route.uid || 1) - 1])[di];
       const turn = dlg && dlg.turns[ti];
+      lastSyncedTurn = ti;
       ui.activeLineIdx = di + '-' + ti;
       document.querySelectorAll('.dlgLine').forEach((el) => {
         el.classList.toggle('activeLine', el.dataset.playClip === ui.activeLineIdx);
       });
-      if (dlg && dlg.audio && turn && turn.clip) playNativeSegment(dlg.audio, turn.clip[0], turn.clip[1]);
+      if (dlg && dlg.audio && turn && turn.clip) playNativeSegment(dlg.audio, turn.clip[0], turn.clip[1] + 0.12);
       return;
     }
 
     const pickDlg = t.closest('[data-pick-dlg]');
     if (pickDlg) {
       stopAudio();
-      ui.dlgIdx = Number(pickDlg.dataset.pickDlg) || 0;
-      ui.dlgCardIdx = 0;
+      const route = parseRoute();
+      const picked = Number(pickDlg.dataset.pickDlg) || 0;
+      ui.dlgIdx = picked;
+      ui.actCardIdx = 0;
       ui.activeLineIdx = -1;
-      ui.cardGradeToast = '';
-      ui.shadowStatus = '';
-      render();
+      ui.showModelAnswer = false;
+      location.hash = '#unit/' + (route.uid || 1) + '/0/' + picked;
       return;
     }
 
-    const dlgViewBtn = t.closest('[data-dlg-view]');
-    if (dlgViewBtn) {
-      stopAudio();
-      ui.dlgView = dlgViewBtn.dataset.dlgView === 'cards' ? 'cards' : 'full';
-      ui.dlgCardIdx = 0;
-      ui.cardGradeToast = '';
-      ui.shadowStatus = '';
+    if (t.closest('#toggleDlgArBtn')) {
+      ui.dlgShowAr = !ui.dlgShowAr;
       render();
       return;
     }
@@ -1479,47 +1534,24 @@
       return;
     }
 
-    if (t.closest('#blindToggleBtn')) { ui.blindListen = !ui.blindListen; render(); return; }
-
-    if (t.closest('#prevTurnBtn')) {
-      stopAudio();
-      ui.dlgCardIdx = Math.max(0, ui.dlgCardIdx - 1);
-      ui.cardGradeToast = '';
-      ui.shadowStatus = '';
-      render();
-      return;
-    }
-
-    if (t.closest('#nextTurnBtn')) {
-      stopAudio();
-      const route = parseRoute();
-      const u = DATA.units[(route.uid || 1) - 1];
-      const deck = buildDialogueDeck(route.uid || 1, u, Math.min(getDialogues(u).length - 1, ui.dlgIdx));
-      ui.dlgCardIdx = Math.min(deck.length - 1, ui.dlgCardIdx + 1);
-      ui.cardGradeToast = '';
-      ui.shadowStatus = '';
-      render();
-      return;
-    }
-
     if (t.closest('#introPlayBtn')) {
       const route = parseRoute();
       const u = DATA.units[(route.uid || 1) - 1];
-      const dlg = getDialogues(u)[Math.min(getDialogues(u).length - 1, ui.dlgIdx)];
-      if (dlg && dlg.audio) playNativeSegment(dlg.audio, 0, null);
-      return;
-    }
-
-    if (t.closest('#cardPlayBtn')) {
-      const route = parseRoute();
-      const u = DATA.units[(route.uid || 1) - 1];
-      const dIdx = Math.min(getDialogues(u).length - 1, ui.dlgIdx);
-      const deck = buildDialogueDeck(route.uid || 1, u, dIdx);
-      const card = deck[Math.min(deck.length - 1, Math.max(0, ui.dlgCardIdx))];
-      if (card && card.audio && card.clip) {
-        playNativeSegment(card.audio, card.clip[0], card.clip[1]);
-      } else if (card) {
-        speak(card.fr, nativeAudioRate);
+      const dlgs = getDialogues(u);
+      const dIdx = Math.min(dlgs.length - 1, route.dIdx || ui.dlgIdx || 0);
+      const dlg = dlgs[dIdx];
+      if (dlg && dlg.audio) {
+        if (nativeAudio && !nativeAudio.paused && nativeClipEnd === null) {
+          nativeAudio.pause();
+          updateAudioBarDom();
+          return;
+        }
+        const rng = getDialogueRange(dlg);
+        const cur = nativeAudio ? nativeAudio.currentTime : 0;
+        const startAt = (cur >= rng.startSec && cur < rng.endSec - 0.3 && nativeAudioSrc && nativeAudioSrc.endsWith(dlg.audio.replace('./', '')))
+          ? cur
+          : rng.startSec;
+        playNativeSegment(dlg.audio, startAt, null);
       }
       return;
     }
@@ -1832,7 +1864,7 @@
     if (t.closest('#prevStageBtn')) {
       stopAudio();
       const route = parseRoute();
-      if (route.stage > 0) location.hash = '#unit/' + route.uid + '/' + (route.stage - 1);
+      if (route.stage > 0) location.hash = '#unit/' + route.uid + '/' + (route.stage - 1) + '/' + (route.dIdx || 0);
       return;
     }
 
@@ -1840,7 +1872,36 @@
       stopAudio();
       const route = parseRoute();
       ui.actCardIdx = 0;
-      location.hash = '#unit/' + route.uid + '/' + Math.min(STAGES.length - 1, route.stage + 1);
+      location.hash = '#unit/' + route.uid + '/' + Math.min(STAGES.length - 1, route.stage + 1) + '/' + (route.dIdx || 0);
+      return;
+    }
+
+    const nextLessonBtn = t.closest('#nextLessonBtn');
+    if (nextLessonBtn) {
+      stopAudio();
+      const route = parseRoute();
+      const uid = route.uid || 1;
+      const u = DATA.units[uid - 1];
+      const curD = route.dIdx || 0;
+      const nextD = Number(nextLessonBtn.dataset.nextDlg) || (curD + 1);
+      if (u.fullBook) {
+        const curDlg = getDialogues(u)[curD];
+        if (curDlg) {
+          curDlg.turns.forEach((_, ti) => {
+            const dk = uid + '.d' + curD + '.t' + ti;
+            if (!state.srs[dk]) state.srs[dk] = { level: 1, due: Date.now() + 86400000, reps: 1, first: todayStr() };
+          });
+        }
+        (u.manieres || []).forEach((m, mi) => {
+          if (m.dlgIdx === undefined || m.dlgIdx === curD) {
+            const mk = uid + '.m' + mi;
+            if (!state.srs[mk]) state.srs[mk] = { level: 1, due: Date.now() + 86400000, reps: 1, first: todayStr() };
+          }
+        });
+      }
+      ui.actCardIdx = 0; ui.showModelAnswer = false;
+      save();
+      location.hash = '#unit/' + uid + '/0/' + nextD;
       return;
     }
 
@@ -1849,7 +1910,7 @@
       const route = parseRoute();
       const uid = route.uid || 1;
       const u = DATA.units[uid - 1];
-      const { cards } = flattenActivities(uid, u);
+      const { cards } = flattenActivities(uid, u, route.dIdx || 0);
       const score = calcTotalScore(uid, cards);
       state.completedUnits[uid] = { completedAt: Date.now(), bestScore: score.ok, totalQuestions: score.total };
       if (u.fullBook) {
@@ -1875,7 +1936,7 @@
       state.currentStage = 0;
       ui.actCardIdx = 0; ui.dlgIdx = 0; ui.dlgCardIdx = 0; ui.showModelAnswer = false;
       save();
-      location.hash = uid < 40 ? '#unit/' + nextId + '/0' : '#home';
+      location.hash = uid < 40 ? '#unit/' + nextId + '/0/0' : '#home';
       return;
     }
 
@@ -1921,8 +1982,10 @@
   document.addEventListener('input', (e) => {
     if (e.target.id === 'nativeScrub' && nativeAudio) {
       nativeClipEnd = null;
-      nativeAudio.currentTime = Number(e.target.value) || 0;
+      const startSec = activeDialogueMeta ? activeDialogueMeta.startSec : 0;
+      nativeAudio.currentTime = startSec + (Number(e.target.value) || 0);
       updateAudioBarDom();
+      syncChatToAudio(true);
     }
     if (e.target.id === 'unitSearch') {
       ui.search = e.target.value;
@@ -1978,7 +2041,8 @@
 
   window.addEventListener('hashchange', () => {
     stopAudio();
-    ui.actCardIdx = 0; ui.dlgIdx = 0; ui.dlgCardIdx = 0; ui.activeLineIdx = -1;
+    const route = parseRoute();
+    ui.actCardIdx = 0; ui.dlgIdx = route.dIdx || 0; ui.dlgCardIdx = 0; ui.activeLineIdx = -1;
     ui.showModelAnswer = false;
     ui.shadowStatus = ''; ui.cardGradeToast = ''; ui.dlgView = 'full';
     render();

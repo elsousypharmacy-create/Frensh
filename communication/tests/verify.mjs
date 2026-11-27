@@ -63,11 +63,19 @@ COMM_DATA.units.forEach((u, idx) => {
     assert.ok(Array.isArray(u.grammarBoxes) && u.grammarBoxes.length >= 1, `Unit ${u.id} missing grammarBoxes`);
     assert.ok(Array.isArray(u.vocabBoxes) && u.vocabBoxes.length >= 1, `Unit ${u.id} missing vocabBoxes`);
     assert.ok(Array.isArray(u.activities) && u.activities.length >= 5, `Unit ${u.id} missing full activities`);
-    u.dialogues.forEach((d) => {
+    u.dialogues.forEach((d, di) => {
       assert.ok(d.turns.length >= 5, `Unit ${u.id} dialogue "${d.title}" too short`);
-      d.turns.forEach((turn) => {
+      assert.ok(u.grammarBoxes.some((b) => b.dlgIdx === undefined || b.dlgIdx === di), `Unit ${u.id} dlg ${di} missing grammarBox`);
+      assert.ok(u.vocabBoxes.some((b) => b.dlgIdx === undefined || b.dlgIdx === di), `Unit ${u.id} dlg ${di} missing vocabBox`);
+      assert.ok(u.manieres.some((m) => m.dlgIdx === undefined || m.dlgIdx === di), `Unit ${u.id} dlg ${di} missing maniere`);
+      assert.ok(u.activities.some((a) => a.dlgIdx === undefined || a.dlgIdx === di), `Unit ${u.id} dlg ${di} missing activity`);
+      let prevStart = -1;
+      d.turns.forEach((turn, ti) => {
         const rendered = stripHtml(COMM_PRON.render(turn.fr, true));
         assert.equal(rendered, turn.fr, `Full dialogue spacing mismatch for "${turn.fr}": got "${rendered}"`);
+        assert.ok(Array.isArray(turn.clip) && turn.clip.length === 2 && turn.clip[0] >= 0 && turn.clip[1] > turn.clip[0], `Unit ${u.id} d${di}.t${ti} invalid clip`);
+        assert.ok(turn.clip[0] >= prevStart, `Unit ${u.id} d${di}.t${ti} clip start ${turn.clip[0]} < prevStart ${prevStart}`);
+        prevStart = turn.clip[0];
       });
     });
     u.activities.forEach((act) => {
@@ -145,7 +153,7 @@ assert.ok(swCode.includes('self.registration.scope'), 'sw.js must restrict fetch
 assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute paths');
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
-for (const ref of ['./manifest.json', './logo.png', './styles.css?v=12', './data/pronunciation.js?v=12', './data/units.js?v=12', './data/full_g1.js?v=12', './data/verbs.js?v=12', './app.js?v=12', 'href="#verbs"', 'family=Cairo']) {
+for (const ref of ['./manifest.json', './logo.png', './styles.css?v=13', './data/pronunciation.js?v=13', './data/units.js?v=13', './data/full_g1.js?v=13', './data/verbs.js?v=13', './app.js?v=13', 'href="#verbs"', 'family=Cairo']) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
 assert.ok(!html.includes('id="notesModal"'), 'index.html must NOT contain #notesModal');
@@ -156,7 +164,7 @@ const cssCode = fs.readFileSync(path.join(COMM_DIR, 'styles.css'), 'utf8');
 assert.ok(cssCode.includes('100dvh') && cssCode.includes('overflow: hidden') && cssCode.includes('.a1CardFooter'), 'styles.css must lock mobile app-shell viewport');
 
 const appCode = fs.readFileSync(path.join(COMM_DIR, 'app.js'), 'utf8');
-for (const stTitle of ['الحوار', 'القواعد', 'الكلمات', 'التعبيرات', 'التمارين', 'Manières de dire', 'Grammaire', 'Vocabulaire', 'Remarque culturelle', 'data-dlg-view']) {
+for (const stTitle of ['الحوار', 'الكلمات', 'التعبيرات', 'القواعد', 'التمرين', 'Manières de dire', 'Grammaire', 'Vocabulaire', 'Remarque culturelle', 'syncChatToAudio', 'requestAnimationFrame', 'scrollIntoView', 'toggleDlgArBtn']) {
   assert.ok(appCode.includes(stTitle), `app.js missing expected stage/marker ${stTitle}`);
 }
 new vm.Script(appCode, { filename: 'app.js' });
