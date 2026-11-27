@@ -427,7 +427,7 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
   display: block;
 }
 .sceneWrap .sceneImg { border: 0; border-radius: 0; }
-.sceneImg.compact { max-height: 158px; }
+.sceneImg.compact { max-height: 146px; }
 .sceneImg.gridImg {
   object-fit: contain;
   max-height: 224px;
@@ -440,12 +440,12 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
   background: var(--card);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 28px;
-  padding: 16px 16px 18px;
-  min-height: calc(100dvh - 156px);
+  padding: 15px 16px 16px;
+  min-height: calc(100dvh - 196px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   box-shadow: var(--sh);
   margin-bottom: 10px;
   animation: cardIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -600,7 +600,7 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
   text-align: center;
   gap: 12px;
 }
-.focusFr { font-size: clamp(20px, 5.4vw, 26px); font-weight: 700; line-height: 1.4; text-align: center; transition: filter 0.2s; }
+.focusFr { font-size: clamp(18px, 4.9vw, 24px); font-weight: 700; line-height: 1.4; text-align: center; transition: filter 0.2s; }
 .focusFr.blindMask { filter: blur(7px); user-select: none; }
 .focusAr { font-size: clamp(16px, 4.3vw, 20px); color: #cbd5e1; line-height: 1.5; text-align: center; }
 .focusAr.mint { color: var(--mint); font-weight: 700; }

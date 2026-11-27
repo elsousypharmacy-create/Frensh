@@ -674,7 +674,7 @@
             </div>
             <div class="focusBody" data-toggle-turn="${dIdx}-${turnIdx}" style="cursor:pointer;gap:10px">
               ${dlg.image ? `<div class="sceneWrap"><img class="sceneImg compact" src="${esc(dlg.image)}?v=9" alt="${esc(dlg.title)}"></div>` : ''}
-              <div class="focusFr ${masked ? 'blindMask' : ''}">${esc(turn.fr)}</div>
+              <div class="focusFr ${masked ? 'blindMask' : ''}" lang="fr">${esc(turn.fr)}</div>
               ${!masked
                 ? `<div class="syllableBar" lang="fr">${PRON.syllables(turn.fr, state.prefs.pronColors)}</div>`
                 : '<small class="mut">وضع الاستماع — اضغط هنا لإظهار النص والترجمة</small>'}
@@ -1092,9 +1092,9 @@
           ${item.image ? `<div class="sceneWrap"><img class="sceneImg compact" src="${esc(item.image)}?v=9" alt=""></div>` : ''}
           ${reverse ? `
             <div class="focusAr mint">${esc(item.ar)}</div>
-            ${ui.reviewFlipped ? `<div class="focusFr">${esc(item.fr)}</div><div class="syllableBar" lang="fr">${PRON.syllables(item.fr, state.prefs.pronColors)}</div>` : '<small class="mut">اضغط لكشف الجملة بالفرنسية</small>'}
+            ${ui.reviewFlipped ? `<div class="focusFr" lang="fr">${esc(item.fr)}</div><div class="syllableBar" lang="fr">${PRON.syllables(item.fr, state.prefs.pronColors)}</div>` : '<small class="mut">اضغط لكشف الجملة بالفرنسية</small>'}
           ` : `
-            <div class="focusFr">${esc(item.fr)}</div>
+            <div class="focusFr" lang="fr">${esc(item.fr)}</div>
             <div class="syllableBar" lang="fr">${PRON.syllables(item.fr, state.prefs.pronColors)}</div>
             ${ui.reviewFlipped ? `<div class="focusAr mint">${esc(item.ar)}</div>` : '<small class="mut">اضغط لإظهار الترجمة</small>'}
           `}
