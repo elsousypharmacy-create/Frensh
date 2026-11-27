@@ -21,13 +21,12 @@ loadWindowScript('data/verbs.js', sandbox);
 loadWindowScript('data/seance_audio.js', sandbox);
 
 const { COMM_DATA, COMM_PRON, COMM_VERBS, COMM_SEANCE_AUDIO } = sandbox.window;
-assert.ok(COMM_SEANCE_AUDIO && COMM_SEANCE_AUDIO[1] && COMM_SEANCE_AUDIO[1].src, 'COMM_SEANCE_AUDIO[1] must be defined');
-assert.ok(fs.existsSync(path.join(COMM_DIR, 'audio/seance_1.mp3')) && fs.statSync(path.join(COMM_DIR, 'audio/seance_1.mp3')).size > 1000000, 'audio/seance_1.mp3 must exist (>1MB)');
-const s1ClipKeys = Object.keys(COMM_SEANCE_AUDIO[1].clips || {});
-assert.equal(s1ClipKeys.length, 366, 'Séance 1 audio sprite must cover all 366 phrases');
-s1ClipKeys.forEach((k) => {
-  const pair = COMM_SEANCE_AUDIO[1].clips[k];
-  assert.ok(Array.isArray(pair) && pair.length === 2 && pair[0] >= 0 && pair[1] > pair[0], `Invalid clip bounds for ${k}`);
+assert.ok(COMM_SEANCE_AUDIO && COMM_SEANCE_AUDIO[1] && COMM_SEANCE_AUDIO[1].dir, 'COMM_SEANCE_AUDIO[1] must define dir');
+const s1Ids = COMM_SEANCE_AUDIO[1].ids || [];
+assert.equal(s1Ids.length, 366, 'Séance 1 audio must cover all 366 phrases');
+s1Ids.forEach((k) => {
+  const p = path.join(COMM_DIR, COMM_SEANCE_AUDIO[1].dir.replace('./', ''), k + '.mp3');
+  assert.ok(fs.existsSync(p) && fs.statSync(p).size > 1000, `Missing or corrupt sliced MP3 for ${k}: ${p}`);
 });
 assert.ok(COMM_DATA, 'window.COMM_DATA must be defined');
 assert.ok(COMM_VERBS && Array.isArray(COMM_VERBS.verbs) && COMM_VERBS.verbs.length >= 20, 'COMM_VERBS must contain >= 20 A1 verbs');
@@ -171,11 +170,11 @@ assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute p
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
 for (const ref of [
-  './manifest.json', './logo.png', './styles.css?v=24', './data/pronunciation.js?v=24',
-  './data/units.js?v=24', './data/full_g1.js?v=24', './data/full_g2.js?v=24',
-  './data/full_g3.js?v=24', './data/full_g4.js?v=24', './data/full_g5.js?v=24',
-  './data/full_g6.js?v=24', './data/full_g7.js?v=24', './data/full_g8.js?v=24',
-  './data/verbs.js?v=24', './data/seance_audio.js?v=24', './app.js?v=24', 'href="#verbs"', 'href="#seances"', 'family=Cairo'
+  './manifest.json', './logo.png', './styles.css?v=25', './data/pronunciation.js?v=25',
+  './data/units.js?v=25', './data/full_g1.js?v=25', './data/full_g2.js?v=25',
+  './data/full_g3.js?v=25', './data/full_g4.js?v=25', './data/full_g5.js?v=25',
+  './data/full_g6.js?v=25', './data/full_g7.js?v=25', './data/full_g8.js?v=25',
+  './data/verbs.js?v=25', './data/seance_audio.js?v=25', './app.js?v=25', 'href="#verbs"', 'href="#seances"', 'family=Cairo'
 ]) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
@@ -186,12 +185,12 @@ assert.ok(!/(?:href|src)=["']\/(?!\/)/.test(html), 'index.html must not contain 
 assert.ok(html.includes('id="fontSizeChips"') && html.includes('data-font-size="xl"'), 'index.html must include fontSizeChips settings');
 
 const cssCode = fs.readFileSync(path.join(COMM_DIR, 'styles.css'), 'utf8');
-assert.ok(cssCode.includes('100dvh') && cssCode.includes('overflow: hidden') && cssCode.includes('.a1CardFooter') && cssCode.includes('.stageTabs') && cssCode.includes('.todayHero') && cssCode.includes('.wordChips') && cssCode.includes('.vocabRow') && cssCode.includes('.fullBadge') && cssCode.includes('.iosRowMeta') && cssCode.includes('.bookItemFoot') && cssCode.includes('--shell-max') && cssCode.includes('--fs:') && cssCode.includes('@media (min-width: 580px)') && cssCode.includes('html[data-font="xl"]') && cssCode.includes('.homeSecHead') && cssCode.includes('.actStream') && cssCode.includes('.actCard') && cssCode.includes('.seanceTopbar') && cssCode.includes('.seanceInfoBtn') && cssCode.includes('.seanceTip') && cssCode.includes('.seanceBanner'), 'styles.css must lock mobile app-shell viewport and include v24 native seances, responsive & scrollable exercise primitives');
+assert.ok(cssCode.includes('100dvh') && cssCode.includes('overflow: hidden') && cssCode.includes('.a1CardFooter') && cssCode.includes('.stageTabs') && cssCode.includes('.todayHero') && cssCode.includes('.wordChips') && cssCode.includes('.vocabRow') && cssCode.includes('.fullBadge') && cssCode.includes('.iosRowMeta') && cssCode.includes('.bookItemFoot') && cssCode.includes('--shell-max') && cssCode.includes('--fs:') && cssCode.includes('@media (min-width: 580px)') && cssCode.includes('html[data-font="xl"]') && cssCode.includes('.homeSecHead') && cssCode.includes('.actStream') && cssCode.includes('.actCard') && cssCode.includes('.seanceTopbar') && cssCode.includes('.seanceInfoBtn') && cssCode.includes('.seanceTip') && cssCode.includes('.seanceBanner'), 'styles.css must lock mobile app-shell viewport and include v25 native seances, responsive & scrollable exercise primitives');
 assert.ok(/\.audioScrub\s*\{[^}]*direction:\s*ltr/.test(cssCode), '.audioScrub must set direction: ltr');
 assert.ok(!cssCode.includes('#0d0f15'), 'styles.css must not contain legacy #0d0f15 backgrounds');
 
 const appCode = fs.readFileSync(path.join(COMM_DIR, 'app.js'), 'utf8');
-for (const stTitle of ['الحوار', 'الكلمات', 'التعبيرات', 'القواعد', 'التمرين', 'Manières de dire', 'Grammaire', 'Vocabulaire', 'Remarque culturelle', 'syncChatToAudio', 'requestAnimationFrame', 'scrollIntoView', 'toggleDlgArBtn', 'todayHero', 'stageTabs', 'renderBookItem', 'vocabRow', 'reviewSessionDone', 'checked-', 'showVideoModal', 'fullBadge', 'restartReviewBtn', 'applyPrefs', 'fontSize', 'actStream', 'renderScrollActivityCard', 'data-scroll-act', 'data-fill-check-all', 'prevFocusScroll', 'renderSeancesList', 'renderSeanceViewer', 'loadSeanceContent', 'playSeanceAudio', 'watchSeanceClip', 'COMM_SEANCE_AUDIO', 'seanceInfoBtn', 'مقدمة الحصة', 'loadSeancesIndex', 'a1-done']) {
+for (const stTitle of ['الحوار', 'الكلمات', 'التعبيرات', 'القواعد', 'التمرين', 'Manières de dire', 'Grammaire', 'Vocabulaire', 'Remarque culturelle', 'syncChatToAudio', 'requestAnimationFrame', 'scrollIntoView', 'toggleDlgArBtn', 'todayHero', 'stageTabs', 'renderBookItem', 'vocabRow', 'reviewSessionDone', 'checked-', 'showVideoModal', 'fullBadge', 'restartReviewBtn', 'applyPrefs', 'fontSize', 'actStream', 'renderScrollActivityCard', 'data-scroll-act', 'data-fill-check-all', 'prevFocusScroll', 'renderSeancesList', 'renderSeanceViewer', 'loadSeanceContent', 'playSeanceAudio', 'COMM_SEANCE_AUDIO', 'seanceInfoBtn', 'مقدمة الحصة', 'loadSeancesIndex', 'a1-done']) {
   assert.ok(appCode.includes(stTitle), `app.js missing expected stage/marker ${stTitle}`);
 }
 new vm.Script(appCode, { filename: 'app.js' });
