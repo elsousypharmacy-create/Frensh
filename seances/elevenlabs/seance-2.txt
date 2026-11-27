@@ -8,6 +8,7 @@ même si
 à cause de
 toujours
 souvent
+nous ...issons
 marcher
 manger
 chercher
@@ -31,27 +32,27 @@ il parle
 nous parlons
 vous parlez
 ils parlent
-travailler
 je travaille
 tu travailles
 il travaille
 nous travaillons
 vous travaillez
 ils travaillent
-étudier
+travailler
 j'étudie
 tu étudies
 il étudie
 nous étudions
 vous étudiez
 ils étudient
-danser
+étudier
 je danse
 tu danses
 il danse
 nous dansons
 vous dansez
 ils dansent
+danser
 ent
 vous
 ils
@@ -68,77 +69,77 @@ nous annonçons
 nous forçons
 me, te, se, nous, vous, se
 m', t', s
-se préparer
 je me prépare
 tu te prépares
 il se prépare
 nous nous préparons
 vous vous préparez
 ils se préparent
-se réveiller
+se préparer
 je me réveille
 tu te réveilles
 il se réveille
 nous nous réveillons
 vous vous réveillez
 ils se réveillent
-se souvenir
+se réveiller
 je me souviens
 tu te souviens
 il se souvient
 nous nous souvenons
 vous vous souvenez
 ils se souviennent
-s'habiller
+se souvenir
 je m'habille
 tu t'habilles
 il s'habille
 nous nous habillons
 vous vous habillez
 ils s'habillent
+s'habiller
 is, is, it, issons, issez, issent
-finir
 je finis
 tu finis
 il finit
 nous finissons
 vous finissez
 ils finissent
-choisir
+finir
 je choisis
 tu choisis
 il choisit
 nous choisissons
 vous choisissez
 ils choisissent
-réussir
+choisir
 je réussis
 tu réussis
 il réussit
 nous réussissons
 vous réussissez
 ils réussissent
-agir
+réussir
 j'agis
 tu agis
 il agit
 nous agissons
 vous agissez
 ils agissent
-grandir
+agir
 je grandis
 tu grandis
 il grandit
 nous grandissons
 vous grandissez
 ils grandissent
-saisir
+grandir
 je saisis
 tu saisis
 il saisit
 nous saisissons
 vous saisissez
 ils saisissent
+saisir
 subir , je subis, nous subissons
 accomplir , j'accomplis, nous accomplissons
 approfondir , j'approfondis, nous approfondissons
@@ -149,167 +150,167 @@ il va
 nous allons
 vous allez
 ils vont
-venir
 je viens
 tu viens
 il vient
 nous venons
 vous venez
 ils viennent
-tenir
+venir
 je tiens
 tu tiens
 il tient
 nous tenons
 vous tenez
 ils tiennent
-partir
+tenir
 je pars
 tu pars
 il part
 nous partons
 vous partez
 ils partent
-sentir
+partir
 je sens
 tu sens
 il sent
 nous sentons
 vous sentez
 ils sentent
-faire
+sentir
 je fais
 tu fais
 il fait
 nous faisons
 vous faites
 ils font
-prendre
+faire
 je prends
 tu prends
 il prend
 nous prenons
 vous prenez
 ils prennent
-comprendre
+prendre
 je comprends
 tu comprends
 il comprend
 nous comprenons
 vous comprenez
 ils comprennent
-rendre
+comprendre
 je rends
 tu rends
 il rend
 nous rendons
 vous rendez
 ils rendent
-répondre
+rendre
 je réponds
 tu réponds
 il répond
 nous répondons
 vous répondez
 ils répondent
-boire
+répondre
 je bois
 tu bois
 il boit
 nous buvons
 vous buvez
 ils boivent
-croire
+boire
 je crois
 tu crois
 il croit
 nous croyons
 vous croyez
 ils croient
-dire
+croire
 je dis
 tu dis
 il dit
 nous disons
 vous dites
 ils disent
-écrire
+dire
 j'écris
 tu écris
 il écrit
 nous écrivons
 vous écrivez
 ils écrivent
-vivre
+écrire
 je vis
 tu vis
 il vit
 nous vivons
 vous vivez
 ils vivent
-lire
+vivre
 je lis
 tu lis
 il lit
 nous lisons
 vous lisez
 ils lisent
-connaître
+lire
 je connais
 tu connais
 il connaît
 nous connaissons
 vous connaissez
 ils connaissent
-voir
+connaître
 je vois
 tu vois
 il voit
 nous voyons
 vous voyez
 ils voient
-recevoir
+voir
 je reçois
 tu reçois
 il reçoit
 nous recevons
 vous recevez
 ils reçoivent
-devoir
+recevoir
 je dois
 tu dois
 il doit
 nous devons
 vous devez
 ils doivent
-savoir
+devoir
 je sais
 tu sais
 il sait
 nous savons
 vous savez
 ils savent
-pouvoir
+savoir
 je peux
 tu peux
 il peut
 nous pouvons
 vous pouvez
 ils peuvent
-vouloir
+pouvoir
 je veux
 tu veux
 il veut
 nous voulons
 vous voulez
 ils veulent
-ouvrir
+vouloir
 j'ouvre
 tu ouvres
 il ouvre
 nous ouvrons
 vous ouvrez
 ils ouvrent
+ouvrir
 accueillir
 mettre
 conclure
@@ -347,12 +348,12 @@ Vous ouvrez la porte.
 Ils ferment la fenêtre.
 mon père, ma mère, mes parents
 ton père, ta mère, tes parents
-son père, sa mère, ses parents
 il, elle
+son père, sa mère, ses parents
 notre père, notre mère, nos parents
 votre père, votre mère, vos parents
-leur père, leur mère, leurs parents
 ils, elles
+leur père, leur mère, leurs parents
 son
 son père
 mon
@@ -362,6 +363,7 @@ ton histoire
 son erreur
 mes amis
 tes histoires
+ne ... pas
 pas
 Je ne parle pas français.
 Il ne veut pas écouter.

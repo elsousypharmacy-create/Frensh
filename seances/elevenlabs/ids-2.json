@@ -40,6 +40,10 @@
 "souvent"
 ],
 [
+"3795c5f8b9",
+"nous ...issons"
+],
+[
 "ea77cf0196",
 "marcher"
 ],
@@ -132,10 +136,6 @@
 "ils parlent"
 ],
 [
-"faa00b144e",
-"travailler"
-],
-[
 "5080069e9d",
 "je travaille"
 ],
@@ -160,8 +160,8 @@
 "ils travaillent"
 ],
 [
-"6d6f356650",
-"étudier"
+"faa00b144e",
+"travailler"
 ],
 [
 "ea5a7c9265",
@@ -188,8 +188,8 @@
 "ils étudient"
 ],
 [
-"8b03b1b6c6",
-"danser"
+"6d6f356650",
+"étudier"
 ],
 [
 "5acaf60817",
@@ -214,6 +214,10 @@
 [
 "6a50cb4ea6",
 "ils dansent"
+],
+[
+"8b03b1b6c6",
+"danser"
 ],
 [
 "79a6468355",
@@ -280,10 +284,6 @@
 "m', t', s"
 ],
 [
-"4d03caf728",
-"se préparer"
-],
-[
 "bb0130d651",
 "je me prépare"
 ],
@@ -308,8 +308,8 @@
 "ils se préparent"
 ],
 [
-"6f484a7bc9",
-"se réveiller"
+"4d03caf728",
+"se préparer"
 ],
 [
 "dec9ba811b",
@@ -336,8 +336,8 @@
 "ils se réveillent"
 ],
 [
-"2bc90df003",
-"se souvenir"
+"6f484a7bc9",
+"se réveiller"
 ],
 [
 "1c6c55d176",
@@ -364,8 +364,8 @@
 "ils se souviennent"
 ],
 [
-"40305c5ce7",
-"s'habiller"
+"2bc90df003",
+"se souvenir"
 ],
 [
 "5555914425",
@@ -392,12 +392,12 @@
 "ils s'habillent"
 ],
 [
-"84979e7724",
-"is, is, it, issons, issez, issent"
+"40305c5ce7",
+"s'habiller"
 ],
 [
-"aedea0764e",
-"finir"
+"84979e7724",
+"is, is, it, issons, issez, issent"
 ],
 [
 "10fa4aa9d1",
@@ -424,8 +424,8 @@
 "ils finissent"
 ],
 [
-"aa593702fa",
-"choisir"
+"aedea0764e",
+"finir"
 ],
 [
 "50e73ff4c3",
@@ -452,8 +452,8 @@
 "ils choisissent"
 ],
 [
-"d59c814ba6",
-"réussir"
+"aa593702fa",
+"choisir"
 ],
 [
 "d1ac009450",
@@ -480,8 +480,8 @@
 "ils réussissent"
 ],
 [
-"93b536d8ac",
-"agir"
+"d59c814ba6",
+"réussir"
 ],
 [
 "4490be3757",
@@ -508,8 +508,8 @@
 "ils agissent"
 ],
 [
-"fe0bf2eef0",
-"grandir"
+"93b536d8ac",
+"agir"
 ],
 [
 "ec145e4caf",
@@ -536,8 +536,8 @@
 "ils grandissent"
 ],
 [
-"c78377946a",
-"saisir"
+"fe0bf2eef0",
+"grandir"
 ],
 [
 "e7715db297",
@@ -562,6 +562,10 @@
 [
 "01d19766b9",
 "ils saisissent"
+],
+[
+"c78377946a",
+"saisir"
 ],
 [
 "e89c61ea1a",
@@ -604,10 +608,6 @@
 "ils vont"
 ],
 [
-"2b89b88600",
-"venir"
-],
-[
 "d5a73aaef7",
 "je viens"
 ],
@@ -632,8 +632,8 @@
 "ils viennent"
 ],
 [
-"0c5e7a17cd",
-"tenir"
+"2b89b88600",
+"venir"
 ],
 [
 "523aac1ee4",
@@ -660,8 +660,8 @@
 "ils tiennent"
 ],
 [
-"6309f68c81",
-"partir"
+"0c5e7a17cd",
+"tenir"
 ],
 [
 "237155b09e",
@@ -688,8 +688,8 @@
 "ils partent"
 ],
 [
-"7c6cb6063b",
-"sentir"
+"6309f68c81",
+"partir"
 ],
 [
 "c1844c3f99",
@@ -716,8 +716,8 @@
 "ils sentent"
 ],
 [
-"9d62f39f91",
-"faire"
+"7c6cb6063b",
+"sentir"
 ],
 [
 "6fb8666ca0",
@@ -744,8 +744,8 @@
 "ils font"
 ],
 [
-"f5cf5e12c1",
-"prendre"
+"9d62f39f91",
+"faire"
 ],
 [
 "958325e0a8",
@@ -772,8 +772,8 @@
 "ils prennent"
 ],
 [
-"8e1784481b",
-"comprendre"
+"f5cf5e12c1",
+"prendre"
 ],
 [
 "18524a49a1",
@@ -800,8 +800,8 @@
 "ils comprennent"
 ],
 [
-"f91baba58e",
-"rendre"
+"8e1784481b",
+"comprendre"
 ],
 [
 "cf6a882803",
@@ -828,8 +828,8 @@
 "ils rendent"
 ],
 [
-"8d6ff38dba",
-"répondre"
+"f91baba58e",
+"rendre"
 ],
 [
 "1ea9b3c437",
@@ -856,8 +856,8 @@
 "ils répondent"
 ],
 [
-"6a3aec9821",
-"boire"
+"8d6ff38dba",
+"répondre"
 ],
 [
 "7d2aef06ae",
@@ -884,8 +884,8 @@
 "ils boivent"
 ],
 [
-"d3c2daa61c",
-"croire"
+"6a3aec9821",
+"boire"
 ],
 [
 "75a8a3a31b",
@@ -912,8 +912,8 @@
 "ils croient"
 ],
 [
-"2419cac36f",
-"dire"
+"d3c2daa61c",
+"croire"
 ],
 [
 "41a1dbfedb",
@@ -940,8 +940,8 @@
 "ils disent"
 ],
 [
-"ee40af5a7c",
-"écrire"
+"2419cac36f",
+"dire"
 ],
 [
 "0d907f5108",
@@ -968,8 +968,8 @@
 "ils écrivent"
 ],
 [
-"42f12183ce",
-"vivre"
+"ee40af5a7c",
+"écrire"
 ],
 [
 "f73124e635",
@@ -996,8 +996,8 @@
 "ils vivent"
 ],
 [
-"64be944d6e",
-"lire"
+"42f12183ce",
+"vivre"
 ],
 [
 "c4a504c154",
@@ -1024,8 +1024,8 @@
 "ils lisent"
 ],
 [
-"e8d01b3bcf",
-"connaître"
+"64be944d6e",
+"lire"
 ],
 [
 "2fca762768",
@@ -1052,8 +1052,8 @@
 "ils connaissent"
 ],
 [
-"f61d9bebb3",
-"voir"
+"e8d01b3bcf",
+"connaître"
 ],
 [
 "f793b64f24",
@@ -1080,8 +1080,8 @@
 "ils voient"
 ],
 [
-"410ba1e908",
-"recevoir"
+"f61d9bebb3",
+"voir"
 ],
 [
 "afc70dc971",
@@ -1108,8 +1108,8 @@
 "ils reçoivent"
 ],
 [
-"f586983dc3",
-"devoir"
+"410ba1e908",
+"recevoir"
 ],
 [
 "5a31a8bd76",
@@ -1136,8 +1136,8 @@
 "ils doivent"
 ],
 [
-"35c2aca5db",
-"savoir"
+"f586983dc3",
+"devoir"
 ],
 [
 "7799553ddb",
@@ -1164,8 +1164,8 @@
 "ils savent"
 ],
 [
-"3db01bf62a",
-"pouvoir"
+"35c2aca5db",
+"savoir"
 ],
 [
 "b63026b10e",
@@ -1192,8 +1192,8 @@
 "ils peuvent"
 ],
 [
-"1623eb89b0",
-"vouloir"
+"3db01bf62a",
+"pouvoir"
 ],
 [
 "fa5c239ea4",
@@ -1220,8 +1220,8 @@
 "ils veulent"
 ],
 [
-"a52ede3756",
-"ouvrir"
+"1623eb89b0",
+"vouloir"
 ],
 [
 "b0e45e0eff",
@@ -1246,6 +1246,10 @@
 [
 "a937321ca6",
 "ils ouvrent"
+],
+[
+"a52ede3756",
+"ouvrir"
 ],
 [
 "c20e4ac789",
@@ -1396,12 +1400,12 @@
 "ton père, ta mère, tes parents"
 ],
 [
-"d5fcd9d4cf",
-"son père, sa mère, ses parents"
-],
-[
 "889fa1bb21",
 "il, elle"
+],
+[
+"d5fcd9d4cf",
+"son père, sa mère, ses parents"
 ],
 [
 "a047a78bb3",
@@ -1412,12 +1416,12 @@
 "votre père, votre mère, vos parents"
 ],
 [
-"ed25f90ffb",
-"leur père, leur mère, leurs parents"
-],
-[
 "989189ddbc",
 "ils, elles"
+],
+[
+"ed25f90ffb",
+"leur père, leur mère, leurs parents"
 ],
 [
 "f0cbc0ee7d",
@@ -1454,6 +1458,10 @@
 [
 "c14a985893",
 "tes histoires"
+],
+[
+"160caa8c44",
+"ne ... pas"
 ],
 [
 "19c2a0dbd8",

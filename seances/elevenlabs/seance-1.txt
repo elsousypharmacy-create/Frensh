@@ -119,7 +119,6 @@ J'habite au Caire.
 Je parle arabe et un peu de français.
 aux
 J'habite à Paris.
-Le Caire
 J'habite en France.
 J'habite en Égypte.
 Je vis au Maroc.
@@ -138,23 +137,14 @@ Paris est la capitale de la France.
 J'habite dans un quartier calme.
 Il est d'origine espagnole.
 Les pronoms sujets
-Je suis égyptien
 je
-Tu es gentil
 tu
-Il est égyptien
 il
-Elle est égyptienne
 elle
-On est amis
 on
-Nous sommes amis
 nous
-Vous êtes amis
 vous
-Ils sont amis
 ils
-Elles sont égyptiennes
 elles
 Mohamed, tu es mon ami préféré.
 Paul et Natacha, vous êtes étudiants ?
@@ -199,13 +189,9 @@ la voiture
 les hommes
 les chats
 l'
-la idée
 l'idée
-la image
 l'image
-le homme
 l'homme
-le ordinateur
 l'ordinateur
 les enfants
 les arbres
