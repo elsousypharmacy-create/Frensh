@@ -99,6 +99,7 @@
     showModelAnswer: false,
     reviewQueue: [],
     reviewFlipped: false,
+    reviewSessionDone: false,
     shadowStatus: '',
     shadowRecording: false,
     shadowUrl: '',
@@ -267,12 +268,13 @@
       const st = playing ? 'playing' : 'paused';
       if (btn.dataset.state !== st) {
         btn.dataset.state = st;
-        const sz = btn.classList.contains('playMain') ? 17 : 16;
+        const sz = btn.id === 'reviewPlayBtn' ? 24 : (btn.classList.contains('playMain') ? 17 : 16);
         btn.innerHTML = playing ? ico('pause', sz, 'fill') : ico('play', sz, 'fill');
       }
       if (btn.classList.contains('playMain')) btn.classList.toggle('playing', playing);
     });
     document.querySelectorAll('.sceneWrap').forEach((w) => w.classList.toggle('playing', playing));
+    document.querySelectorAll('.chatStream').forEach((s) => s.classList.toggle('isPlaying', playing));
 
     const timeEl = document.getElementById('nativeTimeEl');
     const scrub = document.getElementById('nativeScrub');
@@ -597,9 +599,13 @@
                 <div class="iosRowIcon">${done ? ico('check', 16) : u.id}</div>
                 <div class="iosRowText">
                   <strong>${esc(u.ar)}</strong>
-                  <small lang="fr">${esc(u.fr)} · ص ${u.bookPages || u.page}${dv ? ' · ' + esc(dv.verb.inf) : ''}</small>
+                  <div class="iosRowMeta">
+                    <span lang="fr">${esc(u.fr)}</span>
+                    <span>· ص ${u.bookPages || u.page}</span>
+                    ${dv ? `<span>·</span><span lang="fr">${esc(dv.verb.inf)}</span>` : ''}
+                  </div>
                 </div>
-                ${u.fullBook ? '<span class="fullDot" title="الكتاب كامل بالصوت الأصلي"></span>' : ''}
+                ${u.fullBook ? '<span class="fullBadge">صوت أصلي</span>' : ''}
                 <span class="chevron">${ico('chevLeft', 16)}</span>
               </a>
             `;
@@ -658,7 +664,7 @@
     const act = card.act;
     const st = ui.quizState[act.id] || {};
     if (act.type === 'tf' || act.type === 'mcq_group') return !!st['ok-' + card.itemIdx];
-    if (act.type === 'fill') return !!(st.checked && st['ok-' + card.itemIdx]);
+    if (act.type === 'fill') return !!(st['checked-' + card.itemIdx] && st['ok-' + card.itemIdx]);
     if (act.type === 'multi' || act.type === 'order') return !!st.ok;
     if (act.type === 'open') return !!(state.missionNotes[uid] || '').trim();
     return false;
@@ -685,15 +691,13 @@
         <div class="bookItem">
           <div class="bookItemTop">
             <div class="bookCatTitle" lang="fr">${frHtml(cat)}</div>
-            <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
-              ${extraBtnHtml}
-              <button type="button" class="circleBtn" data-speak-text="${esc(fr)}">${ico('volume', 15)}</button>
-            </div>
+            <button type="button" class="circleBtn" data-speak-text="${esc(fr)}">${ico('volume', 15)}</button>
           </div>
           <div class="wordChips">
             ${chips.map((ch) => `<button type="button" class="wordChipBtn" lang="fr" data-speak-text="${esc(ch.replace(/\.+$/, ''))}">${frHtml(ch)}</button>`).join('')}
           </div>
           ${ar ? `<div class="bookItemAr">${esc(ar)}</div>` : ''}
+          ${extraBtnHtml ? `<div class="bookItemFoot">${extraBtnHtml}</div>` : ''}
         </div>
       `;
     }
@@ -701,12 +705,10 @@
       <div class="bookItem">
         <div class="bookItemTop">
           <div class="bookItemFr" lang="fr">${frHtml(fr)}</div>
-          <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
-            ${extraBtnHtml}
-            <button type="button" class="circleBtn" data-speak-text="${esc(fr)}">${ico('volume', 15)}</button>
-          </div>
+          <button type="button" class="circleBtn" data-speak-text="${esc(fr)}">${ico('volume', 15)}</button>
         </div>
         ${ar ? `<div class="bookItemAr">${esc(ar)}</div>` : ''}
+        ${extraBtnHtml ? `<div class="bookItemFoot">${extraBtnHtml}</div>` : ''}
       </div>
     `;
   }
@@ -882,7 +884,7 @@
         ? `
           <div class="culturalBox">
             <strong lang="fr">Remarque culturelle · ملاحظة ثقافية</strong>
-            ${notesList.map((n) => `<div>${esc(n.text)}</div>`).join('')}
+            ${notesList.map((n) => `<div>${esc(String(n.text || '').replace(/^Remarque culturelle(?:\s*\([^)]*\))?\s*:\s*/i, ''))}</div>`).join('')}
           </div>
         `
         : '';
@@ -969,15 +971,18 @@
       <div class="jumpStrip">
         ${jumps.map((j) => {
           const isCur = cur.mode === 'act' ? cur.act === j.act : (cur.mode === 'ex' ? cur.idx === j.idx : j.idx === cIdx);
-          return `<button type="button" class="jumpChip ${isCur ? 'active' : ''}" data-jump-card="${j.idx}">${esc(j.label)}</button>`;
+          const groupCards = j.act ? cards.filter((c) => c.act === j.act) : [cards[j.idx]].filter(Boolean);
+          const isSolved = groupCards.length > 0 && groupCards.every((c) => isActCardSolved(uid, c));
+          return `<button type="button" class="jumpChip ${isCur ? 'active' : (isSolved ? 'ok' : '')}" data-jump-card="${j.idx}">${esc(j.label)}</button>`;
         }).join('')}
       </div>
       ${renderFocusExerciseCard(uid, u, cur, cIdx, cards.length)}
     `;
 
     const hasNextLesson = dialogues.length > 1 && dIdx + 1 < dialogues.length;
+    const nextShort = hasNextLesson ? String(dialogues[dIdx + 1].shortTitle || '').split('·')[0].trim() : '';
     const footerPrimary = hasNextLesson
-      ? `<button type="button" class="ctaBtn" id="nextLessonBtn" data-next-dlg="${dIdx + 1}"><span>التالي: الدرس ${dIdx + 2} (${esc(dialogues[dIdx + 1].shortTitle || '')})</span>${ico('chevLeft', 18)}</button>`
+      ? `<button type="button" class="ctaBtn" id="nextLessonBtn" data-next-dlg="${dIdx + 1}"><span>الدرس ${dIdx + 2}${nextShort ? ': ' + esc(nextShort) : ''}</span>${ico('chevLeft', 18)}</button>`
       : `<button type="button" class="ctaBtn" id="completeUnitBtn">${ico('check', 18)}<span>إنهاء اليوم ${uid} والانتقال للتالي</span></button>`;
 
     return `
@@ -1028,7 +1033,7 @@
           <div class="focusCard">
             <div class="rowBetween"><span class="speakerTag">تدريب ${cur.idx + 1}</span><span class="mut">اختر الإجابة</span></div>
             <div class="focusBody" style="align-items:stretch">
-              <div class="focusFr" style="font-size:19px">${esc(ex.q)}</div>
+              <div class="focusFr" lang="fr" style="font-size:19px">${esc(ex.q)}</div>
               <div style="width:100%">
                 ${ex.options.map((opt) => {
                   let cls = 'optBtn';
@@ -1039,7 +1044,7 @@
                   return `<button type="button" class="${cls}" data-mcq="${cur.idx}" data-opt="${esc(opt)}"><span>${esc(opt)}</span></button>`;
                 }).join('')}
               </div>
-              ${st.checked ? `<div class="feedbackBox">${st.ok ? '✓ أحسنت!' : '✕ الصحيح: ' + esc(ex.answer)} — ${esc(ex.exp)}</div>` : ''}
+              ${st.checked ? `<div class="feedbackBox ${st.ok ? 'ok' : 'bad'}">${st.ok ? '✓ أحسنت!' : '✕ الصحيح: ' + esc(ex.answer)} — ${esc(ex.exp)}</div>` : ''}
             </div>
             ${pager}
           </div>
@@ -1062,7 +1067,7 @@
               <button type="button" class="pillBtn accent" data-order-check="${cur.idx}" ${chosen.length === 0 ? 'disabled' : ''}>تحقق</button>
               <button type="button" class="pillBtn" data-order-reset="${cur.idx}">مسح</button>
             </div>
-            ${st.checked ? `<div class="feedbackBox">${st.ok ? '✓ ممتاز! تركيب سليم.' : '✕ الصحيح: ' + esc(ex.full)}</div>` : ''}
+            ${st.checked ? `<div class="feedbackBox ${st.ok ? 'ok' : 'bad'}">${st.ok ? '✓ ممتاز! تركيب سليم.' : '✕ الصحيح: ' + esc(ex.full)}</div>` : ''}
           </div>
           ${pager}
         </div>
@@ -1087,13 +1092,13 @@
         <div class="focusCard">
           ${head}
           <div class="focusBody">
-            <div class="focusFr" style="font-size:20px">${esc(item.q)}</div>
+            <div class="focusFr" lang="fr" style="font-size:20px">${esc(item.q)}</div>
             ${ui.showCardAr && item.ar ? `<div class="focusAr">${esc(item.ar)}</div>` : ''}
             <div class="tfGrid">
               <button type="button" class="tfBtn ${has ? (item.answer === true ? 'correct' : (picked === true ? 'wrong' : '')) : ''}" data-tf="${esc(act.id)}" data-idx="${cur.itemIdx}" data-val="true">Vrai · صح</button>
               <button type="button" class="tfBtn ${has ? (item.answer === false ? 'correct' : (picked === false ? 'wrong' : '')) : ''}" data-tf="${esc(act.id)}" data-idx="${cur.itemIdx}" data-val="false">Faux · خطأ</button>
             </div>
-            ${has ? `<div class="feedbackBox">${ok ? '✓ إجابة صحيحة!' : '✕ إجابة خاطئة'} — ${esc(item.exp)}</div>` : ''}
+            ${has ? `<div class="feedbackBox ${ok ? 'ok' : 'bad'}">${ok ? '✓ إجابة صحيحة!' : '✕ إجابة خاطئة'} — ${esc(item.exp)}</div>` : ''}
           </div>
           ${pager}
         </div>
@@ -1102,13 +1107,16 @@
 
     if (act.type === 'fill') {
       const val = st['val-' + cur.itemIdx] || '';
-      const cls = st.checked ? (st['ok-' + cur.itemIdx] ? 'fillInput ok' : 'fillInput bad') : 'fillInput';
+      const isChecked = !!st['checked-' + cur.itemIdx];
+      const isRevealed = !!st['revealed-' + cur.itemIdx];
+      const isOk = !!st['ok-' + cur.itemIdx];
+      const cls = isChecked ? (isOk ? 'fillInput ok' : 'fillInput bad') : 'fillInput';
       return `
         <div class="focusCard">
           ${head}
           <div class="focusBody">
             ${act.image ? `<img class="sceneImg ${act.id === 'u2_p15_3' ? 'gridImg' : ''}" src="${esc(act.image)}?v=9" alt="">` : ''}
-            <div class="focusFr" style="font-size:19px">${esc(item.prompt)}</div>
+            <div class="focusFr" lang="fr" style="font-size:19px">${esc(item.prompt)}</div>
             ${ui.showCardAr && item.ar ? `<div class="focusAr">${esc(item.ar)}</div>` : ''}
             <input type="text" class="${cls}" data-fill-id="${esc(act.id)}" data-idx="${cur.itemIdx}" value="${esc(val)}" placeholder="اكتب الإجابة بالفرنسية…" autocomplete="off" autocapitalize="off">
             <div class="accentBar">
@@ -1116,9 +1124,9 @@
             </div>
             <div class="rowGap">
               <button type="button" class="pillBtn accent" data-fill-check-one="${esc(act.id)}" data-idx="${cur.itemIdx}">تحقق</button>
-              <button type="button" class="pillBtn" data-fill-reveal="${esc(act.id)}">كشف الحل</button>
+              <button type="button" class="pillBtn" data-fill-reveal="${esc(act.id)}" data-idx="${cur.itemIdx}">كشف الحل</button>
             </div>
-            ${(st.checked || st.revealed) ? `<div class="feedbackBox">${st.checked ? (st['ok-' + cur.itemIdx] ? '✓ ممتاز! ' : '✕ الصحيح: ') : 'الحل: '}<span lang="fr" style="font-weight:700;color:var(--mint)">${esc(item.display)}</span></div>` : ''}
+            ${(isChecked || isRevealed) ? `<div class="feedbackBox ${isChecked ? (isOk ? 'ok' : 'bad') : ''}">${isChecked ? (isOk ? '✓ ممتاز! ' : '✕ الصحيح: ') : 'الحل: '}<span lang="fr" style="font-weight:700;color:var(--mint)">${esc(item.display)}</span></div>` : ''}
           </div>
           ${pager}
         </div>
@@ -1132,7 +1140,7 @@
         <div class="focusCard">
           ${head}
           <div class="focusBody">
-            <div class="focusFr" style="font-size:19px">${esc(item.q)}</div>
+            <div class="focusFr" lang="fr" style="font-size:19px">${esc(item.q)}</div>
             ${ui.showCardAr && item.ar ? `<div class="focusAr">${esc(item.ar)}</div>` : ''}
             <div style="width:100%">
               ${item.options.map((opt) => {
@@ -1144,7 +1152,7 @@
                 return `<button type="button" class="${cls}" data-mcq-sub="${esc(act.id)}" data-idx="${cur.itemIdx}" data-opt="${esc(opt)}"><span>${esc(opt)}</span></button>`;
               }).join('')}
             </div>
-            ${has ? `<div class="feedbackBox">${picked === item.answer ? '✓ صحيح!' : '✕ الصحيح: ' + esc(item.answer)} — ${esc(item.exp)}</div>` : ''}
+            ${has ? `<div class="feedbackBox ${picked === item.answer ? 'ok' : 'bad'}">${picked === item.answer ? '✓ صحيح!' : '✕ الصحيح: ' + esc(item.answer)} — ${esc(item.exp)}</div>` : ''}
           </div>
           ${pager}
         </div>
@@ -1172,7 +1180,7 @@
               }).join('')}
             </div>
             <button type="button" class="pillBtn accent" data-multi-check="${esc(act.id)}">تحقق (${sel.length})</button>
-            ${st.checked ? `<div class="feedbackBox">${st.ok ? '✓ ممتاز! كل الاختيارات صحيحة.' : '✕ راجع العناصر الخضراء.'} ${esc(act.exp)}</div>` : ''}
+            ${st.checked ? `<div class="feedbackBox ${st.ok ? 'ok' : 'bad'}">${st.ok ? '✓ ممتاز! كل الاختيارات صحيحة.' : '✕ راجع العناصر الخضراء.'} ${esc(act.exp)}</div>` : ''}
           </div>
           ${pager}
         </div>
@@ -1197,7 +1205,7 @@
             <button type="button" class="pillBtn accent" data-act-order-check="${esc(act.id)}" ${chosen.length === 0 ? 'disabled' : ''}>تحقق</button>
             <button type="button" class="pillBtn" data-act-order-reset="${esc(act.id)}">مسح</button>
           </div>
-          ${st.checked ? `<div class="feedbackBox">${st.ok ? '✓ ممتاز! ترتيب سليم.' : '✕ الصحيح: ' + esc(act.full)} — ${esc(act.exp)}</div>` : ''}
+          ${st.checked ? `<div class="feedbackBox ${st.ok ? 'ok' : 'bad'}">${st.ok ? '✓ ممتاز! ترتيب سليم.' : '✕ الصحيح: ' + esc(act.full)} — ${esc(act.exp)}</div>` : ''}
         </div>
         ${pager}
       </div>
@@ -1205,7 +1213,7 @@
   }
 
   function ensureReviewQueue() {
-    if (ui.reviewQueue.length > 0) return;
+    if (ui.reviewSessionDone || ui.reviewQueue.length > 0) return;
     const due = dueCards();
     if (due.length > 0) { ui.reviewQueue = due.slice(0, 25); return; }
     const studied = Object.keys(state.srs);
@@ -1225,8 +1233,8 @@
             <h1>انتهت مراجعة اليوم!</h1>
             <p class="mut">كل البطاقات المجدولة تمت مراجعتها بنجاح.</p>
             <div class="rowGap" style="justify-content:center">
-              <a class="pillBtn accent" href="#verbs">تدريب الأفعال</a>
-              <a class="ctaBtn" style="min-width:180px" href="#home">وحدة اليوم</a>
+              <button type="button" class="pillBtn accent" id="restartReviewBtn">مراجعة إضافية</button>
+              <a class="ctaBtn" style="min-width:160px;width:auto;padding:0 20px" href="#home">وحدة اليوم</a>
             </div>
           </div>
         </section>
@@ -1235,13 +1243,14 @@
     const item = cardByKey(ui.reviewQueue[0]);
     if (!item) { ui.reviewQueue.shift(); return renderReview(); }
     if (item.audio) syncNativeAudio(item.audio);
-    const reverse = (item.meta.level || 0) >= 2;
-    const mastered = (item.meta.level || 0) >= 2;
+    const lvl = item.meta.level || 0;
+    const reverse = lvl >= 2;
+    const mastered = lvl >= 2;
 
     return `
       <section class="a1Card ${mastered ? 'mastered' : ''}">
         <div class="a1CardTop">
-          <span class="mut" style="font-size:11px">م${item.meta.level || 0}</span>
+          <span class="mut" style="font-size:11px">${lvl === 0 ? 'جديد' : 'مستوى ' + lvl}</span>
           <span class="a1CardTitle">مراجعة وحدة ${item.unit.id} · ${esc(item.speaker)}</span>
           <span class="a1CardCount">${ui.reviewQueue.length}</span>
         </div>
@@ -1249,13 +1258,14 @@
           ${item.image ? `<div class="sceneWrap"><img class="sceneImg compact" src="${esc(item.image)}?v=9" alt=""></div>` : ''}
           ${reverse ? `
             <div class="focusAr mint">${esc(item.ar)}</div>
-            ${ui.reviewFlipped ? `<div class="focusFr" lang="fr">${esc(item.fr)}</div><div class="syllableBar" lang="fr">${PRON.syllables(item.fr, state.prefs.pronColors)}</div>` : '<small class="mut">اضغط لكشف الجملة بالفرنسية</small>'}
+            ${ui.reviewFlipped ? `<div class="focusFr" lang="fr">${frHtml(item.fr)}</div><div class="syllableBar" lang="fr">${PRON.syllables(item.fr, state.prefs.pronColors)}</div>` : '<small class="mut">اضغط لكشف الجملة بالفرنسية</small>'}
           ` : `
-            <div class="focusFr" lang="fr">${esc(item.fr)}</div>
+            <div class="focusFr" lang="fr">${frHtml(item.fr)}</div>
             <div class="syllableBar" lang="fr">${PRON.syllables(item.fr, state.prefs.pronColors)}</div>
             ${ui.reviewFlipped ? `<div class="focusAr mint">${esc(item.ar)}</div>` : '<small class="mut">اضغط لإظهار الترجمة</small>'}
           `}
           <small class="mut" style="font-size:11px">المستحق الآن: ${dueCount}</small>
+          ${ui.shadowStatus ? `<small class="shadowNote">${esc(ui.shadowStatus)}</small>` : ''}
           ${ui.shadowUrl ? `<audio controls src="${ui.shadowUrl}" style="width:100%;height:34px"></audio>` : ''}
         </div>
         <div class="a1CardFooter">
@@ -1350,10 +1360,10 @@
                   if (opt === q.ans) cls += ' correct';
                   else if (picked === opt) cls += ' wrong';
                 }
-                return `<button type="button" class="${cls}" data-verb-opt="${esc(opt)}" data-verb-ans="${esc(q.ans)}" data-verb-key="${esc(q.id)}"><span>${esc(q.pro)} <strong>${esc(opt)}</strong></span></button>`;
+                return `<button type="button" class="${cls}" data-verb-opt="${esc(opt)}" data-verb-ans="${esc(q.ans)}" data-verb-key="${esc(q.id)}"><span lang="fr">${esc(q.pro)} <strong>${esc(opt)}</strong></span></button>`;
               }).join('')}
             </div>
-            ${has ? `<div class="feedbackBox">${picked === q.ans ? '✓ ممتاز!' : '✕ الصحيح: ' + esc(q.pro + ' ' + q.ans)} — ${esc(q.tip)}</div>` : ''}
+            ${has ? `<div class="feedbackBox ${picked === q.ans ? 'ok' : 'bad'}">${picked === q.ans ? '✓ ممتاز!' : '✕ الصحيح: ' + esc(q.pro + ' ' + q.ans)} — ${esc(q.tip)}</div>` : ''}
           </div>
           <div class="cardPager">
             <button type="button" class="pillBtn" id="prevVerbDrillBtn" ${ui.verbDrillIdx === 0 ? 'disabled' : ''}>${ico('chevRight', 15)}<span>السابق</span></button>
@@ -1370,17 +1380,17 @@
           <div class="rowBetween">
             <div>
               ${days.length ? `<span class="dailyVerbBadge" style="margin-bottom:4px">اليوم ${days[0]}${days.length > 1 ? ' · مراجعة يوم ' + days.slice(1).join(', ') : ''}</span>` : ''}
-              <h2 lang="fr" style="color:var(--cyan);font-size:19px">${esc(v.inf)}</h2>
+              <h2 lang="fr" style="color:var(--ink);font-size:19px">${esc(v.inf)}</h2>
               <small class="mut">${esc(v.ar)}</small>
             </div>
             <button type="button" class="circleBtn" style="width:40px;height:40px" data-speak-text="${esc(v.example.fr)}">${ico('volume', 16)}</button>
           </div>
           <div class="verbGrid">
             ${v.forms.map(([pro, form]) => `
-              <div class="verbCell">
+              <button type="button" class="verbCell" data-speak-text="${esc(pro + ' ' + form)}" title="اضغط للاستماع">
                 <small>${esc(pro)}</small>
                 <strong>${frHtml(form)}</strong>
-              </div>
+              </button>
             `).join('')}
           </div>
           <div class="feedbackBox" style="margin-bottom:8px">${esc(v.tip)}</div>
@@ -1500,6 +1510,38 @@
     }
   }
 
+  function showVideoModal(u, grp, vidSrc) {
+    const body = document.getElementById('videoModalBody');
+    if (!body) return;
+    body.innerHTML = `
+      <div class="rowBetween" style="margin-bottom:10px">
+        <small class="mut">المجموعة ${grp + 1}: الوحدات ${grp * 5 + 1}–${grp * 5 + 5}</small>
+        <label class="pillBtn fileLabel" style="min-height:34px">
+          ${ico('upload', 14)}<span>${vidSrc ? 'تغيير MP4' : 'اختر MP4'}</span>
+          <input type="file" id="groupVideoInput" data-group="${grp}" accept="video/*,.mp4" hidden>
+        </label>
+      </div>
+      ${vidSrc ? `<video class="videoPlayer" controls playsinline src="${vidSrc}"></video>` : ''}
+      <iframe class="ytFrame" loading="lazy" title="YouTube Dialogue Player"
+        src="https://www.youtube-nocookie.com/embed/${esc(u.videoId)}?playsinline=1&rel=0"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    `;
+    const vm = document.getElementById('videoModal');
+    if (vm) vm.hidden = false;
+  }
+
+  function checkFillItem(id, idx) {
+    const route = parseRoute();
+    const act = DATA.units[(route.uid || 1) - 1].activities.find((a) => a.id === id);
+    if (!act || !act.items[idx]) return;
+    const st = ui.quizState[id] || {};
+    const userVal = normAns(st['val-' + idx] || '');
+    st['ok-' + idx] = act.items[idx].answers.some((a) => normAns(a) === userVal);
+    st['checked-' + idx] = true;
+    ui.quizState[id] = st;
+    render();
+  }
+
   document.addEventListener('click', (e) => {
     const t = e.target;
 
@@ -1609,74 +1651,16 @@
       return;
     }
 
-    if (t.closest('#nativeRewindBtn') && nativeAudio) {
-      nativeAudio.currentTime = Math.max(0, nativeAudio.currentTime - 5);
-      updateAudioBarDom();
-      return;
-    }
-
-    const againBtn = t.closest('#cardAgainBtn');
-    if (againBtn) {
-      rateSrs(againBtn.dataset.srsKey, 'again');
-      ui.cardGradeToast = 'تمت إضافتها للمراجعة المتكررة اليوم';
-      render();
-      return;
-    }
-
-    const goodBtn = t.closest('#cardGoodBtn');
-    if (goodBtn) {
-      stopAudio();
-      rateSrs(goodBtn.dataset.srsKey, 'good');
-      const route = parseRoute();
-      const u = DATA.units[(route.uid || 1) - 1];
-      const dlgs = getDialogues(u);
-      const dIdx = Math.min(dlgs.length - 1, ui.dlgIdx);
-      const deck = buildDialogueDeck(route.uid || 1, u, dIdx);
-      ui.cardGradeToast = '';
-      ui.shadowStatus = '';
-      if (ui.dlgCardIdx < deck.length - 1) {
-        ui.dlgCardIdx += 1;
-        render();
-      } else if (dIdx + 1 < dlgs.length) {
-        ui.dlgIdx = dIdx + 1;
-        ui.dlgCardIdx = 0;
-        ui.activeLineIdx = -1;
-        ui.dlgView = 'full';
-        render();
-      } else {
-        location.hash = '#unit/' + (route.uid || 1) + '/1';
-      }
-      return;
-    }
-
     if (t.closest('#openVideoBtn')) {
       const route = parseRoute();
       const u = DATA.units[(route.uid || 1) - 1];
       const grp = u.group;
-      const openModal = (vidSrc) => {
-        const body = document.getElementById('videoModalBody');
-        if (!body) return;
-        body.innerHTML = `
-          <div class="rowBetween" style="margin-bottom:10px">
-            <small class="mut">المجموعة ${grp + 1}: الوحدات ${grp * 5 + 1}–${grp * 5 + 5}</small>
-            <label class="pillBtn fileLabel" style="min-height:34px">
-              ${ico('upload', 14)}<span>${vidSrc ? 'تغيير MP4' : 'اختر MP4'}</span>
-              <input type="file" id="groupVideoInput" data-group="${grp}" accept="video/*,.mp4" hidden>
-            </label>
-          </div>
-          ${vidSrc ? `<video class="videoPlayer" controls playsinline src="${vidSrc}"></video>` : ''}
-          <iframe class="ytFrame" loading="lazy" title="YouTube Dialogue Player"
-            src="https://www.youtube-nocookie.com/embed/${esc(u.videoId)}?playsinline=1&rel=0"
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-        `;
-        document.getElementById('videoModal').hidden = false;
-      };
-      if (ui.videoUrls[grp]) { openModal(ui.videoUrls[grp]); }
+      if (ui.videoUrls[grp]) { showVideoModal(u, grp, ui.videoUrls[grp]); }
       else {
         videoStore(grp, null).then((f) => {
           if (f) ui.videoUrls[grp] = URL.createObjectURL(f);
-          openModal(ui.videoUrls[grp] || '');
-        }).catch(() => openModal(''));
+          showVideoModal(u, grp, ui.videoUrls[grp] || '');
+        }).catch(() => showVideoModal(u, grp, ''));
       }
       return;
     }
@@ -1686,15 +1670,6 @@
       if (vm) vm.hidden = true;
       const vb = document.getElementById('videoModalBody');
       if (vb) vb.innerHTML = '';
-      return;
-    }
-
-    const turnEl = t.closest('[data-toggle-turn]');
-    if (turnEl) {
-      const route = parseRoute();
-      const k = (route.uid || 1) + '-' + turnEl.dataset.toggleTurn;
-      ui.dialogueArOpen[k] = !ui.dialogueArOpen[k];
-      render();
       return;
     }
 
@@ -1744,25 +1719,17 @@
 
     const fillChk = t.closest('[data-fill-check-one]');
     if (fillChk) {
-      const id = fillChk.dataset.fillCheckOne, idx = Number(fillChk.dataset.idx);
-      const route = parseRoute();
-      const act = DATA.units[(route.uid || 1) - 1].activities.find((a) => a.id === id);
-      if (act) {
-        const st = ui.quizState[id] || {};
-        const userVal = normAns(st['val-' + idx] || '');
-        st['ok-' + idx] = act.items[idx].answers.some((a) => normAns(a) === userVal);
-        st.checked = true;
-        ui.quizState[id] = st;
-        render();
-      }
+      checkFillItem(fillChk.dataset.fillCheckOne, Number(fillChk.dataset.idx));
       return;
     }
 
     const fillRev = t.closest('[data-fill-reveal]');
     if (fillRev) {
       const id = fillRev.dataset.fillReveal;
+      const idx = Number(fillRev.dataset.idx);
       const st = ui.quizState[id] || {};
-      st.revealed = !st.revealed;
+      const key = Number.isFinite(idx) ? ('revealed-' + idx) : 'revealed';
+      st[key] = !st[key];
       ui.quizState[id] = st;
       render();
       return;
@@ -1884,14 +1851,20 @@
     if (actOrdRst) { ui.quizState[actOrdRst.dataset.actOrderReset] = { indices: [], checked: false, ok: false }; render(); return; }
 
     const accentKey = t.closest('[data-insert-char]');
-    if (accentKey && lastFocusedInput && document.body.contains(lastFocusedInput)) {
-      const ch = accentKey.dataset.insertChar;
-      const pos = lastFocusedInput.selectionStart ?? lastFocusedInput.value.length;
-      const val = lastFocusedInput.value;
-      lastFocusedInput.value = val.slice(0, pos) + ch + val.slice(pos);
-      lastFocusedInput.dispatchEvent(new Event('input', { bubbles: true }));
-      lastFocusedInput.focus();
-      lastFocusedInput.setSelectionRange(pos + ch.length, pos + ch.length);
+    if (accentKey) {
+      const targetInput = (lastFocusedInput && document.body.contains(lastFocusedInput))
+        ? lastFocusedInput
+        : document.querySelector('.fillInput, #missionInput');
+      if (targetInput) {
+        const ch = accentKey.dataset.insertChar;
+        const pos = targetInput.selectionStart ?? targetInput.value.length;
+        const val = targetInput.value;
+        targetInput.value = val.slice(0, pos) + ch + val.slice(pos);
+        lastFocusedInput = targetInput;
+        targetInput.dispatchEvent(new Event('input', { bubbles: true }));
+        targetInput.focus();
+        targetInput.setSelectionRange(pos + ch.length, pos + ch.length);
+      }
       return;
     }
 
@@ -1987,7 +1960,16 @@
         rateSrs(curKey, grade);
         if (grade === 'again') ui.reviewQueue.push(curKey);
       }
+      if (ui.reviewQueue.length === 0) ui.reviewSessionDone = true;
       ui.reviewFlipped = false; ui.shadowStatus = ''; render(); return;
+    }
+
+    if (t.closest('#restartReviewBtn')) {
+      ui.reviewSessionDone = false;
+      ui.reviewFlipped = false;
+      ui.shadowStatus = '';
+      render();
+      return;
     }
 
     if (t.closest('#pronToggleBtn') || t.closest('#modalPronToggle') || t.closest('#focusPronBtn')) {
@@ -2040,8 +2022,16 @@
       lastFocusedInput = e.target;
       const id = e.target.dataset.fillId, idx = e.target.dataset.idx;
       const st = ui.quizState[id] || {};
-      st['val-' + idx] = e.target.value; st.checked = false;
+      st['val-' + idx] = e.target.value;
+      st['checked-' + idx] = false;
       ui.quizState[id] = st;
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target && e.target.dataset && e.target.dataset.fillId) {
+      e.preventDefault();
+      checkFillItem(e.target.dataset.fillId, Number(e.target.dataset.idx));
     }
   });
 
@@ -2056,11 +2046,16 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const grp = Number(e.target.dataset.group);
+      const refreshModal = () => {
+        const route = parseRoute();
+        const u = DATA.units[(route.uid || 1) - 1];
+        showVideoModal(u, grp, ui.videoUrls[grp] || '');
+      };
       videoStore(grp, file).then(() => {
         if (ui.videoUrls[grp]) { try { URL.revokeObjectURL(ui.videoUrls[grp]); } catch (_) {} }
         ui.videoUrls[grp] = URL.createObjectURL(file);
-        render();
-      }).catch(() => { ui.videoUrls[grp] = URL.createObjectURL(file); render(); });
+        refreshModal();
+      }).catch(() => { ui.videoUrls[grp] = URL.createObjectURL(file); refreshModal(); });
     }
     if (e.target.id === 'importInput') {
       const file = e.target.files && e.target.files[0];
@@ -2080,6 +2075,7 @@
     const route = parseRoute();
     ui.actCardIdx = 0; ui.dlgIdx = route.dIdx || 0; ui.dlgCardIdx = 0; ui.activeLineIdx = -1;
     ui.showModelAnswer = false;
+    ui.reviewSessionDone = false;
     ui.shadowStatus = ''; ui.cardGradeToast = ''; ui.dlgView = 'full';
     render();
   });
