@@ -1,514 +1,551 @@
-<!doctype html><html lang="fr" dir="ltr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0f"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Séance 1 · أول خطوة في الفرنساوي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--gold:#a8843c;--navy:#14213d;--paper:#fbf8f1;--card:#fbf6ea;--bd:#e3d8bf;--head:#f1e8d3;--soft:#f4ecda;--sl:#c0392b}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
-body{margin:0;background:#e9e4d8;scroll-padding-top:10px;font-family:"Source Sans 3",Cairo,sans-serif;color:var(--navy);font-size:18px;line-height:1.55}
-.sheet{max-width:780px;margin:18px auto;background:var(--paper);padding:26px 24px 40px;box-shadow:0 8px 30px rgba(60,45,10,.15)}
-.ar{font-family:Cairo,sans-serif;direction:rtl;unicode-bidi:isolate}
-.t{background:linear-gradient(90deg,#f6efdc,#fbf8f1);border:1px solid var(--bd);border-radius:12px;text-align:center;padding:14px 10px;margin-bottom:12px}
-.t h1{margin:0;font-size:25px;color:var(--gold)}
-.t .sub{font-family:Cairo;direction:rtl;font-size:18px;color:var(--navy)}
-.toc{background:#fff;border:1px solid var(--bd);border-right:3px solid var(--gold);direction:rtl;margin:0 0 10px;padding:6px 14px 8px}
-.toc{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
-.toc b{grid-column:1/-1;display:block;font:700 16px Cairo;color:var(--gold);margin-bottom:2px}
-.toc a{display:flex;gap:8px;align-items:baseline;font:600 15px Cairo;line-height:1.4;color:var(--navy);text-decoration:none;padding:4px 0;border-bottom:1px dotted #e1d6bb}
-.toc a i{font:700 13px 'Source Sans 3';font-style:normal;color:var(--gold);width:22px;height:22px;border:1.3px solid var(--gold);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
-.tools{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:#7a735f;margin:6px 2px 4px}
-.spd{border:1px solid var(--bd);background:#fff;border-radius:20px;font:600 13.5px Cairo;padding:1px 12px;cursor:pointer;color:var(--navy)}
-.intro{font-family:Cairo;direction:rtl;text-align:right;font-size:17px;color:#5a5441;margin:8px 0 4px}
-h2{font-size:23px;color:var(--gold);margin:30px 0 10px;border-bottom:1.5px solid var(--gold);padding-bottom:3px;direction:rtl;font-family:Cairo;display:flex;gap:8px;align-items:center}
-.c{background:var(--card);border:1px solid var(--bd);border-right:3px solid var(--gold);border-radius:6px 0 0 6px;padding:10px 14px;margin:0 0 14px}
-.pill{display:flex;width:fit-content;margin:0 0 8px auto;font:600 17px Cairo;direction:rtl;border:1px solid #c8b98f;border-radius:20px;padding:1px 14px;background:#fff;color:var(--gold);align-items:center;gap:7px}
-.pill b{display:inline-flex;width:24px;height:24px;border:1.4px solid var(--gold);border-radius:50%;align-items:center;justify-content:center;font:700 13px "Source Sans 3"}
-.rw{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:8px 0;border-bottom:1px dotted #d6cbb0;font-size:22px}
+:root{color-scheme:dark;--bg:#0b0c0f;--card:#15171c;--card2:#1e2128;--soft:#272b34;--line:rgba(255,255,255,.1);--ink:#eceef2;--mut:#a3a8b4;--mut2:#cdd2dc;--blue:#0a84ff;--mint:#30d158;--sl:rgba(255,118,132,.9);--amber:#f5b942;--top:56px;--bot:64px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 Cairo,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation}
+.fr,.s{direction:ltr;unicode-bidi:isolate}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:12;height:var(--top);padding:env(safe-area-inset-top,0) 14px 0;display:flex;align-items:center;gap:10px;background:rgba(11,12,15,.86);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line)}
+.topbar a.back{color:var(--mut);text-decoration:none;font-size:22px;line-height:1;padding:4px 6px}
+.ttl{flex:1;min-width:0}.ttl small{display:block;font-size:12px;color:var(--mut);line-height:1.2}.ttl strong{display:block;font-size:16.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cnt{font:700 13px Cairo;color:var(--mut2);background:var(--card2);border-radius:20px;padding:1px 10px;direction:ltr}
+.spd{font:600 13px Cairo;color:var(--mut2);background:var(--card2);border-radius:20px;padding:1px 10px}
+.prog{position:fixed;top:calc(var(--top) + env(safe-area-inset-top,0));left:0;right:0;height:2px;z-index:11}
+.prog i{display:block;height:100%;background:var(--blue);width:0;transition:width .25s;margin-left:auto}
+#deck{position:fixed;top:calc(var(--top) + env(safe-area-inset-top,0));bottom:calc(var(--bot) + env(safe-area-inset-bottom,0));left:0;right:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 28px;direction:ltr}
+.in{max-width:760px;margin:0 auto}
+.intro{direction:rtl;text-align:right;color:var(--mut2);font-size:15.5px;margin:0 0 12px}
+.hd{direction:rtl;display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.hd .ic{font-size:26px}.hd h2{margin:0;font-size:22px;line-height:1.3}
+.c{background:var(--card);border:.5px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 12px}
+.pill{display:flex;width:fit-content;margin:0 0 6px auto;direction:rtl;align-items:center;gap:8px;font:700 15px Cairo;color:#64b5ff;background:rgba(10,132,255,.14);border-radius:20px;padding:1px 14px 1px 6px}
+.pill b{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;align-items:center;justify-content:center;font:800 12px Cairo}
+.rw{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;padding:9px 0;border-bottom:.5px solid var(--line);cursor:pointer;direction:ltr}
 .rw:last-child{border-bottom:0}
-.rw .s{font-weight:600}
-.rw .tag{font-size:14px;color:var(--gold);font-weight:600}
-.rw .m{margin-left:auto;direction:rtl;text-align:right;font:400 19px Cairo;color:#6b5a2a}
-.s{cursor:pointer;border-radius:4px;direction:ltr;unicode-bidi:isolate}
-.s:hover{background:#efe3c4}
-.s.on,.all.on,.seqb.on{background:#f3df9c!important}
-.sl{color:var(--sl);font-weight:700}
-.rule{background:#fff;border:1px solid #c8b98f;border-right:5px solid var(--navy);padding:8px 14px;margin:8px 0;direction:rtl;font:600 17.5px Cairo;text-align:right}
-.note{background:var(--soft);border-right:3px solid var(--gold);padding:8px 14px;margin:8px 0;direction:rtl;font:400 17px Cairo;text-align:right;color:#4a4537}
-.dlg{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:4px 12px;margin:8px 0}
-.dh{display:flex;justify-content:flex-end;align-items:center;gap:8px;font:600 14px Cairo;color:var(--gold);direction:rtl;padding-top:4px}
-.seqb{border:1px solid var(--bd);background:var(--head);border-radius:20px;font:600 13px Cairo;padding:0 12px;cursor:pointer;color:var(--navy)}
-.dlg .rw{font-size:21px}
-.dlg .who{font-weight:700;color:var(--gold);font-size:15px;width:16px}
-.conj{background:#fff;border:1px solid var(--bd);border-radius:8px;margin:10px 0;overflow:hidden}
-.ch{display:flex;align-items:baseline;gap:12px;background:var(--head);padding:6px 12px;flex-wrap:wrap}
-.ch .v{font-size:23px;font-weight:700}
-.ch .m{font:400 17px Cairo;color:#6b5a2a;direction:rtl;margin-left:auto}
-.all{border:1px solid var(--bd);background:#fff;border-radius:20px;font:600 13px Cairo;padding:0 12px;cursor:pointer;color:var(--navy)}
-.cg{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;padding:4px 10px;direction:ltr}
-.cg .p{padding:5px 4px;border-bottom:1px dotted #e1d6bb;font-size:21px}
-.ex{padding:8px 0;border-bottom:1px dotted #d6cbb0;font:400 19px Cairo;direction:rtl}
-.ex .q{display:block;margin-bottom:4px}
-.rv{border:1px solid #c8b98f;background:#fff;border-radius:20px;font:600 14px Cairo;padding:0 14px;cursor:pointer;color:var(--gold)}
-.ans{display:none;color:#1a7f45;font-weight:600}
+.pl{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);display:inline-flex;align-items:center;justify-content:center}
+.pl svg{width:15px;height:15px;fill:#fff;margin-left:2px}
+.rw.on .pl,.seqb.on,.all.on{background:var(--mint)!important;color:#04230f}
+.rw.on .f{color:var(--mint)}
+.tx{flex:1;min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
+.f{font-size:20px;font-weight:600;line-height:1.4}
+.tag{font-size:12.5px;color:var(--amber);font-weight:600;direction:rtl}
+.m{flex:0 0 100%;order:3;direction:rtl;text-align:right;color:var(--mut2);font-size:16px;padding-right:2px;margin-top:-2px}
+.sl{color:var(--sl);font-weight:600}
+.s{color:#64b5ff;font-weight:600;cursor:pointer;border-radius:4px}
+.s.on{background:rgba(48,209,88,.2);color:var(--mint)}
+.rule{direction:rtl;text-align:right;background:rgba(10,132,255,.1);border:.5px solid rgba(10,132,255,.3);border-radius:14px;padding:9px 14px;margin:8px 0;font-weight:600;font-size:15.5px}
+.note{direction:rtl;text-align:right;background:rgba(245,185,66,.09);border:.5px solid rgba(245,185,66,.28);border-radius:14px;padding:8px 14px;margin:8px 0;font-size:15px;color:#e8d9b3}
+.dlg{background:var(--card2);border-radius:14px;padding:4px 12px 2px;margin:8px 0}
+.dh{display:flex;justify-content:flex-end;padding:6px 0}
+.seqb,.all{background:var(--soft);border-radius:20px;font:600 13px Cairo;padding:2px 14px;color:var(--mut2)}
+.who{flex:none;width:20px;font-weight:800;color:var(--mut);font-size:14px}
+.dlg .rw{padding:7px 0}
+.conj{background:var(--card2);border-radius:14px;margin:10px 0;overflow:hidden}
+.ch{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:.5px solid var(--line);flex-wrap:wrap}
+.ch .v{font-size:22px;font-weight:800}
+.ch .mm{margin-left:auto;direction:rtl;font-size:15px;color:var(--mut2)}
+.cg{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;padding:2px 8px 4px;direction:ltr}
+.cg .rw{padding:6px 0;gap:6px;border-bottom:.5px solid var(--line)}
+.cg .pl{width:28px;height:28px}.cg .pl svg{width:12px;height:12px}
+.cg .f{font-size:18px}
+.ex{direction:rtl;text-align:right;padding:9px 0;border-bottom:.5px solid var(--line);font-size:16.5px}
+.ex:last-child{border:0}
+.ex .q{display:block;margin-bottom:5px}
+.rv{background:rgba(10,132,255,.16);color:#64b5ff;border-radius:20px;font:700 13.5px Cairo;padding:2px 16px}
+.ans{display:none;color:var(--mint);font-weight:700}
 .ex.open .ans{display:inline}.ex.open .rv{display:none}
-footer{text-align:center;color:#9a917a;font-size:13px;margin-top:30px}
-@media(max-width:600px){body{background:var(--paper);font-size:17px}.sheet{margin:0;padding:16px 12px 30px;box-shadow:none}
-.rw{display:grid;grid-template-columns:1fr;font-size:21px;gap:0}.rw .tag{font-size:13px}
-.rw .m{margin:2px 0 0;background:var(--soft);border-radius:6px;padding:0 10px;text-align:right;font-size:18px}
-.cg{grid-template-columns:1fr 1fr}.cg .p{font-size:19px}}
-</style></head><body><div class="sheet">
-<div class="t"><h1>Séance 1 · A1.2 · 19 نوفمبر</h1><div class="sub">أول خطوة في الفرنساوي</div></div>
-<nav class="toc"><b>فهرس الحصة</b><a href="#s1"><i>1</i><span>التحيات</span></a><a href="#s2"><i>2</i><span>الشكر والرد عليه</span></a><a href="#s3"><i>3</i><span>تقدّم نفسك، <bdi dir="ltr">Se présenter</bdi></span></a><a href="#s4"><i>4</i><span>المدن والدول</span></a><a href="#s5"><i>5</i><span>الضمائر، <bdi dir="ltr">Les pronoms sujets</bdi></span></a><a href="#s6"><i>6</i><span>أهم فعلين: <bdi dir="ltr">être</bdi> و <bdi dir="ltr">avoir</bdi></span></a><a href="#s7"><i>7</i><span>أدوات التعريف والتنكير</span></a><a href="#s8"><i>8</i><span>كلمات مهمة</span></a><a href="#s9"><i>9</i><span>تمارين</span></a></nav>
-<div class="tools"><a href="index.html" style="color:inherit">← كل الحصص</a><button class="spd" id="spd">🐇 عادي</button></div>
+.end{direction:rtl;text-align:center;color:var(--mut);font-size:14px;margin:14px 0 4px}
+.bottomNav{position:fixed;bottom:0;left:0;right:0;z-index:15;height:calc(var(--bot) + env(safe-area-inset-bottom,0));padding:6px 10px env(safe-area-inset-bottom,0);display:grid;grid-template-columns:1fr 1fr 1fr;background:rgba(11,12,15,.92);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:.5px solid var(--line);direction:rtl}
+.bottomNav button{display:grid;place-items:center;gap:1px;color:var(--mut);font:600 12.5px Cairo}
+.bottomNav button.act{color:var(--ink)}
+.bottomNav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bottomNav button:disabled{opacity:.3}
+#sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:none;align-items:flex-end}
+#sheet.on{display:flex}
+#sheet .card{width:100%;max-width:760px;margin:0 auto;background:var(--card);border-radius:22px 22px 0 0;border:.5px solid var(--line);padding:14px 14px calc(14px + env(safe-area-inset-bottom,0));max-height:82dvh;overflow:auto;direction:rtl}
+#sheet h3{margin:0 0 8px;font-size:18px}
+#sheet .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sheet .g button{display:flex;align-items:center;gap:8px;text-align:right;background:var(--card2);border-radius:14px;padding:9px 10px;font:600 14.5px/1.35 Cairo;color:var(--ink)}
+#sheet .g button i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font:800 12px Cairo;font-style:normal;color:var(--mut2)}
+#sheet .g button.cur{outline:1.5px solid var(--blue)}
+@media(min-width:900px){.slide{padding:20px 24px 30px}}
+</style></head><body data-n="1">
+<header class="topbar"><a class="back" href="index.html" aria-label="كل الحصص">›</a>
+<div class="ttl"><small>Séance 1 · 19 نوفمبر</small><strong id="tt"></strong></div>
+<span class="cnt" id="cnt"></span><button class="spd" id="spd">1×</button></header>
+<div class="prog"><i id="pb"></i></div>
+<main id="deck" dir="rtl">
+<section class="slide" data-title="التحيات"><div class="in">
 <div class="intro">الحصة دي هدفها إنك تسلّم على حد، وتعرّفه بنفسك، وتفهم الأساسيات اللي كل اللي جاي مبني عليها. دوس على أي جملة فرنساوي عشان تسمع نطقها.</div>
-<h2 id="s1"><span>👋</span>التحيات</h2>
+<div class="hd"><span class="ic">👋</span><h2>التحيات</h2></div>
 <div class="c">
 <div class="pill"><b>1</b>بتسلّم إزاي</div>
-<div class="rw"><span class="s" dir="ltr" data-a="1f71e0f4ac" data-t="Bonjour">Bonjour</span><span class="tag">رسمي وعادي، في أي وقت بالنهار</span><span class="m">صباح الخير، أهلاً</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="1bfbdf35b1" data-t="Salut">Salut</span><span class="tag">مع الأصحاب بس</span><span class="m">أهلاً</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="5ed25af7b1" data-t="Coucou">Coucou</span><span class="tag">خفيفة جداً، بين الأصحاب الأنتيم</span><span class="m">أهلاً</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="5e8405ef78" data-t="Bonsoir">Bonsoir</span><span class="m">مساء الخير</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="c52892095b" data-t="Au revoir">Au revoir</span><span class="m">مع السلامة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="706e1f353c" data-t="Bonne nuit">Bonne nuit</span><span class="m">تصبح على خير</span></div>
+<div class="rw" data-a="1f71e0f4ac" data-t="Bonjour"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Bonjour</span><span class="tag">رسمي وعادي، في أي وقت بالنهار</span></div><div class="m">صباح الخير، أهلاً</div></div>
+<div class="rw" data-a="1bfbdf35b1" data-t="Salut"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Salut</span><span class="tag">مع الأصحاب بس</span></div><div class="m">أهلاً</div></div>
+<div class="rw" data-a="5ed25af7b1" data-t="Coucou"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Coucou</span><span class="tag">خفيفة جداً، بين الأصحاب الأنتيم</span></div><div class="m">أهلاً</div></div>
+<div class="rw" data-a="5e8405ef78" data-t="Bonsoir"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Bonsoir</span></div><div class="m">مساء الخير</div></div>
+<div class="rw" data-a="c52892095b" data-t="Au revoir"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Au revoir</span></div><div class="m">مع السلامة</div></div>
+<div class="rw" data-a="706e1f353c" data-t="Bonne nuit"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Bonne nuit</span></div><div class="m">تصبح على خير</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>2</b>بتسأل عامل إيه</div>
-<div class="rw"><span class="s" dir="ltr" data-a="a8f4a0e742" data-t="Comment allez-vous ?">Comment allez-vous&nbsp;?</span><span class="tag">رسمي</span><span class="m">إزي حضرتك؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="748dc635a5" data-t="Comment ça va ?">Comment ça va&nbsp;?</span><span class="tag">الأشهر</span><span class="m">عامل إيه؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="181aa30d51" data-t="Ça va ?">Ça va&nbsp;?</span><span class="tag">عادي</span><span class="m">تمام؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="78b8e984bd" data-t="Tout va bien ?">Tout va bien&nbsp;?</span><span class="m">كله تمام؟</span></div>
+<div class="rw" data-a="a8f4a0e742" data-t="Comment allez-vous ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Comment allez-vous&nbsp;?</span><span class="tag">رسمي</span></div><div class="m">إزي حضرتك؟</div></div>
+<div class="rw" data-a="748dc635a5" data-t="Comment ça va ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Comment ça va&nbsp;?</span><span class="tag">الأشهر</span></div><div class="m">عامل إيه؟</div></div>
+<div class="rw" data-a="181aa30d51" data-t="Ça va ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Ça va&nbsp;?</span><span class="tag">عادي</span></div><div class="m">تمام؟</div></div>
+<div class="rw" data-a="78b8e984bd" data-t="Tout va bien ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Tout va bien&nbsp;?</span></div><div class="m">كله تمام؟</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>3</b>بترد</div>
-<div class="rw"><span class="s" dir="ltr" data-a="27ccf8c187" data-t="Je vais bien, merci.">Je vais bien, merci.</span><span class="m">أنا كويس، شكراً</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="65313b5e49" data-t="Et vous ?">Et vous&nbsp;?</span><span class="tag">رسمي</span><span class="m">وحضرتك؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ad8d4dac66" data-t="Et toi ?">Et toi&nbsp;?</span><span class="tag">عادي</span><span class="m">وانت؟</span></div>
+<div class="rw" data-a="27ccf8c187" data-t="Je vais bien, merci."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je vais bien, merci.</span></div><div class="m">أنا كويس، شكراً</div></div>
+<div class="rw" data-a="65313b5e49" data-t="Et vous ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Et vous&nbsp;?</span><span class="tag">رسمي</span></div><div class="m">وحضرتك؟</div></div>
+<div class="rw" data-a="ad8d4dac66" data-t="Et toi ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Et toi&nbsp;?</span><span class="tag">عادي</span></div><div class="m">وانت؟</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>4</b>حوار صغير</div>
-<div class="dlg"><div class="dh"><button class="seqb" data-seq="126a2f518c,748dc635a5,2aa43b30ab">▶ اسمع الحوار</button></div><div class="rw"><span class="who">A</span><span class="s" dir="ltr" data-a="126a2f518c" data-t="Bonjour !">Bonjour&nbsp;!</span></div><div class="rw"><span class="who">B</span><span class="s" dir="ltr" data-a="748dc635a5" data-t="Comment ça va ?">Comment ça va&nbsp;?</span></div><div class="rw"><span class="who">A</span><span class="s" dir="ltr" data-a="2aa43b30ab" data-t="Je vais bien, merci. Et vous ?">Je vais bien, merci. Et vous&nbsp;?</span></div></div>
+<div class="dlg"><div class="dh"><button class="seqb" data-seq="126a2f518c,748dc635a5,2aa43b30ab">▶ اسمع الحوار كله</button></div><div class="rw" data-a="126a2f518c" data-t="Bonjour !"><span class="who">A</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Bonjour&nbsp;!</span></div></div><div class="rw" data-a="748dc635a5" data-t="Comment ça va ?"><span class="who">B</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Comment ça va&nbsp;?</span></div></div><div class="rw" data-a="2aa43b30ab" data-t="Je vais bien, merci. Et vous ?"><span class="who">A</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je vais bien, merci. Et vous&nbsp;?</span></div></div></div>
 </div>
 <div class="c">
 <div class="pill"><b>5</b>كلمات المجاملة</div>
-<div class="rw"><span class="s" dir="ltr" data-a="9f98291e44" data-t="Merci">Merci</span><span class="m">شكراً</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="55a7fcd9a3" data-t="S&#x27;il vous plaît">S&#x27;il vous plaît</span><span class="m">من فضلك</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="f24d0288ee" data-t="Excusez-moi">Excusez-moi</span><span class="m">لو سمحت، آسف</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="5898fc8603" data-t="Oui">Oui</span><span class="m">أيوه</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="37031f99ac" data-t="Non">Non</span><span class="m">لأ</span></div>
+<div class="rw" data-a="9f98291e44" data-t="Merci"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Merci</span></div><div class="m">شكراً</div></div>
+<div class="rw" data-a="55a7fcd9a3" data-t="S&#x27;il vous plaît"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">S&#x27;il vous plaît</span></div><div class="m">من فضلك</div></div>
+<div class="rw" data-a="f24d0288ee" data-t="Excusez-moi"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Excusez-moi</span></div><div class="m">لو سمحت، آسف</div></div>
+<div class="rw" data-a="5898fc8603" data-t="Oui"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Oui</span></div><div class="m">أيوه</div></div>
+<div class="rw" data-a="37031f99ac" data-t="Non"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Non</span></div><div class="m">لأ</div></div>
 </div>
-<h2 id="s2"><span>🙏</span>الشكر والرد عليه</h2>
+<div class="end">— نهاية الموضوع · اسحب للتالي —</div></div></section>
+<section class="slide" data-title="الشكر والرد عليه"><div class="in">
+<div class="hd"><span class="ic">🙏</span><h2>الشكر والرد عليه</h2></div>
 <div class="c">
 <div class="pill"><b>6</b>تشكر حد</div>
-<div class="rw"><span class="s" dir="ltr" data-a="f511800da9" data-t="Merci beaucoup.">Merci beaucoup.</span><span class="m">شكراً جزيلاً</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="f2b4d5c4c2" data-t="Je vous remercie.">Je vous remercie.</span><span class="tag">رسمي</span><span class="m">أشكرك</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="dac175da7a" data-t="Je te remercie.">Je te remercie.</span><span class="tag">عادي</span><span class="m">أشكرك</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="9106956e27" data-t="Merci infiniment.">Merci infiniment.</span><span class="m">شكراً جداً</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="24dda64282" data-t="Mille mercis.">Mille mercis.</span><span class="m">ألف شكر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="a5d506b7cc" data-t="Merci du fond du cœur.">Merci du fond du cœur.</span><span class="m">شكراً من قلبي</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="2aa5a807aa" data-t="Un grand merci.">Un grand merci.</span><span class="m">شكر كبير</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="cf5a2366aa" data-t="C&#x27;est gentil de votre part.">C&#x27;est gentil de votre part.</span><span class="m">ده لطف منك</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="11be0b56af" data-t="Je suis reconnaissant.">Je suis reconnaissant.</span><span class="m">أنا ممتن</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="160ba3d3c9" data-t="Je n&#x27;oublierai jamais votre aide.">Je n&#x27;oublierai jamais votre aide.</span><span class="m">عمري ما هنسى مساعدتك</span></div>
+<div class="rw" data-a="f511800da9" data-t="Merci beaucoup."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Merci beaucoup.</span></div><div class="m">شكراً جزيلاً</div></div>
+<div class="rw" data-a="f2b4d5c4c2" data-t="Je vous remercie."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je vous remercie.</span><span class="tag">رسمي</span></div><div class="m">أشكرك</div></div>
+<div class="rw" data-a="dac175da7a" data-t="Je te remercie."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je te remercie.</span><span class="tag">عادي</span></div><div class="m">أشكرك</div></div>
+<div class="rw" data-a="9106956e27" data-t="Merci infiniment."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Merci infiniment.</span></div><div class="m">شكراً جداً</div></div>
+<div class="rw" data-a="24dda64282" data-t="Mille mercis."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Mille mercis.</span></div><div class="m">ألف شكر</div></div>
+<div class="rw" data-a="a5d506b7cc" data-t="Merci du fond du cœur."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Merci du fond du cœur.</span></div><div class="m">شكراً من قلبي</div></div>
+<div class="rw" data-a="2aa5a807aa" data-t="Un grand merci."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Un grand merci.</span></div><div class="m">شكر كبير</div></div>
+<div class="rw" data-a="cf5a2366aa" data-t="C&#x27;est gentil de votre part."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">C&#x27;est gentil de votre part.</span></div><div class="m">ده لطف منك</div></div>
+<div class="rw" data-a="11be0b56af" data-t="Je suis reconnaissant."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis reconnaissant.</span></div><div class="m">أنا ممتن</div></div>
+<div class="rw" data-a="160ba3d3c9" data-t="Je n&#x27;oublierai jamais votre aide."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je n&#x27;oublierai jamais votre aide.</span></div><div class="m">عمري ما هنسى مساعدتك</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>7</b>ترد على الشكر</div>
-<div class="rw"><span class="s" dir="ltr" data-a="97dfc510ec" data-t="De rien.">De rien.</span><span class="tag">الأشهر</span><span class="m">العفو</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="832e3b0fec" data-t="C&#x27;est rien.">C&#x27;est rien.</span><span class="m">ولا حاجة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="3ca6d972f8" data-t="Je t&#x27;en prie.">Je t&#x27;en prie.</span><span class="tag">عادي</span><span class="m">العفو</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="61dbe195a7" data-t="Je vous en prie.">Je vous en prie.</span><span class="tag">رسمي</span><span class="m">العفو</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ad1a39cee2" data-t="Avec plaisir.">Avec plaisir.</span><span class="m">بكل سرور</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="bef998db64" data-t="Pas de souci.">Pas de souci.</span><span class="m">مفيش مشكلة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="df3c9525f2" data-t="Pas de problème.">Pas de problème.</span><span class="m">مفيش مشكلة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="17e0a10ff3" data-t="Il n&#x27;y a pas de quoi.">Il n&#x27;y a pas de quoi.</span><span class="m">مفيش داعي للشكر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="d56abc821a" data-t="C&#x27;est normal.">C&#x27;est normal.</span><span class="m">ده الطبيعي</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="413c4e3e2d" data-t="Tout le plaisir est pour moi.">Tout le plaisir est pour moi.</span><span class="m">الشرف ليّا</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="339aca2bc4" data-t="Ça me fait plaisir.">Ça me fait plaisir.</span><span class="m">ده بيسعدني</span></div>
+<div class="rw" data-a="97dfc510ec" data-t="De rien."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">De rien.</span><span class="tag">الأشهر</span></div><div class="m">العفو</div></div>
+<div class="rw" data-a="832e3b0fec" data-t="C&#x27;est rien."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">C&#x27;est rien.</span></div><div class="m">ولا حاجة</div></div>
+<div class="rw" data-a="3ca6d972f8" data-t="Je t&#x27;en prie."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je t&#x27;en prie.</span><span class="tag">عادي</span></div><div class="m">العفو</div></div>
+<div class="rw" data-a="61dbe195a7" data-t="Je vous en prie."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je vous en prie.</span><span class="tag">رسمي</span></div><div class="m">العفو</div></div>
+<div class="rw" data-a="ad1a39cee2" data-t="Avec plaisir."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Avec plaisir.</span></div><div class="m">بكل سرور</div></div>
+<div class="rw" data-a="bef998db64" data-t="Pas de souci."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Pas de souci.</span></div><div class="m">مفيش مشكلة</div></div>
+<div class="rw" data-a="df3c9525f2" data-t="Pas de problème."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Pas de problème.</span></div><div class="m">مفيش مشكلة</div></div>
+<div class="rw" data-a="17e0a10ff3" data-t="Il n&#x27;y a pas de quoi."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Il n&#x27;y a pas de quoi.</span></div><div class="m">مفيش داعي للشكر</div></div>
+<div class="rw" data-a="d56abc821a" data-t="C&#x27;est normal."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">C&#x27;est normal.</span></div><div class="m">ده الطبيعي</div></div>
+<div class="rw" data-a="413c4e3e2d" data-t="Tout le plaisir est pour moi."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Tout le plaisir est pour moi.</span></div><div class="m">الشرف ليّا</div></div>
+<div class="rw" data-a="339aca2bc4" data-t="Ça me fait plaisir."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Ça me fait plaisir.</span></div><div class="m">ده بيسعدني</div></div>
 </div>
-<h2 id="s3"><span>🙋</span>تقدّم نفسك، <span class="s" dir="ltr" data-a="b62dc19371" data-t="Se présenter">Se présenter</span>&lrm;</h2>
+<div class="end">— نهاية الموضوع · اسحب للتالي —</div></div></section>
+<section class="slide" data-title="تقدّم نفسك، Se présenter"><div class="in">
+<div class="hd"><span class="ic">🙋</span><h2>تقدّم نفسك، <span class="s" dir="ltr" data-a="b62dc19371" data-t="Se présenter">Se présenter</span>&lrm;</h2></div>
 <div class="c">
 <div class="pill"><b>8</b>اسمك</div>
-<div class="rw"><span class="s" dir="ltr" data-a="1c432cbd40" data-t="Comment vous appelez-vous ?">Comment vous appelez-vous&nbsp;?</span><span class="tag">رسمي، ويفضّل تستخدمه</span><span class="m">اسم حضرتك إيه؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="4bc01e6ed0" data-t="Comment tu t&#x27;appelles ?">Comment tu t&#x27;appelles&nbsp;?</span><span class="tag">عادي</span><span class="m">اسمك إيه؟</span></div>
+<div class="rw" data-a="1c432cbd40" data-t="Comment vous appelez-vous ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Comment vous appelez-vous&nbsp;?</span><span class="tag">رسمي، ويفضّل تستخدمه</span></div><div class="m">اسم حضرتك إيه؟</div></div>
+<div class="rw" data-a="4bc01e6ed0" data-t="Comment tu t&#x27;appelles ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Comment tu t&#x27;appelles&nbsp;?</span><span class="tag">عادي</span></div><div class="m">اسمك إيه؟</div></div>
 <div class="rule"><span class="s" dir="ltr" data-a="0a4809b714" data-t="Je m&#x27;appelle">Je m&#x27;appelle</span>&lrm; + الاسم</div>
-<div class="rw"><span class="s" dir="ltr" data-a="14a72ca61c" data-t="Je m&#x27;appelle Ali.">Je m&#x27;appelle Ali.</span><span class="m">اسمي علي</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ef49869a83" data-t="Mon prénom est Nadia.">Mon prénom est Nadia.</span><span class="m">اسمي الأول نادية</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="17a3beadea" data-t="Mon nom de famille est Dupont.">Mon nom de famille est Dupont.</span><span class="m">اسم عيلتي دوبون</span></div>
+<div class="rw" data-a="14a72ca61c" data-t="Je m&#x27;appelle Ali."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je m&#x27;appelle Ali.</span></div><div class="m">اسمي علي</div></div>
+<div class="rw" data-a="ef49869a83" data-t="Mon prénom est Nadia."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Mon prénom est Nadia.</span></div><div class="m">اسمي الأول نادية</div></div>
+<div class="rw" data-a="17a3beadea" data-t="Mon nom de famille est Dupont."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Mon nom de famille est Dupont.</span></div><div class="m">اسم عيلتي دوبون</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>9</b>سنك</div>
-<div class="rw"><span class="s" dir="ltr" data-a="7d2013aa58" data-t="Quel âge avez-vous ?">Quel âge avez-vous&nbsp;?</span><span class="tag">رسمي</span><span class="m">عمر حضرتك كام؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="65ffd69807" data-t="Tu as quel âge ?">Tu as quel âge&nbsp;?</span><span class="tag">عادي</span><span class="m">عمرك كام؟</span></div>
+<div class="rw" data-a="7d2013aa58" data-t="Quel âge avez-vous ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Quel âge avez-vous&nbsp;?</span><span class="tag">رسمي</span></div><div class="m">عمر حضرتك كام؟</div></div>
+<div class="rw" data-a="65ffd69807" data-t="Tu as quel âge ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Tu as quel âge&nbsp;?</span><span class="tag">عادي</span></div><div class="m">عمرك كام؟</div></div>
 <div class="rule"><span class="s" dir="ltr" data-a="737be10295" data-t="J&#x27;ai">J&#x27;ai</span>&lrm; + الرقم + <span class="s" dir="ltr" data-a="84f99a5498" data-t="ans">ans</span>&lrm;</div>
-<div class="rw"><span class="s" dir="ltr" data-a="9fa83942c0" data-t="J&#x27;ai vingt ans.">J&#x27;ai vingt ans.</span><span class="m">عمري عشرين سنة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="85c7f22d64" data-t="Je suis âgé de trente-quatre ans.">Je suis âgé de trente-quatre ans.</span><span class="m">عمري أربعة وتلاتين سنة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="a6339e566f" data-t="Je suis né en deux mille cinq.">Je suis né en deux mille cinq.</span><span class="m">اتولدت سنة 2005</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="6658092b2c" data-t="Je suis né le dix juin deux mille quatre.">Je suis né le dix juin deux mille quatre.</span><span class="m">اتولدت 10 يونيو 2004</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="826c6d3d73" data-t="Ma date de naissance est le quatorze mars.">Ma date de naissance est le quatorze mars.</span><span class="m">تاريخ ميلادي 14 مارس</span></div>
+<div class="rw" data-a="9fa83942c0" data-t="J&#x27;ai vingt ans."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;ai vingt ans.</span></div><div class="m">عمري عشرين سنة</div></div>
+<div class="rw" data-a="85c7f22d64" data-t="Je suis âgé de trente-quatre ans."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis âgé de trente-quatre ans.</span></div><div class="m">عمري أربعة وتلاتين سنة</div></div>
+<div class="rw" data-a="a6339e566f" data-t="Je suis né en deux mille cinq."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis né en deux mille cinq.</span></div><div class="m">اتولدت سنة 2005</div></div>
+<div class="rw" data-a="6658092b2c" data-t="Je suis né le dix juin deux mille quatre."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis né le dix juin deux mille quatre.</span></div><div class="m">اتولدت 10 يونيو 2004</div></div>
+<div class="rw" data-a="826c6d3d73" data-t="Ma date de naissance est le quatorze mars."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Ma date de naissance est le quatorze mars.</span></div><div class="m">تاريخ ميلادي 14 مارس</div></div>
 <div class="note">💡 السن في الفرنساوي بفعل <span class="s" dir="ltr" data-a="00300ba478" data-t="avoir">avoir</span>&lrm; مش <span class="s" dir="ltr" data-a="6b230159f2" data-t="être">être.</span>&lrm; حرفياً بتقول: أنا عندي عشرين سنة.</div>
 </div>
 <div class="c">
 <div class="pill"><b>10</b>جنسيتك وأصلك</div>
-<div class="rw"><span class="s" dir="ltr" data-a="3246a8c84f" data-t="Quelle est votre nationalité ?">Quelle est votre nationalité&nbsp;?</span><span class="m">جنسية حضرتك إيه؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="3eccb5afc4" data-t="Vous êtes de quelle origine ?">Vous êtes de quelle origine&nbsp;?</span><span class="m">أصل حضرتك منين؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="d3b859e59b" data-t="Quelle est ta nationalité ?">Quelle est ta nationalité&nbsp;?</span><span class="tag">عادي</span><span class="m">جنسيتك إيه؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="8a7dfec45b" data-t="Tu es de quelle origine ?">Tu es de quelle origine&nbsp;?</span><span class="tag">عادي</span><span class="m">أصلك منين؟</span></div>
+<div class="rw" data-a="3246a8c84f" data-t="Quelle est votre nationalité ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Quelle est votre nationalité&nbsp;?</span></div><div class="m">جنسية حضرتك إيه؟</div></div>
+<div class="rw" data-a="3eccb5afc4" data-t="Vous êtes de quelle origine ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Vous êtes de quelle origine&nbsp;?</span></div><div class="m">أصل حضرتك منين؟</div></div>
+<div class="rw" data-a="d3b859e59b" data-t="Quelle est ta nationalité ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Quelle est ta nationalité&nbsp;?</span><span class="tag">عادي</span></div><div class="m">جنسيتك إيه؟</div></div>
+<div class="rw" data-a="8a7dfec45b" data-t="Tu es de quelle origine ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Tu es de quelle origine&nbsp;?</span><span class="tag">عادي</span></div><div class="m">أصلك منين؟</div></div>
 <div class="rule"><span class="s" dir="ltr" data-a="c4634cfc8b" data-t="Je suis">Je suis</span>&lrm; + الجنسية ، أو <span class="s" dir="ltr" data-a="e235f53eea" data-t="Je suis d&#x27;origine">Je suis d&#x27;origine</span>&lrm; + الجنسية</div>
-<div class="rw"><span class="s" dir="ltr" data-a="8c05338bd7" data-t="Je suis égyptien.">Je suis égyptien.</span><span class="m">أنا مصري</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="2cdba06a08" data-t="Je suis égyptienne.">Je suis égyptienne.</span><span class="m">أنا مصرية</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="56a824d686" data-t="Je suis marocain.">Je suis marocain.</span><span class="m">أنا مغربي</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="a3c30738ad" data-t="Je suis d&#x27;origine algérienne.">Je suis d&#x27;origine algérienne.</span><span class="m">أصلي جزائري</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="8af693a2a8" data-t="Je suis de nationalité française.">Je suis de nationalité française.</span><span class="m">جنسيتي فرنساوية</span></div>
+<div class="rw" data-a="8c05338bd7" data-t="Je suis égyptien."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis égyptien.</span></div><div class="m">أنا مصري</div></div>
+<div class="rw" data-a="2cdba06a08" data-t="Je suis égyptienne."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis égyptienne.</span></div><div class="m">أنا مصرية</div></div>
+<div class="rw" data-a="56a824d686" data-t="Je suis marocain."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis marocain.</span></div><div class="m">أنا مغربي</div></div>
+<div class="rw" data-a="a3c30738ad" data-t="Je suis d&#x27;origine algérienne."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis d&#x27;origine algérienne.</span></div><div class="m">أصلي جزائري</div></div>
+<div class="rw" data-a="8af693a2a8" data-t="Je suis de nationalité française."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis de nationalité française.</span></div><div class="m">جنسيتي فرنساوية</div></div>
 <div class="note">💡 البنت بتزوّد حرف <bdi dir="ltr">e</bdi> في آخر الجنسية: <span class="s" dir="ltr" data-a="a345707d35" data-t="égyptien">égyptien</span>&lrm; تبقى <span class="s" dir="ltr" data-a="59ee3e8701" data-t="égyptienne">égyptienne.</span>&lrm;</div>
 </div>
 <div class="c">
 <div class="pill"><b>11</b>شغلك</div>
-<div class="rw"><span class="s" dir="ltr" data-a="d9e62e3e10" data-t="Quelle est votre profession ?">Quelle est votre profession&nbsp;?</span><span class="m">مهنة حضرتك إيه؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="75163b8ab5" data-t="Que faites-vous dans la vie ?">Que faites-vous dans la vie&nbsp;?</span><span class="m">بتشتغل إيه؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="8f2932b146" data-t="Quelle est ta profession ?">Quelle est ta profession&nbsp;?</span><span class="tag">عادي</span><span class="m">مهنتك إيه؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="f8c042b730" data-t="Que fais-tu dans la vie ?">Que fais-tu dans la vie&nbsp;?</span><span class="tag">عادي</span><span class="m">بتشتغل إيه؟</span></div>
+<div class="rw" data-a="d9e62e3e10" data-t="Quelle est votre profession ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Quelle est votre profession&nbsp;?</span></div><div class="m">مهنة حضرتك إيه؟</div></div>
+<div class="rw" data-a="75163b8ab5" data-t="Que faites-vous dans la vie ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Que faites-vous dans la vie&nbsp;?</span></div><div class="m">بتشتغل إيه؟</div></div>
+<div class="rw" data-a="8f2932b146" data-t="Quelle est ta profession ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Quelle est ta profession&nbsp;?</span><span class="tag">عادي</span></div><div class="m">مهنتك إيه؟</div></div>
+<div class="rw" data-a="f8c042b730" data-t="Que fais-tu dans la vie ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Que fais-tu dans la vie&nbsp;?</span><span class="tag">عادي</span></div><div class="m">بتشتغل إيه؟</div></div>
 <div class="rule"><span class="s" dir="ltr" data-a="c4634cfc8b" data-t="Je suis">Je suis</span>&lrm; + المهنة (من غير أداة) · <span class="s" dir="ltr" data-a="ccfb80e36f" data-t="Je travaille dans">Je travaille dans</span>&lrm; + المجال · <span class="s" dir="ltr" data-a="8c685d9ca1" data-t="Je travaille chez">Je travaille chez</span>&lrm; + الشركة</div>
-<div class="rw"><span class="s" dir="ltr" data-a="4f884bb751" data-t="Je suis étudiant.">Je suis étudiant.</span><span class="m">أنا طالب</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ab5369ae40" data-t="Je suis médecin.">Je suis médecin.</span><span class="m">أنا دكتور</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="cefa674bd6" data-t="Je suis informaticien.">Je suis informaticien.</span><span class="m">بشتغل في الكمبيوتر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="caab3b6bc9" data-t="Je suis fonctionnaire.">Je suis fonctionnaire.</span><span class="m">موظف حكومة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="2a28127f3b" data-t="Je suis employé.">Je suis employé.</span><span class="m">موظف</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="d9b566d995" data-t="Je travaille dans l&#x27;informatique.">Je travaille dans l&#x27;informatique.</span><span class="m">بشتغل في مجال الكمبيوتر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="3e95b4f84b" data-t="Je travaille dans le secteur bancaire.">Je travaille dans le secteur bancaire.</span><span class="m">بشتغل في البنوك</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="5e0661c2c8" data-t="Je travaille chez Google.">Je travaille chez Google.</span><span class="m">بشتغل في شركة جوجل</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="e58c865d94" data-t="Je travaille chez moi.">Je travaille chez moi.</span><span class="m">بشتغل من البيت</span></div>
+<div class="rw" data-a="4f884bb751" data-t="Je suis étudiant."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis étudiant.</span></div><div class="m">أنا طالب</div></div>
+<div class="rw" data-a="ab5369ae40" data-t="Je suis médecin."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis médecin.</span></div><div class="m">أنا دكتور</div></div>
+<div class="rw" data-a="cefa674bd6" data-t="Je suis informaticien."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis informaticien.</span></div><div class="m">بشتغل في الكمبيوتر</div></div>
+<div class="rw" data-a="caab3b6bc9" data-t="Je suis fonctionnaire."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis fonctionnaire.</span></div><div class="m">موظف حكومة</div></div>
+<div class="rw" data-a="2a28127f3b" data-t="Je suis employé."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis employé.</span></div><div class="m">موظف</div></div>
+<div class="rw" data-a="d9b566d995" data-t="Je travaille dans l&#x27;informatique."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je travaille dans l&#x27;informatique.</span></div><div class="m">بشتغل في مجال الكمبيوتر</div></div>
+<div class="rw" data-a="3e95b4f84b" data-t="Je travaille dans le secteur bancaire."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je travaille dans le secteur bancaire.</span></div><div class="m">بشتغل في البنوك</div></div>
+<div class="rw" data-a="5e0661c2c8" data-t="Je travaille chez Google."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je travaille chez Google.</span></div><div class="m">بشتغل في شركة جوجل</div></div>
+<div class="rw" data-a="e58c865d94" data-t="Je travaille chez moi."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je travaille chez moi.</span></div><div class="m">بشتغل من البيت</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>12</b>عيلتك</div>
-<div class="rw"><span class="s" dir="ltr" data-a="70cd665b7c" data-t="Vous êtes marié ?">Vous êtes marié&nbsp;?</span><span class="m">حضرتك متجوز؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="c73efa01b8" data-t="Vous avez des enfants ?">Vous avez des enfants&nbsp;?</span><span class="m">عند حضرتك أولاد؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="854620b880" data-t="Tu es marié ?">Tu es marié&nbsp;?</span><span class="tag">عادي</span><span class="m">انت متجوز؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="92874862fa" data-t="Tu as des enfants ?">Tu as des enfants&nbsp;?</span><span class="tag">عادي</span><span class="m">عندك أولاد؟</span></div>
+<div class="rw" data-a="70cd665b7c" data-t="Vous êtes marié ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Vous êtes marié&nbsp;?</span></div><div class="m">حضرتك متجوز؟</div></div>
+<div class="rw" data-a="c73efa01b8" data-t="Vous avez des enfants ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Vous avez des enfants&nbsp;?</span></div><div class="m">عند حضرتك أولاد؟</div></div>
+<div class="rw" data-a="854620b880" data-t="Tu es marié ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Tu es marié&nbsp;?</span><span class="tag">عادي</span></div><div class="m">انت متجوز؟</div></div>
+<div class="rw" data-a="92874862fa" data-t="Tu as des enfants ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Tu as des enfants&nbsp;?</span><span class="tag">عادي</span></div><div class="m">عندك أولاد؟</div></div>
 <div class="rule"><span class="s" dir="ltr" data-a="c4634cfc8b" data-t="Je suis">Je suis</span>&lrm; + الحالة · <span class="s" dir="ltr" data-a="737be10295" data-t="J&#x27;ai">J&#x27;ai</span>&lrm; + العدد + <span class="s" dir="ltr" data-a="ae31f93bc1" data-t="enfant">enfant</span>&lrm;(<bdi dir="ltr">s</bdi>)</div>
-<div class="rw"><span class="s" dir="ltr" data-a="fc78af29a1" data-t="Je suis marié, j&#x27;ai deux enfants.">Je suis marié, j&#x27;ai deux enfants.</span><span class="m">أنا متجوز وعندي ولدين</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="39f65729bd" data-t="Je suis célibataire.">Je suis célibataire.</span><span class="m">أنا أعزب</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="12ed27fa48" data-t="Je ne suis pas marié.">Je ne suis pas marié.</span><span class="m">أنا مش متجوز</span></div>
-<div class="dlg"><div class="dh"><button class="seqb" data-seq="70cd665b7c,05429467a6,c73efa01b8,c776211ad5">▶ اسمع الحوار</button></div><div class="rw"><span class="who">A</span><span class="s" dir="ltr" data-a="70cd665b7c" data-t="Vous êtes marié ?">Vous êtes marié&nbsp;?</span></div><div class="rw"><span class="who">B</span><span class="s" dir="ltr" data-a="05429467a6" data-t="Oui, je suis marié.">Oui, je suis marié.</span></div><div class="rw"><span class="who">A</span><span class="s" dir="ltr" data-a="c73efa01b8" data-t="Vous avez des enfants ?">Vous avez des enfants&nbsp;?</span></div><div class="rw"><span class="who">B</span><span class="s" dir="ltr" data-a="c776211ad5" data-t="Oui, j&#x27;ai deux enfants.">Oui, j&#x27;ai deux enfants.</span></div></div>
+<div class="rw" data-a="fc78af29a1" data-t="Je suis marié, j&#x27;ai deux enfants."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis marié, j&#x27;ai deux enfants.</span></div><div class="m">أنا متجوز وعندي ولدين</div></div>
+<div class="rw" data-a="39f65729bd" data-t="Je suis célibataire."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis célibataire.</span></div><div class="m">أنا أعزب</div></div>
+<div class="rw" data-a="12ed27fa48" data-t="Je ne suis pas marié."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je ne suis pas marié.</span></div><div class="m">أنا مش متجوز</div></div>
+<div class="dlg"><div class="dh"><button class="seqb" data-seq="70cd665b7c,05429467a6,c73efa01b8,c776211ad5">▶ اسمع الحوار كله</button></div><div class="rw" data-a="70cd665b7c" data-t="Vous êtes marié ?"><span class="who">A</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Vous êtes marié&nbsp;?</span></div></div><div class="rw" data-a="05429467a6" data-t="Oui, je suis marié."><span class="who">B</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Oui, je suis marié.</span></div></div><div class="rw" data-a="c73efa01b8" data-t="Vous avez des enfants ?"><span class="who">A</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Vous avez des enfants&nbsp;?</span></div></div><div class="rw" data-a="c776211ad5" data-t="Oui, j&#x27;ai deux enfants."><span class="who">B</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Oui, j&#x27;ai deux enfants.</span></div></div></div>
 </div>
 <div class="c">
 <div class="pill"><b>13</b>هواياتك</div>
-<div class="rw"><span class="s" dir="ltr" data-a="b4d1513188" data-t="Quels sont tes loisirs ?">Quels sont tes loisirs&nbsp;?</span><span class="m">هواياتك إيه؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="5a64d030d9" data-t="Tu as des passe-temps ?">Tu as des passe-temps&nbsp;?</span><span class="m">عندك هوايات؟</span></div>
+<div class="rw" data-a="b4d1513188" data-t="Quels sont tes loisirs ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Quels sont tes loisirs&nbsp;?</span></div><div class="m">هواياتك إيه؟</div></div>
+<div class="rw" data-a="5a64d030d9" data-t="Tu as des passe-temps ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Tu as des passe-temps&nbsp;?</span></div><div class="m">عندك هوايات؟</div></div>
 <div class="rule"><span class="s" dir="ltr" data-a="441cf49654" data-t="J&#x27;aime">J&#x27;aime</span>&lrm; + النشاط (بحب) · <span class="s" dir="ltr" data-a="6fb8666ca0" data-t="Je fais">Je fais</span>&lrm; + النشاط (بمارس)</div>
-<div class="rw"><span class="s" dir="ltr" data-a="06b1ce224c" data-t="J&#x27;aime la musique.">J&#x27;aime la musique.</span><span class="m">بحب المزيكا</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="451e42ea2d" data-t="Je fais de la guitare.">Je fais de la guitare.</span><span class="m">بلعب جيتار</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="2549fcde59" data-t="Je pratique l&#x27;équitation.">Je pratique l&#x27;équitation.</span><span class="m">بمارس ركوب الخيل</span></div>
+<div class="rw" data-a="06b1ce224c" data-t="J&#x27;aime la musique."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;aime la musique.</span></div><div class="m">بحب المزيكا</div></div>
+<div class="rw" data-a="451e42ea2d" data-t="Je fais de la guitare."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je fais de la guitare.</span></div><div class="m">بلعب جيتار</div></div>
+<div class="rw" data-a="2549fcde59" data-t="Je pratique l&#x27;équitation."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je pratique l&#x27;équitation.</span></div><div class="m">بمارس ركوب الخيل</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>14</b>اللغات</div>
-<div class="rw"><span class="s" dir="ltr" data-a="34ea80a456" data-t="Tu parles quelles langues ?">Tu parles quelles langues&nbsp;?</span><span class="m">بتتكلم لغات إيه؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="c1a8b8b60b" data-t="Quelles langues parlez-vous ?">Quelles langues parlez-vous&nbsp;?</span><span class="m">حضرتك بتتكلم لغات إيه؟</span></div>
+<div class="rw" data-a="34ea80a456" data-t="Tu parles quelles langues ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Tu parles quelles langues&nbsp;?</span></div><div class="m">بتتكلم لغات إيه؟</div></div>
+<div class="rw" data-a="c1a8b8b60b" data-t="Quelles langues parlez-vous ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Quelles langues parlez-vous&nbsp;?</span></div><div class="m">حضرتك بتتكلم لغات إيه؟</div></div>
 <div class="rule"><span class="s" dir="ltr" data-a="ff93aca514" data-t="Je parle">Je parle</span>&lrm; + اللغات</div>
-<div class="rw"><span class="s" dir="ltr" data-a="a2a1163a6b" data-t="Je parle français, anglais et un peu d&#x27;espagnol.">Je parle français, anglais et un peu d&#x27;espagnol.</span><span class="m">بتكلم فرنساوي وإنجليزي وشوية إسباني</span></div>
+<div class="rw" data-a="a2a1163a6b" data-t="Je parle français, anglais et un peu d&#x27;espagnol."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je parle français, anglais et un peu d&#x27;espagnol.</span></div><div class="m">بتكلم فرنساوي وإنجليزي وشوية إسباني</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>15</b>معلومات عامة</div>
 <div class="rule"><span class="s" dir="ltr" data-a="f05d084f46" data-t="Quel est votre">Quel est votre</span>&lrm; ___ ? / <span class="s" dir="ltr" data-a="e0108cfba0" data-t="Quelle est votre">Quelle est votre</span>&lrm; ___ ? ← والرد: <span class="s" dir="ltr" data-a="33febd43e8" data-t="Mon">Mon</span>&lrm; ___ <span class="s" dir="ltr" data-a="665de1f277" data-t="est">est</span>&lrm; / <bdi dir="ltr">Ma</bdi> ___ <span class="s" dir="ltr" data-a="665de1f277" data-t="est">est</span>&lrm;</div>
-<div class="rw"><span class="s" dir="ltr" data-a="a1dd6dffd9" data-t="Mon adresse est douze rue Victor Hugo.">Mon adresse est douze rue Victor Hugo.</span><span class="m">عنواني 12 شارع فيكتور هوجو</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="f7a904e687" data-t="Mon numéro de téléphone est le zéro six, douze, trente-quatre.">Mon numéro de téléphone est le zéro six, douze, trente-quatre.</span><span class="m">رقم تليفوني</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="f71e517a8a" data-t="Mon adresse mail est ali at gmail point com.">Mon adresse mail est ali at gmail point com.</span><span class="m">إيميلي</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="e9e89ebb04" data-t="Ma date de naissance est le dix-neuf mars mille neuf cent quatre-vingt-quatorze.">Ma date de naissance est le dix-neuf mars mille neuf cent quatre-vingt-quatorze.</span><span class="m">تاريخ ميلادي 19 مارس 1994</span></div>
+<div class="rw" data-a="a1dd6dffd9" data-t="Mon adresse est douze rue Victor Hugo."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Mon adresse est douze rue Victor Hugo.</span></div><div class="m">عنواني 12 شارع فيكتور هوجو</div></div>
+<div class="rw" data-a="f7a904e687" data-t="Mon numéro de téléphone est le zéro six, douze, trente-quatre."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Mon numéro de téléphone est le zéro six, douze, trente-quatre.</span></div><div class="m">رقم تليفوني</div></div>
+<div class="rw" data-a="f71e517a8a" data-t="Mon adresse mail est ali at gmail point com."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Mon adresse mail est ali at gmail point com.</span></div><div class="m">إيميلي</div></div>
+<div class="rw" data-a="e9e89ebb04" data-t="Ma date de naissance est le dix-neuf mars mille neuf cent quatre-vingt-quatorze."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Ma date de naissance est le dix-neuf mars mille neuf cent quatre-vingt-quatorze.</span></div><div class="m">تاريخ ميلادي 19 مارس 1994</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>16</b>تقديم كامل</div>
-<div class="dlg"><div class="dh"><button class="seqb" data-seq="b09db56c78,9fa83942c0,8c05338bd7,27b9e7515f,4f884bb751,8d9eca5c17,06b1ce224c">▶ اسمع الحوار</button></div><div class="rw"><span class="who">A</span><span class="s" dir="ltr" data-a="b09db56c78" data-t="Bonjour, je m&#x27;appelle Ali.">Bonjour, je m&#x27;appelle Ali.</span></div><div class="rw"><span class="who">B</span><span class="s" dir="ltr" data-a="9fa83942c0" data-t="J&#x27;ai vingt ans.">J&#x27;ai vingt ans.</span></div><div class="rw"><span class="who">A</span><span class="s" dir="ltr" data-a="8c05338bd7" data-t="Je suis égyptien.">Je suis égyptien.</span></div><div class="rw"><span class="who">B</span><span class="s" dir="ltr" data-a="27b9e7515f" data-t="J&#x27;habite au Caire.">J&#x27;habite au Caire.</span></div><div class="rw"><span class="who">A</span><span class="s" dir="ltr" data-a="4f884bb751" data-t="Je suis étudiant.">Je suis étudiant.</span></div><div class="rw"><span class="who">B</span><span class="s" dir="ltr" data-a="8d9eca5c17" data-t="Je parle arabe et un peu de français.">Je parle arabe et un peu de français.</span></div><div class="rw"><span class="who">A</span><span class="s" dir="ltr" data-a="06b1ce224c" data-t="J&#x27;aime la musique.">J&#x27;aime la musique.</span></div></div>
+<div class="dlg"><div class="dh"><button class="seqb" data-seq="b09db56c78,9fa83942c0,8c05338bd7,27b9e7515f,4f884bb751,8d9eca5c17,06b1ce224c">▶ اسمع الحوار كله</button></div><div class="rw" data-a="b09db56c78" data-t="Bonjour, je m&#x27;appelle Ali."><span class="who">A</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Bonjour, je m&#x27;appelle Ali.</span></div></div><div class="rw" data-a="9fa83942c0" data-t="J&#x27;ai vingt ans."><span class="who">B</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;ai vingt ans.</span></div></div><div class="rw" data-a="8c05338bd7" data-t="Je suis égyptien."><span class="who">A</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis égyptien.</span></div></div><div class="rw" data-a="27b9e7515f" data-t="J&#x27;habite au Caire."><span class="who">B</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;habite au Caire.</span></div></div><div class="rw" data-a="4f884bb751" data-t="Je suis étudiant."><span class="who">A</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis étudiant.</span></div></div><div class="rw" data-a="8d9eca5c17" data-t="Je parle arabe et un peu de français."><span class="who">B</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je parle arabe et un peu de français.</span></div></div><div class="rw" data-a="06b1ce224c" data-t="J&#x27;aime la musique."><span class="who">A</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;aime la musique.</span></div></div></div>
 </div>
-<h2 id="s4"><span>🌍</span>المدن والدول</h2>
+<div class="end">— نهاية الموضوع · اسحب للتالي —</div></div></section>
+<section class="slide" data-title="المدن والدول"><div class="in">
+<div class="hd"><span class="ic">🌍</span><h2>المدن والدول</h2></div>
 <div class="c">
 <div class="rule">قبل المدينة: <bdi dir="ltr">à</bdi> · الدولة المؤنثة: <bdi dir="ltr">en</bdi> · المذكرة: <bdi dir="ltr">au</bdi> · الجمع: <span class="s" dir="ltr" data-a="2288e3ab3d" data-t="aux">aux</span>&lrm;</div>
-<div class="rw"><span class="s" dir="ltr" data-a="8647666a04" data-t="J&#x27;habite à Paris.">J&#x27;habite à Paris.</span><span class="m">ساكن في باريس</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="27b9e7515f" data-t="J&#x27;habite au Caire.">J&#x27;habite au Caire.</span><span class="tag">استثناء، لأن اسمها Le Caire</span><span class="m">ساكن في القاهرة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="e99bed7196" data-t="J&#x27;habite en France.">J&#x27;habite en France.</span><span class="tag">مؤنثة</span><span class="m">ساكن في فرنسا</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="7e9f64f455" data-t="J&#x27;habite en Égypte.">J&#x27;habite en Égypte.</span><span class="tag">مؤنثة</span><span class="m">ساكن في مصر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ab47ea5216" data-t="Je vis au Maroc.">Je vis au Maroc.</span><span class="tag">مذكرة</span><span class="m">عايش في المغرب</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="cfb134a771" data-t="Je vis au Canada.">Je vis au Canada.</span><span class="tag">مذكرة</span><span class="m">عايش في كندا</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="d50675837d" data-t="Je vais aux États-Unis.">Je vais aux États-Unis.</span><span class="tag">جمع</span><span class="m">رايح أمريكا</span></div>
+<div class="rw" data-a="8647666a04" data-t="J&#x27;habite à Paris."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;habite à Paris.</span></div><div class="m">ساكن في باريس</div></div>
+<div class="rw" data-a="27b9e7515f" data-t="J&#x27;habite au Caire."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;habite au Caire.</span><span class="tag">استثناء، لأن اسمها Le Caire</span></div><div class="m">ساكن في القاهرة</div></div>
+<div class="rw" data-a="e99bed7196" data-t="J&#x27;habite en France."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;habite en France.</span><span class="tag">مؤنثة</span></div><div class="m">ساكن في فرنسا</div></div>
+<div class="rw" data-a="7e9f64f455" data-t="J&#x27;habite en Égypte."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;habite en Égypte.</span><span class="tag">مؤنثة</span></div><div class="m">ساكن في مصر</div></div>
+<div class="rw" data-a="ab47ea5216" data-t="Je vis au Maroc."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je vis au Maroc.</span><span class="tag">مذكرة</span></div><div class="m">عايش في المغرب</div></div>
+<div class="rw" data-a="cfb134a771" data-t="Je vis au Canada."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je vis au Canada.</span><span class="tag">مذكرة</span></div><div class="m">عايش في كندا</div></div>
+<div class="rw" data-a="d50675837d" data-t="Je vais aux États-Unis."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je vais aux États-Unis.</span><span class="tag">جمع</span></div><div class="m">رايح أمريكا</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>17</b>تحكي انت منين</div>
 <div class="rule"><span class="s" dir="ltr" data-a="4b91d9f5ee" data-t="Je suis né">Je suis né</span>&lrm;(<bdi dir="ltr">e</bdi>) <span class="s" dir="ltr" data-a="8e76fb5cef" data-t="et j&#x27;ai grandi à">et j&#x27;ai grandi à</span>&lrm; + مدينة, <span class="s" dir="ltr" data-a="3d32dff74b" data-t="mais aujourd&#x27;hui j&#x27;habite à">mais aujourd&#x27;hui j&#x27;habite à</span>&lrm; + مدينة</div>
-<div class="rw"><span class="s" dir="ltr" data-a="a2dd5752b4" data-t="Je suis né et j&#x27;ai grandi à Lyon, mais aujourd&#x27;hui j&#x27;habite à Toulouse.">Je suis né et j&#x27;ai grandi à Lyon, mais aujourd&#x27;hui j&#x27;habite à Toulouse.</span><span class="m">اتولدت واتربيت في ليون، بس النهارده ساكن في تولوز</span></div>
+<div class="rw" data-a="a2dd5752b4" data-t="Je suis né et j&#x27;ai grandi à Lyon, mais aujourd&#x27;hui j&#x27;habite à Toulouse."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis né et j&#x27;ai grandi à Lyon, mais aujourd&#x27;hui j&#x27;habite à Toulouse.</span></div><div class="m">اتولدت واتربيت في ليون، بس النهارده ساكن في تولوز</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>18</b>كلمات المكان</div>
-<div class="rw"><span class="s" dir="ltr" data-a="5c30c54b7d" data-t="le pays">le pays</span><span class="m">الدولة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="6f0fb36723" data-t="la capitale">la capitale</span><span class="m">العاصمة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="0c38e930ec" data-t="le quartier">le quartier</span><span class="m">الحي</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="2b18f18ebd" data-t="l&#x27;adresse">l&#x27;adresse</span><span class="m">العنوان</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="79489ae8c7" data-t="l&#x27;origine">l&#x27;origine</span><span class="m">الأصل</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="511148cd28" data-t="Paris est la capitale de la France.">Paris est la capitale de la France.</span><span class="m">باريس عاصمة فرنسا</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="6bbdf8a511" data-t="J&#x27;habite dans un quartier calme.">J&#x27;habite dans un quartier calme.</span><span class="m">ساكن في حي هادي</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="bfe1dadb9f" data-t="Il est d&#x27;origine espagnole.">Il est d&#x27;origine espagnole.</span><span class="m">هو أصله إسباني</span></div>
+<div class="rw" data-a="5c30c54b7d" data-t="le pays"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le pays</span></div><div class="m">الدولة</div></div>
+<div class="rw" data-a="6f0fb36723" data-t="la capitale"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la capitale</span></div><div class="m">العاصمة</div></div>
+<div class="rw" data-a="0c38e930ec" data-t="le quartier"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le quartier</span></div><div class="m">الحي</div></div>
+<div class="rw" data-a="2b18f18ebd" data-t="l&#x27;adresse"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;adresse</span></div><div class="m">العنوان</div></div>
+<div class="rw" data-a="79489ae8c7" data-t="l&#x27;origine"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;origine</span></div><div class="m">الأصل</div></div>
+<div class="rw" data-a="511148cd28" data-t="Paris est la capitale de la France."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Paris est la capitale de la France.</span></div><div class="m">باريس عاصمة فرنسا</div></div>
+<div class="rw" data-a="6bbdf8a511" data-t="J&#x27;habite dans un quartier calme."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;habite dans un quartier calme.</span></div><div class="m">ساكن في حي هادي</div></div>
+<div class="rw" data-a="bfe1dadb9f" data-t="Il est d&#x27;origine espagnole."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Il est d&#x27;origine espagnole.</span></div><div class="m">هو أصله إسباني</div></div>
 </div>
-<h2 id="s5"><span>👤</span>الضمائر، <span class="s" dir="ltr" data-a="11b7c411f1" data-t="Les pronoms sujets">Les pronoms sujets</span>&lrm;</h2>
+<div class="end">— نهاية الموضوع · اسحب للتالي —</div></div></section>
+<section class="slide" data-title="الضمائر، Les pronoms sujets"><div class="in">
+<div class="hd"><span class="ic">👤</span><h2>الضمائر، <span class="s" dir="ltr" data-a="11b7c411f1" data-t="Les pronoms sujets">Les pronoms sujets</span>&lrm;</h2></div>
 <div class="c">
 <div class="pill"><b>19</b>المفرد</div>
-<div class="rw"><span class="s" dir="ltr" data-a="68d2ad23b5" data-t="je">je</span><span class="tag">Je suis égyptien.</span><span class="m">أنا</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="a3da4c6307" data-t="tu">tu</span><span class="tag">Tu es gentil.</span><span class="m">انت</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="53c1d6afa3" data-t="il">il</span><span class="tag">Il est égyptien.</span><span class="m">هو</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="910a90401e" data-t="elle">elle</span><span class="tag">Elle est égyptienne.</span><span class="m">هي</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="db3d405b10" data-t="on">on</span><span class="tag">On est amis.</span><span class="m">إحنا (عامي) أو الناس عموماً</span></div>
+<div class="rw" data-a="68d2ad23b5" data-t="je"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">je</span><span class="tag">Je suis égyptien.</span></div><div class="m">أنا</div></div>
+<div class="rw" data-a="a3da4c6307" data-t="tu"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">tu</span><span class="tag">Tu es gentil.</span></div><div class="m">انت</div></div>
+<div class="rw" data-a="53c1d6afa3" data-t="il"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">il</span><span class="tag">Il est égyptien.</span></div><div class="m">هو</div></div>
+<div class="rw" data-a="910a90401e" data-t="elle"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">elle</span><span class="tag">Elle est égyptienne.</span></div><div class="m">هي</div></div>
+<div class="rw" data-a="db3d405b10" data-t="on"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">on</span><span class="tag">On est amis.</span></div><div class="m">إحنا (عامي) أو الناس عموماً</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>20</b>الجمع</div>
-<div class="rw"><span class="s" dir="ltr" data-a="fd6392d045" data-t="nous">nous</span><span class="tag">Nous sommes amis.</span><span class="m">إحنا</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="e136abe34d" data-t="vous">vous</span><span class="tag">Vous êtes amis.</span><span class="m">انتم، أو حضرتك</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="43f57e1fc0" data-t="ils">ils</span><span class="tag">Ils sont amis.</span><span class="m">هم (مذكر)</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="c7727a8de7" data-t="elles">elles</span><span class="tag">Elles sont égyptiennes.</span><span class="m">هم (مؤنث)</span></div>
+<div class="rw" data-a="fd6392d045" data-t="nous"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">nous</span><span class="tag">Nous sommes amis.</span></div><div class="m">إحنا</div></div>
+<div class="rw" data-a="e136abe34d" data-t="vous"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">vous</span><span class="tag">Vous êtes amis.</span></div><div class="m">انتم، أو حضرتك</div></div>
+<div class="rw" data-a="43f57e1fc0" data-t="ils"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">ils</span><span class="tag">Ils sont amis.</span></div><div class="m">هم (مذكر)</div></div>
+<div class="rw" data-a="c7727a8de7" data-t="elles"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">elles</span><span class="tag">Elles sont égyptiennes.</span></div><div class="m">هم (مؤنث)</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>21</b>إمتى تستخدم إيه</div>
 <div class="note">💡 <bdi dir="ltr">tu</bdi> مع الأصحاب والعيلة والناس القريبة. <span class="s" dir="ltr" data-a="e136abe34d" data-t="vous">vous</span>&lrm; مع أكتر من شخص، أو مع شخص واحد باحترام. ولو مش متأكد، استخدم <span class="s" dir="ltr" data-a="e136abe34d" data-t="vous">vous.</span>&lrm;</div>
-<div class="rw"><span class="s" dir="ltr" data-a="5e796f0ddb" data-t="Mohamed, tu es mon ami préféré.">Mohamed, tu es mon ami préféré.</span><span class="m">محمد، انت صاحبي المفضل</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="12dd344792" data-t="Paul et Natacha, vous êtes étudiants ?">Paul et Natacha, vous êtes étudiants&nbsp;?</span><span class="m">بول وناتاشا، انتم طلبة؟</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="4eb1658a12" data-t="Madame Claude, vous voulez parler ?">Madame Claude, vous voulez parler&nbsp;?</span><span class="m">مدام كلود، حضرتك عايزة تتكلمي؟</span></div>
+<div class="rw" data-a="5e796f0ddb" data-t="Mohamed, tu es mon ami préféré."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Mohamed, tu es mon ami préféré.</span></div><div class="m">محمد، انت صاحبي المفضل</div></div>
+<div class="rw" data-a="12dd344792" data-t="Paul et Natacha, vous êtes étudiants ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Paul et Natacha, vous êtes étudiants&nbsp;?</span></div><div class="m">بول وناتاشا، انتم طلبة؟</div></div>
+<div class="rw" data-a="4eb1658a12" data-t="Madame Claude, vous voulez parler ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Madame Claude, vous voulez parler&nbsp;?</span></div><div class="m">مدام كلود، حضرتك عايزة تتكلمي؟</div></div>
 <div class="note">💡 <bdi dir="ltr">il</bdi> مش للراجل بس، كمان لأي حاجة مذكرة.</div>
-<div class="rw"><span class="s" dir="ltr" data-a="943649478c" data-t="C&#x27;est un salon égyptien, il est classique.">C&#x27;est un salon égyptien, il est classique.</span><span class="m">دي صالة مصري، وهي كلاسيك</span></div>
+<div class="rw" data-a="943649478c" data-t="C&#x27;est un salon égyptien, il est classique."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">C&#x27;est un salon égyptien, il est classique.</span></div><div class="m">دي صالة مصري، وهي كلاسيك</div></div>
 <div class="note">💡 <bdi dir="ltr">on</bdi> بتستخدم في الكلام بدل <span class="s" dir="ltr" data-a="fd6392d045" data-t="nous">nous</span>&lrm;، وكمان للتعبير العام.</div>
-<div class="rw"><span class="s" dir="ltr" data-a="c5ee44d2be" data-t="Nous sommes français, on est de Nice.">Nous sommes français, on est de Nice.</span><span class="m">إحنا فرنساويين، إحنا من نيس</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="52b2a07e37" data-t="En Égypte, on parle arabe.">En Égypte, on parle arabe.</span><span class="m">في مصر بيتكلموا عربي</span></div>
+<div class="rw" data-a="c5ee44d2be" data-t="Nous sommes français, on est de Nice."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Nous sommes français, on est de Nice.</span></div><div class="m">إحنا فرنساويين، إحنا من نيس</div></div>
+<div class="rw" data-a="52b2a07e37" data-t="En Égypte, on parle arabe."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">En Égypte, on parle arabe.</span></div><div class="m">في مصر بيتكلموا عربي</div></div>
 </div>
-<h2 id="s6"><span>⭐</span>أهم فعلين: <span class="s" dir="ltr" data-a="6b230159f2" data-t="être">être</span>&lrm; و <span class="s" dir="ltr" data-a="00300ba478" data-t="avoir">avoir</span>&lrm;</h2>
+<div class="end">— نهاية الموضوع · اسحب للتالي —</div></div></section>
+<section class="slide" data-title="أهم فعلين: être و avoir"><div class="in">
+<div class="hd"><span class="ic">⭐</span><h2>أهم فعلين: <span class="s" dir="ltr" data-a="6b230159f2" data-t="être">être</span>&lrm; و <span class="s" dir="ltr" data-a="00300ba478" data-t="avoir">avoir</span>&lrm;</h2></div>
 <div class="c">
-<div class="conj"><div class="ch"><span class="v"><span class="s" dir="ltr" data-a="6b230159f2" data-t="être">être</span></span><button class="all" data-seq="c4634cfc8b,e502ea03c2,59e71ce5f2,ab8c1be24d,f45982ad74,b819cea4ae,351f685e2c,07f10b46b1,2413bfe7c4">▶ الكل</button><span class="m">يكون</span></div><div class="cg" style="grid-template-rows:repeat(5,auto)"><div class="p"><span class="s" dir="ltr" data-a="c4634cfc8b" data-t="je suis">je suis</span></div><div class="p"><span class="s" dir="ltr" data-a="e502ea03c2" data-t="tu es">tu es</span></div><div class="p"><span class="s" dir="ltr" data-a="59e71ce5f2" data-t="il est">il est</span></div><div class="p"><span class="s" dir="ltr" data-a="ab8c1be24d" data-t="elle est">elle est</span></div><div class="p"><span class="s" dir="ltr" data-a="f45982ad74" data-t="on est">on est</span></div><div class="p"><span class="s" dir="ltr" data-a="b819cea4ae" data-t="nous sommes">nous sommes</span></div><div class="p"><span class="s" dir="ltr" data-a="351f685e2c" data-t="vous êtes">vous êtes</span></div><div class="p"><span class="s" dir="ltr" data-a="07f10b46b1" data-t="ils sont">ils sont</span></div><div class="p"><span class="s" dir="ltr" data-a="2413bfe7c4" data-t="elles sont">elles sont</span></div></div></div>
+<div class="conj"><div class="ch"><span class="v fr s" data-a="6b230159f2" data-t="être">être</span><button class="all" data-seq="c4634cfc8b,e502ea03c2,59e71ce5f2,ab8c1be24d,f45982ad74,b819cea4ae,351f685e2c,07f10b46b1,2413bfe7c4">▶ الكل</button><span class="mm">يكون</span></div><div class="cg" style="grid-template-rows:repeat(5,auto)"><div class="rw" data-a="c4634cfc8b" data-t="je suis"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">je suis</span></div></div><div class="rw" data-a="e502ea03c2" data-t="tu es"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">tu es</span></div></div><div class="rw" data-a="59e71ce5f2" data-t="il est"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">il est</span></div></div><div class="rw" data-a="ab8c1be24d" data-t="elle est"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">elle est</span></div></div><div class="rw" data-a="f45982ad74" data-t="on est"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">on est</span></div></div><div class="rw" data-a="b819cea4ae" data-t="nous sommes"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">nous sommes</span></div></div><div class="rw" data-a="351f685e2c" data-t="vous êtes"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">vous êtes</span></div></div><div class="rw" data-a="07f10b46b1" data-t="ils sont"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">ils sont</span></div></div><div class="rw" data-a="2413bfe7c4" data-t="elles sont"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">elles sont</span></div></div></div></div>
 </div>
 <div class="c">
 <div class="pill"><b>22</b>إمتى تستخدم <span class="s" dir="ltr" data-a="6b230159f2" data-t="être">être</span>&lrm;</div>
-<div class="rw"><span class="s" dir="ltr" data-a="0b939a7165" data-t="Je suis Nadia.">Je suis Nadia.</span><span class="m">الهوية: أنا نادية</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="8448a5d9fd" data-t="Je suis à Paris.">Je suis à Paris.</span><span class="m">المكان: أنا في باريس</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="a7f57579db" data-t="Je suis canadienne.">Je suis canadienne.</span><span class="m">الجنسية: أنا كندية</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ab5369ae40" data-t="Je suis médecin.">Je suis médecin.</span><span class="m">المهنة: أنا دكتور</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="8f91e424fc" data-t="Je suis fatigué.">Je suis fatigué.</span><span class="m">الحالة: أنا تعبان</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="20bf254634" data-t="Elle est gentille.">Elle est gentille.</span><span class="m">الصفة: هي لطيفة</span></div>
-<div class="conj"><div class="ch"><span class="v"><span class="s" dir="ltr" data-a="00300ba478" data-t="avoir">avoir</span></span><button class="all" data-seq="737be10295,eff5c69d18,fc547c0f60,7339430dba,91eb350085,a83aff48e9,4a10deb99a,45ef1c0714,a36a1e9a9d">▶ الكل</button><span class="m">عنده، يملك</span></div><div class="cg" style="grid-template-rows:repeat(5,auto)"><div class="p"><span class="s" dir="ltr" data-a="737be10295" data-t="j&#x27;ai">j&#x27;ai</span></div><div class="p"><span class="s" dir="ltr" data-a="eff5c69d18" data-t="tu as">tu as</span></div><div class="p"><span class="s" dir="ltr" data-a="fc547c0f60" data-t="il a">il a</span></div><div class="p"><span class="s" dir="ltr" data-a="7339430dba" data-t="elle a">elle a</span></div><div class="p"><span class="s" dir="ltr" data-a="91eb350085" data-t="on a">on a</span></div><div class="p"><span class="s" dir="ltr" data-a="a83aff48e9" data-t="nous avons">nous avons</span></div><div class="p"><span class="s" dir="ltr" data-a="4a10deb99a" data-t="vous avez">vous avez</span></div><div class="p"><span class="s" dir="ltr" data-a="45ef1c0714" data-t="ils ont">ils ont</span></div><div class="p"><span class="s" dir="ltr" data-a="a36a1e9a9d" data-t="elles ont">elles ont</span></div></div></div>
+<div class="rw" data-a="0b939a7165" data-t="Je suis Nadia."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis Nadia.</span></div><div class="m">الهوية: أنا نادية</div></div>
+<div class="rw" data-a="8448a5d9fd" data-t="Je suis à Paris."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis à Paris.</span></div><div class="m">المكان: أنا في باريس</div></div>
+<div class="rw" data-a="a7f57579db" data-t="Je suis canadienne."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis canadienne.</span></div><div class="m">الجنسية: أنا كندية</div></div>
+<div class="rw" data-a="ab5369ae40" data-t="Je suis médecin."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis médecin.</span></div><div class="m">المهنة: أنا دكتور</div></div>
+<div class="rw" data-a="8f91e424fc" data-t="Je suis fatigué."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis fatigué.</span></div><div class="m">الحالة: أنا تعبان</div></div>
+<div class="rw" data-a="20bf254634" data-t="Elle est gentille."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Elle est gentille.</span></div><div class="m">الصفة: هي لطيفة</div></div>
+<div class="conj"><div class="ch"><span class="v fr s" data-a="00300ba478" data-t="avoir">avoir</span><button class="all" data-seq="737be10295,eff5c69d18,fc547c0f60,7339430dba,91eb350085,a83aff48e9,4a10deb99a,45ef1c0714,a36a1e9a9d">▶ الكل</button><span class="mm">عنده، يملك</span></div><div class="cg" style="grid-template-rows:repeat(5,auto)"><div class="rw" data-a="737be10295" data-t="j&#x27;ai"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">j&#x27;ai</span></div></div><div class="rw" data-a="eff5c69d18" data-t="tu as"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">tu as</span></div></div><div class="rw" data-a="fc547c0f60" data-t="il a"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">il a</span></div></div><div class="rw" data-a="7339430dba" data-t="elle a"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">elle a</span></div></div><div class="rw" data-a="91eb350085" data-t="on a"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">on a</span></div></div><div class="rw" data-a="a83aff48e9" data-t="nous avons"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">nous avons</span></div></div><div class="rw" data-a="4a10deb99a" data-t="vous avez"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">vous avez</span></div></div><div class="rw" data-a="45ef1c0714" data-t="ils ont"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">ils ont</span></div></div><div class="rw" data-a="a36a1e9a9d" data-t="elles ont"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">elles ont</span></div></div></div></div>
 </div>
 <div class="c">
 <div class="pill"><b>23</b>إمتى تستخدم <span class="s" dir="ltr" data-a="00300ba478" data-t="avoir">avoir</span>&lrm;</div>
-<div class="rw"><span class="s" dir="ltr" data-a="04f23c5351" data-t="J&#x27;ai un livre.">J&#x27;ai un livre.</span><span class="m">الملكية: عندي كتاب</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="9fa83942c0" data-t="J&#x27;ai vingt ans.">J&#x27;ai vingt ans.</span><span class="m">السن: عمري عشرين سنة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ff5d35e7c0" data-t="J&#x27;ai faim.">J&#x27;ai faim.</span><span class="m">الجوع: أنا جعان</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="70fff9fb93" data-t="J&#x27;ai soif.">J&#x27;ai soif.</span><span class="m">العطش: أنا عطشان</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="8b0bde0461" data-t="J&#x27;ai peur.">J&#x27;ai peur.</span><span class="m">الخوف: أنا خايف</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="d2e64abda2" data-t="J&#x27;ai besoin de repos.">J&#x27;ai besoin de repos.</span><span class="m">الاحتياج: محتاج راحة</span></div>
+<div class="rw" data-a="04f23c5351" data-t="J&#x27;ai un livre."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;ai un livre.</span></div><div class="m">الملكية: عندي كتاب</div></div>
+<div class="rw" data-a="9fa83942c0" data-t="J&#x27;ai vingt ans."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;ai vingt ans.</span></div><div class="m">السن: عمري عشرين سنة</div></div>
+<div class="rw" data-a="ff5d35e7c0" data-t="J&#x27;ai faim."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;ai faim.</span></div><div class="m">الجوع: أنا جعان</div></div>
+<div class="rw" data-a="70fff9fb93" data-t="J&#x27;ai soif."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;ai soif.</span></div><div class="m">العطش: أنا عطشان</div></div>
+<div class="rw" data-a="8b0bde0461" data-t="J&#x27;ai peur."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;ai peur.</span></div><div class="m">الخوف: أنا خايف</div></div>
+<div class="rw" data-a="d2e64abda2" data-t="J&#x27;ai besoin de repos."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;ai besoin de repos.</span></div><div class="m">الاحتياج: محتاج راحة</div></div>
 <div class="note">💡 الجوع والعطش والخوف والسن كلهم بـ <span class="s" dir="ltr" data-a="00300ba478" data-t="avoir">avoir.</span>&lrm; غلطة مشهورة إنك تقول <span class="s" dir="ltr" data-a="3ed213e03a" data-t="Je suis faim">Je suis faim.</span>&lrm;</div>
 </div>
-<h2 id="s7"><span>📘</span>أدوات التعريف والتنكير</h2>
+<div class="end">— نهاية الموضوع · اسحب للتالي —</div></div></section>
+<section class="slide" data-title="أدوات التعريف والتنكير"><div class="in">
+<div class="hd"><span class="ic">📘</span><h2>أدوات التعريف والتنكير</h2></div>
 <div class="c">
 <div class="pill"><b>24</b>أدوات التعريف (زي الـ &quot;ال&quot;)</div>
 <div class="rule"><bdi dir="ltr">le</bdi> للمذكر المفرد · <bdi dir="ltr">la</bdi> للمؤنث المفرد · <span class="s" dir="ltr" data-a="cd6487de8f" data-t="les">les</span>&lrm; للجمع</div>
-<div class="rw"><span class="s" dir="ltr" data-a="bae779aa28" data-t="le chien">le chien</span><span class="m">الكلب</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="b0a40dbe32" data-t="le vélo">le vélo</span><span class="m">العجلة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="b59bf51eb0" data-t="le chocolat">le chocolat</span><span class="m">الشوكولاتة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="0697efec2a" data-t="la femme">la femme</span><span class="m">الست</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="b9831b532f" data-t="la pomme">la pomme</span><span class="m">التفاحة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="8a771de100" data-t="la voiture">la voiture</span><span class="m">العربية</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="e2f6e66809" data-t="les hommes">les hommes</span><span class="m">الرجالة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="637bd5abe8" data-t="les chats">les chats</span><span class="m">القطط</span></div>
+<div class="rw" data-a="bae779aa28" data-t="le chien"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le chien</span></div><div class="m">الكلب</div></div>
+<div class="rw" data-a="b0a40dbe32" data-t="le vélo"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le vélo</span></div><div class="m">العجلة</div></div>
+<div class="rw" data-a="b59bf51eb0" data-t="le chocolat"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le chocolat</span></div><div class="m">الشوكولاتة</div></div>
+<div class="rw" data-a="0697efec2a" data-t="la femme"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la femme</span></div><div class="m">الست</div></div>
+<div class="rw" data-a="b9831b532f" data-t="la pomme"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la pomme</span></div><div class="m">التفاحة</div></div>
+<div class="rw" data-a="8a771de100" data-t="la voiture"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la voiture</span></div><div class="m">العربية</div></div>
+<div class="rw" data-a="e2f6e66809" data-t="les hommes"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">les hommes</span></div><div class="m">الرجالة</div></div>
+<div class="rw" data-a="637bd5abe8" data-t="les chats"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">les chats</span></div><div class="m">القطط</div></div>
 <div class="note">💡 لو الكلمة بتبدأ بحرف متحرك أو <bdi dir="ltr">h</bdi> صامت، <bdi dir="ltr">le</bdi> و <bdi dir="ltr">la</bdi> بيبقوا <span class="s" dir="ltr" data-a="8bb896e73b" data-t="l&#x27;">l&#x27;.</span>&lrm;</div>
-<div class="rw"><span class="s" dir="ltr" data-a="11da60abb6" data-t="l&#x27;idée">l&#x27;idée</span><span class="tag">بدل la idée</span><span class="m">الفكرة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="9cfba75c62" data-t="l&#x27;image">l&#x27;image</span><span class="tag">بدل la image</span><span class="m">الصورة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="f9eac6e6aa" data-t="l&#x27;homme">l&#x27;homme</span><span class="tag">بدل le homme</span><span class="m">الراجل</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="e24b6368ac" data-t="l&#x27;ordinateur">l&#x27;ordinateur</span><span class="tag">بدل le ordinateur</span><span class="m">الكمبيوتر</span></div>
+<div class="rw" data-a="11da60abb6" data-t="l&#x27;idée"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;idée</span><span class="tag">بدل la idée</span></div><div class="m">الفكرة</div></div>
+<div class="rw" data-a="9cfba75c62" data-t="l&#x27;image"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;image</span><span class="tag">بدل la image</span></div><div class="m">الصورة</div></div>
+<div class="rw" data-a="f9eac6e6aa" data-t="l&#x27;homme"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;homme</span><span class="tag">بدل le homme</span></div><div class="m">الراجل</div></div>
+<div class="rw" data-a="e24b6368ac" data-t="l&#x27;ordinateur"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;ordinateur</span><span class="tag">بدل le ordinateur</span></div><div class="m">الكمبيوتر</div></div>
 <div class="note">💡 <span class="s" dir="ltr" data-a="cd6487de8f" data-t="les">les</span>&lrm; مبتتغيرش، بس الـ <bdi dir="ltr">s</bdi> بتتنطق <bdi dir="ltr">z</bdi> مع الحرف المتحرك اللي بعدها (ربط صوتي).</div>
-<div class="rw"><span class="s" dir="ltr" data-a="7de0d96e5c" data-t="les enfants">les enfants</span><span class="m">الأطفال</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="541857da65" data-t="les arbres">les arbres</span><span class="m">الشجر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ba5c3e82f4" data-t="les images">les images</span><span class="m">الصور</span></div>
+<div class="rw" data-a="7de0d96e5c" data-t="les enfants"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">les enfants</span></div><div class="m">الأطفال</div></div>
+<div class="rw" data-a="541857da65" data-t="les arbres"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">les arbres</span></div><div class="m">الشجر</div></div>
+<div class="rw" data-a="ba5c3e82f4" data-t="les images"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">les images</span></div><div class="m">الصور</div></div>
 <div class="note">💡 بنستخدم أدوات التعريف مع الحاجات المحددة، والحقائق العامة، واللي بتحبه أو بتكرهه.</div>
-<div class="rw"><span class="s" dir="ltr" data-a="06b1ce224c" data-t="J&#x27;aime la musique.">J&#x27;aime la musique.</span><span class="m">بحب المزيكا</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="6ec98bf82b" data-t="J&#x27;aime le café.">J&#x27;aime le café.</span><span class="m">بحب القهوة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="fbd9e48df3" data-t="J&#x27;aime les films.">J&#x27;aime les films.</span><span class="m">بحب الأفلام</span></div>
+<div class="rw" data-a="06b1ce224c" data-t="J&#x27;aime la musique."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;aime la musique.</span></div><div class="m">بحب المزيكا</div></div>
+<div class="rw" data-a="6ec98bf82b" data-t="J&#x27;aime le café."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;aime le café.</span></div><div class="m">بحب القهوة</div></div>
+<div class="rw" data-a="fbd9e48df3" data-t="J&#x27;aime les films."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;aime les films.</span></div><div class="m">بحب الأفلام</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>25</b>أدوات التنكير (زي &quot;واحد&quot; أو &quot;واحدة&quot;)</div>
 <div class="rule"><bdi dir="ltr">un</bdi> للمذكر · <span class="s" dir="ltr" data-a="e3bae98dee" data-t="une">une</span>&lrm; للمؤنث · <span class="s" dir="ltr" data-a="e9d596e780" data-t="des">des</span>&lrm; للجمع</div>
-<div class="rw"><span class="s" dir="ltr" data-a="c50b3e1da8" data-t="un ami">un ami</span><span class="m">صاحب</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="325e16cdb1" data-t="un arbre">un arbre</span><span class="m">شجرة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="352208fb7e" data-t="un homme">un homme</span><span class="m">راجل</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="374d794997" data-t="une femme">une femme</span><span class="m">ست</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="df81a96599" data-t="une pomme">une pomme</span><span class="m">تفاحة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="f2d521e006" data-t="une idée">une idée</span><span class="m">فكرة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="109f52ac7e" data-t="des enfants">des enfants</span><span class="m">أطفال</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="a96ba4b4f6" data-t="des images">des images</span><span class="m">صور</span></div>
+<div class="rw" data-a="c50b3e1da8" data-t="un ami"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">un ami</span></div><div class="m">صاحب</div></div>
+<div class="rw" data-a="325e16cdb1" data-t="un arbre"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">un arbre</span></div><div class="m">شجرة</div></div>
+<div class="rw" data-a="352208fb7e" data-t="un homme"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">un homme</span></div><div class="m">راجل</div></div>
+<div class="rw" data-a="374d794997" data-t="une femme"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">une femme</span></div><div class="m">ست</div></div>
+<div class="rw" data-a="df81a96599" data-t="une pomme"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">une pomme</span></div><div class="m">تفاحة</div></div>
+<div class="rw" data-a="f2d521e006" data-t="une idée"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">une idée</span></div><div class="m">فكرة</div></div>
+<div class="rw" data-a="109f52ac7e" data-t="des enfants"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">des enfants</span></div><div class="m">أطفال</div></div>
+<div class="rw" data-a="a96ba4b4f6" data-t="des images"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">des images</span></div><div class="m">صور</div></div>
 <div class="note">💡 مع <bdi dir="ltr">un</bdi> و <span class="s" dir="ltr" data-a="e9d596e780" data-t="des">des</span>&lrm; بنعمل ربط صوتي قبل الحرف المتحرك. وبنستخدمهم مع الحاجات الغير محددة، أو أول مرة نذكر الحاجة.</div>
 <div class="rule">الخلاصة: التعريف <span class="s" dir="ltr" data-a="fcdc6c94fb" data-t="le, la, les">le, la, les</span>&lrm; · التنكير <span class="s" dir="ltr" data-a="1fbc4869b9" data-t="un, une, des">un, une, des</span>&lrm;</div>
 </div>
-<h2 id="s8"><span>📚</span>كلمات مهمة</h2>
+<div class="end">— نهاية الموضوع · اسحب للتالي —</div></div></section>
+<section class="slide" data-title="كلمات مهمة"><div class="in">
+<div class="hd"><span class="ic">📚</span><h2>كلمات مهمة</h2></div>
 <div class="c">
 <div class="pill"><b>26</b>الناس</div>
-<div class="rw"><span class="s" dir="ltr" data-a="f9eac6e6aa" data-t="l&#x27;homme">l&#x27;homme</span><span class="m">الراجل</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="0697efec2a" data-t="la femme">la femme</span><span class="m">الست</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="49cfabfccc" data-t="le garçon">le garçon</span><span class="m">الولد</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="04cf0e2b46" data-t="la fille">la fille</span><span class="m">البنت</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="425b4cf88d" data-t="l&#x27;ami">l&#x27;ami</span><span class="m">الصاحب</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="8a2f38be09" data-t="l&#x27;amie">l&#x27;amie</span><span class="m">الصاحبة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="c535266c28" data-t="le père">le père</span><span class="m">الأب</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="79772fc5a2" data-t="la mère">la mère</span><span class="m">الأم</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="6d906674dc" data-t="le frère">le frère</span><span class="m">الأخ</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="52f13faab3" data-t="la sœur">la sœur</span><span class="m">الأخت</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="14519526c7" data-t="Mon père et ma mère sont à la maison.">Mon père et ma mère sont à la maison.</span><span class="m">أبويا وأمي في البيت</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="56be7666b5" data-t="Mon frère et ma sœur étudient ensemble.">Mon frère et ma sœur étudient ensemble.</span><span class="m">أخويا وأختي بيذاكروا مع بعض</span></div>
+<div class="rw" data-a="f9eac6e6aa" data-t="l&#x27;homme"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;homme</span></div><div class="m">الراجل</div></div>
+<div class="rw" data-a="0697efec2a" data-t="la femme"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la femme</span></div><div class="m">الست</div></div>
+<div class="rw" data-a="49cfabfccc" data-t="le garçon"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le garçon</span></div><div class="m">الولد</div></div>
+<div class="rw" data-a="04cf0e2b46" data-t="la fille"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la fille</span></div><div class="m">البنت</div></div>
+<div class="rw" data-a="425b4cf88d" data-t="l&#x27;ami"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;ami</span></div><div class="m">الصاحب</div></div>
+<div class="rw" data-a="8a2f38be09" data-t="l&#x27;amie"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;amie</span></div><div class="m">الصاحبة</div></div>
+<div class="rw" data-a="c535266c28" data-t="le père"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le père</span></div><div class="m">الأب</div></div>
+<div class="rw" data-a="79772fc5a2" data-t="la mère"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la mère</span></div><div class="m">الأم</div></div>
+<div class="rw" data-a="6d906674dc" data-t="le frère"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le frère</span></div><div class="m">الأخ</div></div>
+<div class="rw" data-a="52f13faab3" data-t="la sœur"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la sœur</span></div><div class="m">الأخت</div></div>
+<div class="rw" data-a="14519526c7" data-t="Mon père et ma mère sont à la maison."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Mon père et ma mère sont à la maison.</span></div><div class="m">أبويا وأمي في البيت</div></div>
+<div class="rw" data-a="56be7666b5" data-t="Mon frère et ma sœur étudient ensemble."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Mon frère et ma sœur étudient ensemble.</span></div><div class="m">أخويا وأختي بيذاكروا مع بعض</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>27</b>العيلة</div>
-<div class="rw"><span class="s" dir="ltr" data-a="de2c328f9f" data-t="la famille">la famille</span><span class="m">العيلة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="7d409ee8a2" data-t="les parents">les parents</span><span class="m">الأهل</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="192db4ec57" data-t="l&#x27;enfant">l&#x27;enfant</span><span class="m">الطفل</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="c898ea81c3" data-t="le grand-père">le grand-père</span><span class="m">الجد</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="a982caa221" data-t="la grand-mère">la grand-mère</span><span class="m">الجدة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="a8b5d91ea6" data-t="l&#x27;oncle">l&#x27;oncle</span><span class="m">العم، الخال</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ddcd19743e" data-t="la tante">la tante</span><span class="m">العمة، الخالة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="c49ff30179" data-t="le cousin">le cousin</span><span class="m">ابن العم</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="a6088eaad1" data-t="la cousine">la cousine</span><span class="m">بنت العم</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="24c0ece56c" data-t="Ma famille est très grande.">Ma famille est très grande.</span><span class="m">عيلتي كبيرة جداً</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="36460b5306" data-t="Mes parents sont très gentils.">Mes parents sont très gentils.</span><span class="m">أهلي لطاف جداً</span></div>
+<div class="rw" data-a="de2c328f9f" data-t="la famille"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la famille</span></div><div class="m">العيلة</div></div>
+<div class="rw" data-a="7d409ee8a2" data-t="les parents"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">les parents</span></div><div class="m">الأهل</div></div>
+<div class="rw" data-a="192db4ec57" data-t="l&#x27;enfant"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;enfant</span></div><div class="m">الطفل</div></div>
+<div class="rw" data-a="c898ea81c3" data-t="le grand-père"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le grand-père</span></div><div class="m">الجد</div></div>
+<div class="rw" data-a="a982caa221" data-t="la grand-mère"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la grand-mère</span></div><div class="m">الجدة</div></div>
+<div class="rw" data-a="a8b5d91ea6" data-t="l&#x27;oncle"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;oncle</span></div><div class="m">العم، الخال</div></div>
+<div class="rw" data-a="ddcd19743e" data-t="la tante"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la tante</span></div><div class="m">العمة، الخالة</div></div>
+<div class="rw" data-a="c49ff30179" data-t="le cousin"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le cousin</span></div><div class="m">ابن العم</div></div>
+<div class="rw" data-a="a6088eaad1" data-t="la cousine"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la cousine</span></div><div class="m">بنت العم</div></div>
+<div class="rw" data-a="24c0ece56c" data-t="Ma famille est très grande."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Ma famille est très grande.</span></div><div class="m">عيلتي كبيرة جداً</div></div>
+<div class="rw" data-a="36460b5306" data-t="Mes parents sont très gentils."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Mes parents sont très gentils.</span></div><div class="m">أهلي لطاف جداً</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>28</b>الوقت</div>
-<div class="rw"><span class="s" dir="ltr" data-a="039803c360" data-t="le jour">le jour</span><span class="m">اليوم</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ff6ace8b26" data-t="la nuit">la nuit</span><span class="m">الليل</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="9f84dd6007" data-t="le matin">le matin</span><span class="m">الصبح</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="16df9bcb55" data-t="l&#x27;après-midi">l&#x27;après-midi</span><span class="m">بعد الضهر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="cafa42710e" data-t="le soir">le soir</span><span class="m">بالليل</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="4b119ee396" data-t="la semaine">la semaine</span><span class="m">الأسبوع</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="813f1558fd" data-t="le mois">le mois</span><span class="m">الشهر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="58e15e6838" data-t="l&#x27;année">l&#x27;année</span><span class="m">السنة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="6df9469562" data-t="aujourd&#x27;hui">aujourd&#x27;hui</span><span class="m">النهارده</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="6a7d17c858" data-t="demain">demain</span><span class="m">بكره</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="00cc01ace9" data-t="hier">hier</span><span class="m">امبارح</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="7c8a82d292" data-t="Le matin, je prends un café.">Le matin, je prends un café.</span><span class="m">الصبح باخد قهوة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="7073175100" data-t="Le soir, je regarde la télévision.">Le soir, je regarde la télévision.</span><span class="m">بالليل بتفرج على التليفزيون</span></div>
+<div class="rw" data-a="039803c360" data-t="le jour"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le jour</span></div><div class="m">اليوم</div></div>
+<div class="rw" data-a="ff6ace8b26" data-t="la nuit"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la nuit</span></div><div class="m">الليل</div></div>
+<div class="rw" data-a="9f84dd6007" data-t="le matin"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le matin</span></div><div class="m">الصبح</div></div>
+<div class="rw" data-a="16df9bcb55" data-t="l&#x27;après-midi"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;après-midi</span></div><div class="m">بعد الضهر</div></div>
+<div class="rw" data-a="cafa42710e" data-t="le soir"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le soir</span></div><div class="m">بالليل</div></div>
+<div class="rw" data-a="4b119ee396" data-t="la semaine"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la semaine</span></div><div class="m">الأسبوع</div></div>
+<div class="rw" data-a="813f1558fd" data-t="le mois"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le mois</span></div><div class="m">الشهر</div></div>
+<div class="rw" data-a="58e15e6838" data-t="l&#x27;année"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;année</span></div><div class="m">السنة</div></div>
+<div class="rw" data-a="6df9469562" data-t="aujourd&#x27;hui"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">aujourd&#x27;hui</span></div><div class="m">النهارده</div></div>
+<div class="rw" data-a="6a7d17c858" data-t="demain"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">demain</span></div><div class="m">بكره</div></div>
+<div class="rw" data-a="00cc01ace9" data-t="hier"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">hier</span></div><div class="m">امبارح</div></div>
+<div class="rw" data-a="7c8a82d292" data-t="Le matin, je prends un café."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Le matin, je prends un café.</span></div><div class="m">الصبح باخد قهوة</div></div>
+<div class="rw" data-a="7073175100" data-t="Le soir, je regarde la télévision."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Le soir, je regarde la télévision.</span></div><div class="m">بالليل بتفرج على التليفزيون</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>29</b>الأرقام</div>
-<div class="rw"><span class="s" dir="ltr" data-a="dd3bc42b2c" data-t="un">un</span><span class="m">1</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="503c02f0c4" data-t="deux">deux</span><span class="m">2</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="dff3ee8d74" data-t="trois">trois</span><span class="m">3</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="1f411ddac7" data-t="quatre">quatre</span><span class="m">4</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="64a7f9da47" data-t="cinq">cinq</span><span class="m">5</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="bec9703f7a" data-t="six">six</span><span class="m">6</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="56b0df750d" data-t="sept">sept</span><span class="m">7</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="8b84f324b3" data-t="huit">huit</span><span class="m">8</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="1371484d6f" data-t="neuf">neuf</span><span class="m">9</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="26ecab457b" data-t="dix">dix</span><span class="m">10</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="938b3e8e90" data-t="Il y a sept jours dans une semaine.">Il y a sept jours dans une semaine.</span><span class="m">فيه سبع أيام في الأسبوع</span></div>
+<div class="rw" data-a="dd3bc42b2c" data-t="un"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">un</span></div><div class="m">1</div></div>
+<div class="rw" data-a="503c02f0c4" data-t="deux"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">deux</span></div><div class="m">2</div></div>
+<div class="rw" data-a="dff3ee8d74" data-t="trois"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">trois</span></div><div class="m">3</div></div>
+<div class="rw" data-a="1f411ddac7" data-t="quatre"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">quatre</span></div><div class="m">4</div></div>
+<div class="rw" data-a="64a7f9da47" data-t="cinq"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">cinq</span></div><div class="m">5</div></div>
+<div class="rw" data-a="bec9703f7a" data-t="six"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">six</span></div><div class="m">6</div></div>
+<div class="rw" data-a="56b0df750d" data-t="sept"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">sept</span></div><div class="m">7</div></div>
+<div class="rw" data-a="8b84f324b3" data-t="huit"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">huit</span></div><div class="m">8</div></div>
+<div class="rw" data-a="1371484d6f" data-t="neuf"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">neuf</span></div><div class="m">9</div></div>
+<div class="rw" data-a="26ecab457b" data-t="dix"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">dix</span></div><div class="m">10</div></div>
+<div class="rw" data-a="938b3e8e90" data-t="Il y a sept jours dans une semaine."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Il y a sept jours dans une semaine.</span></div><div class="m">فيه سبع أيام في الأسبوع</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>30</b>الألوان</div>
-<div class="rw"><span class="s" dir="ltr" data-a="d1695e2cec" data-t="rouge">rouge</span><span class="m">أحمر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="2dae5f350d" data-t="bleu">bleu</span><span class="m">أزرق</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="a0d6b8b8b6" data-t="vert">vert</span><span class="m">أخضر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="2aefe5a2ce" data-t="jaune">jaune</span><span class="m">أصفر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="31be9f98c5" data-t="noir">noir</span><span class="m">أسود</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="f03c555231" data-t="blanc">blanc</span><span class="m">أبيض</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="28c94237bc" data-t="gris">gris</span><span class="m">رمادي</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="4b462f6023" data-t="marron">marron</span><span class="m">بني</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="7b7074fca3" data-t="rose">rose</span><span class="m">بمبي</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="13818a5684" data-t="violet">violet</span><span class="m">بنفسجي</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="c7e8c498f7" data-t="J&#x27;ai un chat noir et un chien blanc.">J&#x27;ai un chat noir et un chien blanc.</span><span class="m">عندي قطة سودا وكلب أبيض</span></div>
+<div class="rw" data-a="d1695e2cec" data-t="rouge"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">rouge</span></div><div class="m">أحمر</div></div>
+<div class="rw" data-a="2dae5f350d" data-t="bleu"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">bleu</span></div><div class="m">أزرق</div></div>
+<div class="rw" data-a="a0d6b8b8b6" data-t="vert"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">vert</span></div><div class="m">أخضر</div></div>
+<div class="rw" data-a="2aefe5a2ce" data-t="jaune"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">jaune</span></div><div class="m">أصفر</div></div>
+<div class="rw" data-a="31be9f98c5" data-t="noir"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">noir</span></div><div class="m">أسود</div></div>
+<div class="rw" data-a="f03c555231" data-t="blanc"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">blanc</span></div><div class="m">أبيض</div></div>
+<div class="rw" data-a="28c94237bc" data-t="gris"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">gris</span></div><div class="m">رمادي</div></div>
+<div class="rw" data-a="4b462f6023" data-t="marron"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">marron</span></div><div class="m">بني</div></div>
+<div class="rw" data-a="7b7074fca3" data-t="rose"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">rose</span></div><div class="m">بمبي</div></div>
+<div class="rw" data-a="13818a5684" data-t="violet"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">violet</span></div><div class="m">بنفسجي</div></div>
+<div class="rw" data-a="c7e8c498f7" data-t="J&#x27;ai un chat noir et un chien blanc."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;ai un chat noir et un chien blanc.</span></div><div class="m">عندي قطة سودا وكلب أبيض</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>31</b>الأكل والشرب</div>
-<div class="rw"><span class="s" dir="ltr" data-a="ddc880e86d" data-t="le pain">le pain</span><span class="m">العيش</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="2bbbbb735b" data-t="l&#x27;eau">l&#x27;eau</span><span class="m">المية</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="9c745ee5bf" data-t="le lait">le lait</span><span class="m">اللبن</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="6112677e9a" data-t="le café">le café</span><span class="m">القهوة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="0fe47b0d2d" data-t="le thé">le thé</span><span class="m">الشاي</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="aebf408556" data-t="le fromage">le fromage</span><span class="m">الجبنة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="b9831b532f" data-t="la pomme">la pomme</span><span class="m">التفاحة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="0c2a6983e3" data-t="la banane">la banane</span><span class="m">الموزة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="8fc140082e" data-t="l&#x27;orange">l&#x27;orange</span><span class="m">البرتقانة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="025aee4163" data-t="la viande">la viande</span><span class="m">اللحمة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ee13f2bb1d" data-t="Pour le petit déjeuner, je mange du pain avec du fromage.">Pour le petit déjeuner, je mange du pain avec du fromage.</span><span class="m">في الفطار باكل عيش بجبنة</span></div>
+<div class="rw" data-a="ddc880e86d" data-t="le pain"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le pain</span></div><div class="m">العيش</div></div>
+<div class="rw" data-a="2bbbbb735b" data-t="l&#x27;eau"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;eau</span></div><div class="m">المية</div></div>
+<div class="rw" data-a="9c745ee5bf" data-t="le lait"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le lait</span></div><div class="m">اللبن</div></div>
+<div class="rw" data-a="6112677e9a" data-t="le café"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le café</span></div><div class="m">القهوة</div></div>
+<div class="rw" data-a="0fe47b0d2d" data-t="le thé"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le thé</span></div><div class="m">الشاي</div></div>
+<div class="rw" data-a="aebf408556" data-t="le fromage"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le fromage</span></div><div class="m">الجبنة</div></div>
+<div class="rw" data-a="b9831b532f" data-t="la pomme"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la pomme</span></div><div class="m">التفاحة</div></div>
+<div class="rw" data-a="0c2a6983e3" data-t="la banane"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la banane</span></div><div class="m">الموزة</div></div>
+<div class="rw" data-a="8fc140082e" data-t="l&#x27;orange"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;orange</span></div><div class="m">البرتقانة</div></div>
+<div class="rw" data-a="025aee4163" data-t="la viande"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la viande</span></div><div class="m">اللحمة</div></div>
+<div class="rw" data-a="ee13f2bb1d" data-t="Pour le petit déjeuner, je mange du pain avec du fromage."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Pour le petit déjeuner, je mange du pain avec du fromage.</span></div><div class="m">في الفطار باكل عيش بجبنة</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>32</b>البيت</div>
-<div class="rw"><span class="s" dir="ltr" data-a="76b8f794c6" data-t="la maison">la maison</span><span class="m">البيت</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="44c0b36ac4" data-t="l&#x27;appartement">l&#x27;appartement</span><span class="m">الشقة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="20dc28ea2a" data-t="la chambre">la chambre</span><span class="m">الأوضة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="b007bd919c" data-t="la cuisine">la cuisine</span><span class="m">المطبخ</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="91e76043a3" data-t="le salon">le salon</span><span class="m">الصالة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="8f4c158369" data-t="la salle de bain">la salle de bain</span><span class="m">الحمام</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="19b6fd187a" data-t="le lit">le lit</span><span class="m">السرير</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="8f0cf5b042" data-t="la chaise">la chaise</span><span class="m">الكرسي</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ad92e2928a" data-t="la table">la table</span><span class="m">الترابيزة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="32c4ab4d90" data-t="la fenêtre">la fenêtre</span><span class="m">الشباك</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="3d4070e898" data-t="Mon appartement a trois chambres.">Mon appartement a trois chambres.</span><span class="m">شقتي فيها تلات أوض</span></div>
+<div class="rw" data-a="76b8f794c6" data-t="la maison"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la maison</span></div><div class="m">البيت</div></div>
+<div class="rw" data-a="44c0b36ac4" data-t="l&#x27;appartement"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;appartement</span></div><div class="m">الشقة</div></div>
+<div class="rw" data-a="20dc28ea2a" data-t="la chambre"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la chambre</span></div><div class="m">الأوضة</div></div>
+<div class="rw" data-a="b007bd919c" data-t="la cuisine"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la cuisine</span></div><div class="m">المطبخ</div></div>
+<div class="rw" data-a="91e76043a3" data-t="le salon"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le salon</span></div><div class="m">الصالة</div></div>
+<div class="rw" data-a="8f4c158369" data-t="la salle de bain"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la salle de bain</span></div><div class="m">الحمام</div></div>
+<div class="rw" data-a="19b6fd187a" data-t="le lit"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le lit</span></div><div class="m">السرير</div></div>
+<div class="rw" data-a="8f0cf5b042" data-t="la chaise"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la chaise</span></div><div class="m">الكرسي</div></div>
+<div class="rw" data-a="ad92e2928a" data-t="la table"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la table</span></div><div class="m">الترابيزة</div></div>
+<div class="rw" data-a="32c4ab4d90" data-t="la fenêtre"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la fenêtre</span></div><div class="m">الشباك</div></div>
+<div class="rw" data-a="3d4070e898" data-t="Mon appartement a trois chambres."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Mon appartement a trois chambres.</span></div><div class="m">شقتي فيها تلات أوض</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>33</b>المدرسة والشغل</div>
-<div class="rw"><span class="s" dir="ltr" data-a="3fe632e86b" data-t="l&#x27;école">l&#x27;école</span><span class="m">المدرسة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="e9b8388b1b" data-t="le professeur">le professeur</span><span class="m">المدرس</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ee1f8ad80e" data-t="l&#x27;élève">l&#x27;élève</span><span class="m">التلميذ</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="3ab99607ab" data-t="l&#x27;université">l&#x27;université</span><span class="m">الجامعة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="10189eb78b" data-t="le cours">le cours</span><span class="m">الدرس</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="b07c1a25cb" data-t="le livre">le livre</span><span class="m">الكتاب</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="01a0a85c4c" data-t="le stylo">le stylo</span><span class="m">القلم</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="e24b6368ac" data-t="l&#x27;ordinateur">l&#x27;ordinateur</span><span class="m">الكمبيوتر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="d0375cf753" data-t="le bureau">le bureau</span><span class="m">المكتب</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="bea1a5ffa9" data-t="le travail">le travail</span><span class="m">الشغل</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="9f2d682fcd" data-t="le collègue">le collègue</span><span class="m">الزميل</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="a2021443ac" data-t="les devoirs">les devoirs</span><span class="m">الواجب</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="d267ef0651" data-t="J&#x27;ai un cours de français aujourd&#x27;hui.">J&#x27;ai un cours de français aujourd&#x27;hui.</span><span class="m">عندي درس فرنساوي النهارده</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="a3ed155275" data-t="Mon professeur est très gentil.">Mon professeur est très gentil.</span><span class="m">المدرس بتاعي لطيف جداً</span></div>
+<div class="rw" data-a="3fe632e86b" data-t="l&#x27;école"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;école</span></div><div class="m">المدرسة</div></div>
+<div class="rw" data-a="e9b8388b1b" data-t="le professeur"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le professeur</span></div><div class="m">المدرس</div></div>
+<div class="rw" data-a="ee1f8ad80e" data-t="l&#x27;élève"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;élève</span></div><div class="m">التلميذ</div></div>
+<div class="rw" data-a="3ab99607ab" data-t="l&#x27;université"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;université</span></div><div class="m">الجامعة</div></div>
+<div class="rw" data-a="10189eb78b" data-t="le cours"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le cours</span></div><div class="m">الدرس</div></div>
+<div class="rw" data-a="b07c1a25cb" data-t="le livre"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le livre</span></div><div class="m">الكتاب</div></div>
+<div class="rw" data-a="01a0a85c4c" data-t="le stylo"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le stylo</span></div><div class="m">القلم</div></div>
+<div class="rw" data-a="e24b6368ac" data-t="l&#x27;ordinateur"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;ordinateur</span></div><div class="m">الكمبيوتر</div></div>
+<div class="rw" data-a="d0375cf753" data-t="le bureau"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le bureau</span></div><div class="m">المكتب</div></div>
+<div class="rw" data-a="bea1a5ffa9" data-t="le travail"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le travail</span></div><div class="m">الشغل</div></div>
+<div class="rw" data-a="9f2d682fcd" data-t="le collègue"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le collègue</span></div><div class="m">الزميل</div></div>
+<div class="rw" data-a="a2021443ac" data-t="les devoirs"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">les devoirs</span></div><div class="m">الواجب</div></div>
+<div class="rw" data-a="d267ef0651" data-t="J&#x27;ai un cours de français aujourd&#x27;hui."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;ai un cours de français aujourd&#x27;hui.</span></div><div class="m">عندي درس فرنساوي النهارده</div></div>
+<div class="rw" data-a="a3ed155275" data-t="Mon professeur est très gentil."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Mon professeur est très gentil.</span></div><div class="m">المدرس بتاعي لطيف جداً</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>34</b>اللبس</div>
-<div class="rw"><span class="s" dir="ltr" data-a="2c5179560e" data-t="les vêtements">les vêtements</span><span class="m">الهدوم</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="aa438356ca" data-t="la chemise">la chemise</span><span class="m">القميص</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="88db48e3f5" data-t="le pantalon">le pantalon</span><span class="m">البنطلون</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="b0581891b3" data-t="la robe">la robe</span><span class="m">الفستان</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="b0704c60fb" data-t="la jupe">la jupe</span><span class="m">الجيبة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="4bf41f9be5" data-t="les chaussures">les chaussures</span><span class="m">الجزمة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="90a7e24f3a" data-t="les chaussettes">les chaussettes</span><span class="m">الشرابات</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="1d613dae32" data-t="le chapeau">le chapeau</span><span class="m">البرنيطة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="81b4e241b5" data-t="le manteau">le manteau</span><span class="m">البالطو</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="04120fa2ba" data-t="l&#x27;écharpe">l&#x27;écharpe</span><span class="m">الكوفية</span></div>
+<div class="rw" data-a="2c5179560e" data-t="les vêtements"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">les vêtements</span></div><div class="m">الهدوم</div></div>
+<div class="rw" data-a="aa438356ca" data-t="la chemise"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la chemise</span></div><div class="m">القميص</div></div>
+<div class="rw" data-a="88db48e3f5" data-t="le pantalon"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le pantalon</span></div><div class="m">البنطلون</div></div>
+<div class="rw" data-a="b0581891b3" data-t="la robe"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la robe</span></div><div class="m">الفستان</div></div>
+<div class="rw" data-a="b0704c60fb" data-t="la jupe"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la jupe</span></div><div class="m">الجيبة</div></div>
+<div class="rw" data-a="4bf41f9be5" data-t="les chaussures"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">les chaussures</span></div><div class="m">الجزمة</div></div>
+<div class="rw" data-a="90a7e24f3a" data-t="les chaussettes"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">les chaussettes</span></div><div class="m">الشرابات</div></div>
+<div class="rw" data-a="1d613dae32" data-t="le chapeau"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le chapeau</span></div><div class="m">البرنيطة</div></div>
+<div class="rw" data-a="81b4e241b5" data-t="le manteau"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le manteau</span></div><div class="m">البالطو</div></div>
+<div class="rw" data-a="04120fa2ba" data-t="l&#x27;écharpe"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;écharpe</span></div><div class="m">الكوفية</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>35</b>الحيوانات</div>
-<div class="rw"><span class="s" dir="ltr" data-a="bae779aa28" data-t="le chien">le chien</span><span class="m">الكلب</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="281b6d7d1b" data-t="le chat">le chat</span><span class="m">القطة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="4dba66e90c" data-t="l&#x27;oiseau">l&#x27;oiseau</span><span class="m">العصفورة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="6e2aae30e1" data-t="le poisson">le poisson</span><span class="m">السمكة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="568cb3937a" data-t="le cheval">le cheval</span><span class="m">الحصان</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="8d4f4c7caa" data-t="la vache">la vache</span><span class="m">البقرة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="5ff0f2a4e1" data-t="le mouton">le mouton</span><span class="m">الخروف</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ab447c8662" data-t="la poule">la poule</span><span class="m">الفرخة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="ed4ad742d6" data-t="le lapin">le lapin</span><span class="m">الأرنب</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="042395d1ab" data-t="le cochon">le cochon</span><span class="m">الخنزير</span></div>
+<div class="rw" data-a="bae779aa28" data-t="le chien"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le chien</span></div><div class="m">الكلب</div></div>
+<div class="rw" data-a="281b6d7d1b" data-t="le chat"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le chat</span></div><div class="m">القطة</div></div>
+<div class="rw" data-a="4dba66e90c" data-t="l&#x27;oiseau"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;oiseau</span></div><div class="m">العصفورة</div></div>
+<div class="rw" data-a="6e2aae30e1" data-t="le poisson"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le poisson</span></div><div class="m">السمكة</div></div>
+<div class="rw" data-a="568cb3937a" data-t="le cheval"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le cheval</span></div><div class="m">الحصان</div></div>
+<div class="rw" data-a="8d4f4c7caa" data-t="la vache"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la vache</span></div><div class="m">البقرة</div></div>
+<div class="rw" data-a="5ff0f2a4e1" data-t="le mouton"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le mouton</span></div><div class="m">الخروف</div></div>
+<div class="rw" data-a="ab447c8662" data-t="la poule"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la poule</span></div><div class="m">الفرخة</div></div>
+<div class="rw" data-a="ed4ad742d6" data-t="le lapin"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le lapin</span></div><div class="m">الأرنب</div></div>
+<div class="rw" data-a="042395d1ab" data-t="le cochon"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le cochon</span></div><div class="m">الخنزير</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>36</b>الأماكن</div>
-<div class="rw"><span class="s" dir="ltr" data-a="5dd7fdc899" data-t="la ville">la ville</span><span class="m">المدينة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="cebb4d484f" data-t="le village">le village</span><span class="m">القرية</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="d5008dfc78" data-t="la rue">la rue</span><span class="m">الشارع</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="c9e4752677" data-t="le parc">le parc</span><span class="m">الجنينة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="e34a0b4688" data-t="le magasin">le magasin</span><span class="m">المحل</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="10c99c6134" data-t="l&#x27;église">l&#x27;église</span><span class="m">الكنيسة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="8a839f5356" data-t="l&#x27;hôpital">l&#x27;hôpital</span><span class="m">المستشفى</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="dc67611aab" data-t="la gare">la gare</span><span class="m">محطة القطر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="dfaa077aff" data-t="l&#x27;aéroport">l&#x27;aéroport</span><span class="m">المطار</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="73a9e603d0" data-t="Excusez-moi, où est la gare ?">Excusez-moi, où est la gare&nbsp;?</span><span class="m">لو سمحت، المحطة فين؟</span></div>
+<div class="rw" data-a="5dd7fdc899" data-t="la ville"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la ville</span></div><div class="m">المدينة</div></div>
+<div class="rw" data-a="cebb4d484f" data-t="le village"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le village</span></div><div class="m">القرية</div></div>
+<div class="rw" data-a="d5008dfc78" data-t="la rue"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la rue</span></div><div class="m">الشارع</div></div>
+<div class="rw" data-a="c9e4752677" data-t="le parc"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le parc</span></div><div class="m">الجنينة</div></div>
+<div class="rw" data-a="e34a0b4688" data-t="le magasin"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le magasin</span></div><div class="m">المحل</div></div>
+<div class="rw" data-a="10c99c6134" data-t="l&#x27;église"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;église</span></div><div class="m">الكنيسة</div></div>
+<div class="rw" data-a="8a839f5356" data-t="l&#x27;hôpital"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;hôpital</span></div><div class="m">المستشفى</div></div>
+<div class="rw" data-a="dc67611aab" data-t="la gare"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la gare</span></div><div class="m">محطة القطر</div></div>
+<div class="rw" data-a="dfaa077aff" data-t="l&#x27;aéroport"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;aéroport</span></div><div class="m">المطار</div></div>
+<div class="rw" data-a="73a9e603d0" data-t="Excusez-moi, où est la gare ?"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Excusez-moi, où est la gare&nbsp;?</span></div><div class="m">لو سمحت، المحطة فين؟</div></div>
 </div>
 <div class="c">
 <div class="pill"><b>37</b>الجو</div>
-<div class="rw"><span class="s" dir="ltr" data-a="cce7dddaff" data-t="le soleil">le soleil</span><span class="m">الشمس</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="0f6aedbc9b" data-t="la pluie">la pluie</span><span class="m">المطر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="db9b0a2efd" data-t="la neige">la neige</span><span class="m">التلج</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="dddde748c3" data-t="le vent">le vent</span><span class="m">الهوا</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="d5808050fd" data-t="le nuage">le nuage</span><span class="m">السحابة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="3dab959324" data-t="l&#x27;orage">l&#x27;orage</span><span class="m">العاصفة</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="2750061861" data-t="chaud">chaud</span><span class="m">حر</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="889d38e3a0" data-t="froid">froid</span><span class="m">برد</span></div>
-<div class="rw"><span class="s" dir="ltr" data-a="fbbaffa164" data-t="Aujourd&#x27;hui, il fait beau.">Aujourd&#x27;hui, il fait beau.</span><span class="m">الجو حلو النهارده</span></div>
+<div class="rw" data-a="cce7dddaff" data-t="le soleil"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le soleil</span></div><div class="m">الشمس</div></div>
+<div class="rw" data-a="0f6aedbc9b" data-t="la pluie"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la pluie</span></div><div class="m">المطر</div></div>
+<div class="rw" data-a="db9b0a2efd" data-t="la neige"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">la neige</span></div><div class="m">التلج</div></div>
+<div class="rw" data-a="dddde748c3" data-t="le vent"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le vent</span></div><div class="m">الهوا</div></div>
+<div class="rw" data-a="d5808050fd" data-t="le nuage"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">le nuage</span></div><div class="m">السحابة</div></div>
+<div class="rw" data-a="3dab959324" data-t="l&#x27;orage"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">l&#x27;orage</span></div><div class="m">العاصفة</div></div>
+<div class="rw" data-a="2750061861" data-t="chaud"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">chaud</span></div><div class="m">حر</div></div>
+<div class="rw" data-a="889d38e3a0" data-t="froid"><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">froid</span></div><div class="m">برد</div></div>
+<div class="rw" data-a="fbbaffa164" data-t="Aujourd&#x27;hui, il fait beau."><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Aujourd&#x27;hui, il fait beau.</span></div><div class="m">الجو حلو النهارده</div></div>
 </div>
-<h2 id="s9"><span>✏️</span>تمارين</h2>
+<div class="end">— نهاية الموضوع · اسحب للتالي —</div></div></section>
+<section class="slide" data-title="تمارين"><div class="in">
+<div class="hd"><span class="ic">✏️</span><h2>تمارين</h2></div>
 <div class="c">
 <div class="pill"><b>38</b>اختار الإجابة</div>
 <div class="ex"><span class="q"><span class="s" dir="ltr" data-a="0a4809b714" data-t="Je m&#x27;appelle">Je m&#x27;appelle</span>&lrm; معناها إيه؟</span><button class="rv">اظهر الإجابة</button><span class="ans">✅ اسمي</span></div>
@@ -535,9 +572,16 @@ footer{text-align:center;color:#9a917a;font-size:13px;margin-top:30px}
 </div>
 <div class="c">
 <div class="pill"><b>41</b>قدّم نفسك بصوت عالي</div>
-<div class="dlg"><div class="dh"><button class="seqb" data-seq="52bc88b175,7891459fcd,d7fe56d8a8,aebcdc8a1b,71aed1d332,227f76c4d7">▶ اسمع الحوار</button></div><div class="rw"><span class="who">A</span><span class="s" dir="ltr" data-a="52bc88b175" data-t="Bonjour, je m&#x27;appelle .">Bonjour, je m&#x27;appelle ___.</span></div><div class="rw"><span class="who">B</span><span class="s" dir="ltr" data-a="7891459fcd" data-t="J&#x27;ai ans.">J&#x27;ai ___ ans.</span></div><div class="rw"><span class="who">A</span><span class="s" dir="ltr" data-a="d7fe56d8a8" data-t="Je suis .">Je suis ___.</span></div><div class="rw"><span class="who">B</span><span class="s" dir="ltr" data-a="aebcdc8a1b" data-t="J&#x27;habite à .">J&#x27;habite à ___.</span></div><div class="rw"><span class="who">A</span><span class="s" dir="ltr" data-a="71aed1d332" data-t="Je fais des études de .">Je fais des études de ___.</span></div><div class="rw"><span class="who">B</span><span class="s" dir="ltr" data-a="227f76c4d7" data-t="Mon métier est .">Mon métier est ___.</span></div></div>
+<div class="dlg"><div class="dh"><button class="seqb" data-seq="52bc88b175,7891459fcd,d7fe56d8a8,aebcdc8a1b,71aed1d332,227f76c4d7">▶ اسمع الحوار كله</button></div><div class="rw" data-a="52bc88b175" data-t="Bonjour, je m&#x27;appelle ."><span class="who">A</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Bonjour, je m&#x27;appelle ___.</span></div></div><div class="rw" data-a="7891459fcd" data-t="J&#x27;ai ans."><span class="who">B</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;ai ___ ans.</span></div></div><div class="rw" data-a="d7fe56d8a8" data-t="Je suis ."><span class="who">A</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je suis ___.</span></div></div><div class="rw" data-a="aebcdc8a1b" data-t="J&#x27;habite à ."><span class="who">B</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">J&#x27;habite à ___.</span></div></div><div class="rw" data-a="71aed1d332" data-t="Je fais des études de ."><span class="who">A</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Je fais des études de ___.</span></div></div><div class="rw" data-a="227f76c4d7" data-t="Mon métier est ."><span class="who">B</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><div class="tx"><span class="f fr">Mon métier est ___.</span></div></div></div>
 </div>
-<footer>sousi. · Level A1 · Group 120</footer></div>
+<div class="end">— نهاية الموضوع · اسحب للتالي —</div></div></section>
+</main>
+<nav class="bottomNav">
+<button id="prev"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg><span>السابق</span></button>
+<button id="toc" class="act"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>الفهرس</span></button>
+<button id="next"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg><span>التالي</span></button>
+</nav>
+<div id="sheet"><div class="card"><h3>فهرس الحصة</h3><div class="g"><button data-go="0"><i>1</i><span>التحيات</span></button><button data-go="1"><i>2</i><span>الشكر والرد عليه</span></button><button data-go="2"><i>3</i><span>تقدّم نفسك، <bdi dir="ltr">Se présenter</bdi></span></button><button data-go="3"><i>4</i><span>المدن والدول</span></button><button data-go="4"><i>5</i><span>الضمائر، <bdi dir="ltr">Les pronoms sujets</bdi></span></button><button data-go="5"><i>6</i><span>أهم فعلين: <bdi dir="ltr">être</bdi> و <bdi dir="ltr">avoir</bdi></span></button><button data-go="6"><i>7</i><span>أدوات التعريف والتنكير</span></button><button data-go="7"><i>8</i><span>كلمات مهمة</span></button><button data-go="8"><i>9</i><span>تمارين</span></button></div></div></div>
 <script>
 const HAVE=new Set([]);let rate=1,cur=null,curBtn=null,frVoice=null,tok=0;
 function pick(){const v=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));frVoice=v.find(x=>/fr-FR/i.test(x.lang)&&/google|natural|online/i.test(x.name))||v.find(x=>/fr-FR/i.test(x.lang))||v[0]||null}
@@ -549,7 +593,22 @@ function one(id,t,cb){const k=tok;const fin=()=>{if(k===tok)cb()};
 function speak(el){const same=curBtn===el;stop();if(same)return;curBtn=el;el.classList.add('on');const end=()=>{el.classList.remove('on');if(curBtn===el)curBtn=null};
  if(el.dataset.seq){const ids=el.dataset.seq.split(',');let i=0;const nx=()=>{if(i>=ids.length)return end();const id=ids[i++];const s=document.querySelector('[data-a="'+id+'"]');one(id,s?s.dataset.t:'',()=>setTimeout(nx,350))};nx();return}
  one(el.dataset.a,el.dataset.t,end)}
+const deck=document.getElementById('deck'),slides=[...deck.querySelectorAll('.slide')],N=slides.length;
+const KEY='a1-s'+document.body.dataset.n+'-pos';let idx=0;
+function show(i,smooth){i=Math.max(0,Math.min(N-1,i));slides[i].scrollIntoView({inline:'start',block:'nearest',behavior:smooth?'smooth':'auto'})}
+function paintNav(){document.getElementById('cnt').textContent=(idx+1)+' / '+N;document.getElementById('tt').textContent=slides[idx].dataset.title;document.getElementById('pb').style.width=((idx+1)/N*100)+'%';
+ document.getElementById('prev').disabled=idx===0;document.getElementById('next').disabled=idx===N-1;document.querySelectorAll('#sheet .g button').forEach((b,j)=>b.classList.toggle('cur',j===idx))}
+function upd(){const w=deck.clientWidth||1;const i=Math.max(0,Math.min(N-1,Math.round(Math.abs(deck.scrollLeft)/w)));if(i!==idx)stop();idx=i;paintNav();try{localStorage.setItem(KEY,idx)}catch(e){}history.replaceState(null,'','#'+(idx+1))}
+let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(upd,80)});
+document.getElementById('prev').onclick=()=>show(idx-1,true);document.getElementById('next').onclick=()=>show(idx+1,true);
+const sh=document.getElementById('sheet');document.getElementById('toc').onclick=()=>sh.classList.add('on');
+sh.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b){sh.classList.remove('on');show(+b.dataset.go,false);return}if(e.target===sh)sh.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(idx+1,true);if(e.key==='ArrowRight')show(idx-1,true)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-seq]');if(b){e.preventDefault();speak(b);return}
  const r=e.target.closest('.rv');if(r)r.parentElement.classList.add('open')});
-const sp=document.getElementById('spd');sp.onclick=()=>{rate=rate===1?.7:1;sp.textContent=rate===1?'🐇 عادي':'🐢 بطيء'};
+document.getElementById('spd').onclick=function(){rate=rate===1?.7:1;this.textContent=rate===1?'1×':'0.7×'};
+let start=parseInt((location.hash||'').slice(1))-1;if(isNaN(start)){try{start=+localStorage.getItem(KEY)||0}catch(e){start=0}}
+idx=Math.max(0,Math.min(N-1,start));paintNav();
+requestAnimationFrame(()=>show(idx,false));
+addEventListener('resize',()=>show(idx,false));
 </script></body></html>
