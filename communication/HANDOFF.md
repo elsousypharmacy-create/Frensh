@@ -3,14 +3,14 @@
 Updated: 2026-11-28
 
 ## Deployment status
-- **Status**: Deployed and live on GitHub Pages (`main` branch, `/communication/`, v26)
+- **Status**: Deployed and live on GitHub Pages (`main` branch, `/communication/`, v27)
 - **Live URL**: `https://elsousypharmacy-create.github.io/Frensh/communication/`
-- **App Commit SHA**: `c1298013b750a20b69505689ab24698744bea7f3`
+- **App Commit SHA**: `91e917085dc47ae83f48c287526d14c0341b19ab`
 - **Restrictions upheld**: Zero edits outside `/communication/`; `/seances/`, `/a1/`, `/progressive/`, root `index.html`, and GitHub Pages settings untouched.
 
-## Architecture (v26)
-- `communication/audio/s1/<id>.mp3` (`366` clips, ~2.78 MB) + `communication/audio/s2/<id>.mp3` (`611` clips, `~4.88 MB`) + `communication/data/seance_audio.js?v=26` — Individual `24 kHz` mono MP3 clips with click-free fades covering **100%** of Séance 1 (`366/366`) and Séance 2 (`611/611`, combining `595` aligned/RMS-valley-split segments + `16` shared-hash clips copied 1-to-1 from same-voice `audio/s1/`). Both sessions automatically show «صوت بشري» and play instantaneously on iOS/mobile tap.
-- `communication/index.html?v=26`, `sw.js` (`sousi-comm-a1-v26`), `tests/verify.mjs`, `app.js` — Service worker cache and HTML/test asset tags bumped to `v26`; `verify.mjs` enforces existence and `> 1 KB` size for all `366` `s1` and `611` `s2` MP3 files.
+## Architecture (v27)
+- `communication/audio/s1/<id>.mp3` (`366` clips, ~2.78 MB) + `communication/audio/s2/<id>.mp3` (`611` clips, `~4.90 MB`) + `communication/data/seance_audio.js?v=27` (`"2".v = 27`) — Precision-aligned `24 kHz` mono MP3 clips covering **100%** of Séance 1 (`366/366`) and Séance 2 (`611/611`, `595` aligned/RMS-valley-split + `16` shared-hash `s1/` copies). In `v27`, fixed all 4 remaining Séance 2 boundary regions (`8..19`, `141..158`, `540..565`, and `574..605`) after a 123-point grid ear audit and 74-clip dedicated verification across 5 reels.
+- `communication/index.html?v=27`, `sw.js` (`sousi-comm-a1-v27`), `tests/verify.mjs`, `app.js` — Cache-busted to `v27` so both `seance_audio.js` and individual `s2/*.mp3?v=27` URLs refresh cleanly on mobile devices.
 - `communication/data/full_g1.js`..`full_g8.js` — All **40 textbook units** (`pp. 8–121`) transcribed verbatim with `57` synced dialogues (`480` calibrated turns), `751` 1-to-1 `{ fr, ar }` vocabulary pairs, `299` `Manières de dire`, `58` `Grammaire` boxes, `270` `Activités`, `57` native human MP3 tracks (`audio/u1_d1..u40_d1.mp3`), and `58` `800x450` dark-obsidian scene JPGs (**35 AI-generated**, 23 vector remaining in `u23_d1`, `u24_d1`–`u40_d1`).
 
 ## Test results
