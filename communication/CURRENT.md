@@ -1,19 +1,20 @@
 # CURRENT — Communication Progressive A1
 
-- **Deployment status**: Live on GitHub Pages (`200 OK`, v5 — Unabridged Group 1)
+- **Deployment status**: Live on GitHub Pages (`200 OK`, v6 — Apple Focus UX + Native Human Audio)
 - **Live URL**: `https://elsousypharmacy-create.github.io/Frensh/communication/`
-- **App Commit SHA**: `9778c2e9b632a311bae6ec086dec740d7e8a0696`
+- **App Commit SHA**: `d230e0e1c9f0a8cc139fcffbbc8a60154db01c6f`
 - **Scope**:
-  - **Units 1–5 (Group 1, Book pp. 8–25) — 100% Unabridged (`fullBook: true`)**: Every dialogue verbatim (`data/full_g1.js`), every *Manières de dire*, *Grammaire*, *Vocabulaire*, and *Remarques* box with French TTS, and all numbered *Activités* exercises (Vrai/Faux, Fill-in-the-blank with accent bar, MCQ groups, Multi-select, Dialogue Ordering, and *À vous !*).
-  - **Units 6–40 (Groups 2–8)**: Structured fast-track summaries (`ملخص`) + 10 cards + 4 exercises + local MP4/PDF support, ready to be upgraded group-by-group (`full_g2.js`..`full_g8.js`).
+  - **Apple-Grade Focus UX (`styles.css?v=6`, `app.js?v=6`)**: Pure OLED obsidian `#08090C` ground, matte elevated `24–28px` cards, `0.5px` hairline dividers, frosted glass topbar & bottom navigation (`body.focus` hides bottom nav during study), iOS segmented controls, circular audio/record controls, and One-Card-at-a-Time Focus decks for Dialogues, Phrases, Shadowing, and Exercises.
+  - **Native Human French Audio (Units 1–5)**: 9 real MP3 tracks (`communication/audio/u1_d1.mp3` .. `u5_d2.mp3`, 3.43 MB total) extracted from `Compilation 1 Unité (1_5).mp4` with persistent audio bar (`▶/⏸`, scrubber, `0.75×`/`0.9×`/`1.0×`, `↺ 5ث`).
+  - **Full Arabic Translations**: Every dialogue turn, Manières de dire / Grammaire / Vocabulaire item, and every exercise item (`tf`, `fill`, `mcq_group`, `multi`, `order`) in Units 1–5 includes clear Arabic translation.
 
 ## Test results
-- **Automated (`node communication/tests/verify.mjs`)**: PASS — 40 units, 402 cards, 165 base exercises + full Group 1 activities (`tf`, `fill`, `mcq_group`, `multi`, `order`, `open`), 445 pronunciation entries + exact-spacing verified on all verbatim Group 1 dialogue turns, zero secrets.
-- **Live Browser & Mobile QA (`428×926` iPhone 12 Pro Max)**: PASS — 0 HTTP 404s, 0 JS errors, no horizontal overflow. Verified `الكتاب كامل` badges on Units 1–5, both Unit 1 dialogues, full Stage 3 boxes + 26 TTS buttons, Stage 5 Vrai/Faux + Fill + Multi-select grading, and Unit 2 dialogue ordering.
+- **Automated (`node communication/tests/verify.mjs`)**: PASS — 40 units, 402 cards, 165 base exercises, 9 native MP3 files (>10 KB each), full Arabic translations on Units 1–5 exercises, 445 pronunciation entries, manifest/SW scope `./`, zero secrets.
+- **Live Browser & Mobile QA (`428×926` iPhone 12 Pro Max)**: PASS — 0 HTTP 404s, 0 JS console errors, `428px` width (zero horizontal overflow). Verified Home, Units, Stage 1 Focus Mode + `u1_d1.mp3` playback (`0:27`) + Card/Chat switch, Stage 2 flashcard, Stage 3 segmented tabs, Stage 4 Shadowing focus card, and Stage 5 One-Card-at-a-Time exercise deck with Arabic translations & instant grading.
 
 ## Known issues
-- Pre-existing `/a1/` app logs `Uncaught ReferenceError: dayIdx is not defined` at `a1/:2033` (untouched per restrictions; `/a1/` returns HTTP 200).
-- Units 6–40 remain in fast-track summary mode (`ملخص`) until transcribed verbatim from PDF pages 26–121 in subsequent batches (`full_g2.js`..`full_g8.js`).
+- Pre-existing `/a1/` app logs `ReferenceError: dayIdx is not defined` at `a1/:2033` (untouched per restrictions; `/a1/` loads HTTP 200).
+- Units 6–40 remain in fast-track summary mode until transcribed verbatim from PDF pages 26–121 (with their local MP4 audio ready in `Downloads` for Groups 2, 3, 5, 6, 7, 8).
 
 ## Next steps
-- Study Units 1–5 completely verbatim right now, then transcribe **Group 2 (Units 6–10, Book pp. 26–43)** into `data/full_g2.js`.
+- Enjoy Units 1–5 with native audio & Apple Focus cards; when ready, transcribe Group 2 (Units 6–10) into `data/full_g2.js` and extract its MP3s from `Compilation 2 Unité (6 _10).mp4`.
