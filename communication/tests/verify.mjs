@@ -14,6 +14,7 @@ function loadWindowScript(relPath, sandbox) {
 const sandbox = vm.createContext({ window: {} });
 loadWindowScript('data/pronunciation.js', sandbox);
 loadWindowScript('data/units.js', sandbox);
+loadWindowScript('data/full_g1.js', sandbox);
 
 const { COMM_DATA, COMM_PRON } = sandbox.window;
 assert.ok(COMM_DATA, 'window.COMM_DATA must be defined');
@@ -29,7 +30,7 @@ COMM_DATA.units.forEach((u, idx) => {
   assert.ok(u.page >= 8, `Unit ${u.id} missing valid page`);
   assert.ok(u.videoId && u.videoId.length >= 6, `Unit ${u.id} missing videoId`);
   assert.ok(u.dialogue.length >= (u.id <= 5 ? 6 : 4), `Unit ${u.id} dialogue too short`);
-  assert.equal(u.cards.length, 10, `Unit ${u.id} must have 10 cards`);
+  assert.ok(u.cards.length >= 10, `Unit ${u.id} must have >= 10 cards`);
   assert.ok(u.notes.length >= 1, `Unit ${u.id} must have notes`);
   assert.ok(u.exercises.length >= 4, `Unit ${u.id} must have >= 4 exercises`);
   assert.ok(u.exercises.some((ex) => ex.type === 'order'), `Unit ${u.id} must have a word-order exercise`);
@@ -45,6 +46,31 @@ COMM_DATA.units.forEach((u, idx) => {
     assert.equal(rendered, turn.fr, `Pronunciation dialogue mismatch for "${turn.fr}": got "${rendered}"`);
   });
 
+  if (u.id <= 5) {
+    assert.equal(u.fullBook, true, `Unit ${u.id} must have fullBook=true`);
+    assert.ok(Array.isArray(u.dialogues) && u.dialogues.length >= 1, `Unit ${u.id} missing full dialogues`);
+    assert.ok(Array.isArray(u.manieres) && u.manieres.length >= 3, `Unit ${u.id} missing manieres`);
+    assert.ok(Array.isArray(u.grammarBoxes) && u.grammarBoxes.length >= 1, `Unit ${u.id} missing grammarBoxes`);
+    assert.ok(Array.isArray(u.vocabBoxes) && u.vocabBoxes.length >= 1, `Unit ${u.id} missing vocabBoxes`);
+    assert.ok(Array.isArray(u.activities) && u.activities.length >= 5, `Unit ${u.id} missing full activities`);
+    u.dialogues.forEach((d) => {
+      assert.ok(d.turns.length >= 5, `Unit ${u.id} dialogue "${d.title}" too short`);
+      d.turns.forEach((turn) => {
+        const rendered = stripHtml(COMM_PRON.render(turn.fr, true));
+        assert.equal(rendered, turn.fr, `Full dialogue spacing mismatch for "${turn.fr}": got "${rendered}"`);
+      });
+    });
+    u.activities.forEach((act) => {
+      assert.ok(act.id && act.type, `Unit ${u.id} activity missing id/type`);
+      if (act.type === 'tf') assert.ok(act.items.every((it) => typeof it.answer === 'boolean'));
+      else if (act.type === 'fill') assert.ok(act.items.every((it) => Array.isArray(it.answers) && it.answers.length >= 1));
+      else if (act.type === 'mcq_group') assert.ok(act.items.every((it) => it.options.includes(it.answer)));
+      else if (act.type === 'multi') assert.ok(act.answers.every((a) => act.options.includes(a)));
+      else if (act.type === 'order') assert.equal(act.tokens.slice().sort().join('|'), act.answer.slice().sort().join('|'));
+      else if (act.type !== 'open') assert.fail(`Unknown activity type ${act.type}`);
+    });
+  }
+
   u.exercises.forEach((ex, ei) => {
     if (ex.type === 'mcq') {
       assert.ok(ex.options.includes(ex.answer), `Unit ${u.id} ex ${ei} answer not in options`);
@@ -59,7 +85,7 @@ COMM_DATA.units.forEach((u, idx) => {
   });
   totalCards += u.cards.length;
 });
-assert.equal(totalCards, 400, 'Total cards across 40 units must be 400');
+assert.ok(totalCards >= 400, 'Total cards across 40 units must be >= 400');
 
 // 2. Validate pronunciation rendering & XSS escaping
 assert.ok(COMM_PRON && typeof COMM_PRON.render === 'function', 'COMM_PRON.render required');
@@ -87,7 +113,7 @@ assert.ok(swCode.includes('self.registration.scope'), 'sw.js must restrict fetch
 assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute paths');
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
-for (const ref of ['./manifest.json', './logo.png', './styles.css?v=4', './data/pronunciation.js?v=4', './data/units.js?v=4', './app.js?v=4', 'family=Cairo']) {
+for (const ref of ['./manifest.json', './logo.png', './styles.css?v=5', './data/pronunciation.js?v=5', './data/units.js?v=5', './data/full_g1.js?v=5', './app.js?v=5', 'family=Cairo']) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
 assert.ok(!/(?:href|src)=["']\/(?!\/)/.test(html), 'index.html must not contain root-absolute / paths');
@@ -97,7 +123,7 @@ new vm.Script(appCode, { filename: 'app.js' });
 new vm.Script(swCode, { filename: 'sw.js' });
 assert.ok(appCode.includes("register('./sw.js', { scope: './' })"), 'app.js must register ./sw.js with scope ./');
 
-for (const fname of ['index.html', 'styles.css', 'app.js', 'sw.js', 'manifest.json', 'data/units.js', 'data/pronunciation.js']) {
+for (const fname of ['index.html', 'styles.css', 'app.js', 'sw.js', 'manifest.json', 'data/units.js', 'data/full_g1.js', 'data/pronunciation.js']) {
   const txt = fs.readFileSync(path.join(COMM_DIR, fname), 'utf8');
   assert.ok(!/AIza[0-9A-Za-z_-]{20,}|sk-[0-9A-Za-z]{20,}|ghp_[0-9A-Za-z]{20,}/.test(txt), `Potential secret found in ${fname}`);
 }

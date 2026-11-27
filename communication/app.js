@@ -119,26 +119,45 @@
     }
   }
 
-  function playDialogueSequence(unit) {
-    if (ui.dialoguePlaying) {
+  function getDialogues(unit) {
+    if (Array.isArray(unit.dialogues) && unit.dialogues.length) return unit.dialogues;
+    return [{ title: unit.fr, turns: unit.dialogue || [] }];
+  }
+
+  function normAns(s) {
+    return String(s || '')
+      .replace(/[’‘]/g, "'")
+      .replace(/[?!.,;:«»"]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  let lastFocusedInput = null;
+
+  function playDialogueSequence(unit, dIdx) {
+    const targetKey = String(dIdx || 0);
+    if (ui.dialoguePlaying && ui.dialoguePlaying === targetKey) {
       stopAudio();
       render();
       return;
     }
+    stopAudio();
+    const list = getDialogues(unit)[Number(dIdx) || 0]?.turns || [];
     const token = ++speechSession;
-    ui.dialoguePlaying = true;
+    ui.dialoguePlaying = targetKey;
     let i = 0;
     function nextTurn() {
       if (token !== speechSession) return;
-      if (i >= unit.dialogue.length) {
+      if (i >= list.length) {
         ui.dialoguePlaying = false;
         ui.dialogueTurn = -1;
         render();
         return;
       }
-      ui.dialogueTurn = i;
+      ui.dialogueTurn = targetKey + '-' + i;
       render();
-      const line = unit.dialogue[i].fr;
+      const line = list[i].fr;
       i++;
       speak(line, state.prefs.rate, () => {
         if (token === speechSession) setTimeout(nextTurn, 350);
@@ -354,7 +373,8 @@
                 <strong>${esc(u.ar)}</strong>
                 <span lang="fr">${esc(u.fr)}</span>
               </div>
-              <span class="pageTag">ص ${u.page}</span>
+              <span class="${u.fullBook ? 'fullBadge' : 'draftBadge'}">${u.fullBook ? 'الكتاب كامل' : 'ملخص'}</span>
+              <span class="pageTag">ص ${u.bookPages || u.page}</span>
             </a>
           `;
         }).join('')}
@@ -419,38 +439,45 @@
       const vidSrc = ui.videoUrls[grp] || '';
       const fmtSec = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
+      const dialogues = getDialogues(u);
       bodyHtml = `
         <section class="card">
-          <div class="rowBetween" style="margin-bottom:10px;flex-wrap:wrap">
-            <h2>1. الحوار التفاعلي</h2>
-            <div class="rowGap">
-              <button type="button" class="btnSoft miniAudioBtn" id="blindToggleBtn">
-                ${ui.blindListen ? '👁 إظهار الفرنسي' : '🎧 وضع الاستماع'}
-              </button>
-              <button type="button" class="btnGold miniAudioBtn" id="playDialogueAllBtn">
-                ${ui.dialoguePlaying ? '⏹ إيقاف' : '▶ تشغيل الحوار'}
+          <div class="rowBetween" style="margin-bottom:8px;flex-wrap:wrap">
+            <div>
+              <h2>1. حوارات الكتاب (${dialogues.length})</h2>
+              <small class="mut">اضغط على الجملة لإظهار الترجمة العربية${ui.blindListen ? ' وكشف النص الفرنسي' : ''}</small>
+            </div>
+            <button type="button" class="btnSoft miniAudioBtn" id="blindToggleBtn">
+              ${ui.blindListen ? '👁 إظهار الفرنسي' : '🎧 وضع الاستماع'}
+            </button>
+          </div>
+          ${dialogues.map((dlg, dIdx) => `
+            <div class="dialogueHead">
+              <strong lang="fr">${esc(dlg.title)}</strong>
+              <button type="button" class="btnGold miniAudioBtn" data-play-dialogue="${dIdx}">
+                ${ui.dialoguePlaying === String(dIdx) ? '⏹ إيقاف' : '▶ تشغيل'}
               </button>
             </div>
-          </div>
-          <small class="mut" style="margin-bottom:10px">اضغط على الجملة لإظهار الترجمة العربية${ui.blindListen ? ' وكشف النص الفرنسي' : ''}</small>
-          ${u.dialogue.map((turn, idx) => {
-            const isOpen = state.prefs.autoShowAr || !!ui.dialogueArOpen[uid + '-' + idx];
-            const activeTurn = ui.dialogueTurn === idx;
-            const masked = ui.blindListen && !isOpen;
-            return `
-              <div class="bubble ${idx % 2 === 1 ? 'alt' : ''}" style="${activeTurn ? 'outline:2px solid var(--cyan)' : ''}">
-                <div class="bubbleHead">
-                  <span class="speakerTag">${esc(turn.speaker)}</span>
-                  <div class="rowGap">
-                    <button type="button" class="miniAudioBtn" data-speak-text="${esc(turn.fr)}" data-rate="0.75">0.75×</button>
-                    <button type="button" class="miniAudioBtn" data-speak-text="${esc(turn.fr)}">🔊 اسمع</button>
+            ${dlg.turns.map((turn, idx) => {
+              const turnKey = uid + '-' + dIdx + '-' + idx;
+              const isOpen = state.prefs.autoShowAr || !!ui.dialogueArOpen[turnKey];
+              const activeTurn = ui.dialogueTurn === (dIdx + '-' + idx);
+              const masked = ui.blindListen && !isOpen;
+              return `
+                <div class="bubble ${idx % 2 === 1 ? 'alt' : ''}" style="${activeTurn ? 'outline:2px solid var(--cyan)' : ''}">
+                  <div class="bubbleHead">
+                    <span class="speakerTag">${esc(turn.speaker)}</span>
+                    <div class="rowGap">
+                      <button type="button" class="miniAudioBtn" data-speak-text="${esc(turn.fr)}" data-rate="0.75">0.75×</button>
+                      <button type="button" class="miniAudioBtn" data-speak-text="${esc(turn.fr)}">🔊 اسمع</button>
+                    </div>
                   </div>
+                  <div class="bubbleFr ${masked ? 'blindMask' : ''}" data-toggle-turn="${dIdx}-${idx}">${frHtml(turn.fr)}</div>
+                  <div class="bubbleAr" ${isOpen ? '' : 'hidden'}>${esc(turn.ar)}</div>
                 </div>
-                <div class="bubbleFr ${masked ? 'blindMask' : ''}" data-toggle-turn="${idx}">${frHtml(turn.fr)}</div>
-                <div class="bubbleAr" ${isOpen ? '' : 'hidden'}>${esc(turn.ar)}</div>
-              </div>
-            `;
-          }).join('')}
+              `;
+            }).join('')}
+          `).join('')}
         </section>
 
         <section class="card">
@@ -523,23 +550,80 @@
         `;
       }
     } else if (stage === 2) {
-      // Stage 3: Cheat-sheet Notes
-      bodyHtml = `
-        <section class="card">
-          <div class="rowBetween" style="margin-bottom:10px">
-            <h2>3. خلاصة القواعد والتعبيرات</h2>
-            <a class="btn btnSoft miniAudioBtn" href="#book/${u.page}">ص ${u.page}</a>
-          </div>
-          ${u.notes.map((n) => `<div class="noteItem">${esc(n)}</div>`).join('')}
-          <div class="legend">
-            <span><b class="sl">أحمر</b> = حرف صامت</span>
-            <span><b class="na">أزرق</b> = صوت أنفي</span>
-          </div>
-        </section>
-      `;
+      // Stage 3: Full Book Manières de dire, Grammaire, Vocabulaire, Remarques (or concise notes)
+      if (u.fullBook) {
+        bodyHtml = `
+          <section class="card">
+            <div class="rowBetween" style="margin-bottom:10px">
+              <h2>3. تعبيرات التواصل (Manières de dire)</h2>
+              <a class="btn btnSoft miniAudioBtn" href="#book/${u.page}">ص ${u.bookPages || u.page}</a>
+            </div>
+            ${(u.manieres || []).map((m) => `
+              <div class="refRow">
+                <div>
+                  <div class="refFr">${frHtml(m.fr)}</div>
+                  <div class="refAr">${esc(m.ar)}</div>
+                </div>
+                <button type="button" class="miniAudioBtn" data-speak-text="${esc(m.fr)}">🔊</button>
+              </div>
+            `).join('')}
+          </section>
+          ${(u.grammarBoxes || []).map((box) => `
+            <section class="card">
+              <h2 style="margin-bottom:10px">📘 ${esc(box.title)}</h2>
+              ${box.items.map((it) => `
+                <div class="refRow">
+                  <div>
+                    <div class="refFr">${frHtml(it.fr)}</div>
+                    <div class="refAr">${esc(it.ar)}</div>
+                  </div>
+                  <button type="button" class="miniAudioBtn" data-speak-text="${esc(it.fr)}">🔊</button>
+                </div>
+              `).join('')}
+            </section>
+          `).join('')}
+          ${(u.vocabBoxes || []).map((box) => `
+            <section class="card">
+              <h2 style="margin-bottom:10px">🗂 ${esc(box.title)}</h2>
+              ${box.items.map((it) => `
+                <div class="refRow">
+                  <div>
+                    <div class="refFr">${frHtml(it.fr)}</div>
+                    <div class="refAr">${esc(it.ar)}</div>
+                  </div>
+                  <button type="button" class="miniAudioBtn" data-speak-text="${esc(it.fr)}">🔊</button>
+                </div>
+              `).join('')}
+            </section>
+          `).join('')}
+          ${(u.culturalNotes || []).length ? `
+            <section class="card">
+              <h2 style="margin-bottom:8px">💡 ملاحظات الكتاب</h2>
+              ${u.culturalNotes.map((n) => `<div class="noteItem">${esc(n)}</div>`).join('')}
+            </section>
+          ` : ''}
+        `;
+      } else {
+        bodyHtml = `
+          <section class="card">
+            <div class="rowBetween" style="margin-bottom:10px">
+              <h2>3. خلاصة القواعد والتعبيرات</h2>
+              <a class="btn btnSoft miniAudioBtn" href="#book/${u.page}">ص ${u.page}</a>
+            </div>
+            ${u.notes.map((n) => `<div class="noteItem">${esc(n)}</div>`).join('')}
+            <div class="legend">
+              <span><b class="sl">أحمر</b> = حرف صامت</span>
+              <span><b class="na">أزرق</b> = صوت أنفي</span>
+            </div>
+          </section>
+        `;
+      }
     } else if (stage === 3) {
-      // Stage 4: Shadowing Studio
-      const lines = u.cards.map((c) => c[0]);
+      // Stage 4: Shadowing Studio (includes verbatim dialogue lines + unit cards)
+      const allLines = [];
+      getDialogues(u).forEach((d) => d.turns.forEach((t) => { if (!allLines.includes(t.fr)) allLines.push(t.fr); }));
+      u.cards.forEach((c) => { if (!allLines.includes(c[0])) allLines.push(c[0]); });
+      const lines = allLines;
       const sel = Math.min(lines.length - 1, Math.max(0, ui.shadowIdx));
       const targetFr = lines[sel];
       bodyHtml = `
@@ -554,7 +638,7 @@
               </button>
             `).join('')}
           </div>
-          <div class="card" style="background:#1c1c20;margin-bottom:10px">
+          <div class="card" style="background:#111521;margin-bottom:10px">
             <div class="bubbleFr" style="margin-bottom:10px">${frHtml(targetFr)}</div>
             <div class="rowGap">
               <button type="button" class="btnSoft" data-speak-text="${esc(targetFr)}" data-rate="0.75">🐢 بطيء 0.75×</button>
@@ -569,39 +653,52 @@
         </section>
       `;
     } else if (stage === 4) {
-      // Stage 5: Auto-graded Exercises + À vous !
-      let correctCount = 0;
-      let answeredCount = 0;
-      u.exercises.forEach((ex, idx) => {
-        const st = ui.quizState[uid + '-' + idx];
-        if (st && st.checked) {
-          answeredCount++;
-          if (st.ok) correctCount++;
-        }
-      });
-
-      bodyHtml = `
-        <section class="card">
-          <div class="rowBetween" style="margin-bottom:10px">
-            <h2>5. اختبار الفهم الفوري</h2>
-            <span class="pageTag">النتيجة: ${correctCount} / ${u.exercises.length}</span>
-          </div>
-          ${u.exercises.map((ex, idx) => renderExercise(uid, ex, idx)).join('')}
-        </section>
-
-        <section class="card">
-          <h2>مهمتك العملية (À vous !)</h2>
-          <p style="margin:8px 0">${esc(u.mission)}</p>
-          <textarea id="missionInput" rows="3" dir="ltr" placeholder="اكتب إجابتك بالفرنسية هنا…">${esc(state.missionNotes[uid] || '')}</textarea>
-          <div class="rowGap" style="margin-top:8px">
-            <button type="button" class="btnSoft" id="toggleModelBtn">
-              ${ui.showModelAnswer ? 'إخفاء الإجابة النموذجية' : 'عرض إجابة نموذجية'}
-            </button>
-            <button type="button" class="btnSoft" data-speak-text="${esc(u.modelAnswer)}">🔊 اسمع النموذج</button>
-          </div>
-          ${ui.showModelAnswer ? `<div class="feedbackBox" lang="fr">${frHtml(u.modelAnswer)}</div>` : ''}
-        </section>
-      `;
+      // Stage 5: Full Book Activités (Units 1–5) or Concise Exercises (Units 6–40)
+      if (u.fullBook && Array.isArray(u.activities)) {
+        const stats = calcActivitiesScore(uid, u.activities);
+        bodyHtml = `
+          <section class="card">
+            <div class="rowBetween" style="margin-bottom:10px;flex-wrap:wrap">
+              <div>
+                <h2>5. تمارين الكتاب الكاملة (Activités)</h2>
+                <small class="mut">لوحة الحروف الفرنسية المساعدة للكتابة:</small>
+              </div>
+              <span class="pageTag">النتيجة: ${stats.ok} / ${stats.total}</span>
+            </div>
+            <div class="accentBar">
+              ${['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', "'"].map((ch) => `<button type="button" class="accentKey" data-insert-char="${esc(ch)}">${esc(ch)}</button>`).join('')}
+            </div>
+            ${u.activities.map((act) => renderActivity(uid, u, act)).join('')}
+          </section>
+        `;
+      } else {
+        let correctCount = 0;
+        u.exercises.forEach((_, idx) => {
+          const st = ui.quizState[uid + '-' + idx];
+          if (st && st.checked && st.ok) correctCount++;
+        });
+        bodyHtml = `
+          <section class="card">
+            <div class="rowBetween" style="margin-bottom:10px">
+              <h2>5. اختبار الفهم الفوري</h2>
+              <span class="pageTag">النتيجة: ${correctCount} / ${u.exercises.length}</span>
+            </div>
+            ${u.exercises.map((ex, idx) => renderExercise(uid, ex, idx)).join('')}
+          </section>
+          <section class="card">
+            <h2>مهمتك العملية (À vous !)</h2>
+            <p style="margin:8px 0">${esc(u.mission)}</p>
+            <textarea id="missionInput" rows="3" dir="ltr" placeholder="اكتب إجابتك بالفرنسية هنا…">${esc(state.missionNotes[uid] || '')}</textarea>
+            <div class="rowGap" style="margin-top:8px">
+              <button type="button" class="btnSoft" id="toggleModelBtn">
+                ${ui.showModelAnswer ? 'إخفاء الإجابة النموذجية' : 'عرض إجابة نموذجية'}
+              </button>
+              <button type="button" class="btnSoft" data-speak-text="${esc(u.modelAnswer)}">🔊 اسمع النموذج</button>
+            </div>
+            ${ui.showModelAnswer ? `<div class="feedbackBox" lang="fr">${frHtml(u.modelAnswer)}</div>` : ''}
+          </section>
+        `;
+      }
     }
 
     const footerHtml = `
@@ -657,6 +754,170 @@
           <button type="button" class="btnSoft" data-order-reset="${idx}">مسح</button>
         </div>
         ${st.checked ? `<div class="feedbackBox">${st.ok ? '✓ ممتاز! تركيب سليم.' : '✕ حاول مرة أخرى أو راجع النموذج: ' + esc(ex.full)}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function calcActivitiesScore(uid, activities) {
+    let ok = 0, total = 0;
+    activities.forEach((act) => {
+      if (act.type === 'tf' || act.type === 'fill' || act.type === 'mcq_group') {
+        total += act.items.length;
+        const st = ui.quizState[act.id] || {};
+        act.items.forEach((it, idx) => {
+          if (act.type === 'tf' && st['ok-' + idx]) ok++;
+          if (act.type === 'mcq_group' && st['ok-' + idx]) ok++;
+          if (act.type === 'fill' && st.checked && st['ok-' + idx]) ok++;
+        });
+      } else if (act.type === 'multi' || act.type === 'order') {
+        total += 1;
+        if (ui.quizState[act.id]?.ok) ok += 1;
+      }
+    });
+    return { ok, total };
+  }
+
+  function renderActivity(uid, u, act) {
+    const st = ui.quizState[act.id] || {};
+    const head = `<div class="actTitle"><span class="pageTag" style="margin-inline-end:6px">تمرين ${esc(act.num)}</span> ${esc(act.title)}</div>`;
+
+    if (act.type === 'tf') {
+      return `
+        <div class="actBlock">
+          ${head}
+          ${act.items.map((it, idx) => {
+            const picked = st['sel-' + idx];
+            const has = typeof picked === 'boolean';
+            const ok = has && picked === it.answer;
+            return `
+              <div class="tfRow">
+                <div lang="fr" style="font-size:14px">${esc(it.q)}</div>
+                <div class="tfBtns">
+                  <button type="button" class="${has ? (it.answer === true ? 'correct' : (picked === true ? 'wrong' : '')) : ''}" data-tf="${esc(act.id)}" data-idx="${idx}" data-val="true">Vrai (صح)</button>
+                  <button type="button" class="${has ? (it.answer === false ? 'correct' : (picked === false ? 'wrong' : '')) : ''}" data-tf="${esc(act.id)}" data-idx="${idx}" data-val="false">Faux (خطأ)</button>
+                </div>
+                ${has ? `<div class="feedbackBox">${ok ? '✓ صحيح!' : '✕ خطأ'} — ${esc(it.exp)}</div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    if (act.type === 'fill') {
+      return `
+        <div class="actBlock">
+          ${head}
+          ${act.items.map((it, idx) => {
+            const val = st['val-' + idx] || '';
+            const cls = st.checked ? (st['ok-' + idx] ? 'fillInput ok' : 'fillInput bad') : 'fillInput';
+            return `
+              <div class="fillRow">
+                <div class="fillPrompt">${esc(it.prompt)}</div>
+                <input type="text" class="${cls}" data-fill-id="${esc(act.id)}" data-idx="${idx}" value="${esc(val)}" placeholder="اكتب الإجابة بالفرنسية…" autocomplete="off" autocapitalize="off">
+                ${st.checked && !st['ok-' + idx] ? `<small class="mut" dir="ltr" style="color:var(--mint)">→ ${esc(it.display)}</small>` : ''}
+                ${st.revealed ? `<small class="mut" dir="ltr" style="color:var(--cyan)">✓ ${esc(it.display)}</small>` : ''}
+              </div>
+            `;
+          }).join('')}
+          <div class="rowGap" style="margin-top:8px">
+            <button type="button" class="btnGold" data-fill-check="${esc(act.id)}">تحقق من الإجابات</button>
+            <button type="button" class="btnSoft" data-fill-reveal="${esc(act.id)}">كشف الحل</button>
+          </div>
+        </div>
+      `;
+    }
+
+    if (act.type === 'mcq_group') {
+      return `
+        <div class="actBlock">
+          ${head}
+          ${act.items.map((it, idx) => {
+            const picked = st['sel-' + idx];
+            const has = typeof picked === 'string';
+            return `
+              <div class="tfRow">
+                <div lang="fr" style="font-size:14px;margin-bottom:6px">${esc(it.q)}</div>
+                ${it.options.map((opt) => {
+                  let cls = 'quizOpt';
+                  if (has) {
+                    if (opt === it.answer) cls += ' correct';
+                    else if (picked === opt) cls += ' wrong';
+                  }
+                  return `<button type="button" class="${cls}" data-mcq-sub="${esc(act.id)}" data-idx="${idx}" data-opt="${esc(opt)}">${esc(opt)}</button>`;
+                }).join('')}
+                ${has ? `<div class="feedbackBox">${picked === it.answer ? '✓ صحيح!' : '✕ الصحيح: ' + esc(it.answer)} — ${esc(it.exp)}</div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    if (act.type === 'multi') {
+      const sel = st.selected || [];
+      return `
+        <div class="actBlock">
+          ${head}
+          <div class="multiGrid">
+            ${act.options.map((opt) => {
+              const isSel = sel.includes(opt);
+              const isRight = act.answers.includes(opt);
+              let cls = 'multiChip';
+              if (st.checked) {
+                if (isRight) cls += ' correct';
+                else if (isSel && !isRight) cls += ' wrong';
+              } else if (isSel) {
+                cls += ' selected';
+              }
+              return `<button type="button" class="${cls}" data-multi-toggle="${esc(act.id)}" data-opt="${esc(opt)}">${esc(opt)}</button>`;
+            }).join('')}
+          </div>
+          <button type="button" class="btnGold" data-multi-check="${esc(act.id)}">تحقق من الاختيارات (${sel.length})</button>
+          ${st.checked ? `<div class="feedbackBox">${st.ok ? '✓ ممتاز! كل الاختيارات صحيحة.' : '✕ راجع العناصر المحددة بالأخضر.'} ${esc(act.exp)}</div>` : ''}
+        </div>
+      `;
+    }
+
+    if (act.type === 'order') {
+      const chosen = st.indices || [];
+      const remaining = act.tokens.map((t, i) => ({ t, i })).filter((x) => !chosen.includes(x.i));
+      return `
+        <div class="actBlock">
+          ${head}
+          <p style="margin-bottom:6px">${esc(act.q)}</p>
+          <div class="wordAnswer">
+            ${chosen.length === 0 ? '<small class="mut">اضغط الجمل بالترتيب الصحيح…</small>' : chosen.map((ti, pos) => `
+              <button type="button" class="wordChip" data-act-order-remove="${esc(act.id)}" data-pos="${pos}">${esc(act.tokens[ti])}</button>
+            `).join('')}
+          </div>
+          <div class="wordBank">
+            ${remaining.map((x) => `
+              <button type="button" class="wordChip" data-act-order-add="${esc(act.id)}" data-ti="${x.i}">${esc(x.t)}</button>
+            `).join('')}
+          </div>
+          <div class="rowGap">
+            <button type="button" class="btnGold" data-act-order-check="${esc(act.id)}" ${chosen.length === 0 ? 'disabled' : ''}>تحقق من الترتيب</button>
+            <button type="button" class="btnSoft" data-act-order-reset="${esc(act.id)}">مسح</button>
+          </div>
+          ${st.checked ? `<div class="feedbackBox">${st.ok ? '✓ ممتاز! ترتيب سليم.' : '✕ الترتيب الصحيح: ' + esc(act.full)} — ${esc(act.exp)}</div>` : ''}
+        </div>
+      `;
+    }
+
+    // Open À vous !
+    return `
+      <div class="actBlock">
+        ${head}
+        <p style="margin:6px 0 8px">${esc(u.mission)}</p>
+        <textarea id="missionInput" rows="3" dir="ltr" placeholder="اكتب إجابتك بالفرنسية هنا…">${esc(state.missionNotes[uid] || '')}</textarea>
+        <div class="rowGap" style="margin-top:8px">
+          <button type="button" class="btnSoft" id="toggleModelBtn">
+            ${ui.showModelAnswer ? 'إخفاء الإجابة النموذجية' : 'عرض إجابة نموذجية'}
+          </button>
+          <button type="button" class="btnSoft" data-speak-text="${esc(u.modelAnswer)}">🔊 اسمع النموذج</button>
+        </div>
+        ${ui.showModelAnswer ? `<div class="feedbackBox" lang="fr">${frHtml(u.modelAnswer)}</div>` : ''}
       </div>
     `;
   }
@@ -937,9 +1198,157 @@
       return;
     }
 
-    if (t.closest('#playDialogueAllBtn')) {
+    const dlgPlayBtn = t.closest('[data-play-dialogue]');
+    if (dlgPlayBtn) {
       const route = parseRoute();
-      playDialogueSequence(DATA.units[(route.uid || 1) - 1]);
+      playDialogueSequence(DATA.units[(route.uid || 1) - 1], dlgPlayBtn.dataset.playDialogue);
+      return;
+    }
+
+    const tfBtn = t.closest('[data-tf]');
+    if (tfBtn) {
+      const id = tfBtn.dataset.tf;
+      const idx = Number(tfBtn.dataset.idx);
+      const val = tfBtn.dataset.val === 'true';
+      const route = parseRoute();
+      const act = DATA.units[(route.uid || 1) - 1].activities.find((a) => a.id === id);
+      const st = ui.quizState[id] || {};
+      st['sel-' + idx] = val;
+      st['ok-' + idx] = act ? val === act.items[idx].answer : false;
+      ui.quizState[id] = st;
+      render();
+      return;
+    }
+
+    const fillChk = t.closest('[data-fill-check]');
+    if (fillChk) {
+      const id = fillChk.dataset.fillCheck;
+      const route = parseRoute();
+      const act = DATA.units[(route.uid || 1) - 1].activities.find((a) => a.id === id);
+      if (act) {
+        const st = ui.quizState[id] || {};
+        act.items.forEach((it, idx) => {
+          const userVal = normAns(st['val-' + idx] || '');
+          st['ok-' + idx] = it.answers.some((a) => normAns(a) === userVal);
+        });
+        st.checked = true;
+        ui.quizState[id] = st;
+        render();
+      }
+      return;
+    }
+
+    const fillRev = t.closest('[data-fill-reveal]');
+    if (fillRev) {
+      const id = fillRev.dataset.fillReveal;
+      const st = ui.quizState[id] || {};
+      st.revealed = !st.revealed;
+      ui.quizState[id] = st;
+      render();
+      return;
+    }
+
+    const mcqSub = t.closest('[data-mcq-sub]');
+    if (mcqSub) {
+      const id = mcqSub.dataset.mcqSub;
+      const idx = Number(mcqSub.dataset.idx);
+      const opt = mcqSub.dataset.opt;
+      const route = parseRoute();
+      const act = DATA.units[(route.uid || 1) - 1].activities.find((a) => a.id === id);
+      const st = ui.quizState[id] || {};
+      st['sel-' + idx] = opt;
+      st['ok-' + idx] = act ? opt === act.items[idx].answer : false;
+      ui.quizState[id] = st;
+      render();
+      return;
+    }
+
+    const multiTog = t.closest('[data-multi-toggle]');
+    if (multiTog) {
+      const id = multiTog.dataset.multiToggle;
+      const opt = multiTog.dataset.opt;
+      const st = ui.quizState[id] || { selected: [] };
+      const sel = st.selected || [];
+      st.selected = sel.includes(opt) ? sel.filter((x) => x !== opt) : sel.concat(opt);
+      st.checked = false;
+      ui.quizState[id] = st;
+      render();
+      return;
+    }
+
+    const multiChk = t.closest('[data-multi-check]');
+    if (multiChk) {
+      const id = multiChk.dataset.multiCheck;
+      const route = parseRoute();
+      const act = DATA.units[(route.uid || 1) - 1].activities.find((a) => a.id === id);
+      const st = ui.quizState[id] || { selected: [] };
+      if (act) {
+        const sel = (st.selected || []).slice().sort().join('|');
+        const ans = act.answers.slice().sort().join('|');
+        st.checked = true;
+        st.ok = sel === ans;
+        ui.quizState[id] = st;
+        render();
+      }
+      return;
+    }
+
+    const actOrdAdd = t.closest('[data-act-order-add]');
+    if (actOrdAdd) {
+      const id = actOrdAdd.dataset.actOrderAdd;
+      const ti = Number(actOrdAdd.dataset.ti);
+      const st = ui.quizState[id] || { indices: [], checked: false, ok: false };
+      st.indices = (st.indices || []).concat(ti);
+      st.checked = false;
+      ui.quizState[id] = st;
+      render();
+      return;
+    }
+
+    const actOrdRem = t.closest('[data-act-order-remove]');
+    if (actOrdRem) {
+      const id = actOrdRem.dataset.actOrderRemove;
+      const pos = Number(actOrdRem.dataset.pos);
+      const st = ui.quizState[id] || { indices: [] };
+      st.indices = (st.indices || []).filter((_, p) => p !== pos);
+      st.checked = false;
+      ui.quizState[id] = st;
+      render();
+      return;
+    }
+
+    const actOrdChk = t.closest('[data-act-order-check]');
+    if (actOrdChk) {
+      const id = actOrdChk.dataset.actOrderCheck;
+      const route = parseRoute();
+      const act = DATA.units[(route.uid || 1) - 1].activities.find((a) => a.id === id);
+      const st = ui.quizState[id] || { indices: [] };
+      if (act) {
+        const built = (st.indices || []).map((i) => act.tokens[i]).join('|');
+        st.checked = true;
+        st.ok = built === act.answer.join('|');
+        ui.quizState[id] = st;
+        render();
+      }
+      return;
+    }
+
+    const actOrdRst = t.closest('[data-act-order-reset]');
+    if (actOrdRst) {
+      ui.quizState[actOrdRst.dataset.actOrderReset] = { indices: [], checked: false, ok: false };
+      render();
+      return;
+    }
+
+    const accentKey = t.closest('[data-insert-char]');
+    if (accentKey && lastFocusedInput && document.body.contains(lastFocusedInput)) {
+      const ch = accentKey.dataset.insertChar;
+      const pos = lastFocusedInput.selectionStart ?? lastFocusedInput.value.length;
+      const val = lastFocusedInput.value;
+      lastFocusedInput.value = val.slice(0, pos) + ch + val.slice(pos);
+      lastFocusedInput.dispatchEvent(new Event('input', { bubbles: true }));
+      lastFocusedInput.focus();
+      lastFocusedInput.setSelectionRange(pos + ch.length, pos + ch.length);
       return;
     }
 
@@ -1082,13 +1491,20 @@
       const uid = route.uid || 1;
       const u = DATA.units[uid - 1];
       let score = 0;
-      u.exercises.forEach((_, idx) => {
-        if (ui.quizState[uid + '-' + idx]?.ok) score++;
-      });
+      let totalQ = u.exercises.length;
+      if (u.fullBook && Array.isArray(u.activities)) {
+        const stats = calcActivitiesScore(uid, u.activities);
+        score = stats.ok;
+        totalQ = stats.total;
+      } else {
+        u.exercises.forEach((_, idx) => {
+          if (ui.quizState[uid + '-' + idx]?.ok) score++;
+        });
+      }
       state.completedUnits[uid] = {
         completedAt: Date.now(),
         bestScore: score,
-        totalQuestions: u.exercises.length
+        totalQuestions: totalQ
       };
       // Seed unit cards into SRS if not seen yet so they appear in spaced repetition
       u.cards.forEach((_, ci) => {
@@ -1234,9 +1650,25 @@
       if (el) { el.focus(); el.setSelectionRange(pos, pos); }
     }
     if (e.target.id === 'missionInput') {
+      lastFocusedInput = e.target;
       const route = parseRoute();
       state.missionNotes[route.uid || 1] = e.target.value;
       save();
+    }
+    if (e.target.dataset && e.target.dataset.fillId) {
+      lastFocusedInput = e.target;
+      const id = e.target.dataset.fillId;
+      const idx = e.target.dataset.idx;
+      const st = ui.quizState[id] || {};
+      st['val-' + idx] = e.target.value;
+      st.checked = false;
+      ui.quizState[id] = st;
+    }
+  });
+
+  document.addEventListener('focusin', (e) => {
+    if (e.target && (e.target.classList?.contains('fillInput') || e.target.id === 'missionInput')) {
+      lastFocusedInput = e.target;
     }
   });
 
