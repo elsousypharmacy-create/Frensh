@@ -14,9 +14,9 @@ body{margin:0;background:#e9e4d8;scroll-padding-top:10px;font-family:"Source San
 .t h1{margin:0;font-size:25px;color:var(--gold)}
 .t .sub{font-family:Cairo;direction:rtl;font-size:18px;color:var(--navy)}
 .toc{background:#fff;border:1px solid var(--bd);border-right:3px solid var(--gold);direction:rtl;margin:0 0 10px;padding:6px 14px 8px}
-.toc b{display:block;font:700 16px Cairo;color:var(--gold);margin-bottom:2px}
-.toc a{display:flex;gap:10px;align-items:baseline;font:600 16.5px Cairo;color:var(--navy);text-decoration:none;padding:4px 0;border-bottom:1px dotted #e1d6bb}
-.toc a:last-child{border:0}
+.toc{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+.toc b{grid-column:1/-1;display:block;font:700 16px Cairo;color:var(--gold);margin-bottom:2px}
+.toc a{display:flex;gap:8px;align-items:baseline;font:600 15px Cairo;line-height:1.4;color:var(--navy);text-decoration:none;padding:4px 0;border-bottom:1px dotted #e1d6bb}
 .toc a i{font:700 13px 'Source Sans 3';font-style:normal;color:var(--gold);width:22px;height:22px;border:1.3px solid var(--gold);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .tools{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:#7a735f;margin:6px 2px 4px}
 .spd{border:1px solid var(--bd);background:#fff;border-radius:20px;font:600 13.5px Cairo;padding:1px 12px;cursor:pointer;color:var(--navy)}
