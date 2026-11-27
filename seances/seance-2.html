@@ -561,13 +561,14 @@ function speak(el){const same=curBtn===el;stop();if(same)return;curBtn=el;el.cla
  if(el.dataset.seq){const ids=el.dataset.seq.split(',');let i=0;const nx=()=>{if(i>=ids.length)return end();const id=ids[i++];const s=document.querySelector('[data-a="'+id+'"]');one(id,s?s.dataset.t:'',()=>setTimeout(nx,350))};nx();return}
  one(el.dataset.a,el.dataset.t,end)}
 const deck=document.getElementById('deck'),slides=[...deck.querySelectorAll('.slide')],N=slides.length;
-const KEY='a1-s'+document.body.dataset.n+'-pos';let idx=0;
+let lock=0;const KEY='a1-s'+document.body.dataset.n+'-pos';let idx=0;
 function show(i,smooth){i=Math.max(0,Math.min(N-1,i));slides[i].scrollIntoView({inline:'start',block:'nearest',behavior:smooth?'smooth':'auto'})}
 function paintNav(){document.getElementById('cnt').textContent=(idx+1)+' / '+N;document.getElementById('tt').textContent=slides[idx].dataset.title;document.getElementById('pb').style.width=((idx+1)/N*100)+'%';
  document.getElementById('prev').disabled=idx===0;document.getElementById('next').disabled=idx===N-1;document.querySelectorAll('#sheet .g button').forEach((b,j)=>b.classList.toggle('cur',j===idx))}
 function upd(){const w=deck.clientWidth||1;const i=Math.max(0,Math.min(N-1,Math.round(Math.abs(deck.scrollLeft)/w)));if(i!==idx)stop();idx=i;paintNav();try{localStorage.setItem(KEY,idx)}catch(e){}history.replaceState(null,'','#'+(idx+1))}
 let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(upd,80)});
-function go(d){const t=Math.max(0,Math.min(N-1,idx+d));if(t===idx)return;stop();idx=t;paintNav();show(t,true)}
+setInterval(()=>{if(Date.now()<lock)return;const i=Math.round(Math.abs(deck.scrollLeft)/(deck.clientWidth||1));if(i!==idx&&i>=0&&i<N)upd()},250);
+function go(d){const t=Math.max(0,Math.min(N-1,idx+d));if(t===idx)return;stop();idx=t;lock=Date.now()+900;paintNav();show(t,true)}
 document.getElementById('prev').onclick=()=>go(-1);document.getElementById('next').onclick=()=>go(1);
 const sh=document.getElementById('sheet');document.getElementById('toc').onclick=()=>sh.classList.add('on');
 sh.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b){sh.classList.remove('on');show(+b.dataset.go,false);return}if(e.target===sh)sh.classList.remove('on')});
