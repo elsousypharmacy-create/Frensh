@@ -658,12 +658,16 @@
     `;
   }
 
+  function scopedUnitActivities(u, dIdx = 0) {
+    if (!u || !Array.isArray(u.activities)) return [];
+    return u.activities.filter((act) => act.dlgIdx === undefined || act.dlgIdx === dIdx);
+  }
+
   function flattenActivities(uid, u, dIdx = 0) {
     const cards = [];
     const jumps = [];
     if (u.fullBook && Array.isArray(u.activities)) {
-      const scopedActs = u.activities.filter((act) => act.dlgIdx === undefined || act.dlgIdx === dIdx);
-      scopedActs.forEach((act) => {
+      scopedUnitActivities(u, dIdx).forEach((act) => {
         const startIdx = cards.length;
         if (act.type === 'tf' || act.type === 'fill' || act.type === 'mcq_group') {
           act.items.forEach((item, itemIdx) => {
@@ -984,11 +988,12 @@
       `;
     }
 
-    // STAGE 4: التمرين (Activités — scoped to active lesson)
+    // STAGE 4: التمرين (Activités — Scrollable grouped cards)
     const { cards, jumps } = flattenActivities(uid, u, dIdx);
-    const cIdx = Math.min(cards.length - 1, Math.max(0, ui.actCardIdx));
-    const cur = cards[cIdx];
     const score = calcTotalScore(uid, cards);
+    const exListHtml = (u.fullBook && Array.isArray(u.activities))
+      ? scopedUnitActivities(u, dIdx).map((act) => renderScrollActivityCard(uid, u, act)).join('')
+      : renderLegacyExercisesScroll(uid, u);
 
     const exBody = `
       <div class="rowBetween" style="margin-bottom:8px">
@@ -997,13 +1002,13 @@
       </div>
       <div class="jumpStrip">
         ${jumps.map((j) => {
-          const isCur = cur.mode === 'act' ? cur.act === j.act : (cur.mode === 'ex' ? cur.idx === j.idx : j.idx === cIdx);
           const groupCards = j.act ? cards.filter((c) => c.act === j.act) : [cards[j.idx]].filter(Boolean);
           const isSolved = groupCards.length > 0 && groupCards.every((c) => isActCardSolved(uid, c));
-          return `<button type="button" class="jumpChip ${isCur ? 'active' : (isSolved ? 'ok' : '')}" data-jump-card="${j.idx}">${esc(j.label)}</button>`;
+          const targetId = j.act ? ('act-' + esc(j.act.id)) : (cards[j.idx]?.mode === 'mission' ? 'act-legacy-mission' : 'act-legacy-' + j.idx);
+          return `<button type="button" class="jumpChip ${isSolved ? 'ok' : ''}" data-scroll-act="${targetId}">${esc(j.label)}</button>`;
         }).join('')}
       </div>
-      ${renderFocusExerciseCard(uid, u, cur, cIdx, cards.length)}
+      <div class="actStream">${exListHtml}</div>
     `;
 
     const hasNextLesson = dialogues.length > 1 && dIdx + 1 < dialogues.length;
@@ -1016,227 +1021,244 @@
       <div class="focusHeader">${headerHtml}</div>
       <div class="focusScroll ${animCls}">${exBody}</div>
       <div class="lessonFooter">
-        <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>القواعد</span></button>
+        <button type="button" class="pillBtn" style="min-height:48px;padding:0 16px" id="prevStageBtn">${ico('chevRight', 16)}<span>القواعد</span></button>
         ${footerPrimary}
       </div>
     `;
   }
 
-  function renderFocusExerciseCard(uid, u, cur, cIdx, totalCards) {
-    const pager = `
-      <div class="cardPager">
-        <button type="button" class="pillBtn" id="prevActCardBtn" ${cIdx === 0 ? 'disabled' : ''}>${ico('chevRight', 15)}<span>السابق</span></button>
-        <span class="mut">${cIdx + 1} / ${totalCards}</span>
-        <button type="button" class="pillBtn accent" id="nextActCardBtn" ${cIdx >= totalCards - 1 ? 'disabled' : ''}><span>التالي</span>${ico('chevLeft', 15)}</button>
-      </div>
+  function renderOpenMissionCard(uid, u, act) {
+    const note = state.missionNotes[uid] || '';
+    const isSolved = !!note.trim();
+    const cardId = act ? ('act-' + esc(act.id)) : 'act-legacy-mission';
+    const tag = act ? ('تمرين ' + esc(act.num)) : 'À vous !';
+    return `
+      <section class="actCard ${isSolved ? 'solved' : ''}" id="${cardId}">
+        <div class="rowBetween">
+          <span class="speakerTag">${tag}</span>
+          <span class="mut">تطبيق عملي</span>
+        </div>
+        ${act && act.title ? `<div class="actTitle">${esc(act.title)}</div>` : ''}
+        ${ui.showCardAr && act && act.ar ? `<div class="actAr">${esc(act.ar)}</div>` : ''}
+        <p style="font-weight:700;font-size:calc(14.5px * var(--fs));line-height:1.6">${esc((act && act.q) || u.mission)}</p>
+        <textarea id="missionInput" rows="3" dir="ltr" placeholder="اكتب إجابتك بالفرنسية هنا…">${esc(note)}</textarea>
+        <div class="actActions">
+          <button type="button" class="pillBtn" id="toggleModelBtn">${ui.showModelAnswer ? 'إخفاء النموذج' : 'عرض الإجابة النموذجية'}</button>
+          <button type="button" class="circleBtn" data-speak-text="${esc(u.modelAnswer)}">${ico('volume', 16)}</button>
+        </div>
+        ${ui.showModelAnswer ? `<div class="feedbackBox" lang="fr">${frHtml(u.modelAnswer)}</div>` : ''}
+      </section>
     `;
+  }
 
-    if (cur.mode === 'mission' || (cur.mode === 'act' && cur.act.type === 'open')) {
-      return `
-        <div class="focusCard">
-          <div class="rowBetween">
-            <span class="speakerTag">${cur.mode === 'act' ? 'تمرين ' + esc(cur.act.num) : 'À vous !'}</span>
-            <span class="mut">تطبيق عملي</span>
-          </div>
-          <div class="focusBody" style="align-items:stretch;text-align:right">
-            <p style="font-weight:700">${esc(u.mission)}</p>
-            <textarea id="missionInput" rows="3" dir="ltr" placeholder="اكتب إجابتك بالفرنسية هنا…">${esc(state.missionNotes[uid] || '')}</textarea>
-            <div class="rowGap">
-              <button type="button" class="pillBtn" id="toggleModelBtn">${ui.showModelAnswer ? 'إخفاء النموذج' : 'عرض الإجابة النموذجية'}</button>
-              <button type="button" class="circleBtn" style="width:40px;height:40px" data-speak-text="${esc(u.modelAnswer)}">${ico('volume', 16)}</button>
-            </div>
-            ${ui.showModelAnswer ? `<div class="feedbackBox" lang="fr">${frHtml(u.modelAnswer)}</div>` : ''}
-          </div>
-          ${pager}
-        </div>
-      `;
-    }
+  function renderScrollActivityCard(uid, u, act) {
+    if (act.type === 'open') return renderOpenMissionCard(uid, u, act);
 
-    if (cur.mode === 'ex') {
-      const ex = cur.ex;
-      const st = ui.quizState[uid + '-' + cur.idx] || { selected: null, indices: [], checked: false, ok: false };
-      if (ex.type === 'mcq') {
-        return `
-          <div class="focusCard">
-            <div class="rowBetween"><span class="speakerTag">تدريب ${cur.idx + 1}</span><span class="mut">اختر الإجابة</span></div>
-            <div class="focusBody" style="align-items:stretch">
-              <div class="focusFr" lang="fr">${esc(ex.q)}</div>
-              <div style="width:100%">
-                ${ex.options.map((opt) => {
-                  let cls = 'optBtn';
-                  if (st.checked) {
-                    if (opt === ex.answer) cls += ' correct';
-                    else if (st.selected === opt) cls += ' wrong';
-                  }
-                  return `<button type="button" class="${cls}" data-mcq="${cur.idx}" data-opt="${esc(opt)}"><span>${esc(opt)}</span></button>`;
-                }).join('')}
-              </div>
-              ${st.checked ? `<div class="feedbackBox ${st.ok ? 'ok' : 'bad'}">${st.ok ? '✓ أحسنت!' : '✕ الصحيح: ' + esc(ex.answer)} — ${esc(ex.exp)}</div>` : ''}
-            </div>
-            ${pager}
-          </div>
-        `;
-      }
-      const chosen = st.indices || [];
-      const remaining = ex.tokens.map((t, i) => ({ t, i })).filter((x) => !chosen.includes(x.i));
-      return `
-        <div class="focusCard">
-          <div class="rowBetween"><span class="speakerTag">تركيب جملة</span><span class="mut">اضغط الكلمات بالترتيب</span></div>
-          <div class="focusBody">
-            <p style="font-weight:700">${esc(ex.q)}</p>
-            <div class="wordAnswer">
-              ${chosen.length === 0 ? '<small class="mut">اضغط الكلمات بالأسفل…</small>' : chosen.map((ti, pos) => `<button type="button" class="wordChip" data-order-remove="${cur.idx}" data-pos="${pos}">${esc(ex.tokens[ti])}</button>`).join('')}
-            </div>
-            <div class="wordBank">
-              ${remaining.map((x) => `<button type="button" class="wordChip" data-order-add="${cur.idx}" data-ti="${x.i}">${esc(x.t)}</button>`).join('')}
-            </div>
-            <div class="rowGap">
-              <button type="button" class="pillBtn accent" data-order-check="${cur.idx}" ${chosen.length === 0 ? 'disabled' : ''}>تحقق</button>
-              <button type="button" class="pillBtn" data-order-reset="${cur.idx}">مسح</button>
-            </div>
-            ${st.checked ? `<div class="feedbackBox ${st.ok ? 'ok' : 'bad'}">${st.ok ? '✓ ممتاز! تركيب سليم.' : '✕ الصحيح: ' + esc(ex.full)}</div>` : ''}
-          </div>
-          ${pager}
-        </div>
-      `;
-    }
-
-    const act = cur.act;
-    const item = cur.item;
     const st = ui.quizState[act.id] || {};
+    let solved = false;
+    let statusBadge = '';
+
+    if (act.type === 'tf' || act.type === 'fill' || act.type === 'mcq_group') {
+      const n = act.items.length;
+      const doneCount = act.items.filter((_, i) => (
+        act.type === 'fill' ? !!(st['checked-' + i] && st['ok-' + i]) : !!st['ok-' + i]
+      )).length;
+      solved = n > 0 && doneCount === n;
+      statusBadge = `<span class="mut">${doneCount} / ${n}</span>`;
+    } else {
+      solved = !!st.ok;
+      statusBadge = `<span class="mut">${solved ? '✓ مكتمل' : esc(act.title.split('—')[0].trim())}</span>`;
+    }
+
     const head = `
       <div class="rowBetween">
-        <span class="speakerTag">تمرين ${esc(act.num)}${cur.totalInAct > 1 ? ' · ' + (cur.itemIdx + 1) + '/' + cur.totalInAct : ''}</span>
-        <span class="mut" style="font-size:12px">${esc(act.title.split('—')[0].trim())}</span>
+        <span class="speakerTag">تمرين ${esc(act.num)}</span>
+        ${statusBadge}
       </div>
+      <div class="actTitle">${esc(act.title)}</div>
+      ${ui.showCardAr && act.ar ? `<div class="actAr">${esc(act.ar)}</div>` : ''}
     `;
 
     if (act.type === 'tf') {
-      const picked = st['sel-' + cur.itemIdx];
-      const has = typeof picked === 'boolean';
-      const ok = has && picked === item.answer;
       return `
-        <div class="focusCard">
+        <section class="actCard ${solved ? 'solved' : ''}" id="act-${esc(act.id)}">
           ${head}
-          <div class="focusBody">
-            <div class="focusFr" lang="fr">${esc(item.q)}</div>
-            ${ui.showCardAr && item.ar ? `<div class="focusAr">${esc(item.ar)}</div>` : ''}
-            <div class="tfGrid">
-              <button type="button" class="tfBtn ${has ? (item.answer === true ? 'correct' : (picked === true ? 'wrong' : '')) : ''}" data-tf="${esc(act.id)}" data-idx="${cur.itemIdx}" data-val="true">Vrai · صح</button>
-              <button type="button" class="tfBtn ${has ? (item.answer === false ? 'correct' : (picked === false ? 'wrong' : '')) : ''}" data-tf="${esc(act.id)}" data-idx="${cur.itemIdx}" data-val="false">Faux · خطأ</button>
-            </div>
-            ${has ? `<div class="feedbackBox ${ok ? 'ok' : 'bad'}">${ok ? '✓ إجابة صحيحة!' : '✕ إجابة خاطئة'} — ${esc(item.exp)}</div>` : ''}
+          <div class="actList">
+            ${act.items.map((item, idx) => {
+              const picked = st['sel-' + idx];
+              const has = typeof picked === 'boolean';
+              const ok = has && picked === item.answer;
+              return `
+                <div class="actRow">
+                  <div class="actFr" lang="fr">${esc(item.q)}</div>
+                  ${ui.showCardAr && item.ar ? `<div class="actAr">${esc(item.ar)}</div>` : ''}
+                  <div class="tfGrid">
+                    <button type="button" class="tfBtn ${has ? (item.answer === true ? 'correct' : (picked === true ? 'wrong' : '')) : ''}" data-tf="${esc(act.id)}" data-idx="${idx}" data-val="true">Vrai · صح</button>
+                    <button type="button" class="tfBtn ${has ? (item.answer === false ? 'correct' : (picked === false ? 'wrong' : '')) : ''}" data-tf="${esc(act.id)}" data-idx="${idx}" data-val="false">Faux · خطأ</button>
+                  </div>
+                  ${has ? `<div class="feedbackBox ${ok ? 'ok' : 'bad'}">${ok ? '✓ إجابة صحيحة!' : '✕ إجابة خاطئة'} — ${esc(item.exp)}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
           </div>
-          ${pager}
-        </div>
+        </section>
       `;
     }
 
     if (act.type === 'fill') {
-      const val = st['val-' + cur.itemIdx] || '';
-      const isChecked = !!st['checked-' + cur.itemIdx];
-      const isRevealed = !!st['revealed-' + cur.itemIdx];
-      const isOk = !!st['ok-' + cur.itemIdx];
-      const cls = isChecked ? (isOk ? 'fillInput ok' : 'fillInput bad') : 'fillInput';
+      const anyRevealed = act.items.some((_, i) => !!st['revealed-' + i]);
       return `
-        <div class="focusCard">
+        <section class="actCard ${solved ? 'solved' : ''}" id="act-${esc(act.id)}">
           ${head}
-          <div class="focusBody">
-            ${act.image ? `<img class="sceneImg ${act.id === 'u2_p15_3' ? 'gridImg' : ''}" src="${esc(act.image)}?v=18" alt="">` : ''}
-            <div class="focusFr" lang="fr">${esc(item.prompt)}</div>
-            ${ui.showCardAr && item.ar ? `<div class="focusAr">${esc(item.ar)}</div>` : ''}
-            <input type="text" class="${cls}" data-fill-id="${esc(act.id)}" data-idx="${cur.itemIdx}" value="${esc(val)}" placeholder="اكتب الإجابة بالفرنسية…" autocomplete="off" autocapitalize="off">
-            <div class="accentBar">
-              ${['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', "'"].map((ch) => `<button type="button" class="accentKey" data-insert-char="${esc(ch)}">${esc(ch)}</button>`).join('')}
-            </div>
-            <div class="rowGap">
-              <button type="button" class="pillBtn accent" data-fill-check-one="${esc(act.id)}" data-idx="${cur.itemIdx}">تحقق</button>
-              <button type="button" class="pillBtn" data-fill-reveal="${esc(act.id)}" data-idx="${cur.itemIdx}">كشف الحل</button>
-            </div>
-            ${(isChecked || isRevealed) ? `<div class="feedbackBox ${isChecked ? (isOk ? 'ok' : 'bad') : ''}">${isChecked ? (isOk ? '✓ ممتاز! ' : '✕ الصحيح: ') : 'الحل: '}<span lang="fr" style="font-weight:700;color:var(--mint)">${esc(item.display)}</span></div>` : ''}
+          ${act.image ? `<img class="sceneImg ${act.id === 'u2_p15_3' ? 'gridImg' : ''}" src="${esc(act.image)}?v=18" alt="">` : ''}
+          <div class="accentBar">
+            ${['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', "'"].map((ch) => `<button type="button" class="accentKey" data-insert-char="${esc(ch)}">${esc(ch)}</button>`).join('')}
           </div>
-          ${pager}
-        </div>
+          <div class="actList">
+            ${act.items.map((item, idx) => {
+              const val = st['val-' + idx] || '';
+              const isChecked = !!st['checked-' + idx];
+              const isRevealed = !!st['revealed-' + idx];
+              const isOk = !!st['ok-' + idx];
+              const cls = isChecked ? (isOk ? 'fillInput ok' : 'fillInput bad') : 'fillInput';
+              return `
+                <div class="actRow">
+                  <div class="actFr" lang="fr">${esc(item.prompt)}</div>
+                  ${ui.showCardAr && item.ar ? `<div class="actAr">${esc(item.ar)}</div>` : ''}
+                  <input type="text" class="${cls}" data-fill-id="${esc(act.id)}" data-idx="${idx}" value="${esc(val)}" placeholder="اكتب الإجابة بالفرنسية…" autocomplete="off" autocapitalize="off">
+                  ${(isChecked || isRevealed) ? `<div class="feedbackBox ${isChecked ? (isOk ? 'ok' : 'bad') : ''}">${isChecked ? (isOk ? '✓ ممتاز! ' : '✕ الصحيح: ') : 'الحل: '}<span lang="fr" style="font-weight:700;color:var(--mint)">${esc(item.display)}</span></div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="actActions">
+            <button type="button" class="pillBtn accent" data-fill-check-all="${esc(act.id)}">تحقق من الكل</button>
+            <button type="button" class="pillBtn" data-fill-reveal-all="${esc(act.id)}">${anyRevealed ? 'إخفاء الحلول' : 'كشف الحلول'}</button>
+          </div>
+        </section>
       `;
     }
 
     if (act.type === 'mcq_group') {
-      const picked = st['sel-' + cur.itemIdx];
-      const has = typeof picked === 'string';
       return `
-        <div class="focusCard">
+        <section class="actCard ${solved ? 'solved' : ''}" id="act-${esc(act.id)}">
           ${head}
-          <div class="focusBody">
-            <div class="focusFr" lang="fr">${esc(item.q)}</div>
-            ${ui.showCardAr && item.ar ? `<div class="focusAr">${esc(item.ar)}</div>` : ''}
-            <div style="width:100%">
-              ${item.options.map((opt) => {
-                let cls = 'optBtn';
-                if (has) {
-                  if (opt === item.answer) cls += ' correct';
-                  else if (picked === opt) cls += ' wrong';
-                }
-                return `<button type="button" class="${cls}" data-mcq-sub="${esc(act.id)}" data-idx="${cur.itemIdx}" data-opt="${esc(opt)}"><span>${esc(opt)}</span></button>`;
-              }).join('')}
-            </div>
-            ${has ? `<div class="feedbackBox ${picked === item.answer ? 'ok' : 'bad'}">${picked === item.answer ? '✓ صحيح!' : '✕ الصحيح: ' + esc(item.answer)} — ${esc(item.exp)}</div>` : ''}
+          <div class="actList">
+            ${act.items.map((item, idx) => {
+              const picked = st['sel-' + idx];
+              const has = typeof picked === 'string';
+              return `
+                <div class="actRow">
+                  <div class="actFr" lang="fr">${esc(item.q)}</div>
+                  ${ui.showCardAr && item.ar ? `<div class="actAr">${esc(item.ar)}</div>` : ''}
+                  <div class="actOpts">
+                    ${item.options.map((opt) => {
+                      let cls = 'optBtn';
+                      if (has) {
+                        if (opt === item.answer) cls += ' correct';
+                        else if (picked === opt) cls += ' wrong';
+                      }
+                      return `<button type="button" class="${cls}" data-mcq-sub="${esc(act.id)}" data-idx="${idx}" data-opt="${esc(opt)}"><span>${esc(opt)}</span></button>`;
+                    }).join('')}
+                  </div>
+                  ${has ? `<div class="feedbackBox ${picked === item.answer ? 'ok' : 'bad'}">${picked === item.answer ? '✓ صحيح!' : '✕ الصحيح: ' + esc(item.answer)} — ${esc(item.exp)}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
           </div>
-          ${pager}
-        </div>
+        </section>
       `;
     }
 
     if (act.type === 'multi') {
       const sel = st.selected || [];
       return `
-        <div class="focusCard">
+        <section class="actCard ${solved ? 'solved' : ''}" id="act-${esc(act.id)}">
           ${head}
-          <div class="focusBody">
-            <p style="font-weight:700">${esc(act.title)}</p>
-            ${ui.showCardAr && act.ar ? `<div class="focusAr">${esc(act.ar)}</div>` : ''}
-            <div class="multiGrid">
-              ${act.options.map((opt) => {
-                const isSel = sel.includes(opt);
-                const isRight = act.answers.includes(opt);
-                let cls = 'multiChip';
-                if (st.checked) {
-                  if (isRight) cls += ' correct';
-                  else if (isSel && !isRight) cls += ' wrong';
-                } else if (isSel) cls += ' selected';
-                return `<button type="button" class="${cls}" data-multi-toggle="${esc(act.id)}" data-opt="${esc(opt)}">${esc(opt)}</button>`;
-              }).join('')}
-            </div>
-            <button type="button" class="pillBtn accent" data-multi-check="${esc(act.id)}">تحقق (${sel.length})</button>
-            ${st.checked ? `<div class="feedbackBox ${st.ok ? 'ok' : 'bad'}">${st.ok ? '✓ ممتاز! كل الاختيارات صحيحة.' : '✕ راجع العناصر الخضراء.'} ${esc(act.exp)}</div>` : ''}
+          <div class="multiGrid">
+            ${act.options.map((opt) => {
+              const isSel = sel.includes(opt);
+              const isRight = act.answers.includes(opt);
+              let cls = 'multiChip';
+              if (st.checked) {
+                if (isRight) cls += ' correct';
+                else if (isSel && !isRight) cls += ' wrong';
+              } else if (isSel) cls += ' selected';
+              return `<button type="button" class="${cls}" data-multi-toggle="${esc(act.id)}" data-opt="${esc(opt)}">${esc(opt)}</button>`;
+            }).join('')}
           </div>
-          ${pager}
-        </div>
+          <div class="actActions">
+            <button type="button" class="pillBtn accent" data-multi-check="${esc(act.id)}">تحقق (${sel.length})</button>
+          </div>
+          ${st.checked ? `<div class="feedbackBox ${st.ok ? 'ok' : 'bad'}">${st.ok ? '✓ ممتاز! كل الاختيارات صحيحة.' : '✕ راجع العناصر الخضراء.'} ${esc(act.exp)}</div>` : ''}
+        </section>
       `;
     }
 
     const chosen = st.indices || [];
     const remaining = act.tokens.map((t, i) => ({ t, i })).filter((x) => !chosen.includes(x.i));
     return `
-      <div class="focusCard">
+      <section class="actCard ${solved ? 'solved' : ''}" id="act-${esc(act.id)}">
         ${head}
-        <div class="focusBody">
-          <p style="font-weight:700">${esc(act.q)}</p>
-          ${ui.showCardAr && act.ar ? `<div class="focusAr">${esc(act.ar)}</div>` : ''}
+        <p style="font-weight:700;font-size:calc(14.5px * var(--fs))">${esc(act.q)}</p>
+        <div class="wordAnswer">
+          ${chosen.length === 0 ? '<small class="mut">اضغط الجمل بالترتيب الصحيح…</small>' : chosen.map((ti, pos) => `<button type="button" class="wordChip" data-act-order-remove="${esc(act.id)}" data-pos="${pos}">${esc(act.tokens[ti])}</button>`).join('')}
+        </div>
+        <div class="wordBank">
+          ${remaining.map((x) => `<button type="button" class="wordChip" data-act-order-add="${esc(act.id)}" data-ti="${x.i}">${esc(x.t)}</button>`).join('')}
+        </div>
+        <div class="actActions">
+          <button type="button" class="pillBtn accent" data-act-order-check="${esc(act.id)}" ${chosen.length === 0 ? 'disabled' : ''}>تحقق</button>
+          <button type="button" class="pillBtn" data-act-order-reset="${esc(act.id)}">مسح</button>
+        </div>
+        ${st.checked ? `<div class="feedbackBox ${st.ok ? 'ok' : 'bad'}">${st.ok ? '✓ ممتاز! ترتيب سليم.' : '✕ الصحيح: ' + esc(act.full)} — ${esc(act.exp)}</div>` : ''}
+      </section>
+    `;
+  }
+
+  function renderLegacyExercisesScroll(uid, u) {
+    const exCards = u.exercises.map((ex, idx) => {
+      const st = ui.quizState[uid + '-' + idx] || { selected: null, indices: [], checked: false, ok: false };
+      if (ex.type === 'mcq') {
+        return `
+          <section class="actCard ${st.ok ? 'solved' : ''}" id="act-legacy-${idx}">
+            <div class="rowBetween"><span class="speakerTag">تدريب ${idx + 1}</span><span class="mut">اختر الإجابة</span></div>
+            <div class="actFr" lang="fr">${esc(ex.q)}</div>
+            <div class="actOpts">
+              ${ex.options.map((opt) => {
+                let cls = 'optBtn';
+                if (st.checked) {
+                  if (opt === ex.answer) cls += ' correct';
+                  else if (st.selected === opt) cls += ' wrong';
+                }
+                return `<button type="button" class="${cls}" data-mcq="${idx}" data-opt="${esc(opt)}"><span>${esc(opt)}</span></button>`;
+              }).join('')}
+            </div>
+            ${st.checked ? `<div class="feedbackBox ${st.ok ? 'ok' : 'bad'}">${st.ok ? '✓ أحسنت!' : '✕ الصحيح: ' + esc(ex.answer)} — ${esc(ex.exp)}</div>` : ''}
+          </section>
+        `;
+      }
+      const chosen = st.indices || [];
+      const remaining = ex.tokens.map((t, i) => ({ t, i })).filter((x) => !chosen.includes(x.i));
+      return `
+        <section class="actCard ${st.ok ? 'solved' : ''}" id="act-legacy-${idx}">
+          <div class="rowBetween"><span class="speakerTag">تركيب جملة</span><span class="mut">اضغط الكلمات بالترتيب</span></div>
+          <p style="font-weight:700;font-size:calc(14.5px * var(--fs))">${esc(ex.q)}</p>
           <div class="wordAnswer">
-            ${chosen.length === 0 ? '<small class="mut">اضغط الجمل بالترتيب الصحيح…</small>' : chosen.map((ti, pos) => `<button type="button" class="wordChip" data-act-order-remove="${esc(act.id)}" data-pos="${pos}">${esc(act.tokens[ti])}</button>`).join('')}
+            ${chosen.length === 0 ? '<small class="mut">اضغط الكلمات بالأسفل…</small>' : chosen.map((ti, pos) => `<button type="button" class="wordChip" data-order-remove="${idx}" data-pos="${pos}">${esc(ex.tokens[ti])}</button>`).join('')}
           </div>
           <div class="wordBank">
-            ${remaining.map((x) => `<button type="button" class="wordChip" data-act-order-add="${esc(act.id)}" data-ti="${x.i}">${esc(x.t)}</button>`).join('')}
+            ${remaining.map((x) => `<button type="button" class="wordChip" data-order-add="${idx}" data-ti="${x.i}">${esc(x.t)}</button>`).join('')}
           </div>
-          <div class="rowGap">
-            <button type="button" class="pillBtn accent" data-act-order-check="${esc(act.id)}" ${chosen.length === 0 ? 'disabled' : ''}>تحقق</button>
-            <button type="button" class="pillBtn" data-act-order-reset="${esc(act.id)}">مسح</button>
+          <div class="actActions">
+            <button type="button" class="pillBtn accent" data-order-check="${idx}" ${chosen.length === 0 ? 'disabled' : ''}>تحقق</button>
+            <button type="button" class="pillBtn" data-order-reset="${idx}">مسح</button>
           </div>
-          ${st.checked ? `<div class="feedbackBox ${st.ok ? 'ok' : 'bad'}">${st.ok ? '✓ ممتاز! ترتيب سليم.' : '✕ الصحيح: ' + esc(act.full)} — ${esc(act.exp)}</div>` : ''}
-        </div>
-        ${pager}
-      </div>
-    `;
+          ${st.checked ? `<div class="feedbackBox ${st.ok ? 'ok' : 'bad'}">${st.ok ? '✓ ممتاز! تركيب سليم.' : '✕ الصحيح: ' + esc(ex.full)}</div>` : ''}
+        </section>
+      `;
+    }).join('');
+    return exCards + renderOpenMissionCard(uid, u, null);
   }
 
   function ensureReviewQueue() {
@@ -1475,11 +1497,19 @@
     }
     lastRoute = { name: route.name, uid: route.uid || 0, stage: route.stage || 0, dIdx: route.dIdx || 0 };
 
+    const prevFocusEl = sameRoute ? app.querySelector('.focusScroll') : null;
+    const prevFocusScroll = prevFocusEl ? prevFocusEl.scrollTop : null;
+
     if (route.name === 'home') app.innerHTML = `<div class="${animCls}">${renderHome()}</div>`;
     else if (route.name === 'units') app.innerHTML = `<div class="${animCls}">${renderUnits()}</div>`;
     else if (route.name === 'unit') app.innerHTML = renderUnit(route.uid, route.stage, route.dIdx, animCls);
     else if (route.name === 'review') app.innerHTML = renderReview();
     else if (route.name === 'verbs') app.innerHTML = `<div class="${animCls}">${renderVerbs(route.verbId)}</div>`;
+
+    if (prevFocusScroll !== null) {
+      const nextFocusEl = app.querySelector('.focusScroll');
+      if (nextFocusEl) nextFocusEl.scrollTop = prevFocusScroll;
+    }
     updateAudioBarDom();
     updateChrome();
     syncModalChips();
@@ -1561,14 +1591,29 @@
     if (vm) vm.hidden = false;
   }
 
+  function gradeFillAt(act, st, idx) {
+    if (!act.items[idx]) return;
+    const userVal = normAns(st['val-' + idx] || '');
+    st['ok-' + idx] = act.items[idx].answers.some((a) => normAns(a) === userVal);
+    st['checked-' + idx] = true;
+  }
+
   function checkFillItem(id, idx) {
     const route = parseRoute();
     const act = DATA.units[(route.uid || 1) - 1].activities.find((a) => a.id === id);
     if (!act || !act.items[idx]) return;
     const st = ui.quizState[id] || {};
-    const userVal = normAns(st['val-' + idx] || '');
-    st['ok-' + idx] = act.items[idx].answers.some((a) => normAns(a) === userVal);
-    st['checked-' + idx] = true;
+    gradeFillAt(act, st, idx);
+    ui.quizState[id] = st;
+    render();
+  }
+
+  function checkFillAll(id) {
+    const route = parseRoute();
+    const act = DATA.units[(route.uid || 1) - 1].activities.find((a) => a.id === id);
+    if (!act || !Array.isArray(act.items)) return;
+    const st = ui.quizState[id] || {};
+    act.items.forEach((_, idx) => gradeFillAt(act, st, idx));
     ui.quizState[id] = st;
     render();
   }
@@ -1733,10 +1778,12 @@
 
     // Exercises navigation & grading
     if (t.closest('#toggleActArBtn')) { ui.showCardAr = !ui.showCardAr; render(); return; }
-    if (t.closest('#prevActCardBtn')) { ui.actCardIdx = Math.max(0, ui.actCardIdx - 1); render(); return; }
-    if (t.closest('#nextActCardBtn')) { ui.actCardIdx += 1; render(); return; }
-    const jumpChip = t.closest('[data-jump-card]');
-    if (jumpChip) { ui.actCardIdx = Number(jumpChip.dataset.jumpCard) || 0; render(); return; }
+    const scrollChip = t.closest('[data-scroll-act]');
+    if (scrollChip) {
+      const targetEl = document.getElementById(scrollChip.dataset.scrollAct);
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
 
     const tfBtn = t.closest('[data-tf]');
     if (tfBtn) {
@@ -1748,6 +1795,27 @@
       st['ok-' + idx] = act ? val === act.items[idx].answer : false;
       ui.quizState[id] = st;
       render();
+      return;
+    }
+
+    const fillChkAll = t.closest('[data-fill-check-all]');
+    if (fillChkAll) {
+      checkFillAll(fillChkAll.dataset.fillCheckAll);
+      return;
+    }
+
+    const fillRevAll = t.closest('[data-fill-reveal-all]');
+    if (fillRevAll) {
+      const id = fillRevAll.dataset.fillRevealAll;
+      const route = parseRoute();
+      const act = DATA.units[(route.uid || 1) - 1].activities.find((a) => a.id === id);
+      if (act && Array.isArray(act.items)) {
+        const st = ui.quizState[id] || {};
+        const anyRevealed = act.items.some((_, i) => !!st['revealed-' + i]);
+        act.items.forEach((_, i) => { st['revealed-' + i] = !anyRevealed; });
+        ui.quizState[id] = st;
+        render();
+      }
       return;
     }
 
@@ -1886,9 +1954,10 @@
 
     const accentKey = t.closest('[data-insert-char]');
     if (accentKey) {
-      const targetInput = (lastFocusedInput && document.body.contains(lastFocusedInput))
+      const cardEl = accentKey.closest('.actCard');
+      const targetInput = (lastFocusedInput && document.body.contains(lastFocusedInput) && (!cardEl || cardEl.contains(lastFocusedInput)))
         ? lastFocusedInput
-        : document.querySelector('.fillInput, #missionInput');
+        : (cardEl ? cardEl.querySelector('.fillInput') : null) || document.querySelector('.fillInput, #missionInput');
       if (targetInput) {
         const ch = accentKey.dataset.insertChar;
         const pos = targetInput.selectionStart ?? targetInput.value.length;
@@ -2065,7 +2134,16 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target && e.target.dataset && e.target.dataset.fillId) {
       e.preventDefault();
-      checkFillItem(e.target.dataset.fillId, Number(e.target.dataset.idx));
+      const id = e.target.dataset.fillId;
+      const idx = Number(e.target.dataset.idx);
+      const nextSel = `.fillInput[data-fill-id="${CSS && CSS.escape ? CSS.escape(id) : id}"][data-idx="${idx + 1}"]`;
+      if (document.querySelector(nextSel)) {
+        checkFillItem(id, idx);
+        const nxt = document.querySelector(nextSel);
+        if (nxt) { nxt.focus(); lastFocusedInput = nxt; }
+      } else {
+        checkFillAll(id);
+      }
     }
   });
 
