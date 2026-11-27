@@ -75,12 +75,13 @@ COMM_DATA.units.forEach((u, idx) => {
       assert.ok(fs.existsSync(audioPath) && fs.statSync(audioPath).size > 10000, `Audio file missing or too small: ${audioPath}`);
       assert.ok(d.image && d.image.startsWith('./img/'), `Unit ${u.id} dialogue "${d.title}" missing illustration`);
       const imgPath = path.join(COMM_DIR, d.image.replace('./', ''));
-      assert.ok(fs.existsSync(imgPath) && fs.statSync(imgPath).size > 5000, `Image file missing or too small: ${imgPath}`);
+      assert.ok(fs.existsSync(imgPath) && fs.statSync(imgPath).size > 10000, `Image file missing or too small: ${imgPath}`);
     });
     if (u.id === 2) {
       const ex3 = u.activities.find((a) => a.id === 'u2_p15_3');
       assert.ok(ex3 && ex3.image === './img/u2_ex3.jpg', 'Unit 2 ex3 must reference ./img/u2_ex3.jpg');
-      assert.ok(fs.existsSync(path.join(COMM_DIR, 'img/u2_ex3.jpg')), 'u2_ex3.jpg must exist');
+      const ex3Path = path.join(COMM_DIR, 'img/u2_ex3.jpg');
+      assert.ok(fs.existsSync(ex3Path) && fs.statSync(ex3Path).size > 10000, 'u2_ex3.jpg must exist and be > 10 KB');
     }
   }
 
@@ -126,7 +127,7 @@ assert.ok(swCode.includes('self.registration.scope'), 'sw.js must restrict fetch
 assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute paths');
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
-for (const ref of ['./manifest.json', './logo.png', './styles.css?v=7', './data/pronunciation.js?v=7', './data/units.js?v=7', './data/full_g1.js?v=7', './app.js?v=7', 'family=Cairo']) {
+for (const ref of ['./manifest.json', './logo.png', './styles.css?v=8', './data/pronunciation.js?v=8', './data/units.js?v=8', './data/full_g1.js?v=8', './app.js?v=8', 'family=Cairo']) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
 assert.ok(!/(?:href|src)=["']\/(?!\/)/.test(html), 'index.html must not contain root-absolute / paths');
@@ -135,6 +136,10 @@ const appCode = fs.readFileSync(path.join(COMM_DIR, 'app.js'), 'utf8');
 new vm.Script(appCode, { filename: 'app.js' });
 new vm.Script(swCode, { filename: 'sw.js' });
 assert.ok(appCode.includes("register('./sw.js', { scope: './' })"), 'app.js must register ./sw.js with scope ./');
+
+const RAW_EMOJI_RE = /🔊|🎬|🎧|📖|🔥|⚙|📚|⚡|🎙|📂|💡|📘|🃏|💬|✨|🎉/;
+assert.ok(!RAW_EMOJI_RE.test(html), 'index.html must not contain raw UI emojis');
+assert.ok(!RAW_EMOJI_RE.test(appCode), 'app.js must not contain raw UI emojis');
 
 for (const fname of ['index.html', 'styles.css', 'app.js', 'sw.js', 'manifest.json', 'data/units.js', 'data/full_g1.js', 'data/pronunciation.js']) {
   const txt = fs.readFileSync(path.join(COMM_DIR, fname), 'utf8');

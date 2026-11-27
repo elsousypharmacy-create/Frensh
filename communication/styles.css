@@ -42,6 +42,10 @@ body {
 .na { color: var(--na); font-weight: 800; }
 .liaison { color: var(--violet); font-size: 0.85em; margin-inline: 1px; }
 
+.ico { display: inline-block; flex-shrink: 0; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+.ico.fill { fill: currentColor; stroke: none; }
+.icoNum { direction: ltr; unicode-bidi: isolate; display: inline-flex; align-items: center; gap: 3px; }
+
 button, .btn {
   font: inherit;
   border: 0;
@@ -270,12 +274,27 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
   height: 38px;
   border-radius: 11px;
   background: var(--soft);
+  color: var(--ink);
   display: grid;
   place-items: center;
-  font-size: 17px;
+  font-size: 15px;
+  font-weight: 700;
   flex-shrink: 0;
 }
+.iosRowIcon.blue { background: rgba(91, 140, 255, 0.14); color: var(--blue); }
+.iosRowIcon.violet { background: rgba(155, 135, 245, 0.14); color: var(--violet); }
+.iosRowIcon.mint { background: rgba(52, 211, 153, 0.14); color: var(--mint); }
 .iosRow.done .iosRowIcon { background: rgba(52, 211, 153, 0.18); color: var(--mint); font-weight: 800; }
+
+.doneEmblem {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(52, 211, 153, 0.14);
+  color: var(--mint);
+  display: grid;
+  place-items: center;
+}
 .iosRowText { flex: 1; min-width: 0; }
 .iosRowText strong { display: block; font-size: 15px; font-weight: 700; }
 .iosRowText small { display: block; font-size: 12px; color: var(--mut); }
@@ -381,18 +400,26 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   flex-shrink: 0;
 }
 .miniPill.active { background: rgba(56, 189, 248, 0.2); color: var(--cyan); }
 
-/* Textbook Watercolor Illustrations */
+/* Dark-Matched Cinematic Scenes */
 .sceneImg {
   width: 100%;
-  max-height: 175px;
-  object-fit: contain;
-  background: #faf8f5;
+  aspect-ratio: 16 / 9;
+  max-height: 204px;
+  object-fit: cover;
+  background: #0d0f15;
   border-radius: 18px;
-  padding: 6px;
+  display: block;
+  border: 0.5px solid var(--line);
+}
+.sceneImg.gridImg {
+  object-fit: contain;
+  max-height: 224px;
+  background: #12141b;
 }
 .lessonBanner {
   background: var(--card);
@@ -404,11 +431,13 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
 }
 .lessonHeroImg {
   width: 100%;
-  height: 145px;
-  object-fit: contain;
-  background: #faf8f5;
+  aspect-ratio: 16 / 9;
+  max-height: 168px;
+  object-fit: cover;
+  background: #0d0f15;
   border-radius: 16px;
-  padding: 5px;
+  display: block;
+  border: 0.5px solid var(--line);
 }
 .ctrlStrip {
   display: flex;
@@ -639,7 +668,7 @@ textarea {
   font-size: 11px;
   font-weight: 700;
 }
-.bottomNav svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.bottomNav svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .bottomNav a.active { color: var(--cyan); }
 .navBadge {
   position: absolute;

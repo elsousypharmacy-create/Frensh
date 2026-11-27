@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./logo.png" type="image/png">
   <link rel="apple-touch-icon" href="./logo.png">
-  <link rel="stylesheet" href="./styles.css?v=7">
+  <link rel="stylesheet" href="./styles.css?v=8">
 </head>
 <body>
   <header class="topbar">
@@ -25,9 +25,9 @@
       </div>
     </a>
     <div class="topActions">
-      <span class="streakPill" id="streakBadge" title="سلسلة المذاكرة اليومية">🔥 0</span>
+      <span class="streakPill" id="streakBadge" title="سلسلة المذاكرة اليومية"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span id="streakCount">0</span></span>
       <button type="button" class="iconBtn" id="pronToggleBtn" title="تلوين النطق (الصامت أحمر · الأنفي أزرق)" aria-pressed="true">Aa</button>
-      <button type="button" class="iconBtn" id="settingsBtn" title="الإعدادات والنسخ الاحتياطي" aria-label="الإعدادات">⚙</button>
+      <button type="button" class="iconBtn" id="settingsBtn" title="الإعدادات والنسخ الاحتياطي" aria-label="الإعدادات"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></button>
     </div>
   </header>
 
@@ -57,7 +57,7 @@
     <section class="modalCard" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="rowBetween">
         <h2 id="settingsTitle">إعدادات الخطة والصوت</h2>
-        <button type="button" class="iconBtn" id="closeSettingsBtn" aria-label="إغلاق">✕</button>
+        <button type="button" class="iconBtn" id="closeSettingsBtn" aria-label="إغلاق"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="settingBlock">
         <label>خطة إنهاء الكتاب (40 وحدة)</label>
@@ -99,15 +99,15 @@
     <section class="modalCard" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
       <div class="rowBetween" style="margin-bottom:10px">
         <h2 id="videoModalTitle">فيديو الوحدة</h2>
-        <button type="button" class="iconBtn" id="closeVideoBtn" aria-label="إغلاق">✕</button>
+        <button type="button" class="iconBtn" id="closeVideoBtn" aria-label="إغلاق"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div id="videoModalBody"></div>
     </section>
   </div>
 
-  <script defer src="./data/pronunciation.js?v=7"></script>
-  <script defer src="./data/units.js?v=7"></script>
-  <script defer src="./data/full_g1.js?v=7"></script>
-  <script defer src="./app.js?v=7"></script>
+  <script defer src="./data/pronunciation.js?v=8"></script>
+  <script defer src="./data/units.js?v=8"></script>
+  <script defer src="./data/full_g1.js?v=8"></script>
+  <script defer src="./app.js?v=8"></script>
 </body>
 </html>

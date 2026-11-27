@@ -12,6 +12,34 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
 
+  const ICONS = {
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+    zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    chevLeft: '<polyline points="15 18 9 12 15 6"/>',
+    chevRight: '<polyline points="9 18 15 12 9 6"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+    play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+    pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+    stop: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
+    rewind: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    volume: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+    mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
+    headphones: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+    video: '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>',
+    cards: '<rect x="2" y="7" width="14" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/>',
+    list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+    info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+    bookmark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+    external: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+    sparkles: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>'
+  };
+  function ico(name, size = 18, cls = '') {
+    return `<svg class="ico${cls ? ' ' + cls : ''}" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+  }
+
   function defaultState() {
     return {
       pace: 20,
@@ -120,7 +148,11 @@
     const btn = document.getElementById('nativePlayBtn');
     const timeEl = document.getElementById('nativeTimeEl');
     const scrub = document.getElementById('nativeScrub');
-    if (btn) btn.textContent = nativeAudio.paused ? '▶' : '⏸';
+    const stateStr = nativeAudio.paused ? 'paused' : 'playing';
+    if (btn && btn.dataset.state !== stateStr) {
+      btn.dataset.state = stateStr;
+      btn.innerHTML = nativeAudio.paused ? ico('play', 16, 'fill') : ico('pause', 16, 'fill');
+    }
     if (timeEl) timeEl.textContent = fmtTime(nativeAudio.currentTime) + ' / ' + fmtTime(nativeAudio.duration || 0);
     if (scrub && nativeAudio.duration) {
       scrub.max = String(Math.ceil(nativeAudio.duration));
@@ -296,8 +328,8 @@
   function updateChrome() {
     const route = parseRoute();
     document.body.classList.toggle('focus', route.name === 'unit');
-    const streakEl = document.getElementById('streakBadge');
-    if (streakEl) streakEl.textContent = '🔥 ' + (state.streak.count || 0);
+    const streakCountEl = document.getElementById('streakCount');
+    if (streakCountEl) streakCountEl.textContent = String(state.streak.count || 0);
     const pronBtn = document.getElementById('pronToggleBtn');
     if (pronBtn) pronBtn.setAttribute('aria-pressed', String(!!state.prefs.pronColors));
     const dueCount = dueCards().length;
@@ -368,28 +400,28 @@
 
       <div class="iosList">
         <a class="iosRow" href="#units">
-          <div class="iosRowIcon">📚</div>
+          <div class="iosRowIcon blue">${ico('layers', 18)}</div>
           <div class="iosRowText">
             <strong>خريطة الكتاب (40 وحدة)</strong>
             <small>${Math.round((doneCount / 40) * 100)}% مكتمل · الوحدات 1–5 حرفية بالصوت الأصلي</small>
           </div>
-          <span class="chevron">‹</span>
+          <span class="chevron">${ico('chevLeft', 16)}</span>
         </a>
         <a class="iosRow" href="#review">
-          <div class="iosRowIcon">⚡</div>
+          <div class="iosRowIcon violet">${ico('zap', 18)}</div>
           <div class="iosRowText">
             <strong>مراجعة الكروت (SRS)</strong>
             <small>${due > 0 ? 'لديك ' + due + ' بطاقة مستحقة للتثبيت' : 'جلسة مراجعة حرة سريعة'}</small>
           </div>
-          <span class="chevron">‹</span>
+          <span class="chevron">${ico('chevLeft', 16)}</span>
         </a>
         <a class="iosRow" href="#book">
-          <div class="iosRowIcon">📖</div>
+          <div class="iosRowIcon mint">${ico('book', 18)}</div>
           <div class="iosRowText">
             <strong>صفحات الكتاب الأصلية (PDF)</strong>
             <small>اربط ملف الكتاب مرة واحدة للانتقال السريع لأي صفحة</small>
           </div>
-          <span class="chevron">‹</span>
+          <span class="chevron">${ico('chevLeft', 16)}</span>
         </a>
       </div>
 
@@ -427,13 +459,13 @@
             const done = !!state.completedUnits[u.id];
             return `
               <a class="iosRow ${done ? 'done' : ''}" href="#unit/${u.id}/0">
-                <div class="iosRowIcon">${done ? '✓' : u.id}</div>
+                <div class="iosRowIcon">${done ? ico('check', 16) : u.id}</div>
                 <div class="iosRowText">
                   <strong>${esc(u.ar)}</strong>
                   <small lang="fr">${esc(u.fr)} · ص ${u.bookPages || u.page}</small>
                 </div>
                 ${u.fullBook ? '<span class="fullDot" title="الكتاب كامل بالصوت الأصلي"></span>' : ''}
-                <span class="chevron">‹</span>
+                <span class="chevron">${ico('chevLeft', 16)}</span>
               </a>
             `;
           }).join('')}
@@ -514,13 +546,13 @@
 
     const headerHtml = `
       <div class="studyHead">
-        <a class="backCircle" href="#units" aria-label="رجوع للوحدات">›</a>
+        <a class="backCircle" href="#units" aria-label="رجوع للوحدات">${ico('chevRight', 18)}</a>
         <div class="studyHeadText">
           <small>الوحدة ${u.id} · ص ${u.bookPages || u.page}</small>
           <h1>${esc(u.ar)}</h1>
         </div>
         <button type="button" class="iconBtn" id="focusPronBtn" aria-pressed="${!!state.prefs.pronColors}" title="تلوين النطق">Aa</button>
-        <a class="iconBtn" href="#book/${u.page}" title="فتح صفحة الكتاب">📖</a>
+        <a class="iconBtn" href="#book/${u.page}" title="فتح صفحة الكتاب">${ico('book', 17)}</a>
       </div>
       <div class="iosSeg stageSeg">
         ${STAGES.map((label, i) => `<button type="button" class="${i === stage ? 'active' : ''}" data-goto-stage="${i}">${label}</button>`).join('')}
@@ -547,13 +579,13 @@
       bodyHtml = `
         ${dlg.audio ? `
           <div class="nativeAudioBar">
-            <button type="button" class="playCircle" id="nativePlayBtn" aria-label="تشغيل الصوت الأصلي">${nativeAudio && !nativeAudio.paused ? '⏸' : '▶'}</button>
+            <button type="button" class="playCircle" id="nativePlayBtn" data-state="${nativeAudio && !nativeAudio.paused ? 'playing' : 'paused'}" aria-label="تشغيل الصوت الأصلي">${nativeAudio && !nativeAudio.paused ? ico('pause', 16, 'fill') : ico('play', 16, 'fill')}</button>
             <div class="audioMeta">
               <input type="range" class="audioScrub" id="nativeScrub" min="0" max="${nativeAudio && nativeAudio.duration ? Math.ceil(nativeAudio.duration) : 100}" value="${nativeAudio ? Math.floor(nativeAudio.currentTime) : 0}">
               <span class="audioTime" id="nativeTimeEl">${nativeAudio ? fmtTime(nativeAudio.currentTime) : '0:00'}</span>
             </div>
-            <button type="button" class="miniPill" id="nativeSpeedBtn" title="تبديل السرعة">${nativeAudioRate}×</button>
-            <button type="button" class="miniPill" id="nativeRewindBtn" title="ترجيع 5 ثوانٍ">↺5</button>
+            <button type="button" class="miniPill" id="nativeSpeedBtn" title="تبديل السرعة"><span class="icoNum">${nativeAudioRate}×</span></button>
+            <button type="button" class="miniPill" id="nativeRewindBtn" title="ترجيع 5 ثوانٍ"><span class="icoNum">${ico('rewind', 14)}5</span></button>
           </div>
         ` : ''}
 
@@ -569,9 +601,9 @@
             </div>
           `}
           <div class="rowGap">
-            ${dialogues.length > 1 ? `<button type="button" class="miniPill ${ui.dlgView === 'chat' ? 'active' : ''}" id="toggleChatModeBtn" title="تبديل العرض">${ui.dlgView === 'chat' ? '🃏 كروت' : '💬 نص'}</button>` : ''}
-            <button type="button" class="miniPill ${ui.blindListen ? 'active' : ''}" id="blindToggleBtn" title="وضع الاستماع">🎧</button>
-            <button type="button" class="miniPill" id="openVideoBtn" title="فيديو الحوار">🎬</button>
+            ${dialogues.length > 1 ? `<button type="button" class="miniPill ${ui.dlgView === 'chat' ? 'active' : ''}" id="toggleChatModeBtn" title="تبديل العرض">${ui.dlgView === 'chat' ? ico('cards', 15) + '<span>كروت</span>' : ico('list', 15) + '<span>نص</span>'}</button>` : ''}
+            <button type="button" class="miniPill ${ui.blindListen ? 'active' : ''}" id="blindToggleBtn" title="وضع الاستماع">${ico('headphones', 16)}</button>
+            <button type="button" class="miniPill" id="openVideoBtn" title="فيديو الحوار">${ico('video', 16)}</button>
           </div>
         </div>
 
@@ -581,26 +613,26 @@
               <span class="speakerTag">${esc(turn.speaker)}</span>
               <span class="mut">${tIdx + 1} / ${turns.length}</span>
             </div>
-            ${dlg.image ? `<img class="sceneImg" src="${esc(dlg.image)}" alt="${esc(dlg.title)}">` : ''}
+            ${dlg.image ? `<img class="sceneImg" src="${esc(dlg.image)}?v=8" alt="${esc(dlg.title)}">` : ''}
             <div class="focusBody" data-toggle-turn="${dIdx}-${tIdx}" style="cursor:pointer">
               <div class="focusFr ${masked ? 'blindMask' : ''}">${frHtml(turn.fr)}</div>
               ${showAr ? `<div class="focusAr">${esc(turn.ar)}</div>` : '<small class="mut">اضغط لإظهار الترجمة</small>'}
             </div>
             <div class="circleActions">
-              <button type="button" class="circleBtn" data-speak-text="${esc(turn.fr)}" data-rate="0.75" title="نطق بطيء">0.75×</button>
-              <button type="button" class="circleBtn primary" data-speak-text="${esc(turn.fr)}" title="نطق الجملة">🔊</button>
+              <button type="button" class="circleBtn" data-speak-text="${esc(turn.fr)}" data-rate="0.75" title="نطق بطيء"><span class="icoNum">0.75×</span></button>
+              <button type="button" class="circleBtn primary" data-speak-text="${esc(turn.fr)}" title="نطق الجملة">${ico('volume', 20)}</button>
             </div>
             <div class="cardPager">
-              <button type="button" class="pillBtn" id="prevTurnBtn" ${tIdx === 0 ? 'disabled' : ''}>‹ السابق</button>
-              <button type="button" class="pillBtn accent" id="nextTurnBtn" ${tIdx >= turns.length - 1 ? 'disabled' : ''}>التالي ›</button>
+              <button type="button" class="pillBtn" id="prevTurnBtn" ${tIdx === 0 ? 'disabled' : ''}>${ico('chevRight', 15)}<span>السابق</span></button>
+              <button type="button" class="pillBtn accent" id="nextTurnBtn" ${tIdx >= turns.length - 1 ? 'disabled' : ''}><span>التالي</span>${ico('chevLeft', 15)}</button>
             </div>
           </div>
         ` : `
           <div class="rowBetween" style="margin-bottom:8px">
             <small class="mut">${esc(dlg.title)}</small>
-            <button type="button" class="pillBtn accent" style="min-height:34px" data-play-dialogue="${dIdx}">${ui.dialoguePlaying === String(dIdx) ? '⏹ إيقاف' : '▶ قراءة متسلسلة'}</button>
+            <button type="button" class="pillBtn accent" style="min-height:34px" data-play-dialogue="${dIdx}">${ui.dialoguePlaying === String(dIdx) ? ico('stop', 13, 'fill') + '<span>إيقاف</span>' : ico('play', 13, 'fill') + '<span>قراءة متسلسلة</span>'}</button>
           </div>
-          ${dlg.image ? `<img class="sceneImg" style="margin-bottom:10px" src="${esc(dlg.image)}" alt="${esc(dlg.title)}">` : ''}
+          ${dlg.image ? `<img class="sceneImg" style="margin-bottom:10px" src="${esc(dlg.image)}?v=8" alt="${esc(dlg.title)}">` : ''}
           ${turns.map((tItem, idx) => {
             const k = uid + '-' + dIdx + '-' + idx;
             const openAr = ui.dlgShowAr || !!ui.dialogueArOpen[k];
@@ -611,8 +643,8 @@
                 <div class="rowBetween">
                   <span class="speakerTag">${esc(tItem.speaker)}</span>
                   <div class="rowGap">
-                    <button type="button" class="pillBtn" style="min-height:30px;padding:0 10px" data-speak-text="${esc(tItem.fr)}" data-rate="0.75">0.75×</button>
-                    <button type="button" class="pillBtn" style="min-height:30px;padding:0 10px" data-speak-text="${esc(tItem.fr)}">🔊</button>
+                    <button type="button" class="pillBtn" style="min-height:30px;padding:0 10px" data-speak-text="${esc(tItem.fr)}" data-rate="0.75"><span class="icoNum">0.75×</span></button>
+                    <button type="button" class="pillBtn" style="min-height:30px;padding:0 10px" data-speak-text="${esc(tItem.fr)}">${ico('volume', 15)}</button>
                   </div>
                 </div>
                 <div class="bubbleFr ${msk ? 'blindMask' : ''}" data-toggle-turn="${dIdx}-${idx}">${frHtml(tItem.fr)}</div>
@@ -629,7 +661,7 @@
         bodyHtml = `
           <div class="focusCard" style="text-align:center">
             <div class="focusBody">
-              <div style="font-size:48px">✨</div>
+              <div class="doneEmblem">${ico('sparkles', 28)}</div>
               <h2>أتممت جمل الوحدة (${u.cards.length})</h2>
               <p class="mut">تم حفظها جميعًا في جدول المراجعة المتباعدة.</p>
               <button type="button" class="pillBtn" id="restartCardsBtn">إعادة المرور</button>
@@ -652,8 +684,8 @@
                 : `<small class="mut">اضغط لإظهار المعنى</small>`}
             </div>
             <div class="circleActions">
-              <button type="button" class="circleBtn" data-speak-text="${esc(pair[0])}" data-rate="0.75">0.75×</button>
-              <button type="button" class="circleBtn primary" data-speak-text="${esc(pair[0])}">🔊</button>
+              <button type="button" class="circleBtn" data-speak-text="${esc(pair[0])}" data-rate="0.75"><span class="icoNum">0.75×</span></button>
+              <button type="button" class="circleBtn primary" data-speak-text="${esc(pair[0])}">${ico('volume', 20)}</button>
             </div>
           </div>
           <div class="gradeRow">
@@ -681,7 +713,7 @@
                     <div lang="fr" style="font-size:15px;font-weight:700">${frHtml(m.fr)}</div>
                     <small>${esc(m.ar)}</small>
                   </div>
-                  <button type="button" class="circleBtn" style="width:38px;height:38px" data-speak-text="${esc(m.fr)}">🔊</button>
+                  <button type="button" class="circleBtn" style="width:38px;height:38px" data-speak-text="${esc(m.fr)}">${ico('volume', 16)}</button>
                 </div>
               `).join('')}
             </div>
@@ -696,7 +728,7 @@
                     <div lang="fr" style="font-size:14px;font-weight:700">${frHtml(it.fr)}</div>
                     <small>${esc(it.ar)}</small>
                   </div>
-                  <button type="button" class="circleBtn" style="width:38px;height:38px" data-speak-text="${esc(it.fr)}">🔊</button>
+                  <button type="button" class="circleBtn" style="width:38px;height:38px" data-speak-text="${esc(it.fr)}">${ico('volume', 16)}</button>
                 </div>
               `).join('')}
             </div>
@@ -711,7 +743,7 @@
                     <div lang="fr" style="font-size:14px;font-weight:700">${frHtml(it.fr)}</div>
                     <small>${esc(it.ar)}</small>
                   </div>
-                  <button type="button" class="circleBtn" style="width:38px;height:38px" data-speak-text="${esc(it.fr)}">🔊</button>
+                  <button type="button" class="circleBtn" style="width:38px;height:38px" data-speak-text="${esc(it.fr)}">${ico('volume', 16)}</button>
                 </div>
               `).join('')}
             </div>
@@ -722,7 +754,7 @@
         bodyHtml = `
           ${heroImg ? `
             <div class="lessonBanner">
-              <img class="lessonHeroImg" src="${esc(heroImg)}" alt="${esc(u.fr)}">
+              <img class="lessonHeroImg" src="${esc(heroImg)}?v=8" alt="${esc(u.fr)}">
               <div class="rowBetween" style="padding:0 4px">
                 <strong lang="fr" style="font-size:14px">${esc(u.fr)}</strong>
                 <small class="mut">ص ${u.bookPages || u.page}</small>
@@ -735,7 +767,7 @@
           ${tabHtml}
           ${(u.culturalNotes || []).length ? `
             <div class="surface" style="padding:14px 16px">
-              <strong style="display:block;margin-bottom:6px;font-size:14px">💡 ملاحظة ثقافية</strong>
+              <strong class="rowGap" style="margin-bottom:6px;font-size:14px;color:var(--cyan)">${ico('info', 16)}<span>ملاحظة ثقافية</span></strong>
               ${u.culturalNotes.map((n) => `<p class="mut" style="margin-bottom:4px;color:#cbd5e1">${esc(n)}</p>`).join('')}
             </div>
           ` : ''}
@@ -745,7 +777,7 @@
           <div class="iosList">
             ${u.notes.map((n) => `
               <div class="iosRow">
-                <div class="iosRowIcon">📘</div>
+                <div class="iosRowIcon blue">${ico('bookmark', 17)}</div>
                 <div class="iosRowText"><strong>${esc(n)}</strong></div>
               </div>
             `).join('')}
@@ -771,15 +803,15 @@
             ${ui.shadowUrl ? `<audio controls src="${ui.shadowUrl}" style="width:100%"></audio>` : ''}
           </div>
           <div class="circleActions">
-            <button type="button" class="circleBtn" data-speak-text="${esc(targetFr)}" data-rate="0.75">0.75×</button>
-            <button type="button" class="circleBtn primary" data-speak-text="${esc(targetFr)}">🔊</button>
+            <button type="button" class="circleBtn" data-speak-text="${esc(targetFr)}" data-rate="0.75"><span class="icoNum">0.75×</span></button>
+            <button type="button" class="circleBtn primary" data-speak-text="${esc(targetFr)}">${ico('volume', 20)}</button>
             <button type="button" class="circleBtn ${ui.shadowRecording ? 'recActive' : 'rec'}" id="shadowRecordBtn" title="سجّل صوتك">
-              ${ui.shadowRecording ? '⏹' : '🎙'}
+              ${ui.shadowRecording ? ico('stop', 18, 'fill') : ico('mic', 20)}
             </button>
           </div>
           <div class="cardPager">
-            <button type="button" class="pillBtn" id="prevShadowBtn" ${sel === 0 ? 'disabled' : ''}>‹ الجملة السابقة</button>
-            <button type="button" class="pillBtn accent" id="nextShadowBtn" ${sel >= allLines.length - 1 ? 'disabled' : ''}>التالية ›</button>
+            <button type="button" class="pillBtn" id="prevShadowBtn" ${sel === 0 ? 'disabled' : ''}>${ico('chevRight', 15)}<span>الجملة السابقة</span></button>
+            <button type="button" class="pillBtn accent" id="nextShadowBtn" ${sel >= allLines.length - 1 ? 'disabled' : ''}><span>التالية</span>${ico('chevLeft', 15)}</button>
           </div>
         </div>
       `;
@@ -807,10 +839,10 @@
 
     const footerHtml = `
       <div class="lessonFooter">
-        ${stage > 0 ? `<button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">‹ ${STAGES[stage - 1]}</button>` : ''}
+        ${stage > 0 ? `<button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>${STAGES[stage - 1]}</span></button>` : ''}
         ${stage < 4
-          ? `<button type="button" class="ctaBtn" id="nextStageBtn">التالي: ${STAGES[stage + 1]} ‹</button>`
-          : `<button type="button" class="ctaBtn" id="completeUnitBtn">✓ إنهاء الوحدة ${uid} والانتقال للتالية</button>`}
+          ? `<button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: ${STAGES[stage + 1]}</span>${ico('chevLeft', 18)}</button>`
+          : `<button type="button" class="ctaBtn" id="completeUnitBtn">${ico('check', 18)}<span>إنهاء الوحدة ${uid} والانتقال للتالية</span></button>`}
       </div>
     `;
 
@@ -820,9 +852,9 @@
   function renderFocusExerciseCard(uid, u, cur, cIdx, totalCards) {
     const pager = `
       <div class="cardPager">
-        <button type="button" class="pillBtn" id="prevActCardBtn" ${cIdx === 0 ? 'disabled' : ''}>‹ السابق</button>
+        <button type="button" class="pillBtn" id="prevActCardBtn" ${cIdx === 0 ? 'disabled' : ''}>${ico('chevRight', 15)}<span>السابق</span></button>
         <span class="mut">${cIdx + 1} / ${totalCards}</span>
-        <button type="button" class="pillBtn accent" id="nextActCardBtn" ${cIdx >= totalCards - 1 ? 'disabled' : ''}>التالي ›</button>
+        <button type="button" class="pillBtn accent" id="nextActCardBtn" ${cIdx >= totalCards - 1 ? 'disabled' : ''}><span>التالي</span>${ico('chevLeft', 15)}</button>
       </div>
     `;
 
@@ -838,7 +870,7 @@
             <textarea id="missionInput" rows="3" dir="ltr" placeholder="اكتب إجابتك بالفرنسية هنا…">${esc(state.missionNotes[uid] || '')}</textarea>
             <div class="rowGap">
               <button type="button" class="pillBtn" id="toggleModelBtn">${ui.showModelAnswer ? 'إخفاء النموذج' : 'عرض الإجابة النموذجية'}</button>
-              <button type="button" class="circleBtn" style="width:40px;height:40px" data-speak-text="${esc(u.modelAnswer)}">🔊</button>
+              <button type="button" class="circleBtn" style="width:40px;height:40px" data-speak-text="${esc(u.modelAnswer)}">${ico('volume', 16)}</button>
             </div>
             ${ui.showModelAnswer ? `<div class="feedbackBox" lang="fr">${frHtml(u.modelAnswer)}</div>` : ''}
           </div>
@@ -935,7 +967,7 @@
         <div class="focusCard">
           ${head}
           <div class="focusBody">
-            ${act.image ? `<img class="sceneImg" src="${esc(act.image)}" alt="">` : ''}
+            ${act.image ? `<img class="sceneImg ${act.id === 'u2_p15_3' ? 'gridImg' : ''}" src="${esc(act.image)}?v=8" alt="">` : ''}
             <div class="focusFr" style="font-size:19px">${esc(item.prompt)}</div>
             ${ui.showCardAr && item.ar ? `<div class="focusAr">${esc(item.ar)}</div>` : ''}
             <input type="text" class="${cls}" data-fill-id="${esc(act.id)}" data-idx="${cur.itemIdx}" value="${esc(val)}" placeholder="اكتب الإجابة بالفرنسية…" autocomplete="off" autocapitalize="off">
@@ -1049,7 +1081,7 @@
       return `
         <div class="focusCard" style="text-align:center">
           <div class="focusBody">
-            <div style="font-size:48px">🎉</div>
+            <div class="doneEmblem">${ico('checkCircle', 28)}</div>
             <h1>انتهت مراجعة اليوم!</h1>
             <p class="mut">كل البطاقات المجدولة تمت مراجعتها بنجاح.</p>
             <a class="ctaBtn" href="#home">العودة للوحة اليوم</a>
@@ -1074,8 +1106,8 @@
           ${ui.reviewFlipped ? backHtml : '<small class="mut">اضغط لكشف الإجابة</small>'}
         </div>
         <div class="circleActions">
-          <button type="button" class="circleBtn" data-speak-text="${esc(item.fr)}" data-rate="0.75">0.75×</button>
-          <button type="button" class="circleBtn primary" data-speak-text="${esc(item.fr)}">🔊</button>
+          <button type="button" class="circleBtn" data-speak-text="${esc(item.fr)}" data-rate="0.75"><span class="icoNum">0.75×</span></button>
+          <button type="button" class="circleBtn primary" data-speak-text="${esc(item.fr)}">${ico('volume', 20)}</button>
         </div>
       </div>
       <div class="gradeRow">
@@ -1136,7 +1168,7 @@
         <small class="mut" style="margin:4px 0 12px">اختر ملف PDF من جهازك مرة واحدة ليُحفظ محليًا وتنتقل لصفحة أي وحدة مباشرة.</small>
         <div class="rowGap">
           <label class="pillBtn accent fileLabel">
-            📂 اختر ملف PDF
+            ${ico('upload', 15)}<span>اختر ملف PDF</span>
             <input type="file" id="bookFileInput" accept="application/pdf,.pdf" hidden>
           </label>
           <select id="bookUnitJump" style="min-height:40px;border-radius:999px;background:var(--soft);color:var(--ink);border:0;padding:0 14px;max-width:100%;font:inherit">
@@ -1149,7 +1181,7 @@
         <section class="surface">
           <div class="rowBetween" style="margin-bottom:8px">
             <strong>صفحة ${ui.bookPage}</strong>
-            <a class="pillBtn" style="min-height:34px" href="${ui.bookUrl}#page=${ui.bookPage}" target="_blank" rel="noopener">فتح في تبويب ↗</a>
+            <a class="pillBtn" style="min-height:34px" href="${ui.bookUrl}#page=${ui.bookPage}" target="_blank" rel="noopener"><span>فتح في تبويب</span>${ico('external', 14)}</a>
           </div>
           <iframe class="pdfFrame" title="Communication Progressive A1 PDF" src="${ui.bookUrl}#page=${ui.bookPage}"></iframe>
         </section>
@@ -1307,7 +1339,7 @@
           <div class="rowBetween" style="margin-bottom:10px">
             <small class="mut">المجموعة ${grp + 1}: الوحدات ${grp * 5 + 1}–${grp * 5 + 5}</small>
             <label class="pillBtn fileLabel" style="min-height:34px">
-              ${vidSrc ? 'تغيير MP4' : '📂 اختر MP4'}
+              ${ico('upload', 14)}<span>${vidSrc ? 'تغيير MP4' : 'اختر MP4'}</span>
               <input type="file" id="groupVideoInput" data-group="${grp}" accept="video/*,.mp4" hidden>
             </label>
           </div>
