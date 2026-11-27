@@ -73,7 +73,15 @@ COMM_DATA.units.forEach((u, idx) => {
       assert.ok(d.audio && d.audio.startsWith('./audio/'), `Unit ${u.id} dialogue "${d.title}" missing native MP3 audio`);
       const audioPath = path.join(COMM_DIR, d.audio.replace('./', ''));
       assert.ok(fs.existsSync(audioPath) && fs.statSync(audioPath).size > 10000, `Audio file missing or too small: ${audioPath}`);
+      assert.ok(d.image && d.image.startsWith('./img/'), `Unit ${u.id} dialogue "${d.title}" missing illustration`);
+      const imgPath = path.join(COMM_DIR, d.image.replace('./', ''));
+      assert.ok(fs.existsSync(imgPath) && fs.statSync(imgPath).size > 5000, `Image file missing or too small: ${imgPath}`);
     });
+    if (u.id === 2) {
+      const ex3 = u.activities.find((a) => a.id === 'u2_p15_3');
+      assert.ok(ex3 && ex3.image === './img/u2_ex3.jpg', 'Unit 2 ex3 must reference ./img/u2_ex3.jpg');
+      assert.ok(fs.existsSync(path.join(COMM_DIR, 'img/u2_ex3.jpg')), 'u2_ex3.jpg must exist');
+    }
   }
 
   u.exercises.forEach((ex, ei) => {
@@ -118,7 +126,7 @@ assert.ok(swCode.includes('self.registration.scope'), 'sw.js must restrict fetch
 assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute paths');
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
-for (const ref of ['./manifest.json', './logo.png', './styles.css?v=6', './data/pronunciation.js?v=6', './data/units.js?v=6', './data/full_g1.js?v=6', './app.js?v=6', 'family=Cairo']) {
+for (const ref of ['./manifest.json', './logo.png', './styles.css?v=7', './data/pronunciation.js?v=7', './data/units.js?v=7', './data/full_g1.js?v=7', './app.js?v=7', 'family=Cairo']) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
 assert.ok(!/(?:href|src)=["']\/(?!\/)/.test(html), 'index.html must not contain root-absolute / paths');

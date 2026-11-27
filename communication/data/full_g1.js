@@ -10,6 +10,7 @@
         {
           title: '1. À la boulangerie-pâtisserie (ص 8 · تسجيل 2)',
           audio: './audio/u1_d1.mp3',
+          image: './img/u1_d1.jpg',
           turns: [
             { speaker: "L'employée", fr: "Madame ?", ar: "تفضلي يا مدام؟ (ماذا تريدين؟)" },
             { speaker: "La cliente", fr: "Bonjour, madame, je voudrais un croissant au beurre, deux pains au chocolat et une brioche au sucre, s'il vous plaît.", ar: "صباح الخير يا مدام، أريد كرواسون بالزبدة، واثنين بان أو شوكولا، وبريوش بالسكر، من فضلك." },
@@ -22,6 +23,7 @@
         {
           title: '2. À la poste (ص 10 · تسجيل 3)',
           audio: './audio/u1_d2.mp3',
+          image: './img/u1_d2.jpg',
           turns: [
             { speaker: "Susan", fr: "Bonjour, monsieur, je voudrais envoyer ce paquet aux États-Unis, s'il vous plaît.", ar: "صباح الخير يا سيدي، أريد إرسال هذا الطرد إلى الولايات المتحدة، من فضلك." },
             { speaker: "Le postier", fr: "Oui, en tarif normal ou en prioritaire ?", ar: "نعم، بالتعريفة العادية أم السريعة (الأولوية)؟" },
@@ -258,6 +260,7 @@
         {
           title: '1. Au marché (ص 12 · تسجيل 4)',
           audio: './audio/u2_d1.mp3',
+          image: './img/u2_d1.jpg',
           turns: [
             { speaker: "Le marchand", fr: "Bonjour, madame, vous désirez ?", ar: "صباح الخير يا مدام، ماذا تريدين؟" },
             { speaker: "La cliente", fr: "Je voudrais un kilo de tomates, deux courgettes et un poivron vert, s'il vous plaît.", ar: "أريد كيلو طماطم، وكوستين، وفلفلة خضراء، من فضلك." },
@@ -270,6 +273,7 @@
         {
           title: '2. À l’épicerie (ص 14 · تسجيل 5)',
           audio: './audio/u2_d2.mp3',
+          image: './img/u2_d2.jpg',
           turns: [
             { speaker: "Le client", fr: "Alors, il me faut... du jambon, du comté, de la crème fraîche, des œufs, de l'eau... Bonjour monsieur, je voudrais un morceau de comté, s'il vous plaît.", ar: "إذن، أحتاج... لحم جامبون، وجبن كونتيه، وقشطة طازجة، وبيضًا، وماءً... صباح الخير يا سيدي، أريد قطعة من جبن الكونتيه، من فضلك." },
             { speaker: "L'épicier", fr: "Voilà, monsieur, et avec ceci ?", ar: "تفضل يا سيدي، وماذا أيضًا؟" },
@@ -450,6 +454,7 @@
           page: 15,
           num: "3 (ص 15)",
           title: "Vocabulaire — سمِّ المنتجات المرسومة في الكتاب (ص 15)",
+          image: "./img/u2_ex3.jpg",
           type: "fill",
           items: [
             { prompt: "1. ___ (رسم رقم 1)", ar: "مكرونة (من رسوم ص 15)", answers: ["des pâtes", "les pâtes", "pâtes"], display: "des pâtes" },
@@ -492,6 +497,7 @@
         {
           title: 'Dans une papeterie (ص 16 · تسجيل 6)',
           audio: './audio/u3_d1.mp3',
+          image: './img/u3_d1.jpg',
           turns: [
             { speaker: "La vendeuse", fr: "Bonjour, monsieur, je peux vous renseigner ?", ar: "صباح الخير يا سيدي، هل يمكنني مساعدتك (إفادتك)؟" },
             { speaker: "Le client", fr: "Oui, je voudrais voir les stylos à plume, s'il vous plaît.", ar: "نعم، أريد رؤية أقلام الحبر السائل (الريشة)، من فضلك." },
@@ -633,6 +639,7 @@
         {
           title: '1. Chez le poissonnier (ص 18 · تسجيل 7)',
           audio: './audio/u4_d1.mp3',
+          image: './img/u4_d1.jpg',
           turns: [
             { speaker: "Madame Vignon", fr: "Je voudrais commander un plateau de fruits de mer, s'il vous plaît.", ar: "أريد أن أطلب طبق مأكولات بحرية، من فضلك." },
             { speaker: "Le poissonnier", fr: "Oui, madame. Pour combien de personnes ?", ar: "نعم يا مدام. لكم شخصًا؟" },
@@ -650,6 +657,7 @@
         {
           title: '2. Au café (ص 20 · تسجيل 8)',
           audio: './audio/u4_d2.mp3',
+          image: './img/u4_d2.jpg',
           turns: [
             { speaker: "Le serveur", fr: "Monsieur, vous avez choisi ?", ar: "سيدي، هل اخترت؟" },
             { speaker: "Thomas", fr: "Oui, je vais prendre un menu à 12 € avec une soupe à l'oignon en entrée et une entrecôte au roquefort.", ar: "نعم، سآخذ قائمة الـ 12 يورو مع حساء البصل كمقبلات وشريحة لحم بالروكفور." },
@@ -864,6 +872,7 @@
         {
           title: '1. À l’hôtel (ص 22 · تسجيل 9)',
           audio: './audio/u5_d1.mp3',
+          image: './img/u5_d1.jpg',
           turns: [
             { speaker: "Le réceptionniste", fr: "Hôtel du Moulin, bonjour !", ar: "فندق دو مولان، صباح الخير!" },
             { speaker: "Le client", fr: "Bonjour, monsieur, est-ce que vous avez une chambre libre pour demain soir, s'il vous plaît ? Une chambre pour deux personnes.", ar: "صباح الخير يا سيدي، هل لديكم غرفة متاحة لغدٍ مساءً، من فضلك؟ غرفة لشخصين." },
@@ -882,6 +891,7 @@
         {
           title: '2. À la gare (ص 24 · تسجيل 10)',
           audio: './audio/u5_d2.mp3',
+          image: './img/u5_d2.jpg',
           turns: [
             { speaker: "Le client", fr: "Bonjour, madame, je voudrais réserver des billets de train, s'il vous plaît.", ar: "صباح الخير يا مدام، أريد حجز تذاكر قطار، من فضلك." },
             { speaker: "L'employée", fr: "Oui, monsieur. Pour quelle destination ?", ar: "نعم يا سيدي. لأي وجهة؟" },

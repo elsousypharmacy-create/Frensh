@@ -516,21 +516,22 @@
       <div class="studyHead">
         <a class="backCircle" href="#units" aria-label="رجوع للوحدات">›</a>
         <div class="studyHeadText">
-          <small>الوحدة ${u.id} من 40 · ص ${u.bookPages || u.page}</small>
+          <small>الوحدة ${u.id} · ص ${u.bookPages || u.page}</small>
           <h1>${esc(u.ar)}</h1>
         </div>
-        <a class="pillBtn" href="#book/${u.page}">📖 ص ${u.page}</a>
+        <button type="button" class="iconBtn" id="focusPronBtn" aria-pressed="${!!state.prefs.pronColors}" title="تلوين النطق">Aa</button>
+        <a class="iconBtn" href="#book/${u.page}" title="فتح صفحة الكتاب">📖</a>
       </div>
       <div class="iosSeg stageSeg">
         ${STAGES.map((label, i) => `<button type="button" class="${i === stage ? 'active' : ''}" data-goto-stage="${i}">${label}</button>`).join('')}
       </div>
-      <div class="progressTrack" style="margin-bottom:14px"><div class="progressFill" style="width:${(stage + 1) * 20}%"></div></div>
+      <div class="progressTrack" style="margin-bottom:10px"><div class="progressFill" style="width:${(stage + 1) * 20}%"></div></div>
     `;
 
     let bodyHtml = '';
 
     if (stage === 0) {
-      // Stage 1: Native MP3 Audio + Dialogue Focus Cards (or Chat) + Video fallback
+      // Stage 1: Decluttered Single-Row Audio + Illustrated Dialogue Focus Card + Video Modal
       const dialogues = getDialogues(u);
       const dIdx = Math.min(dialogues.length - 1, Math.max(0, ui.dlgIdx));
       const dlg = dialogues[dIdx];
@@ -538,53 +539,39 @@
       const tIdx = Math.min(turns.length - 1, Math.max(0, ui.dlgTurnIdx));
       if (dlg.audio) syncNativeAudio(dlg.audio);
 
-      const grp = u.group;
-      if (!dlg.audio && !ui.videoUrls[grp] && !ui.videoChecked[grp]) {
-        ui.videoChecked[grp] = true;
-        videoStore(grp, null).then((f) => {
-          if (f) { ui.videoUrls[grp] = URL.createObjectURL(f); render(); }
-        }).catch(() => {});
-      }
-      const vidSrc = ui.videoUrls[grp] || '';
       const turn = turns[tIdx] || { speaker: '', fr: '', ar: '' };
       const turnKey = uid + '-' + dIdx + '-' + tIdx;
       const showAr = ui.dlgShowAr || !!ui.dialogueArOpen[turnKey];
       const masked = ui.blindListen && !ui.dialogueArOpen[turnKey];
 
       bodyHtml = `
-        ${dialogues.length > 1 ? `
-          <div class="iosSeg" style="margin-bottom:10px">
-            ${dialogues.map((d, i) => `<button type="button" class="${i === dIdx ? 'active' : ''}" data-pick-dlg="${i}">حوار ${i + 1}: ${esc(d.title.split('(')[0].replace(/^\d+\.\s*/, '').trim())}</button>`).join('')}
-          </div>
-        ` : ''}
-
         ${dlg.audio ? `
           <div class="nativeAudioBar">
-            <div class="audioTop">
-              <button type="button" class="playCircle" id="nativePlayBtn" aria-label="تشغيل الصوت الأصلي">${nativeAudio && !nativeAudio.paused ? '⏸' : '▶'}</button>
-              <div class="audioMeta">
-                <div class="rowBetween">
-                  <strong style="font-size:13px">🎙 الصوت الأصلي للكتاب</strong>
-                  <small class="mut" id="nativeTimeEl">${nativeAudio ? fmtTime(nativeAudio.currentTime) + ' / ' + fmtTime(nativeAudio.duration || 0) : '0:00'}</small>
-                </div>
-                <input type="range" class="audioScrub" id="nativeScrub" min="0" max="${nativeAudio && nativeAudio.duration ? Math.ceil(nativeAudio.duration) : 100}" value="${nativeAudio ? Math.floor(nativeAudio.currentTime) : 0}">
-              </div>
+            <button type="button" class="playCircle" id="nativePlayBtn" aria-label="تشغيل الصوت الأصلي">${nativeAudio && !nativeAudio.paused ? '⏸' : '▶'}</button>
+            <div class="audioMeta">
+              <input type="range" class="audioScrub" id="nativeScrub" min="0" max="${nativeAudio && nativeAudio.duration ? Math.ceil(nativeAudio.duration) : 100}" value="${nativeAudio ? Math.floor(nativeAudio.currentTime) : 0}">
+              <span class="audioTime" id="nativeTimeEl">${nativeAudio ? fmtTime(nativeAudio.currentTime) : '0:00'}</span>
             </div>
-            <div class="rowGap" style="justify-content:center">
-              ${[0.75, 0.9, 1].map((r) => `<button type="button" class="pillBtn ${nativeAudioRate === r ? 'active' : ''}" style="min-height:32px;padding:0 12px" data-nrate="${r}">${r}×</button>`).join('')}
-              <button type="button" class="pillBtn" style="min-height:32px;padding:0 12px" id="nativeRewindBtn">↺ 5ث</button>
-            </div>
+            <button type="button" class="miniPill" id="nativeSpeedBtn" title="تبديل السرعة">${nativeAudioRate}×</button>
+            <button type="button" class="miniPill" id="nativeRewindBtn" title="ترجيع 5 ثوانٍ">↺5</button>
           </div>
         ` : ''}
 
-        <div class="rowBetween" style="margin-bottom:10px">
-          <div class="iosSeg" style="flex:1;max-width:210px">
-            <button type="button" class="${ui.dlgView === 'cards' ? 'active' : ''}" data-dlg-view="cards">كارت بكارت</button>
-            <button type="button" class="${ui.dlgView === 'chat' ? 'active' : ''}" data-dlg-view="chat">كل الحوار</button>
-          </div>
+        <div class="ctrlStrip">
+          ${dialogues.length > 1 ? `
+            <div class="iosSeg" style="flex:1">
+              ${dialogues.map((d, i) => `<button type="button" class="${i === dIdx ? 'active' : ''}" data-pick-dlg="${i}">حوار ${i + 1}</button>`).join('')}
+            </div>
+          ` : `
+            <div class="iosSeg" style="flex:1;max-width:190px">
+              <button type="button" class="${ui.dlgView === 'cards' ? 'active' : ''}" data-dlg-view="cards">كارت بكارت</button>
+              <button type="button" class="${ui.dlgView === 'chat' ? 'active' : ''}" data-dlg-view="chat">كل الحوار</button>
+            </div>
+          `}
           <div class="rowGap">
-            <button type="button" class="pillBtn ${ui.dlgShowAr ? 'active' : ''}" style="min-height:36px" id="toggleDlgArBtn">ترجمة</button>
-            <button type="button" class="pillBtn ${ui.blindListen ? 'active' : ''}" style="min-height:36px" id="blindToggleBtn">🎧 استماع</button>
+            ${dialogues.length > 1 ? `<button type="button" class="miniPill ${ui.dlgView === 'chat' ? 'active' : ''}" id="toggleChatModeBtn" title="تبديل العرض">${ui.dlgView === 'chat' ? '🃏 كروت' : '💬 نص'}</button>` : ''}
+            <button type="button" class="miniPill ${ui.blindListen ? 'active' : ''}" id="blindToggleBtn" title="وضع الاستماع">🎧</button>
+            <button type="button" class="miniPill" id="openVideoBtn" title="فيديو الحوار">🎬</button>
           </div>
         </div>
 
@@ -594,6 +581,7 @@
               <span class="speakerTag">${esc(turn.speaker)}</span>
               <span class="mut">${tIdx + 1} / ${turns.length}</span>
             </div>
+            ${dlg.image ? `<img class="sceneImg" src="${esc(dlg.image)}" alt="${esc(dlg.title)}">` : ''}
             <div class="focusBody" data-toggle-turn="${dIdx}-${tIdx}" style="cursor:pointer">
               <div class="focusFr ${masked ? 'blindMask' : ''}">${frHtml(turn.fr)}</div>
               ${showAr ? `<div class="focusAr">${esc(turn.ar)}</div>` : '<small class="mut">اضغط لإظهار الترجمة</small>'}
@@ -612,6 +600,7 @@
             <small class="mut">${esc(dlg.title)}</small>
             <button type="button" class="pillBtn accent" style="min-height:34px" data-play-dialogue="${dIdx}">${ui.dialoguePlaying === String(dIdx) ? '⏹ إيقاف' : '▶ قراءة متسلسلة'}</button>
           </div>
+          ${dlg.image ? `<img class="sceneImg" style="margin-bottom:10px" src="${esc(dlg.image)}" alt="${esc(dlg.title)}">` : ''}
           ${turns.map((tItem, idx) => {
             const k = uid + '-' + dIdx + '-' + idx;
             const openAr = ui.dlgShowAr || !!ui.dialogueArOpen[k];
@@ -632,21 +621,6 @@
             `;
           }).join('')}
         `}
-
-        <details class="surface" style="padding:14px 16px">
-          <summary style="cursor:pointer;font-weight:700;font-size:14px">🎬 فيديو الحوار (YouTube أو ملف MP4 محلي)</summary>
-          <div class="rowBetween" style="margin-top:10px">
-            <small class="mut">المجموعة ${grp + 1}: الوحدات ${grp * 5 + 1}–${grp * 5 + 5}</small>
-            <label class="pillBtn fileLabel" style="min-height:34px">
-              ${vidSrc ? 'تغيير MP4' : '📂 اختر MP4'}
-              <input type="file" id="groupVideoInput" data-group="${grp}" accept="video/*,.mp4" hidden>
-            </label>
-          </div>
-          ${vidSrc ? `<video id="unitVideoEl" class="videoPlayer" controls playsinline src="${vidSrc}"></video>` : ''}
-          <iframe class="ytFrame" loading="lazy" title="YouTube Dialogue Player"
-            src="https://www.youtube-nocookie.com/embed/${esc(u.videoId)}?playsinline=1&rel=0"
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-        </details>
       `;
     } else if (stage === 1) {
       // Stage 2: Apple Focus Flashcards + SRS
@@ -743,7 +717,18 @@
             </div>
           `).join('');
         }
+        const dialogues = getDialogues(u);
+        const heroImg = dialogues[0]?.image;
         bodyHtml = `
+          ${heroImg ? `
+            <div class="lessonBanner">
+              <img class="lessonHeroImg" src="${esc(heroImg)}" alt="${esc(u.fr)}">
+              <div class="rowBetween" style="padding:0 4px">
+                <strong lang="fr" style="font-size:14px">${esc(u.fr)}</strong>
+                <small class="mut">ص ${u.bookPages || u.page}</small>
+              </div>
+            </div>
+          ` : ''}
           <div class="iosSeg" style="margin-bottom:12px">
             ${tabs.map(([k, lbl]) => `<button type="button" class="${ui.studyTab === k ? 'active' : ''}" data-study-tab="${k}">${lbl}</button>`).join('')}
           </div>
@@ -950,6 +935,7 @@
         <div class="focusCard">
           ${head}
           <div class="focusBody">
+            ${act.image ? `<img class="sceneImg" src="${esc(act.image)}" alt="">` : ''}
             <div class="focusFr" style="font-size:19px">${esc(item.prompt)}</div>
             ${ui.showCardAr && item.ar ? `<div class="focusAr">${esc(item.ar)}</div>` : ''}
             <input type="text" class="${cls}" data-fill-id="${esc(act.id)}" data-idx="${cur.itemIdx}" value="${esc(val)}" placeholder="اكتب الإجابة بالفرنسية…" autocomplete="off" autocapitalize="off">
@@ -1281,6 +1267,7 @@
 
     const dlgView = t.closest('[data-dlg-view]');
     if (dlgView) { ui.dlgView = dlgView.dataset.dlgView; render(); return; }
+    if (t.closest('#toggleChatModeBtn')) { ui.dlgView = ui.dlgView === 'chat' ? 'cards' : 'chat'; render(); return; }
 
     if (t.closest('#toggleDlgArBtn')) { ui.dlgShowAr = !ui.dlgShowAr; render(); return; }
     if (t.closest('#blindToggleBtn')) { ui.blindListen = !ui.blindListen; render(); return; }
@@ -1295,9 +1282,9 @@
       return;
     }
 
-    const nRate = t.closest('[data-nrate]');
-    if (nRate && nativeAudio) {
-      nativeAudioRate = Number(nRate.dataset.nrate) || 1;
+    if (t.closest('#nativeSpeedBtn') && nativeAudio) {
+      const speeds = [1, 0.9, 0.75];
+      nativeAudioRate = speeds[(speeds.indexOf(nativeAudioRate) + 1) % speeds.length];
       nativeAudio.playbackRate = nativeAudioRate;
       render();
       return;
@@ -1306,6 +1293,46 @@
     if (t.closest('#nativeRewindBtn') && nativeAudio) {
       nativeAudio.currentTime = Math.max(0, nativeAudio.currentTime - 5);
       updateAudioBarDom();
+      return;
+    }
+
+    if (t.closest('#openVideoBtn')) {
+      const route = parseRoute();
+      const u = DATA.units[(route.uid || 1) - 1];
+      const grp = u.group;
+      const openModal = (vidSrc) => {
+        const body = document.getElementById('videoModalBody');
+        if (!body) return;
+        body.innerHTML = `
+          <div class="rowBetween" style="margin-bottom:10px">
+            <small class="mut">المجموعة ${grp + 1}: الوحدات ${grp * 5 + 1}–${grp * 5 + 5}</small>
+            <label class="pillBtn fileLabel" style="min-height:34px">
+              ${vidSrc ? 'تغيير MP4' : '📂 اختر MP4'}
+              <input type="file" id="groupVideoInput" data-group="${grp}" accept="video/*,.mp4" hidden>
+            </label>
+          </div>
+          ${vidSrc ? `<video class="videoPlayer" controls playsinline src="${vidSrc}"></video>` : ''}
+          <iframe class="ytFrame" loading="lazy" title="YouTube Dialogue Player"
+            src="https://www.youtube-nocookie.com/embed/${esc(u.videoId)}?playsinline=1&rel=0"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        `;
+        document.getElementById('videoModal').hidden = false;
+      };
+      if (ui.videoUrls[grp]) { openModal(ui.videoUrls[grp]); }
+      else {
+        videoStore(grp, null).then((f) => {
+          if (f) ui.videoUrls[grp] = URL.createObjectURL(f);
+          openModal(ui.videoUrls[grp] || '');
+        }).catch(() => openModal(''));
+      }
+      return;
+    }
+
+    if (t.closest('#closeVideoBtn') || t.id === 'videoModal') {
+      const vm = document.getElementById('videoModal');
+      if (vm) vm.hidden = true;
+      const vb = document.getElementById('videoModalBody');
+      if (vb) vb.innerHTML = '';
       return;
     }
 
@@ -1569,7 +1596,7 @@
       ui.reviewFlipped = false; render(); return;
     }
 
-    if (t.closest('#pronToggleBtn') || t.closest('#modalPronToggle')) {
+    if (t.closest('#pronToggleBtn') || t.closest('#modalPronToggle') || t.closest('#focusPronBtn')) {
       state.prefs.pronColors = !state.prefs.pronColors;
       save(); render(); return;
     }

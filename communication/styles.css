@@ -122,7 +122,8 @@ main {
   margin: auto;
   padding: 14px 16px calc(92px + env(safe-area-inset-bottom, 0px));
 }
-body.focus main { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+body.focus .topbar { display: none; }
+body.focus main { padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 body.focus .bottomNav { transform: translate(-50%, 120%); opacity: 0; pointer-events: none; }
 
 h1, h2, h3, p { margin: 0; }
@@ -345,29 +346,77 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
 .stageSeg { margin-bottom: 10px; }
 .stageSeg button { font-size: 12px; padding: 0 3px; }
 
-/* Native MP3 Audio Player */
+/* Native MP3 Single-Row Audio Bar */
 .nativeAudioBar {
   background: var(--card);
-  border-radius: 20px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
-  display: grid;
+  border-radius: 18px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
   gap: 9px;
 }
-.audioTop { display: flex; align-items: center; gap: 10px; }
 .playCircle {
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: var(--grad);
   color: #fff;
-  font-size: 16px;
+  font-size: 14px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
-.audioMeta { flex: 1; }
-.audioScrub { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+.audioMeta { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.audioScrub { flex: 1; min-width: 60px; accent-color: var(--cyan); cursor: pointer; }
+.audioTime { font-size: 11px; color: var(--mut); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.miniPill {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.miniPill.active { background: rgba(56, 189, 248, 0.2); color: var(--cyan); }
+
+/* Textbook Watercolor Illustrations */
+.sceneImg {
+  width: 100%;
+  max-height: 175px;
+  object-fit: contain;
+  background: #faf8f5;
+  border-radius: 18px;
+  padding: 6px;
+}
+.lessonBanner {
+  background: var(--card);
+  border-radius: 22px;
+  padding: 10px;
+  margin-bottom: 10px;
+  display: grid;
+  gap: 8px;
+}
+.lessonHeroImg {
+  width: 100%;
+  height: 145px;
+  object-fit: contain;
+  background: #faf8f5;
+  border-radius: 16px;
+  padding: 5px;
+}
+.ctrlStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
 
 /* Apple One-Card Focus Composition */
 .focusCard {

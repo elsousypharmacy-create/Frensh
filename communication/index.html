@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./logo.png" type="image/png">
   <link rel="apple-touch-icon" href="./logo.png">
-  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./styles.css?v=7">
 </head>
 <body>
   <header class="topbar">
@@ -95,9 +95,19 @@
     </section>
   </div>
 
-  <script defer src="./data/pronunciation.js?v=6"></script>
-  <script defer src="./data/units.js?v=6"></script>
-  <script defer src="./data/full_g1.js?v=6"></script>
-  <script defer src="./app.js?v=6"></script>
+  <div class="modalBackdrop" id="videoModal" hidden>
+    <section class="modalCard" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+      <div class="rowBetween" style="margin-bottom:10px">
+        <h2 id="videoModalTitle">فيديو الوحدة</h2>
+        <button type="button" class="iconBtn" id="closeVideoBtn" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="videoModalBody"></div>
+    </section>
+  </div>
+
+  <script defer src="./data/pronunciation.js?v=7"></script>
+  <script defer src="./data/units.js?v=7"></script>
+  <script defer src="./data/full_g1.js?v=7"></script>
+  <script defer src="./app.js?v=7"></script>
 </body>
 </html>
