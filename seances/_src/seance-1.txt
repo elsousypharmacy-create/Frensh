@@ -1,0 +1,409 @@
+# Séance 1 | أول خطوة في الفرنساوي | 19 نوفمبر
+الحصة دي هدفها إنك تسلّم على حد، وتعرّفه بنفسك، وتفهم الأساسيات اللي كل اللي جاي مبني عليها. دوس على أي جملة فرنساوي عشان تسمع نطقها.
+
+## 👋 | التحيات
+### بتسلّم إزاي
+- Bonjour | صباح الخير، أهلاً · رسمي وعادي، في أي وقت بالنهار
+- Salut | أهلاً · مع الأصحاب بس
+- Coucou | أهلاً · خفيفة جداً، بين الأصحاب الأنتيم
+- Bonsoir | مساء الخير
+- Au revoir | مع السلامة
+- Bonne nuit | تصبح على خير
+### بتسأل عامل إيه
+- Comment allez-vous ? | إزي حضرتك؟ · رسمي
+- Comment ça va ? | عامل إيه؟ · الأشهر
+- Ça va ? | تمام؟ · عادي
+- Tout va bien ? | كله تمام؟
+### بترد
+- Je vais bien, merci. | أنا كويس، شكراً
+- Et vous ? | وحضرتك؟ · رسمي
+- Et toi ? | وانت؟ · عادي
+### حوار صغير
+* Bonjour ! | Comment ça va ? | Je vais bien, merci. Et vous ?
+### كلمات المجاملة
+- Merci | شكراً
+- S'il vous plaît | من فضلك
+- Excusez-moi | لو سمحت، آسف
+- Oui | أيوه
+- Non | لأ
+@ s1-1.jpg | ملخص المدرسة: التحيات
+
+## 🙏 | الشكر والرد عليه
+### تشكر حد
+- Merci beaucoup. | شكراً جزيلاً
+- Je vous remercie. | أشكرك · رسمي
+- Je te remercie. | أشكرك · عادي
+- Merci infiniment. | شكراً جداً
+- Mille mercis. | ألف شكر
+- Merci du fond du cœur. | شكراً من قلبي
+- Un grand merci. | شكر كبير
+- C'est gentil de votre part. | ده لطف منك
+- Je suis reconnaissant. | أنا ممتن
+- Je n'oublierai jamais votre aide. | عمري ما هنسى مساعدتك
+### ترد على الشكر
+- De rien. | العفو · الأشهر
+- C'est rien. | ولا حاجة
+- Je t'en prie. | العفو · عادي
+- Je vous en prie. | العفو · رسمي
+- Avec plaisir. | بكل سرور
+- Pas de souci. | مفيش مشكلة
+- Pas de problème. | مفيش مشكلة
+- Il n'y a pas de quoi. | مفيش داعي للشكر
+- C'est normal. | ده الطبيعي
+- Tout le plaisir est pour moi. | الشرف ليّا
+- Ça me fait plaisir. | ده بيسعدني
+
+## 🙋 | تقدّم نفسك، Se présenter
+### اسمك
+- Comment vous appelez-vous ? | اسم حضرتك إيه؟ · رسمي، ويفضّل تستخدمه
+- Comment tu t'appelles ? | اسمك إيه؟ · عادي
+! Je m'appelle + الاسم
+- Je m'appelle Ali. | اسمي علي
+- Mon prénom est Nadia. | اسمي الأول نادية
+- Mon nom de famille est Dupont. | اسم عيلتي دوبون
+### سنك
+- Quel âge avez-vous ? | عمر حضرتك كام؟ · رسمي
+- Tu as quel âge ? | عمرك كام؟ · عادي
+! J'ai + الرقم + ans
+- J'ai vingt ans. | عمري عشرين سنة
+- Je suis âgé de trente-quatre ans. | عمري أربعة وتلاتين سنة
+- Je suis né en deux mille cinq. | اتولدت سنة 2005
+- Je suis né le dix juin deux mille quatre. | اتولدت 10 يونيو 2004
+- Ma date de naissance est le quatorze mars. | تاريخ ميلادي 14 مارس
+> السن في الفرنساوي بفعل avoir مش être. حرفياً بتقول: أنا عندي عشرين سنة.
+@ s1-2.jpg | ملخص المدرسة: الاسم والسن
+### جنسيتك وأصلك
+- Quelle est votre nationalité ? | جنسية حضرتك إيه؟
+- Vous êtes de quelle origine ? | أصل حضرتك منين؟
+- Quelle est ta nationalité ? | جنسيتك إيه؟ · عادي
+- Tu es de quelle origine ? | أصلك منين؟ · عادي
+! Je suis + الجنسية ، أو Je suis d'origine + الجنسية
+- Je suis égyptien. | أنا مصري
+- Je suis égyptienne. | أنا مصرية
+- Je suis marocain. | أنا مغربي
+- Je suis d'origine algérienne. | أصلي جزائري
+- Je suis de nationalité française. | جنسيتي فرنساوية
+> البنت بتزوّد حرف e في آخر الجنسية: égyptien تبقى égyptienne.
+### شغلك
+- Quelle est votre profession ? | مهنة حضرتك إيه؟
+- Que faites-vous dans la vie ? | بتشتغل إيه؟
+- Quelle est ta profession ? | مهنتك إيه؟ · عادي
+- Que fais-tu dans la vie ? | بتشتغل إيه؟ · عادي
+! Je suis + المهنة (من غير أداة) · Je travaille dans + المجال · Je travaille chez + الشركة
+- Je suis étudiant. | أنا طالب
+- Je suis médecin. | أنا دكتور
+- Je suis informaticien. | بشتغل في الكمبيوتر
+- Je suis fonctionnaire. | موظف حكومة
+- Je suis employé. | موظف
+- Je travaille dans l'informatique. | بشتغل في مجال الكمبيوتر
+- Je travaille dans le secteur bancaire. | بشتغل في البنوك
+- Je travaille chez Google. | بشتغل في شركة جوجل
+- Je travaille chez moi. | بشتغل من البيت
+@ s1-3.jpg | ملخص المدرسة: الجنسية والمهنة
+### عيلتك
+- Vous êtes marié ? | حضرتك متجوز؟
+- Vous avez des enfants ? | عند حضرتك أولاد؟
+- Tu es marié ? | انت متجوز؟ · عادي
+- Tu as des enfants ? | عندك أولاد؟ · عادي
+! Je suis + الحالة · J'ai + العدد + enfant(s)
+- Je suis marié, j'ai deux enfants. | أنا متجوز وعندي ولدين
+- Je suis célibataire. | أنا أعزب
+- Je ne suis pas marié. | أنا مش متجوز
+* Vous êtes marié ? | Oui, je suis marié. | Vous avez des enfants ? | Oui, j'ai deux enfants.
+@ s1-4.jpg | ملخص المدرسة: الحالة العائلية
+### هواياتك
+- Quels sont tes loisirs ? | هواياتك إيه؟
+- Tu as des passe-temps ? | عندك هوايات؟
+! J'aime + النشاط (بحب) · Je fais + النشاط (بمارس)
+- J'aime la musique. | بحب المزيكا
+- Je fais de la guitare. | بلعب جيتار
+- Je pratique l'équitation. | بمارس ركوب الخيل
+### اللغات
+- Tu parles quelles langues ? | بتتكلم لغات إيه؟
+- Quelles langues parlez-vous ? | حضرتك بتتكلم لغات إيه؟
+! Je parle + اللغات
+- Je parle français, anglais et un peu d'espagnol. | بتكلم فرنساوي وإنجليزي وشوية إسباني
+### معلومات عامة
+! Quel est votre ___ ? / Quelle est votre ___ ? ← والرد: Mon ___ est / Ma ___ est
+- Mon adresse est douze rue Victor Hugo. | عنواني 12 شارع فيكتور هوجو
+- Mon numéro de téléphone est le zéro six, douze, trente-quatre. | رقم تليفوني
+- Mon adresse mail est ali at gmail point com. | إيميلي
+- Ma date de naissance est le dix-neuf mars mille neuf cent quatre-vingt-quatorze. | تاريخ ميلادي 19 مارس 1994
+### تقديم كامل
+* Bonjour, je m'appelle Ali. | J'ai vingt ans. | Je suis égyptien. | J'habite au Caire. | Je suis étudiant. | Je parle arabe et un peu de français. | J'aime la musique.
+@ s1-9.jpg | ملخص المدرسة: Se présenter
+
+## 🌍 | المدن والدول
+! قبل المدينة: à · الدولة المؤنثة: en · المذكرة: au · الجمع: aux
+- J'habite à Paris. | ساكن في باريس
+- J'habite au Caire. | ساكن في القاهرة · استثناء، لأن اسمها Le Caire
+- J'habite en France. | ساكن في فرنسا · مؤنثة
+- J'habite en Égypte. | ساكن في مصر · مؤنثة
+- Je vis au Maroc. | عايش في المغرب · مذكرة
+- Je vis au Canada. | عايش في كندا · مذكرة
+- Je vais aux États-Unis. | رايح أمريكا · جمع
+### تحكي انت منين
+! Je suis né(e) et j'ai grandi à + مدينة, mais aujourd'hui j'habite à + مدينة
+- Je suis né et j'ai grandi à Lyon, mais aujourd'hui j'habite à Toulouse. | اتولدت واتربيت في ليون، بس النهارده ساكن في تولوز
+### كلمات المكان
+- le pays | الدولة
+- la capitale | العاصمة
+- le quartier | الحي
+- l'adresse | العنوان
+- l'origine | الأصل
+- Paris est la capitale de la France. | باريس عاصمة فرنسا
+- J'habite dans un quartier calme. | ساكن في حي هادي
+- Il est d'origine espagnole. | هو أصله إسباني
+@ s1-5.jpg | ملخص المدرسة: المدن والدول
+
+## 👤 | الضمائر، Les pronoms sujets
+### المفرد
+- je | أنا · Je suis égyptien.
+- tu | انت · Tu es gentil.
+- il | هو · Il est égyptien.
+- elle | هي · Elle est égyptienne.
+- on | إحنا (عامي) أو الناس عموماً · On est amis.
+### الجمع
+- nous | إحنا · Nous sommes amis.
+- vous | انتم، أو حضرتك · Vous êtes amis.
+- ils | هم (مذكر) · Ils sont amis.
+- elles | هم (مؤنث) · Elles sont égyptiennes.
+### إمتى تستخدم إيه
+> tu مع الأصحاب والعيلة والناس القريبة. vous مع أكتر من شخص، أو مع شخص واحد باحترام. ولو مش متأكد، استخدم vous.
+- Mohamed, tu es mon ami préféré. | محمد، انت صاحبي المفضل
+- Paul et Natacha, vous êtes étudiants ? | بول وناتاشا، انتم طلبة؟
+- Madame Claude, vous voulez parler ? | مدام كلود، حضرتك عايزة تتكلمي؟
+> il مش للراجل بس، كمان لأي حاجة مذكرة.
+- C'est un salon égyptien, il est classique. | دي صالة مصري، وهي كلاسيك
+> on بتستخدم في الكلام بدل nous، وكمان للتعبير العام.
+- Nous sommes français, on est de Nice. | إحنا فرنساويين، إحنا من نيس
+- En Égypte, on parle arabe. | في مصر بيتكلموا عربي
+@ s1-7.jpg | ملخص المدرسة: الضمائر
+
+## ⭐ | أهم فعلين: être و avoir
+= être | يكون | je suis ; tu es ; il est ; elle est ; on est ; nous sommes ; vous êtes ; ils sont ; elles sont
+### إمتى تستخدم être
+- Je suis Nadia. | الهوية: أنا نادية
+- Je suis à Paris. | المكان: أنا في باريس
+- Je suis canadienne. | الجنسية: أنا كندية
+- Je suis médecin. | المهنة: أنا دكتور
+- Je suis fatigué. | الحالة: أنا تعبان
+- Elle est gentille. | الصفة: هي لطيفة
+= avoir | عنده، يملك | j'ai ; tu as ; il a ; elle a ; on a ; nous avons ; vous avez ; ils ont ; elles ont
+### إمتى تستخدم avoir
+- J'ai un livre. | الملكية: عندي كتاب
+- J'ai vingt ans. | السن: عمري عشرين سنة
+- J'ai faim. | الجوع: أنا جعان
+- J'ai soif. | العطش: أنا عطشان
+- J'ai peur. | الخوف: أنا خايف
+- J'ai besoin de repos. | الاحتياج: محتاج راحة
+> الجوع والعطش والخوف والسن كلهم بـ avoir. غلطة مشهورة إنك تقول Je suis faim.
+@ s1-8.jpg | ملخص المدرسة: être و avoir
+
+## 📘 | أدوات التعريف والتنكير
+### أدوات التعريف (زي الـ "ال")
+! le للمذكر المفرد · la للمؤنث المفرد · les للجمع
+- le chien | الكلب
+- le vélo | العجلة
+- le chocolat | الشوكولاتة
+- la femme | الست
+- la pomme | التفاحة
+- la voiture | العربية
+- les hommes | الرجالة
+- les chats | القطط
+> لو الكلمة بتبدأ بحرف متحرك أو h صامت، le و la بيبقوا l'.
+- l'idée | الفكرة · بدل la idée
+- l'image | الصورة · بدل la image
+- l'homme | الراجل · بدل le homme
+- l'ordinateur | الكمبيوتر · بدل le ordinateur
+> les مبتتغيرش، بس الـ s بتتنطق z مع الحرف المتحرك اللي بعدها (ربط صوتي).
+- les enfants | الأطفال
+- les arbres | الشجر
+- les images | الصور
+> بنستخدم أدوات التعريف مع الحاجات المحددة، والحقائق العامة، واللي بتحبه أو بتكرهه.
+- J'aime la musique. | بحب المزيكا
+- J'aime le café. | بحب القهوة
+- J'aime les films. | بحب الأفلام
+### أدوات التنكير (زي "واحد" أو "واحدة")
+! un للمذكر · une للمؤنث · des للجمع
+- un ami | صاحب
+- un arbre | شجرة
+- un homme | راجل
+- une femme | ست
+- une pomme | تفاحة
+- une idée | فكرة
+- des enfants | أطفال
+- des images | صور
+> مع un و des بنعمل ربط صوتي قبل الحرف المتحرك. وبنستخدمهم مع الحاجات الغير محددة، أو أول مرة نذكر الحاجة.
+! الخلاصة: التعريف le, la, les · التنكير un, une, des
+@ s1-6.jpg | ملخص المدرسة: أدوات التعريف والتنكير
+
+## 📚 | كلمات مهمة
+### الناس
+- l'homme | الراجل
+- la femme | الست
+- le garçon | الولد
+- la fille | البنت
+- l'ami | الصاحب
+- l'amie | الصاحبة
+- le père | الأب
+- la mère | الأم
+- le frère | الأخ
+- la sœur | الأخت
+- Mon père et ma mère sont à la maison. | أبويا وأمي في البيت
+- Mon frère et ma sœur étudient ensemble. | أخويا وأختي بيذاكروا مع بعض
+### العيلة
+- la famille | العيلة
+- les parents | الأهل
+- l'enfant | الطفل
+- le grand-père | الجد
+- la grand-mère | الجدة
+- l'oncle | العم، الخال
+- la tante | العمة، الخالة
+- le cousin | ابن العم
+- la cousine | بنت العم
+- Ma famille est très grande. | عيلتي كبيرة جداً
+- Mes parents sont très gentils. | أهلي لطاف جداً
+### الوقت
+- le jour | اليوم
+- la nuit | الليل
+- le matin | الصبح
+- l'après-midi | بعد الضهر
+- le soir | بالليل
+- la semaine | الأسبوع
+- le mois | الشهر
+- l'année | السنة
+- aujourd'hui | النهارده
+- demain | بكره
+- hier | امبارح
+- Le matin, je prends un café. | الصبح باخد قهوة
+- Le soir, je regarde la télévision. | بالليل بتفرج على التليفزيون
+### الأرقام
+- un | 1
+- deux | 2
+- trois | 3
+- quatre | 4
+- cinq | 5
+- six | 6
+- sept | 7
+- huit | 8
+- neuf | 9
+- dix | 10
+- Il y a sept jours dans une semaine. | فيه سبع أيام في الأسبوع
+### الألوان
+- rouge | أحمر
+- bleu | أزرق
+- vert | أخضر
+- jaune | أصفر
+- noir | أسود
+- blanc | أبيض
+- gris | رمادي
+- marron | بني
+- rose | بمبي
+- violet | بنفسجي
+- J'ai un chat noir et un chien blanc. | عندي قطة سودا وكلب أبيض
+### الأكل والشرب
+- le pain | العيش
+- l'eau | المية
+- le lait | اللبن
+- le café | القهوة
+- le thé | الشاي
+- le fromage | الجبنة
+- la pomme | التفاحة
+- la banane | الموزة
+- l'orange | البرتقانة
+- la viande | اللحمة
+- Pour le petit déjeuner, je mange du pain avec du fromage. | في الفطار باكل عيش بجبنة
+### البيت
+- la maison | البيت
+- l'appartement | الشقة
+- la chambre | الأوضة
+- la cuisine | المطبخ
+- le salon | الصالة
+- la salle de bain | الحمام
+- le lit | السرير
+- la chaise | الكرسي
+- la table | الترابيزة
+- la fenêtre | الشباك
+- Mon appartement a trois chambres. | شقتي فيها تلات أوض
+### المدرسة والشغل
+- l'école | المدرسة
+- le professeur | المدرس
+- l'élève | التلميذ
+- l'université | الجامعة
+- le cours | الدرس
+- le livre | الكتاب
+- le stylo | القلم
+- l'ordinateur | الكمبيوتر
+- le bureau | المكتب
+- le travail | الشغل
+- le collègue | الزميل
+- les devoirs | الواجب
+- J'ai un cours de français aujourd'hui. | عندي درس فرنساوي النهارده
+- Mon professeur est très gentil. | المدرس بتاعي لطيف جداً
+### اللبس
+- les vêtements | الهدوم
+- la chemise | القميص
+- le pantalon | البنطلون
+- la robe | الفستان
+- la jupe | الجيبة
+- les chaussures | الجزمة
+- les chaussettes | الشرابات
+- le chapeau | البرنيطة
+- le manteau | البالطو
+- l'écharpe | الكوفية
+### الحيوانات
+- le chien | الكلب
+- le chat | القطة
+- l'oiseau | العصفورة
+- le poisson | السمكة
+- le cheval | الحصان
+- la vache | البقرة
+- le mouton | الخروف
+- la poule | الفرخة
+- le lapin | الأرنب
+- le cochon | الخنزير
+### الأماكن
+- la ville | المدينة
+- le village | القرية
+- la rue | الشارع
+- le parc | الجنينة
+- le magasin | المحل
+- l'église | الكنيسة
+- l'hôpital | المستشفى
+- la gare | محطة القطر
+- l'aéroport | المطار
+- Excusez-moi, où est la gare ? | لو سمحت، المحطة فين؟
+### الجو
+- le soleil | الشمس
+- la pluie | المطر
+- la neige | التلج
+- le vent | الهوا
+- le nuage | السحابة
+- l'orage | العاصفة
+- chaud | حر
+- froid | برد
+- Aujourd'hui, il fait beau. | الجو حلو النهارده
+
+## ✏️ | تمارين
+### اختار الإجابة
+? Je m'appelle معناها إيه؟ | اسمي
+? كلمة université معناها إيه؟ | جامعة
+? médecin يعني إيه؟ | دكتور
+? Quelle est la capitale de la France ? | Paris
+? Aujourd'hui معناها إيه؟ | النهارده
+### وصّل الكلمة بمعناها
+? Infirmière | ممرضة
+? Professeur | مدرس
+? Quartier | حي
+? Adresse | عنوان
+? Étudiant | طالب
+### كمّل الجملة
+? Je ___ à Montréal. | J'habite à Montréal.
+? Mon ___ est Leïla. | Mon prénom est Leïla.
+? Il est ___, il vient de Paris. | Il est français.
+? Elle étudie à l'___. | Elle étudie à l'université.
+? Mon frère est ___, il travaille à la cour. | Mon frère est avocat. (محامي)
+### قدّم نفسك بصوت عالي
+* Bonjour, je m'appelle ___. | J'ai ___ ans. | Je suis ___. | J'habite à ___. | Je fais des études de ___. | Mon métier est ___.
+@ s1-10.jpg | ملخص المدرسة: تمارين

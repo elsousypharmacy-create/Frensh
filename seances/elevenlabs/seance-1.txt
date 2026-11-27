@@ -1,0 +1,380 @@
+Bonjour
+Salut
+Coucou
+Bonsoir
+Au revoir
+Bonne nuit
+Comment allez-vous ?
+Comment ça va ?
+Ça va ?
+Tout va bien ?
+Je vais bien, merci.
+Et vous ?
+Et toi ?
+Bonjour !
+Je vais bien, merci. Et vous ?
+Merci
+S'il vous plaît
+Excusez-moi
+Oui
+Non
+Merci beaucoup.
+Je vous remercie.
+Je te remercie.
+Merci infiniment.
+Mille mercis.
+Merci du fond du cœur.
+Un grand merci.
+C'est gentil de votre part.
+Je suis reconnaissant.
+Je n'oublierai jamais votre aide.
+De rien.
+C'est rien.
+Je t'en prie.
+Je vous en prie.
+Avec plaisir.
+Pas de souci.
+Pas de problème.
+Il n'y a pas de quoi.
+C'est normal.
+Tout le plaisir est pour moi.
+Ça me fait plaisir.
+Se présenter
+Comment vous appelez-vous ?
+Comment tu t'appelles ?
+Je m'appelle
+Je m'appelle Ali.
+Mon prénom est Nadia.
+Mon nom de famille est Dupont.
+Quel âge avez-vous ?
+Tu as quel âge ?
+J'ai
+ans
+J'ai vingt ans.
+Je suis âgé de trente-quatre ans.
+Je suis né en deux mille cinq.
+Je suis né le dix juin deux mille quatre.
+Ma date de naissance est le quatorze mars.
+avoir
+être
+Quelle est votre nationalité ?
+Vous êtes de quelle origine ?
+Quelle est ta nationalité ?
+Tu es de quelle origine ?
+Je suis
+Je suis d'origine
+Je suis égyptien.
+Je suis égyptienne.
+Je suis marocain.
+Je suis d'origine algérienne.
+Je suis de nationalité française.
+égyptien
+égyptienne
+Quelle est votre profession ?
+Que faites-vous dans la vie ?
+Quelle est ta profession ?
+Que fais-tu dans la vie ?
+Je travaille dans
+Je travaille chez
+Je suis étudiant.
+Je suis médecin.
+Je suis informaticien.
+Je suis fonctionnaire.
+Je suis employé.
+Je travaille dans l'informatique.
+Je travaille dans le secteur bancaire.
+Je travaille chez Google.
+Je travaille chez moi.
+Vous êtes marié ?
+Vous avez des enfants ?
+Tu es marié ?
+Tu as des enfants ?
+enfant
+Je suis marié, j'ai deux enfants.
+Je suis célibataire.
+Je ne suis pas marié.
+Oui, je suis marié.
+Oui, j'ai deux enfants.
+Quels sont tes loisirs ?
+Tu as des passe-temps ?
+J'aime
+Je fais
+J'aime la musique.
+Je fais de la guitare.
+Je pratique l'équitation.
+Tu parles quelles langues ?
+Quelles langues parlez-vous ?
+Je parle
+Je parle français, anglais et un peu d'espagnol.
+Quel est votre
+Quelle est votre
+Mon
+est
+Mon adresse est douze rue Victor Hugo.
+Mon numéro de téléphone est le zéro six, douze, trente-quatre.
+Mon adresse mail est ali at gmail point com.
+Ma date de naissance est le dix-neuf mars mille neuf cent quatre-vingt-quatorze.
+Bonjour, je m'appelle Ali.
+J'habite au Caire.
+Je parle arabe et un peu de français.
+aux
+J'habite à Paris.
+Le Caire
+J'habite en France.
+J'habite en Égypte.
+Je vis au Maroc.
+Je vis au Canada.
+Je vais aux États-Unis.
+Je suis né
+et j'ai grandi à
+mais aujourd'hui j'habite à
+Je suis né et j'ai grandi à Lyon, mais aujourd'hui j'habite à Toulouse.
+le pays
+la capitale
+le quartier
+l'adresse
+l'origine
+Paris est la capitale de la France.
+J'habite dans un quartier calme.
+Il est d'origine espagnole.
+Les pronoms sujets
+Je suis égyptien
+je
+Tu es gentil
+tu
+Il est égyptien
+il
+Elle est égyptienne
+elle
+On est amis
+on
+Nous sommes amis
+nous
+Vous êtes amis
+vous
+Ils sont amis
+ils
+Elles sont égyptiennes
+elles
+Mohamed, tu es mon ami préféré.
+Paul et Natacha, vous êtes étudiants ?
+Madame Claude, vous voulez parler ?
+C'est un salon égyptien, il est classique.
+Nous sommes français, on est de Nice.
+En Égypte, on parle arabe.
+tu es
+il est
+elle est
+on est
+nous sommes
+vous êtes
+ils sont
+elles sont
+Je suis Nadia.
+Je suis à Paris.
+Je suis canadienne.
+Je suis fatigué.
+Elle est gentille.
+tu as
+il a
+elle a
+on a
+nous avons
+vous avez
+ils ont
+elles ont
+J'ai un livre.
+J'ai faim.
+J'ai soif.
+J'ai peur.
+J'ai besoin de repos.
+Je suis faim
+les
+le chien
+le vélo
+le chocolat
+la femme
+la pomme
+la voiture
+les hommes
+les chats
+l'
+la idée
+l'idée
+la image
+l'image
+le homme
+l'homme
+le ordinateur
+l'ordinateur
+les enfants
+les arbres
+les images
+J'aime le café.
+J'aime les films.
+une
+des
+un ami
+un arbre
+un homme
+une femme
+une pomme
+une idée
+des enfants
+des images
+le, la, les
+un, une, des
+le garçon
+la fille
+l'ami
+l'amie
+le père
+la mère
+le frère
+la sœur
+Mon père et ma mère sont à la maison.
+Mon frère et ma sœur étudient ensemble.
+la famille
+les parents
+l'enfant
+le grand-père
+la grand-mère
+l'oncle
+la tante
+le cousin
+la cousine
+Ma famille est très grande.
+Mes parents sont très gentils.
+le jour
+la nuit
+le matin
+l'après-midi
+le soir
+la semaine
+le mois
+l'année
+aujourd'hui
+demain
+hier
+Le matin, je prends un café.
+Le soir, je regarde la télévision.
+un
+deux
+trois
+quatre
+cinq
+six
+sept
+huit
+neuf
+dix
+Il y a sept jours dans une semaine.
+rouge
+bleu
+vert
+jaune
+noir
+blanc
+gris
+marron
+rose
+violet
+J'ai un chat noir et un chien blanc.
+le pain
+l'eau
+le lait
+le café
+le thé
+le fromage
+la banane
+l'orange
+la viande
+Pour le petit déjeuner, je mange du pain avec du fromage.
+la maison
+l'appartement
+la chambre
+la cuisine
+le salon
+la salle de bain
+le lit
+la chaise
+la table
+la fenêtre
+Mon appartement a trois chambres.
+l'école
+le professeur
+l'élève
+l'université
+le cours
+le livre
+le stylo
+le bureau
+le travail
+le collègue
+les devoirs
+J'ai un cours de français aujourd'hui.
+Mon professeur est très gentil.
+les vêtements
+la chemise
+le pantalon
+la robe
+la jupe
+les chaussures
+les chaussettes
+le chapeau
+le manteau
+l'écharpe
+le chat
+l'oiseau
+le poisson
+le cheval
+la vache
+le mouton
+la poule
+le lapin
+le cochon
+la ville
+le village
+la rue
+le parc
+le magasin
+l'église
+l'hôpital
+la gare
+l'aéroport
+Excusez-moi, où est la gare ?
+le soleil
+la pluie
+la neige
+le vent
+le nuage
+l'orage
+chaud
+froid
+Aujourd'hui, il fait beau.
+université
+médecin
+Quelle est la capitale de la France ?
+Paris
+Infirmière
+Professeur
+Quartier
+Adresse
+Étudiant
+à Montréal
+J'habite à Montréal
+est Leïla
+Mon prénom est Leïla
+il vient de Paris
+Il est français
+Elle étudie à l
+Elle étudie à l'université
+Mon frère est
+il travaille à la cour
+Mon frère est avocat
+Bonjour, je m'appelle .
+J'ai ans.
+Je suis .
+J'habite à .
+Je fais des études de .
+Mon métier est .

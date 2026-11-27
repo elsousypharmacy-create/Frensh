@@ -1,0 +1,609 @@
+Bonjour, je m'appelle Lucas Martin, j'ai vingt-trois ans et je suis français.
+Je suis né et j'ai grandi à Lyon, mais aujourd'hui j'habite à Toulouse, car j'y fais un master en économie.
+Mes parents vivent toujours à Lyon et j'ai une sœur cadette qui étudie la médecine.
+Nous sommes proches, même si je ne rentre pas très souvent à cause de mes études.
+car
+qui
+même si
+à cause de
+toujours
+souvent
+marcher
+manger
+chercher
+parler
+allumer
+aller
+nous
+issons
+finir , nous finissons
+grandir , nous grandissons
+vomir , nous vomissons
+oir
+sortir , nous sortons
+dormir , nous dormons
+boire , nous buvons
+savoir , nous savons
+e, es, e, ons, ez, ent
+je parle
+tu parles
+il parle
+nous parlons
+vous parlez
+ils parlent
+travailler
+je travaille
+tu travailles
+il travaille
+nous travaillons
+vous travaillez
+ils travaillent
+étudier
+j'étudie
+tu étudies
+il étudie
+nous étudions
+vous étudiez
+ils étudient
+danser
+je danse
+tu danses
+il danse
+nous dansons
+vous dansez
+ils dansent
+ent
+vous
+ils
+elles
+vous aimez
+ils aiment
+ger
+cer
+nous mangeons
+nous nageons
+nous voyageons
+nous commençons
+nous annonçons
+nous forçons
+me, te, se, nous, vous, se
+m', t', s
+se préparer
+je me prépare
+tu te prépares
+il se prépare
+nous nous préparons
+vous vous préparez
+ils se préparent
+se réveiller
+je me réveille
+tu te réveilles
+il se réveille
+nous nous réveillons
+vous vous réveillez
+ils se réveillent
+se souvenir
+je me souviens
+tu te souviens
+il se souvient
+nous nous souvenons
+vous vous souvenez
+ils se souviennent
+s'habiller
+je m'habille
+tu t'habilles
+il s'habille
+nous nous habillons
+vous vous habillez
+ils s'habillent
+is, is, it, issons, issez, issent
+finir
+je finis
+tu finis
+il finit
+nous finissons
+vous finissez
+ils finissent
+choisir
+je choisis
+tu choisis
+il choisit
+nous choisissons
+vous choisissez
+ils choisissent
+réussir
+je réussis
+tu réussis
+il réussit
+nous réussissons
+vous réussissez
+ils réussissent
+agir
+j'agis
+tu agis
+il agit
+nous agissons
+vous agissez
+ils agissent
+grandir
+je grandis
+tu grandis
+il grandit
+nous grandissons
+vous grandissez
+ils grandissent
+saisir
+je saisis
+tu saisis
+il saisit
+nous saisissons
+vous saisissez
+ils saisissent
+subir , je subis, nous subissons
+accomplir , j'accomplis, nous accomplissons
+approfondir , j'approfondis, nous approfondissons
+mincir , je mincis, nous mincissons
+je vais
+tu vas
+il va
+nous allons
+vous allez
+ils vont
+venir
+je viens
+tu viens
+il vient
+nous venons
+vous venez
+ils viennent
+tenir
+je tiens
+tu tiens
+il tient
+nous tenons
+vous tenez
+ils tiennent
+partir
+je pars
+tu pars
+il part
+nous partons
+vous partez
+ils partent
+sentir
+je sens
+tu sens
+il sent
+nous sentons
+vous sentez
+ils sentent
+faire
+je fais
+tu fais
+il fait
+nous faisons
+vous faites
+ils font
+prendre
+je prends
+tu prends
+il prend
+nous prenons
+vous prenez
+ils prennent
+comprendre
+je comprends
+tu comprends
+il comprend
+nous comprenons
+vous comprenez
+ils comprennent
+rendre
+je rends
+tu rends
+il rend
+nous rendons
+vous rendez
+ils rendent
+répondre
+je réponds
+tu réponds
+il répond
+nous répondons
+vous répondez
+ils répondent
+boire
+je bois
+tu bois
+il boit
+nous buvons
+vous buvez
+ils boivent
+croire
+je crois
+tu crois
+il croit
+nous croyons
+vous croyez
+ils croient
+dire
+je dis
+tu dis
+il dit
+nous disons
+vous dites
+ils disent
+écrire
+j'écris
+tu écris
+il écrit
+nous écrivons
+vous écrivez
+ils écrivent
+vivre
+je vis
+tu vis
+il vit
+nous vivons
+vous vivez
+ils vivent
+lire
+je lis
+tu lis
+il lit
+nous lisons
+vous lisez
+ils lisent
+connaître
+je connais
+tu connais
+il connaît
+nous connaissons
+vous connaissez
+ils connaissent
+voir
+je vois
+tu vois
+il voit
+nous voyons
+vous voyez
+ils voient
+recevoir
+je reçois
+tu reçois
+il reçoit
+nous recevons
+vous recevez
+ils reçoivent
+devoir
+je dois
+tu dois
+il doit
+nous devons
+vous devez
+ils doivent
+savoir
+je sais
+tu sais
+il sait
+nous savons
+vous savez
+ils savent
+pouvoir
+je peux
+tu peux
+il peut
+nous pouvons
+vous pouvez
+ils peuvent
+vouloir
+je veux
+tu veux
+il veut
+nous voulons
+vous voulez
+ils veulent
+ouvrir
+j'ouvre
+tu ouvres
+il ouvre
+nous ouvrons
+vous ouvrez
+ils ouvrent
+accueillir
+mettre
+conclure
+Je connais Paris.
+Je sais nager.
+Je suis étudiant.
+Tu as un chien.
+Il va au marché.
+Nous faisons du sport.
+Vous dites la vérité.
+Ils peuvent nager.
+Je veux une glace.
+Tu sais la réponse.
+Elle voit un film.
+Nous venons de France.
+Vous devez étudier.
+Ils prennent le bus.
+Je donne un cadeau.
+Tu parles anglais.
+Il aime le chocolat.
+Nous mangeons des pommes.
+Vous buvez du café.
+Ils jouent au football.
+Je lis un livre.
+Tu écris une lettre.
+Elle étudie la biologie.
+Nous habitons à Paris.
+Vous travaillez ici.
+Ils comprennent la leçon.
+J'écoute de la musique.
+Tu regardes la télévision.
+Il demande de l'aide.
+Nous répondons à la question.
+Vous ouvrez la porte.
+Ils ferment la fenêtre.
+mon père, ma mère, mes parents
+ton père, ta mère, tes parents
+son père, sa mère, ses parents
+il, elle
+notre père, notre mère, nos parents
+votre père, votre mère, vos parents
+leur père, leur mère, leurs parents
+ils, elles
+son
+son père
+mon
+ton
+mon amie
+ton histoire
+son erreur
+mes amis
+tes histoires
+pas
+Je ne parle pas français.
+Il ne veut pas écouter.
+Je ne rentre pas très souvent.
+n'
+Je n'aime pas.
+Il n'habite pas ici.
+Je parle pas français
+parfois
+de temps en temps
+rarement
+jamais
+quelquefois
+Je mange toujours à huit heures.
+Je lis toujours avant de dormir.
+Nous parlons souvent au téléphone.
+Je vais parfois au cinéma.
+Je vais parfois au musée.
+Je voyage de temps en temps.
+Elle sort rarement le soir.
+Je ne mange jamais.
+Je ne vais jamais au sport.
+les
+aux
+des
+Je vais au cinéma.
+Je parle aux étudiants.
+le livre du professeur
+les jouets des enfants
+l'
+Je vais à la gare.
+Je vais à l'école.
+la couleur de la mer
+Je viens de l'université.
+au Caire
+au Maroc
+à le Caire
+parler à
+parler de
+parler avec
+Je parle au professeur.
+Je parle du film.
+Je parle des enfants.
+Je reste à la maison car il pleut.
+parce que
+J'étudie parce que j'ai un examen.
+Je ne suis pas allé au parc à cause de la pluie.
+Il est en retard à cause du bus.
+Je sors même s'il pleut.
+alors
+Il pleut, alors je reste à la maison.
+y
+J'habite à Toulouse. J'y fais un master.
+J'ai une sœur qui étudie la médecine.
+aîné, aînée
+Mon frère aîné habite à Paris.
+Mon frère aîné travaille au Maroc.
+cadet, cadette
+Ma sœur cadette étudie la médecine.
+benjamin, benjamine
+Le benjamin aime dessiner.
+vivent
+Mes grands-parents vivent en Espagne.
+la médecine
+Elle veut étudier la médecine.
+acheter, l'achat
+aider, l'aide
+aimer, l'amour
+apporter
+apprendre, l'apprentissage
+arrêter, l'arrêt
+arriver, l'arrivée
+attendre, l'attente
+changer, le changement
+choisir, le choix
+commencer, le début
+comprendre, la compréhension
+continuer
+se coucher
+couper, la coupure
+coûter, le coût
+croire, la croyance
+connaître, la connaissance
+courir, la course
+décider, la décision
+décrire, la description
+demander, la demande
+se dépêcher
+descendre
+devenir
+donner
+dormir
+écouter, l'écoute
+effacer
+entendre
+entrer, l'entrée
+envoyer, l'envoi
+essayer, l'essai
+fermer
+finir, la fin
+gagner
+s'inquiéter, l'inquiétude
+inviter, l'invitation
+jouer, le jeu
+laver, le lavage
+se lever
+lire, la lecture
+monter
+mourir, la mort
+nager, la natation
+naître, la naissance
+s'intégrer, l'intégration
+nettoyer, le nettoyage
+obéir, l'obéissance
+obtenir
+oublier, l'oubli
+ouvrir, l'ouverture
+pardonner, le pardon
+partir, le départ
+passer
+payer, le paiement
+penser, la pensée
+perdre, la perte
+pleurer
+porter
+préférer, la préférence
+préparer, la préparation
+se promener, la promenade
+quitter
+raconter
+réfléchir, la réflexion
+rencontrer, la rencontre
+remplacer, le remplacement
+remplir
+répéter, la répétition
+se reposer, le repos
+rester
+retourner
+réussir, la réussite
+se réveiller, le réveil
+sortir, la sortie
+suivre, le suivi
+développer
+tomber
+travailler, le travail
+trouver
+utiliser, l'utilisation
+vendre, la vente
+visiter, la visite
+résoudre
+persuader
+partager
+rejoindre
+proposer
+suggérer
+économiser
+risquer
+s'engager
+garantir
+vider
+durer
+récupérer
+rénover
+hésiter
+empêcher
+couvrir
+relier
+diriger
+communiquer
+exagérer
+fournir
+réduire
+effectuer
+se comporter
+J'ai une voiture, c'est
+voiture
+Il a un sac, c'est
+sac
+Elle a une idée, c'est
+idée
+Elles ont une idée, c'est
+leur
+Nous avons une maison, c'est
+maison
+notre
+Il a des stylos, ce sont
+stylos
+ses
+J'ai des problèmes, ce sont
+problèmes
+mes
+Ils ont des affaires, ce sont
+affaires
+leurs
+Vous avez des histoires, ce sont
+histoires
+vos
+Tu as des aventures, ce sont
+aventures
+tes
+toujours, souvent, rarement, parce que, même si
+J'appelle mes parents
+je les aime
+Il sort
+il fait froid
+Nous allons au cinéma
+Elle lit un livre
+avant de dormir
+Je mange au restaurant
+seulement une fois par mois
+être
+étudiant
+suis
+avoir
+un chien
+au marché
+du sport
+faisons
+la vérité
+dites
+nager
+peuvent
+une glace
+veux
+la réponse
+sais
+Elle
+un film
+voit
+de France
+venons
+devez
+le bus
+prennent
+du café
+buvez
+une lettre
+écris
+la leçon
+comprennent
+Mes parents vivent à .
+J'ai frère(s) et sœur(s).
+Nous sommes proches.
+Je visite ma famille souvent.
+Je ne peux pas rentrer souvent à cause de mes études.

@@ -1,0 +1,397 @@
+# Séance 2 | الأفعال وأدوات الجملة | 26 نوفمبر
+النهارده الأفعال: التلات مجموعات وإزاي نصرّف كل واحدة. وبعدها صفات الملكية، والنفي، وكلمات التكرار، ودمج à و de، والروابط. الحروف الحمرا في التصريف مبتتنطقش.
+
+## 📖 | قصة لوكاس
+اسمع الفقرة كلها، وفيها كل اللي هنتعلمه النهارده.
+- Bonjour, je m'appelle Lucas Martin, j'ai vingt-trois ans et je suis français. | مرحباً، اسمي لوكاس مارتان، عمري 23 سنة وأنا فرنساوي
+- Je suis né et j'ai grandi à Lyon, mais aujourd'hui j'habite à Toulouse, car j'y fais un master en économie. | اتولدت واتربيت في ليون، بس النهارده ساكن في تولوز، لأني بعمل ماستر في الاقتصاد هناك
+- Mes parents vivent toujours à Lyon et j'ai une sœur cadette qui étudie la médecine. | أهلي لسه عايشين في ليون، وعندي أخت صغيرة بتدرس طب
+- Nous sommes proches, même si je ne rentre pas très souvent à cause de mes études. | إحنا قريبين، حتى لو مش برجع كتير بسبب دراستي
+> الكلمات المهمة هنا: car، و y، و qui، و même si، و à cause de، و toujours، و souvent. كلهم هيتشرحوا تحت.
+@ s2-1.jpg | ملخص المدرسة: ملاحظات مهمة
+
+## 🧩 | التلات مجموعات
+! بص على آخر الفعل: er ← المجموعة الأولى · ir ومعاها nous ...issons ← التانية · الباقي ← التالتة
+### المجموعة الأولى: آخرها er
+- marcher | يمشي
+- manger | ياكل
+- chercher | يدوّر
+- parler | يتكلم
+- allumer | يولّع
+> استثناء واحد: aller آخرها er بس هي من المجموعة التالتة.
+### المجموعة التانية: آخرها ir، و nous بتاخد issons
+- finir ← nous finissons | يخلّص
+- grandir ← nous grandissons | يكبر
+- vomir ← nous vomissons | يرجّع
+### المجموعة التالتة: كل الباقي (شاذة)
+> أفعال آخرها ir من غير issons، أو re، أو oir، وفعل aller. ودي محتاجة حفظ.
+- sortir ← nous sortons | يخرج
+- dormir ← nous dormons | ينام
+- boire ← nous buvons | يشرب
+- savoir ← nous savons | يعرف
+@ s2-5.jpg | ملخص المدرسة: التلات مجموعات
+
+## 1️⃣ | المجموعة الأولى: er
+! الجذر (الفعل من غير er) + e, es, e, ons, ez, ent
+= parler | يتكلم | je parl[e] ; tu parl[es] ; il parl[e] ; nous parlons ; vous parlez ; ils parl[ent]
+= travailler | يشتغل | je travaill[e] ; tu travaill[es] ; il travaill[e] ; nous travaillons ; vous travaillez ; ils travaill[ent]
+= étudier | يذاكر | j'étudi[e] ; tu étudi[es] ; il étudi[e] ; nous étudions ; vous étudiez ; ils étudi[ent]
+= danser | يرقص | je dans[e] ; tu dans[es] ; il dans[e] ; nous dansons ; vous dansez ; ils dans[ent]
+### النطق
+> النهايات e و es و ent مبتتنطقش. يعني je parle و tu parles و il parle و ils parlent بيتنطقوا زي بعض بالظبط.
+> لو الفعل بيبدأ بحرف متحرك بنعمل ربط صوتي مع nous و vous و ils و elles.
+- nous étudions | إحنا بنذاكر
+- vous aimez | انتم بتحبوا
+- ils aiment | هم بيحبوا
+### حالات خاصة مع nous
+> الأفعال اللي آخرها ger بتاخد e زيادة، واللي آخرها cer الـ c بتبقى ç.
+- nous mangeons | إحنا بناكل
+- nous nageons | إحنا بنعوم
+- nous voyageons | إحنا بنسافر
+- nous commençons | إحنا بنبدأ
+- nous annonçons | إحنا بنعلن
+- nous forçons | إحنا بنجبر
+
+## 🔁 | الأفعال الانعكاسية: se + فعل
+! me, te, se, nous, vous, se قبل الفعل · وقبل الحرف المتحرك: m', t', s'
+= se préparer | يجهّز نفسه | je me prépar[e] ; tu te prépar[es] ; il se prépar[e] ; nous nous préparons ; vous vous préparez ; ils se prépar[ent]
+= se réveiller | يصحى | je me réveill[e] ; tu te réveill[es] ; il se réveill[e] ; nous nous réveillons ; vous vous réveillez ; ils se réveill[ent]
+= se souvenir | يفتكر (مجموعة 3) | je me souvien[s] ; tu te souvien[s] ; il se souvien[t] ; nous nous souvenons ; vous vous souvenez ; ils se souvienn[ent]
+= s'habiller | يلبس | je m'habill[e] ; tu t'habill[es] ; il s'habill[e] ; nous nous habillons ; vous vous habillez ; ils s'habill[ent]
+
+## 2️⃣ | المجموعة التانية: ir
+! الجذر (الفعل من غير ir) + is, is, it, issons, issez, issent
+= finir | يخلّص | je fini[s] ; tu fini[s] ; il fini[t] ; nous finissons ; vous finissez ; ils finiss[ent]
+= choisir | يختار | je choisi[s] ; tu choisi[s] ; il choisi[t] ; nous choisissons ; vous choisissez ; ils choisiss[ent]
+= réussir | ينجح | je réussi[s] ; tu réussi[s] ; il réussi[t] ; nous réussissons ; vous réussissez ; ils réussiss[ent]
+= agir | يتصرف | j'agi[s] ; tu agi[s] ; il agi[t] ; nous agissons ; vous agissez ; ils agiss[ent]
+= grandir | يكبر | je grandi[s] ; tu grandi[s] ; il grandi[t] ; nous grandissons ; vous grandissez ; ils grandiss[ent]
+= saisir | يمسك، يستغل | je saisi[s] ; tu saisi[s] ; il saisi[t] ; nous saisissons ; vous saisissez ; ils saisiss[ent]
+### أفعال تانية بنفس الطريقة
+- subir ← je subis, nous subissons | يتعرض لحاجة
+- accomplir ← j'accomplis, nous accomplissons | ينجز
+- approfondir ← j'approfondis, nous approfondissons | يعمّق
+- mincir ← je mincis, nous mincissons | يخس
+@ s2-6.jpg | ملخص المدرسة: المجموعة التانية
+
+## 3️⃣ | المجموعة التالتة: الأفعال الشاذة
+> مفيش قاعدة واحدة، فاحفظهم فعل فعل. دوس على كل سطر واسمعه.
+= aller | يروح | je vais ; tu vas ; il va ; nous allons ; vous allez ; ils vont
+= venir | ييجي | je vien[s] ; tu vien[s] ; il vien[t] ; nous venons ; vous venez ; ils vienn[ent]
+= tenir | يمسك | je tien[s] ; tu tien[s] ; il tien[t] ; nous tenons ; vous tenez ; ils tienn[ent]
+= partir | يمشي، يسافر | je par[s] ; tu par[s] ; il par[t] ; nous partons ; vous partez ; ils part[ent]
+= sentir | يحس، يشم | je sen[s] ; tu sen[s] ; il sen[t] ; nous sentons ; vous sentez ; ils sent[ent]
+= faire | يعمل | je fai[s] ; tu fai[s] ; il fai[t] ; nous faisons ; vous faites ; ils font
+= prendre | ياخد | je prend[s] ; tu prend[s] ; il prend ; nous prenons ; vous prenez ; ils prenn[ent]
+= comprendre | يفهم | je comprend[s] ; tu comprend[s] ; il comprend ; nous comprenons ; vous comprenez ; ils comprenn[ent]
+= rendre | يرجّع | je rend[s] ; tu rend[s] ; il rend ; nous rendons ; vous rendez ; ils rend[ent]
+= répondre | يرد | je répond[s] ; tu répond[s] ; il répond ; nous répondons ; vous répondez ; ils répond[ent]
+= boire | يشرب | je boi[s] ; tu boi[s] ; il boi[t] ; nous buvons ; vous buvez ; ils boiv[ent]
+= croire | يصدق، يعتقد | je croi[s] ; tu croi[s] ; il croi[t] ; nous croyons ; vous croyez ; ils croi[ent]
+= dire | يقول | je di[s] ; tu di[s] ; il di[t] ; nous disons ; vous dites ; ils dis[ent]
+= écrire | يكتب | j'écri[s] ; tu écri[s] ; il écri[t] ; nous écrivons ; vous écrivez ; ils écriv[ent]
+= vivre | يعيش | je vi[s] ; tu vi[s] ; il vi[t] ; nous vivons ; vous vivez ; ils viv[ent]
+= lire | يقرا | je li[s] ; tu li[s] ; il li[t] ; nous lisons ; vous lisez ; ils lis[ent]
+= connaître | يعرف (شخص، مكان) | je connai[s] ; tu connai[s] ; il connaî[t] ; nous connaissons ; vous connaissez ; ils connaiss[ent]
+= voir | يشوف | je voi[s] ; tu voi[s] ; il voi[t] ; nous voyons ; vous voyez ; ils voi[ent]
+= recevoir | يستقبل | je reçoi[s] ; tu reçoi[s] ; il reçoi[t] ; nous recevons ; vous recevez ; ils reçoiv[ent]
+= devoir | لازم | je doi[s] ; tu doi[s] ; il doi[t] ; nous devons ; vous devez ; ils doiv[ent]
+= savoir | يعرف (معلومة) | je sai[s] ; tu sai[s] ; il sai[t] ; nous savons ; vous savez ; ils sav[ent]
+= pouvoir | يقدر | je peu[x] ; tu peu[x] ; il peu[t] ; nous pouvons ; vous pouvez ; ils peuv[ent]
+= vouloir | عايز | je veu[x] ; tu veu[x] ; il veu[t] ; nous voulons ; vous voulez ; ils veul[ent]
+= ouvrir | يفتح (بيتصرف زي er) | j'ouvr[e] ; tu ouvr[es] ; il ouvr[e] ; nous ouvrons ; vous ouvrez ; ils ouvr[ent]
+> المدرسة طلبت كمان تحفظ: accueillir (يستقبل)، و mettre (يحط)، و conclure (يختم).
+### connaître ولا savoir؟
+- Je connais Paris. | أعرف باريس · connaître + اسم
+- Je sais nager. | أعرف أعوم · savoir + فعل أو معلومة
+@ s2-7.jpg | ملخص المدرسة: المجموعة التالتة
+
+## 💬 | أفعال A1 في جمل
+- Je suis étudiant. | أنا طالب
+- Tu as un chien. | عندك كلب
+- Il va au marché. | هو رايح السوق
+- Nous faisons du sport. | بنلعب رياضة
+- Vous dites la vérité. | بتقولوا الحقيقة
+- Ils peuvent nager. | يقدروا يعوموا
+- Je veux une glace. | عايز آيس كريم
+- Tu sais la réponse. | انت عارف الإجابة
+- Elle voit un film. | بتتفرج على فيلم
+- Nous venons de France. | إحنا جايين من فرنسا
+- Vous devez étudier. | لازم تذاكروا
+- Ils prennent le bus. | بياخدوا الأتوبيس
+- Je donne un cadeau. | بدّي هدية
+- Tu parles anglais. | بتتكلم إنجليزي
+- Il aime le chocolat. | بيحب الشوكولاتة
+- Nous mangeons des pommes. | بناكل تفاح
+- Vous buvez du café. | بتشربوا قهوة
+- Ils jouent au football. | بيلعبوا كورة
+- Je lis un livre. | بقرا كتاب
+- Tu écris une lettre. | بتكتب جواب
+- Elle étudie la biologie. | بتدرس أحياء
+- Nous habitons à Paris. | ساكنين في باريس
+- Vous travaillez ici. | بتشتغلوا هنا
+- Ils comprennent la leçon. | فاهمين الدرس
+- J'écoute de la musique. | بسمع مزيكا
+- Tu regardes la télévision. | بتتفرج على التليفزيون
+- Il demande de l'aide. | بيطلب مساعدة
+- Nous répondons à la question. | بنرد على السؤال
+- Vous ouvrez la porte. | بتفتحوا الباب
+- Ils ferment la fenêtre. | بيقفلوا الشباك
+
+## 🔑 | صفات الملكية: بتاعي وبتاعك
+! بتعتمد على المالك + الحاجة نفسها (مذكر · مؤنث · جمع)
+- mon père · ma mère · mes parents | بتاعي (je)
+- ton père · ta mère · tes parents | بتاعك (tu)
+- son père · sa mère · ses parents | بتاعه أو بتاعها (il, elle)
+- notre père · notre mère · nos parents | بتاعنا (nous)
+- votre père · votre mère · vos parents | بتاعكم، بتاع حضرتك (vous)
+- leur père · leur mère · leurs parents | بتاعهم (ils, elles)
+> son و sa مش بيفرقوا بين بتاعه وبتاعها. بيمشوا على الحاجة نفسها: son père ممكن تكون أبوه أو أبوها.
+> لو الكلمة المؤنثة بتبدأ بحرف متحرك أو h صامت، ma و ta و sa بيبقوا mon و ton و son.
+- mon amie | صاحبتي
+- ton histoire | قصتك
+- son erreur | غلطته
+> ومع الجمع ربط صوتي إجباري قبل الحرف المتحرك.
+- mes amis | أصحابي
+- tes histoires | قصصك
+@ s2-2.jpg | ملخص المدرسة: صفات الملكية
+
+## 🚫 | النفي: ne ... pas
+! الفاعل + ne + الفعل + pas
+- Je ne parle pas français. | مش بتكلم فرنساوي
+- Il ne veut pas écouter. | مش عايز يسمع
+- Je ne rentre pas très souvent. | مش برجع كتير
+> قبل الحرف المتحرك أو h صامت، ne بتبقى n'.
+- Je n'aime pas. | مش بحب
+- Il n'habite pas ici. | مش ساكن هنا
+> في الكلام اليومي بيشيلوا ne، زي Je parle pas français. بس في الكتابة لازم تكتبها.
+
+## ⏱️ | كلمات التكرار
+! من الأكتر للأقل: toujours ← souvent ← parfois ← de temps en temps ← rarement ← jamais
+- toujours | دايماً · 100%
+- souvent | غالباً · 75%
+- parfois | أحياناً · 50%
+- quelquefois | أحياناً
+- de temps en temps | من وقت للتاني
+- rarement | نادراً · 20%
+- jamais | أبداً
+- Je mange toujours à huit heures. | دايماً باكل الساعة 8
+- Je lis toujours avant de dormir. | دايماً بقرا قبل النوم
+- Nous parlons souvent au téléphone. | غالباً بنتكلم في التليفون
+- Je vais parfois au cinéma. | أحياناً بروح السينما
+- Je vais parfois au musée. | أحياناً بروح المتحف
+- Je voyage de temps en temps. | بسافر من وقت للتاني
+- Elle sort rarement le soir. | نادراً ما بتخرج بالليل
+> jamais بتيجي مكان pas في النفي.
+- Je ne mange jamais. | عمري ما باكل
+- Je ne vais jamais au sport. | عمري ما بروح الرياضة
+@ s2-3.jpg | ملخص المدرسة: النفي والتكرار
+
+## 🔗 | دمج à و de
+! à + le = au · à + les = aux · de + le = du · de + les = des
+- Je vais au cinéma. | رايح السينما
+- Je parle aux étudiants. | بكلم الطلبة
+- le livre du professeur | كتاب المدرس
+- les jouets des enfants | لعب الأطفال
+> مفيش دمج مع la ولا مع l'.
+- Je vais à la gare. | رايح المحطة
+- Je vais à l'école. | رايح المدرسة
+- la couleur de la mer | لون البحر
+- Je viens de l'université. | جاي من الجامعة
+> وده سبب au Caire و au Maroc: الأصل à le Caire.
+### parler à · parler de · parler avec
+- parler à | يكلم حد
+- parler de | يتكلم عن حاجة
+- parler avec | يتكلم مع · من غير دمج
+- Je parle au professeur. | بكلم المدرس
+- Je parle du film. | بتكلم عن الفيلم
+- Je parle des enfants. | بتكلم عن الأطفال
+@ s2-4.jpg | ملخص المدرسة: الدمج
+
+## 🪢 | الروابط
+- car | لأن · وبعدها جملة كاملة
+- Je reste à la maison car il pleut. | قاعد في البيت لأن الدنيا بتمطر
+- parce que | لأن · الأشهر في الكلام
+- J'étudie parce que j'ai un examen. | بذاكر لأن عندي امتحان
+- à cause de | بسبب · وبعدها اسم، وغالباً سبب سلبي
+- Je ne suis pas allé au parc à cause de la pluie. | مرحتش الجنينة بسبب المطر
+- Il est en retard à cause du bus. | متأخر بسبب الأتوبيس
+- même si | حتى لو
+- Je sors même s'il pleut. | بخرج حتى لو بتمطر
+- alors | عشان كده
+- Il pleut, alors je reste à la maison. | بتمطر، عشان كده هقعد في البيت
+### y و qui
+- y | هناك · بتيجي مكان مكان اتذكر قبل كده
+- J'habite à Toulouse. J'y fais un master. | ساكن في تولوز، وبعمل ماستر هناك
+- qui | اللي · بتربط جملتين
+- J'ai une sœur qui étudie la médecine. | عندي أخت بتدرس طب
+
+## 👨‍👩‍👧 | كلمات العيلة
+- aîné · aînée | الأكبر
+- Mon frère aîné habite à Paris. | أخويا الكبير ساكن في باريس
+- Mon frère aîné travaille au Maroc. | أخويا الكبير بيشتغل في المغرب
+- cadet · cadette | الأصغر
+- Ma sœur cadette étudie la médecine. | أختي الصغيرة بتدرس طب
+- benjamin · benjamine | آخر العنقود
+- Le benjamin aime dessiner. | الصغير بيحب يرسم
+- vivent | عايشين (vivre)
+- Mes grands-parents vivent en Espagne. | أجدادي عايشين في إسبانيا
+- la médecine | الطب
+- Elle veut étudier la médecine. | عايزة تدرس طب
+@ s2-8.jpg | ملخص المدرسة: العيلة والروابط
+
+## 📚 | قاموس الأفعال الأكثر استخداماً
+- acheter · l'achat | يشتري
+- aider · l'aide | يساعد
+- aimer · l'amour | يحب
+- apporter | يجيب
+- apprendre · l'apprentissage | يتعلم
+- arrêter · l'arrêt | يوقّف
+- arriver · l'arrivée | يوصل
+- attendre · l'attente | يستنى
+- changer · le changement | يغيّر
+- choisir · le choix | يختار
+- commencer · le début | يبدأ
+- comprendre · la compréhension | يفهم
+- continuer | يكمل
+- se coucher | يروح ينام
+- couper · la coupure | يقص
+- coûter · le coût | يكلف
+- croire · la croyance | يعتقد
+- connaître · la connaissance | يعرف
+- courir · la course | يجري
+- décider · la décision | يقرر
+- décrire · la description | يوصف
+- demander · la demande | يطلب
+- se dépêcher | يستعجل
+- descendre | ينزل
+- devenir | يبقى
+- donner | يدي
+- dormir | ينام
+- écouter · l'écoute | يسمع
+- effacer | يمسح
+- entendre | يسمع
+- entrer · l'entrée | يدخل
+- envoyer · l'envoi | يبعت
+- essayer · l'essai | يحاول، يجرب
+- fermer | يقفل
+- finir · la fin | يخلّص
+- gagner | يكسب
+- s'inquiéter · l'inquiétude | يقلق
+- inviter · l'invitation | يعزم
+- jouer · le jeu | يلعب
+- laver · le lavage | يغسل
+- se lever | يقوم من النوم
+- lire · la lecture | يقرا
+- mettre | يحط
+- monter | يطلع
+- mourir · la mort | يموت
+- nager · la natation | يعوم
+- naître · la naissance | يتولد
+- s'intégrer · l'intégration | يندمج
+- nettoyer · le nettoyage | ينضف
+- obéir · l'obéissance | يطيع
+- obtenir | يحصل على
+- oublier · l'oubli | ينسى
+- ouvrir · l'ouverture | يفتح
+- pardonner · le pardon | يسامح
+- partir · le départ | يمشي
+- passer | يقضي وقت، يمتحن
+- payer · le paiement | يدفع
+- penser · la pensée | يفكر
+- perdre · la perte | يخسر
+- pleurer | يعيط
+- porter | يلبس، يشيل
+- préférer · la préférence | يفضّل
+- préparer · la préparation | يجهز
+- se promener · la promenade | يتمشى
+- quitter | يسيب
+- raconter | يحكي
+- réfléchir · la réflexion | يفكر بعمق
+- rencontrer · la rencontre | يقابل
+- remplacer · le remplacement | يستبدل
+- remplir | يملا
+- répéter · la répétition | يكرر
+- se reposer · le repos | يرتاح
+- rester | يفضل، يقعد
+- retourner | يرجع
+- réussir · la réussite | ينجح
+- se réveiller · le réveil | يصحى
+- sortir · la sortie | يخرج
+- suivre · le suivi | يتابع
+- développer | يطوّر
+- tomber | يقع
+- travailler · le travail | يشتغل
+- trouver | يلاقي
+- utiliser · l'utilisation | يستخدم
+- vendre · la vente | يبيع
+- visiter · la visite | يزور
+### أفعال متقدمة (بونص)
+- résoudre | يحل
+- persuader | يقنع
+- partager | يشارك
+- rejoindre | ينضم
+- proposer | يقترح
+- suggérer | يقترح
+- économiser | يوفر
+- risquer | يخاطر
+- s'engager | يلتزم
+- garantir | يضمن
+- vider | يفضّي
+- durer | يدوم
+- récupérer | يسترجع
+- rénover | يجدد
+- hésiter | يتردد
+- empêcher | يمنع
+- couvrir | يغطي
+- relier | يربط
+- diriger | يقود
+- communiquer | يتواصل
+- exagérer | يبالغ
+- fournir | يوفر
+- réduire | يقلل
+- effectuer | ينفذ
+- se comporter | يتصرف
+
+## ✏️ | تمارين
+### صفات الملكية
+? J'ai une voiture, c'est ___ voiture. | ma
+? Il a un sac, c'est ___ sac. | son
+? Elle a une idée, c'est ___ idée. | son (عشان idée بتبدأ بحرف متحرك)
+? Elles ont une idée, c'est ___ idée. | leur
+? Nous avons une maison, c'est ___ maison. | notre
+? Il a des stylos, ce sont ___ stylos. | ses
+? J'ai des problèmes, ce sont ___ problèmes. | mes
+? Ils ont des affaires, ce sont ___ affaires. | leurs
+? Vous avez des histoires, ce sont ___ histoires. | vos
+? Tu as des aventures, ce sont ___ aventures. | tes
+### معنى الكلمة
+? Toujours | دايماً
+? Même si | حتى لو
+? Rarement | نادراً
+? À cause de بتعبر عن إيه؟ | سبب سلبي
+### كمّل بالرابط (toujours, souvent, rarement, parce que, même si)
+? J'appelle mes parents ___ je les aime. | parce que
+? Il sort ___ il fait froid. | même si
+? Nous allons au cinéma ___. | souvent
+? Elle lit un livre ___ avant de dormir. | toujours
+? Je mange au restaurant ___, seulement une fois par mois. | rarement
+### صرّف الفعل
+? (être) Je ___ étudiant. | suis
+? (avoir) Tu ___ un chien. | as
+? (aller) Il ___ au marché. | va
+? (faire) Nous ___ du sport. | faisons
+? (dire) Vous ___ la vérité. | dites
+? (pouvoir) Ils ___ nager. | peuvent
+? (vouloir) Je ___ une glace. | veux
+? (savoir) Tu ___ la réponse. | sais
+? (voir) Elle ___ un film. | voit
+? (venir) Nous ___ de France. | venons
+? (devoir) Vous ___ étudier. | devez
+? (prendre) Ils ___ le bus. | prennent
+? (boire) Vous ___ du café. | buvez
+? (écrire) Tu ___ une lettre. | écris
+? (comprendre) Ils ___ la leçon. | comprennent
+### اتكلم عن عيلتك بصوت عالي
+* Mes parents vivent à ___. | J'ai ___ frère(s) et ___ sœur(s). | Nous sommes proches. | Je visite ma famille souvent. | Je ne peux pas rentrer souvent à cause de mes études.
+@ s2-9.jpg | ملخص المدرسة: تمارين
