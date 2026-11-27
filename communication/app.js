@@ -493,7 +493,7 @@
     const activeUnitId = state.completedUnits[state.currentUnit] ? nextPendingUnit() : state.currentUnit;
     const u = DATA.units[activeUnitId - 1];
     const dialogues = getDialogues(u);
-    const coverImg = dialogues[0] && dialogues[0].image ? dialogues[0].image + '?v=9' : '';
+    const coverImg = dialogues[0] && dialogues[0].image ? dialogues[0].image + '?v=18' : '';
     const dayNum = Math.min(40, doneCount + 1);
     const totalPct = Math.round((doneCount / 40) * 100);
     const due = dueCards().length;
@@ -783,7 +783,7 @@
           <strong lang="fr" style="font-size:14px">${esc(dlg.title)}</strong>
           <small class="mut" style="font-size:11px">${turns.length} جمل</small>
         </div>
-        ${dlg.image ? `<div class="sceneWrap" style="margin-bottom:4px"><img class="sceneImg compact" src="${esc(dlg.image)}?v=9" alt="${esc(dlg.title)}"></div>` : ''}
+        ${dlg.image ? `<div class="sceneWrap" style="margin-bottom:4px"><img class="sceneImg compact" src="${esc(dlg.image)}?v=18" alt="${esc(dlg.title)}"></div>` : ''}
         <div class="chatStream">
           ${turns.map((tItem, idx) => {
             const isCur = ui.activeLineIdx === dIdx + '-' + idx;
@@ -1115,7 +1115,7 @@
         <div class="focusCard">
           ${head}
           <div class="focusBody">
-            ${act.image ? `<img class="sceneImg ${act.id === 'u2_p15_3' ? 'gridImg' : ''}" src="${esc(act.image)}?v=9" alt="">` : ''}
+            ${act.image ? `<img class="sceneImg ${act.id === 'u2_p15_3' ? 'gridImg' : ''}" src="${esc(act.image)}?v=18" alt="">` : ''}
             <div class="focusFr" lang="fr" style="font-size:19px">${esc(item.prompt)}</div>
             ${ui.showCardAr && item.ar ? `<div class="focusAr">${esc(item.ar)}</div>` : ''}
             <input type="text" class="${cls}" data-fill-id="${esc(act.id)}" data-idx="${cur.itemIdx}" value="${esc(val)}" placeholder="اكتب الإجابة بالفرنسية…" autocomplete="off" autocapitalize="off">
@@ -1255,7 +1255,7 @@
           <span class="a1CardCount">${ui.reviewQueue.length}</span>
         </div>
         <div class="a1CardBody" id="reviewFlashCard" role="button" tabindex="0">
-          ${item.image ? `<div class="sceneWrap"><img class="sceneImg compact" src="${esc(item.image)}?v=9" alt=""></div>` : ''}
+          ${item.image ? `<div class="sceneWrap"><img class="sceneImg compact" src="${esc(item.image)}?v=18" alt=""></div>` : ''}
           ${reverse ? `
             <div class="focusAr mint">${esc(item.ar)}</div>
             ${ui.reviewFlipped ? `<div class="focusFr" lang="fr">${frHtml(item.fr)}</div><div class="syllableBar" lang="fr">${PRON.syllables(item.fr, state.prefs.pronColors)}</div>` : '<small class="mut">اضغط لكشف الجملة بالفرنسية</small>'}

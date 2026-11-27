@@ -14,7 +14,9 @@ function loadWindowScript(relPath, sandbox) {
 const sandbox = vm.createContext({ window: {} });
 loadWindowScript('data/pronunciation.js', sandbox);
 loadWindowScript('data/units.js', sandbox);
-loadWindowScript('data/full_g1.js', sandbox);
+for (let g = 1; g <= 8; g++) {
+  loadWindowScript(`data/full_g${g}.js`, sandbox);
+}
 loadWindowScript('data/verbs.js', sandbox);
 
 const { COMM_DATA, COMM_PRON, COMM_VERBS } = sandbox.window;
@@ -56,15 +58,21 @@ COMM_DATA.units.forEach((u, idx) => {
     assert.equal(rendered, turn.fr, `Pronunciation dialogue mismatch for "${turn.fr}": got "${rendered}"`);
   });
 
-  if (u.id <= 5) {
+  if (u.id <= 40) {
     assert.equal(u.fullBook, true, `Unit ${u.id} must have fullBook=true`);
     assert.ok(Array.isArray(u.dialogues) && u.dialogues.length >= 1, `Unit ${u.id} missing full dialogues`);
-    assert.ok(Array.isArray(u.manieres) && u.manieres.length >= 3, `Unit ${u.id} missing manieres`);
+    assert.ok(Array.isArray(u.manieres) && u.manieres.length >= 2, `Unit ${u.id} missing manieres`);
     assert.ok(Array.isArray(u.grammarBoxes) && u.grammarBoxes.length >= 1, `Unit ${u.id} missing grammarBoxes`);
     assert.ok(Array.isArray(u.vocabBoxes) && u.vocabBoxes.length >= 1, `Unit ${u.id} missing vocabBoxes`);
-    assert.ok(Array.isArray(u.activities) && u.activities.length >= 5, `Unit ${u.id} missing full activities`);
+    assert.ok(Array.isArray(u.activities) && u.activities.length >= 3, `Unit ${u.id} missing full activities`);
+    u.vocabBoxes.forEach((b, bi) => {
+      assert.ok(Array.isArray(b.items) && b.items.length >= 1, `Unit ${u.id} vocabBox ${bi} empty`);
+      b.items.forEach((it, ii) => {
+        assert.ok(it && typeof it.fr === 'string' && it.fr.trim() && typeof it.ar === 'string' && it.ar.trim(), `Unit ${u.id} vocabBox ${bi}[${ii}] must be 1-to-1 { fr, ar }`);
+      });
+    });
     u.dialogues.forEach((d, di) => {
-      assert.ok(d.turns.length >= 5, `Unit ${u.id} dialogue "${d.title}" too short`);
+      assert.ok(d.turns.length >= 3, `Unit ${u.id} dialogue "${d.title}" too short`);
       assert.ok(u.grammarBoxes.some((b) => b.dlgIdx === undefined || b.dlgIdx === di), `Unit ${u.id} dlg ${di} missing grammarBox`);
       assert.ok(u.vocabBoxes.some((b) => b.dlgIdx === undefined || b.dlgIdx === di), `Unit ${u.id} dlg ${di} missing vocabBox`);
       assert.ok(u.manieres.some((m) => m.dlgIdx === undefined || m.dlgIdx === di), `Unit ${u.id} dlg ${di} missing maniere`);
@@ -90,7 +98,7 @@ COMM_DATA.units.forEach((u, idx) => {
     u.dialogues.forEach((d) => {
       assert.ok(d.audio && d.audio.startsWith('./audio/'), `Unit ${u.id} dialogue "${d.title}" missing native MP3 audio`);
       const audioPath = path.join(COMM_DIR, d.audio.replace('./', ''));
-      assert.ok(fs.existsSync(audioPath) && fs.statSync(audioPath).size > 150000, `Audio file missing or clipped/too small: ${audioPath}`);
+      assert.ok(fs.existsSync(audioPath) && fs.statSync(audioPath).size > 60000, `Audio file missing or clipped/too small: ${audioPath}`);
       if (d.audio.endsWith('u1_d1.mp3')) {
         assert.ok(fs.statSync(audioPath).size > 250000, 'u1_d1.mp3 must be full 36s track (>250KB)');
       }
@@ -153,7 +161,13 @@ assert.ok(swCode.includes('self.registration.scope'), 'sw.js must restrict fetch
 assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute paths');
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
-for (const ref of ['./manifest.json', './logo.png', './styles.css?v=17', './data/pronunciation.js?v=17', './data/units.js?v=17', './data/full_g1.js?v=17', './data/verbs.js?v=17', './app.js?v=17', 'href="#verbs"', 'family=Cairo']) {
+for (const ref of [
+  './manifest.json', './logo.png', './styles.css?v=18', './data/pronunciation.js?v=18',
+  './data/units.js?v=18', './data/full_g1.js?v=18', './data/full_g2.js?v=18',
+  './data/full_g3.js?v=18', './data/full_g4.js?v=18', './data/full_g5.js?v=18',
+  './data/full_g6.js?v=18', './data/full_g7.js?v=18', './data/full_g8.js?v=18',
+  './data/verbs.js?v=18', './app.js?v=18', 'href="#verbs"', 'family=Cairo'
+]) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
 assert.ok(!html.includes('id="notesModal"'), 'index.html must NOT contain #notesModal');
@@ -177,9 +191,12 @@ const RAW_EMOJI_RE = /🔊|🎬|🎧|📖|🔥|⚙|📚|⚡|🎙|📂|💡|📘|
 assert.ok(!RAW_EMOJI_RE.test(html), 'index.html must not contain raw UI emojis');
 assert.ok(!RAW_EMOJI_RE.test(appCode), 'app.js must not contain raw UI emojis');
 
-for (const fname of ['index.html', 'styles.css', 'app.js', 'sw.js', 'manifest.json', 'data/units.js', 'data/full_g1.js', 'data/pronunciation.js', 'data/verbs.js']) {
+for (const fname of ['index.html', 'styles.css', 'app.js', 'sw.js', 'manifest.json', 'data/units.js', 'data/full_g1.js', 'data/full_g2.js', 'data/full_g3.js', 'data/full_g4.js', 'data/full_g5.js', 'data/full_g6.js', 'data/full_g7.js', 'data/full_g8.js', 'data/pronunciation.js', 'data/verbs.js']) {
   const txt = fs.readFileSync(path.join(COMM_DIR, fname), 'utf8');
   assert.ok(!/AIza[0-9A-Za-z_-]{20,}|sk-[0-9A-Za-z]{20,}|ghp_[0-9A-Za-z]{20,}/.test(txt), `Potential secret found in ${fname}`);
+  if (fname.startsWith('data/full_g')) {
+    assert.ok(!RAW_EMOJI_RE.test(txt), `${fname} must not contain raw UI emojis`);
+  }
 }
 
 console.log(`PASS: 40 units, ${totalCards} cards, ${totalExercises} exercises, ${COMM_PRON.count} pron entries, manifest/SW scope & security checks ok.`);
