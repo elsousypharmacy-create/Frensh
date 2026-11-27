@@ -51,13 +51,16 @@
       srs: {},
       streak: { count: 0, lastDate: '' },
       dailyDone: {},
-      prefs: { pronColors: true, rate: 1, autoShowAr: true },
+      prefs: { pronColors: true, rate: 1, autoShowAr: true, fontSize: 'md' },
       missionNotes: {},
       verbMastery: {}
     };
   }
 
   let state = loadState();
+  function applyPrefs() {
+    document.documentElement.dataset.font = (state && state.prefs && state.prefs.fontSize) || 'md';
+  }
   function loadState() {
     const base = defaultState();
     try {
@@ -77,6 +80,7 @@
   }
 
   function save() {
+    applyPrefs();
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     updateChrome();
   }
@@ -1033,7 +1037,7 @@
           <div class="focusCard">
             <div class="rowBetween"><span class="speakerTag">تدريب ${cur.idx + 1}</span><span class="mut">اختر الإجابة</span></div>
             <div class="focusBody" style="align-items:stretch">
-              <div class="focusFr" lang="fr" style="font-size:19px">${esc(ex.q)}</div>
+              <div class="focusFr" lang="fr">${esc(ex.q)}</div>
               <div style="width:100%">
                 ${ex.options.map((opt) => {
                   let cls = 'optBtn';
@@ -1092,7 +1096,7 @@
         <div class="focusCard">
           ${head}
           <div class="focusBody">
-            <div class="focusFr" lang="fr" style="font-size:20px">${esc(item.q)}</div>
+            <div class="focusFr" lang="fr">${esc(item.q)}</div>
             ${ui.showCardAr && item.ar ? `<div class="focusAr">${esc(item.ar)}</div>` : ''}
             <div class="tfGrid">
               <button type="button" class="tfBtn ${has ? (item.answer === true ? 'correct' : (picked === true ? 'wrong' : '')) : ''}" data-tf="${esc(act.id)}" data-idx="${cur.itemIdx}" data-val="true">Vrai · صح</button>
@@ -1116,7 +1120,7 @@
           ${head}
           <div class="focusBody">
             ${act.image ? `<img class="sceneImg ${act.id === 'u2_p15_3' ? 'gridImg' : ''}" src="${esc(act.image)}?v=18" alt="">` : ''}
-            <div class="focusFr" lang="fr" style="font-size:19px">${esc(item.prompt)}</div>
+            <div class="focusFr" lang="fr">${esc(item.prompt)}</div>
             ${ui.showCardAr && item.ar ? `<div class="focusAr">${esc(item.ar)}</div>` : ''}
             <input type="text" class="${cls}" data-fill-id="${esc(act.id)}" data-idx="${cur.itemIdx}" value="${esc(val)}" placeholder="اكتب الإجابة بالفرنسية…" autocomplete="off" autocapitalize="off">
             <div class="accentBar">
@@ -1140,7 +1144,7 @@
         <div class="focusCard">
           ${head}
           <div class="focusBody">
-            <div class="focusFr" lang="fr" style="font-size:19px">${esc(item.q)}</div>
+            <div class="focusFr" lang="fr">${esc(item.q)}</div>
             ${ui.showCardAr && item.ar ? `<div class="focusAr">${esc(item.ar)}</div>` : ''}
             <div style="width:100%">
               ${item.options.map((opt) => {
@@ -1429,6 +1433,7 @@
   let lastRoute = { name: '', uid: 0, stage: 0, dIdx: 0 };
 
   function render() {
+    applyPrefs();
     const app = document.getElementById('app');
     const route = parseRoute();
     if (route.name !== 'unit') activeDialogueMeta = null;
@@ -1463,6 +1468,9 @@
     });
     document.querySelectorAll('#rateChips [data-rate]').forEach((b) => {
       b.classList.toggle('active', Number(b.dataset.rate) === Number(state.prefs.rate));
+    });
+    document.querySelectorAll('#fontSizeChips [data-font-size]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.fontSize === (state.prefs.fontSize || 'md'));
     });
     const t = document.getElementById('modalPronToggle');
     if (t) {
@@ -1550,6 +1558,9 @@
 
     const rateChip = t.closest('#rateChips [data-rate]');
     if (rateChip) { state.prefs.rate = Number(rateChip.dataset.rate); save(); syncModalChips(); return; }
+
+    const fontChip = t.closest('#fontSizeChips [data-font-size]');
+    if (fontChip) { state.prefs.fontSize = fontChip.dataset.fontSize; save(); syncModalChips(); return; }
 
     const filterBtn = t.closest('[data-filter]');
     if (filterBtn) { ui.filter = filterBtn.dataset.filter; render(); return; }
