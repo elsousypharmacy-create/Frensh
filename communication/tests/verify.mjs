@@ -172,11 +172,11 @@ assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute p
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
 for (const ref of [
-  './manifest.json', './logo.png', './styles.css?v=26', './data/pronunciation.js?v=26',
-  './data/units.js?v=26', './data/full_g1.js?v=26', './data/full_g2.js?v=26',
-  './data/full_g3.js?v=26', './data/full_g4.js?v=26', './data/full_g5.js?v=26',
-  './data/full_g6.js?v=26', './data/full_g7.js?v=26', './data/full_g8.js?v=26',
-  './data/verbs.js?v=26', './data/seance_audio.js?v=26', './app.js?v=26', 'href="#verbs"', 'href="#seances"', 'family=Cairo'
+  './manifest.json', './logo.png', './styles.css?v=27', './data/pronunciation.js?v=27',
+  './data/units.js?v=27', './data/full_g1.js?v=27', './data/full_g2.js?v=27',
+  './data/full_g3.js?v=27', './data/full_g4.js?v=27', './data/full_g5.js?v=27',
+  './data/full_g6.js?v=27', './data/full_g7.js?v=27', './data/full_g8.js?v=27',
+  './data/verbs.js?v=27', './data/seance_audio.js?v=27', './app.js?v=27', 'href="#verbs"', 'href="#seances"', 'family=Cairo'
 ]) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
