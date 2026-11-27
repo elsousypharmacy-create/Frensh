@@ -21,13 +21,15 @@ loadWindowScript('data/verbs.js', sandbox);
 loadWindowScript('data/seance_audio.js', sandbox);
 
 const { COMM_DATA, COMM_PRON, COMM_VERBS, COMM_SEANCE_AUDIO } = sandbox.window;
-assert.ok(COMM_SEANCE_AUDIO && COMM_SEANCE_AUDIO[1] && COMM_SEANCE_AUDIO[1].dir, 'COMM_SEANCE_AUDIO[1] must define dir');
-const s1Ids = COMM_SEANCE_AUDIO[1].ids || [];
-assert.equal(s1Ids.length, 366, 'Séance 1 audio must cover all 366 phrases');
-s1Ids.forEach((k) => {
-  const p = path.join(COMM_DIR, COMM_SEANCE_AUDIO[1].dir.replace('./', ''), k + '.mp3');
-  assert.ok(fs.existsSync(p) && fs.statSync(p).size > 1000, `Missing or corrupt sliced MP3 for ${k}: ${p}`);
-});
+for (const [num, expectedCount] of [[1, 366], [2, 611]]) {
+  assert.ok(COMM_SEANCE_AUDIO && COMM_SEANCE_AUDIO[num] && COMM_SEANCE_AUDIO[num].dir, `COMM_SEANCE_AUDIO[${num}] must define dir`);
+  const ids = COMM_SEANCE_AUDIO[num].ids || [];
+  assert.equal(ids.length, expectedCount, `Séance ${num} audio must cover all ${expectedCount} phrases`);
+  ids.forEach((k) => {
+    const p = path.join(COMM_DIR, COMM_SEANCE_AUDIO[num].dir.replace('./', ''), k + '.mp3');
+    assert.ok(fs.existsSync(p) && fs.statSync(p).size > 1000, `Missing or corrupt sliced MP3 for s${num}/${k}: ${p}`);
+  });
+}
 assert.ok(COMM_DATA, 'window.COMM_DATA must be defined');
 assert.ok(COMM_VERBS && Array.isArray(COMM_VERBS.verbs) && COMM_VERBS.verbs.length >= 20, 'COMM_VERBS must contain >= 20 A1 verbs');
 assert.ok(Array.isArray(COMM_VERBS.dailySchedule) && COMM_VERBS.dailySchedule.length === 40, 'COMM_VERBS.dailySchedule must have 40 days');
@@ -170,11 +172,11 @@ assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute p
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
 for (const ref of [
-  './manifest.json', './logo.png', './styles.css?v=25', './data/pronunciation.js?v=25',
-  './data/units.js?v=25', './data/full_g1.js?v=25', './data/full_g2.js?v=25',
-  './data/full_g3.js?v=25', './data/full_g4.js?v=25', './data/full_g5.js?v=25',
-  './data/full_g6.js?v=25', './data/full_g7.js?v=25', './data/full_g8.js?v=25',
-  './data/verbs.js?v=25', './data/seance_audio.js?v=25', './app.js?v=25', 'href="#verbs"', 'href="#seances"', 'family=Cairo'
+  './manifest.json', './logo.png', './styles.css?v=26', './data/pronunciation.js?v=26',
+  './data/units.js?v=26', './data/full_g1.js?v=26', './data/full_g2.js?v=26',
+  './data/full_g3.js?v=26', './data/full_g4.js?v=26', './data/full_g5.js?v=26',
+  './data/full_g6.js?v=26', './data/full_g7.js?v=26', './data/full_g8.js?v=26',
+  './data/verbs.js?v=26', './data/seance_audio.js?v=26', './app.js?v=26', 'href="#verbs"', 'href="#seances"', 'family=Cairo'
 ]) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
