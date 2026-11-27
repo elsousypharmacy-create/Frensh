@@ -1,13 +1,13 @@
-const CACHE_NAME = 'sousi-comm-a1-v11';
+const CACHE_NAME = 'sousi-comm-a1-v12';
 const PRECACHE = [
   './',
   './index.html',
-  './styles.css?v=11',
-  './app.js?v=11',
-  './data/units.js?v=11',
-  './data/full_g1.js?v=11',
-  './data/pronunciation.js?v=11',
-  './data/verbs.js?v=11',
+  './styles.css?v=12',
+  './app.js?v=12',
+  './data/units.js?v=12',
+  './data/full_g1.js?v=12',
+  './data/pronunciation.js?v=12',
+  './data/verbs.js?v=12',
   './manifest.json',
   './logo.png'
 ];

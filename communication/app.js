@@ -6,7 +6,7 @@
   const VERBS = window.COMM_VERBS || { categories: [], verbs: [] };
   const STORAGE_KEY = 'sousi_comm_a1_v2';
   const SRS_DAYS = [0, 1, 3, 7, 16, 35, 80];
-  const STAGES = ['1. الحوار', '2. الكروت', '3. الفعل', '4. التمارين'];
+  const STAGES = ['الحوار', 'القواعد', 'الكلمات', 'التعبيرات', 'التمارين'];
 
   const todayStr = () => new Date().toLocaleDateString('en-CA');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
@@ -87,7 +87,7 @@
     dlgIdx: 0,
     dlgCardIdx: 0,
     activeLineIdx: -1,
-    dlgView: 'cards',
+    dlgView: 'full',
     dlgShowAr: true,
     blindListen: false,
     dialogueArOpen: {},
@@ -108,9 +108,7 @@
     verbDrillIdx: 0,
     verbDrillPicked: null,
     verbDrillScore: 0,
-    verbDrillTotal: 0,
-    unitVerbDrillIdx: 0,
-    unitVerbPicked: null
+    verbDrillTotal: 0
   };
 
   // Native MP3 segment player singleton (ZERO TTS for native dialogues)
@@ -362,7 +360,7 @@
     const route = parts[0];
     if (route === 'unit') {
       const uid = Math.min(40, Math.max(1, Number(parts[1]) || state.currentUnit || 1));
-      const stage = Math.min(3, Math.max(0, Number(parts[2]) || 0));
+      const stage = Math.min(STAGES.length - 1, Math.max(0, Number(parts[2]) || 0));
       return { name: 'unit', uid, stage };
     }
     if (route === 'verbs') {
@@ -582,11 +580,11 @@
     return { ok, total };
   }
 
-  function buildStage2Deck(uid, u, dIdx) {
+  function buildDialogueDeck(uid, u, dIdx) {
     const dlgs = getDialogues(u);
     const dlg = dlgs[dIdx] || dlgs[0];
     const turns = dlg.turns || [];
-    const deck = turns.map((t, i) => ({
+    return turns.map((t, i) => ({
       kind: 'line',
       badge: t.speaker || u.ar,
       srsKey: u.fullBook ? (uid + '.d' + dIdx + '.t' + i) : (uid + '.' + Math.min(u.cards.length - 1, i)),
@@ -596,37 +594,6 @@
       clip: t.clip || null,
       image: dlg.image || ''
     }));
-    const includeExpr = dIdx === dlgs.length - 1 || dlgs.length === 1;
-    if (includeExpr) {
-      if (u.fullBook && Array.isArray(u.manieres)) {
-        u.manieres.forEach((m, i) => {
-          deck.push({
-            kind: 'expr',
-            badge: 'Expression · تعبير أساسي',
-            srsKey: uid + '.m' + i,
-            fr: m.fr,
-            ar: m.ar,
-            audio: '',
-            clip: null,
-            image: ''
-          });
-        });
-      } else if (!u.fullBook && Array.isArray(u.cards)) {
-        u.cards.forEach((c, i) => {
-          deck.push({
-            kind: 'expr',
-            badge: 'Expression · جملة أساسية',
-            srsKey: uid + '.' + i,
-            fr: c[0],
-            ar: c[1],
-            audio: '',
-            clip: null,
-            image: ''
-          });
-        });
-      }
-    }
-    return deck;
   }
 
   function renderUnit(uid, stage) {
@@ -643,7 +610,6 @@
           <h1>${esc(u.ar)}</h1>
         </div>
         <button type="button" class="iconBtn" id="focusPronBtn" aria-pressed="${!!state.prefs.pronColors}" title="تلوين النطق والمقاطع">Aa</button>
-        <button type="button" class="iconBtn" id="openNotesBtn" title="القواعد والمفردات">${ico('book', 16)}</button>
         <button type="button" class="iconBtn" id="openVideoBtn" title="فيديو الوحدة">${ico('video', 16)}</button>
       </div>
       <div class="iosSeg stageSeg">
@@ -655,14 +621,70 @@
     const dialogues = getDialogues(u);
     const dIdx = Math.min(dialogues.length - 1, Math.max(0, ui.dlgIdx));
     const dlg = dialogues[dIdx];
-    const switcherHtml = (stage <= 1 && dialogues.length > 1) ? `
-      <div class="iosSeg" style="margin-bottom:8px">
-        ${dialogues.map((d, i) => `<button type="button" class="${i === dIdx ? 'active' : ''}" data-pick-dlg="${i}">حوار ${i + 1}</button>`).join('')}
-      </div>
-    ` : '';
 
     if (stage === 0) {
-      // STEP 1: Full Dialogue First (Scene + Native Audio Player + All Lines)
+      const subBarHtml = `
+        <div class="dlgSubBar">
+          ${dialogues.length > 1 ? `
+            <div class="iosSeg">
+              ${dialogues.map((d, i) => `<button type="button" class="${i === dIdx ? 'active' : ''}" data-pick-dlg="${i}">حوار ${i + 1}</button>`).join('')}
+            </div>
+          ` : ''}
+          <div class="iosSeg">
+            <button type="button" class="${ui.dlgView === 'full' ? 'active' : ''}" data-dlg-view="full">الحوار كامل</button>
+            <button type="button" class="${ui.dlgView === 'cards' ? 'active' : ''}" data-dlg-view="cards">كارت بكارت</button>
+          </div>
+        </div>
+      `;
+
+      if (ui.dlgView === 'cards') {
+        const deck = buildDialogueDeck(uid, u, dIdx);
+        const idx = Math.min(deck.length - 1, Math.max(0, ui.dlgCardIdx));
+        const card = deck[idx] || { kind: 'line', badge: u.ar, srsKey: uid + '.0', fr: '', ar: '', audio: '', clip: null, image: '' };
+        if (card.audio) syncNativeAudio(card.audio);
+        const srsMeta = state.srs[card.srsKey] || { level: 0 };
+        const mastered = (srsMeta.level || 0) >= 1;
+        const turnKey = uid + '-c-' + dIdx + '-' + idx;
+        const showAr = ui.dlgShowAr || !!ui.dialogueArOpen[turnKey];
+        const masked = ui.blindListen && !ui.dialogueArOpen[turnKey];
+
+        return `
+          <div class="focusHeader">${headerHtml}${subBarHtml}</div>
+          <section class="a1Card ${mastered ? 'mastered' : ''}">
+            <div class="a1CardTop">
+              <button type="button" class="iconBtn" id="blindToggleBtn" title="وضع الاستماع" style="${ui.blindListen ? 'color:var(--cyan)' : ''}">${ico('headphones', 16)}</button>
+              <span class="a1CardTitle">${esc(card.badge)}</span>
+              <span class="a1CardCount">${idx + 1} / ${deck.length}</span>
+            </div>
+            <div class="a1CardBody" data-toggle-turn="c-${dIdx}-${idx}" style="cursor:pointer">
+              ${card.image ? `<div class="sceneWrap"><img class="sceneImg compact" src="${esc(card.image)}?v=9" alt="${esc(u.fr)}"></div>` : ''}
+              <div class="focusFr ${masked ? 'blindMask' : ''}" lang="fr">${esc(card.fr)}</div>
+              ${!masked
+                ? `<div class="syllableBar" lang="fr">${PRON.syllables(card.fr, state.prefs.pronColors)}</div>`
+                : '<small class="mut">وضع الاستماع — اضغط لإظهار النص والترجمة</small>'}
+              ${!masked && showAr ? `<div class="focusAr">${esc(card.ar)}</div>` : ''}
+              ${ui.cardGradeToast ? `<small class="mut" style="color:var(--amber)">${esc(ui.cardGradeToast)}</small>` : ''}
+              ${ui.shadowStatus ? `<small class="mut" style="color:var(--cyan)">${esc(ui.shadowStatus)}</small>` : ''}
+              ${ui.shadowUrl ? `<audio controls src="${ui.shadowUrl}" style="width:100%;height:34px"></audio>` : ''}
+            </div>
+            <div class="a1CardFooter">
+              <div class="rowBetween" style="margin-bottom:8px;padding:0 4px">
+                <button type="button" class="miniPill" id="prevTurnBtn" ${idx === 0 ? 'disabled' : ''}>${ico('chevRight', 14)}<span>السابق</span></button>
+                <small class="mut" style="font-size:11px">${mastered ? 'متقنة · م' + srsMeta.level : 'كارت جديد'}</small>
+                <button type="button" class="miniPill" id="nextTurnBtn" ${idx >= deck.length - 1 ? 'disabled' : ''}><span>التالي</span>${ico('chevLeft', 14)}</button>
+              </div>
+              <div class="actionDock">
+                <button type="button" class="dockBtn" id="dockSpeedBtn" title="تبديل السرعة"><span class="icoNum">${nativeAudioRate}×</span></button>
+                <button type="button" class="dockBtn bad" id="cardAgainBtn" data-srs-key="${esc(card.srsKey)}" title="نسيتها — راجعها اليوم">${ico('x', 20)}</button>
+                <button type="button" class="dockBtn playMain" id="cardPlayBtn" data-state="paused" aria-label="تشغيل الصوت">${ico('play', 24, 'fill')}</button>
+                <button type="button" class="dockBtn good" id="cardGoodBtn" data-srs-key="${esc(card.srsKey)}" title="أتقنتها — التالي">${ico('check', 20)}</button>
+                <button type="button" class="dockBtn ${ui.shadowRecording ? 'recActive' : ''}" id="shadowRecordBtn" title="سجّل نطقك وقارن">${ui.shadowRecording ? ico('stop', 18, 'fill') : ico('mic', 19)}</button>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
       const turns = dlg.turns || [];
       if (dlg.audio) syncNativeAudio(dlg.audio);
       const durSec = nativeAudio && nativeAudio.duration ? Math.ceil(nativeAudio.duration) : 100;
@@ -702,128 +724,168 @@
       `;
 
       return `
-        <div class="focusHeader">${headerHtml}${switcherHtml}</div>
+        <div class="focusHeader">${headerHtml}${subBarHtml}</div>
         <div class="focusScroll">${fullDialogueHtml}</div>
         <div class="lessonFooter">
-          <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: كارت لكل سطر و Expressions</span>${ico('chevLeft', 18)}</button>
+          <button type="button" class="pillBtn" style="min-height:50px;padding:0 16px" data-dlg-view="cards">${ico('cards', 16)}<span>كارت بكارت</span></button>
+          <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: القواعد</span>${ico('chevLeft', 18)}</button>
         </div>
       `;
     }
 
     if (stage === 1) {
-      // STEP 2: Single-Card Focus Deck (Dialogue Lines + Unit Expressions)
-      const deck = buildStage2Deck(uid, u, dIdx);
-      const idx = Math.min(deck.length - 1, Math.max(0, ui.dlgCardIdx));
-      const card = deck[idx] || { kind: 'line', badge: u.ar, srsKey: uid + '.0', fr: '', ar: '', audio: '', clip: null, image: '' };
-      if (card.audio) syncNativeAudio(card.audio);
-      const srsMeta = state.srs[card.srsKey] || { level: 0 };
-      const mastered = (srsMeta.level || 0) >= 1;
-      const turnKey = uid + '-c-' + dIdx + '-' + idx;
-      const showAr = ui.dlgShowAr || !!ui.dialogueArOpen[turnKey];
-      const masked = ui.blindListen && !ui.dialogueArOpen[turnKey];
+      // STAGE 1: القواعد (Grammaire)
+      const grammarHtml = u.fullBook
+        ? ((u.grammarBoxes || []).map((box) => `
+            <section class="bookBox">
+              <div class="bookBoxHead">
+                <span class="bookBoxTag gram">Grammaire</span>
+                <strong lang="fr" style="font-size:13px">${esc(box.title)}</strong>
+              </div>
+              <div class="iosList" style="margin-bottom:0;background:transparent">
+                ${box.items.map((it) => `
+                  <div class="iosRow" style="padding:10px 2px">
+                    <div class="iosRowText">
+                      <div lang="fr" style="font-size:15px;font-weight:700">${frHtml(it.fr)}</div>
+                      <small style="margin-top:3px">${esc(it.ar)}</small>
+                    </div>
+                    <button type="button" class="circleBtn" style="width:36px;height:36px" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          `).join('') || '<section class="bookBox"><p class="mut">لا توجد صناديق قواعد إضافية لهذه الوحدة.</p></section>')
+        : `
+            <section class="bookBox">
+              <div class="bookBoxHead">
+                <span class="bookBoxTag gram">Grammaire</span>
+                <strong style="font-size:13px">القواعد والملاحظات</strong>
+              </div>
+              <div class="iosList" style="margin-bottom:0;background:transparent">
+                ${(u.notes || []).map((n) => `
+                  <div class="iosRow" style="padding:10px 2px">
+                    <div class="iosRowText"><strong>${esc(n)}</strong></div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          `;
 
       return `
-        <div class="focusHeader">${headerHtml}${switcherHtml}</div>
-        <section class="a1Card ${mastered ? 'mastered' : ''}">
-          <div class="a1CardTop">
-            <button type="button" class="iconBtn" id="blindToggleBtn" title="وضع الاستماع" style="${ui.blindListen ? 'color:var(--cyan)' : ''}">${ico('headphones', 16)}</button>
-            <span class="a1CardTitle">${card.kind === 'expr' ? `<span class="exprBadge">${esc(card.badge)}</span>` : esc(card.badge)}</span>
-            <span class="a1CardCount">${idx + 1} / ${deck.length}</span>
-          </div>
-          <div class="a1CardBody" data-toggle-turn="c-${dIdx}-${idx}" style="cursor:pointer">
-            ${card.image ? `<div class="sceneWrap"><img class="sceneImg compact" src="${esc(card.image)}?v=9" alt="${esc(u.fr)}"></div>` : ''}
-            <div class="focusFr ${masked ? 'blindMask' : ''}" lang="fr">${esc(card.fr)}</div>
-            ${!masked
-              ? `<div class="syllableBar" lang="fr">${PRON.syllables(card.fr, state.prefs.pronColors)}</div>`
-              : '<small class="mut">وضع الاستماع — اضغط لإظهار النص والترجمة</small>'}
-            ${!masked && showAr ? `<div class="focusAr">${esc(card.ar)}</div>` : ''}
-            ${ui.cardGradeToast ? `<small class="mut" style="color:var(--amber)">${esc(ui.cardGradeToast)}</small>` : ''}
-            ${ui.shadowStatus ? `<small class="mut" style="color:var(--cyan)">${esc(ui.shadowStatus)}</small>` : ''}
-            ${ui.shadowUrl ? `<audio controls src="${ui.shadowUrl}" style="width:100%;height:34px"></audio>` : ''}
-          </div>
-          <div class="a1CardFooter">
-            <div class="rowBetween" style="margin-bottom:8px;padding:0 4px">
-              <button type="button" class="miniPill" id="prevTurnBtn" ${idx === 0 ? 'disabled' : ''}>${ico('chevRight', 14)}<span>السابق</span></button>
-              <small class="mut" style="font-size:11px">${mastered ? 'متقنة · م' + srsMeta.level : 'كارت جديد'}</small>
-              <button type="button" class="miniPill" id="nextTurnBtn" ${idx >= deck.length - 1 ? 'disabled' : ''}><span>التالي</span>${ico('chevLeft', 14)}</button>
-            </div>
-            <div class="actionDock">
-              <button type="button" class="dockBtn" id="dockSpeedBtn" title="تبديل السرعة"><span class="icoNum">${nativeAudioRate}×</span></button>
-              <button type="button" class="dockBtn bad" id="cardAgainBtn" data-srs-key="${esc(card.srsKey)}" title="نسيتها — راجعها اليوم">${ico('x', 20)}</button>
-              <button type="button" class="dockBtn playMain" id="cardPlayBtn" data-state="paused" aria-label="تشغيل الصوت">${ico('play', 24, 'fill')}</button>
-              <button type="button" class="dockBtn good" id="cardGoodBtn" data-srs-key="${esc(card.srsKey)}" title="أتقنتها — التالي">${ico('check', 20)}</button>
-              <button type="button" class="dockBtn ${ui.shadowRecording ? 'recActive' : ''}" id="shadowRecordBtn" title="سجّل نطقك وقارن">${ui.shadowRecording ? ico('stop', 18, 'fill') : ico('mic', 19)}</button>
-            </div>
-          </div>
-        </section>
+        <div class="focusHeader">${headerHtml}</div>
+        <div class="focusScroll">${grammarHtml}</div>
+        <div class="lessonFooter">
+          <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>الحوار</span></button>
+          <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: الكلمات</span>${ico('chevLeft', 18)}</button>
+        </div>
       `;
     }
 
     if (stage === 2) {
-      // STEP 3: Today's Scheduled Verb + Inline Conjugation Mini-Drill
-      const dv = VERBS.forDay ? VERBS.forDay(uid) : null;
-      let verbHtml = '<div class="surface"><p class="mut">لا يوجد فعل محدد لهذا اليوم.</p></div>';
-      if (dv && dv.verb) {
-        const v = dv.verb;
-        const drills = buildVerbDrills(v.id);
-        const dIdxV = ui.unitVerbDrillIdx % Math.max(1, drills.length);
-        const q = drills[dIdxV];
-        const picked = ui.unitVerbPicked;
-        const has = typeof picked === 'string';
-        verbHtml = `
-          <section class="surface">
-            <div class="rowBetween" style="margin-bottom:6px">
-              <div>
-                <span class="dailyVerbBadge">${dv.isReview ? 'مراجعة فعل اليوم ' + uid : 'فعل اليوم · الوحدة ' + uid}</span>
-                <h2 lang="fr" style="color:var(--cyan);font-size:21px;margin-top:4px">${esc(v.inf)}</h2>
-                <small class="mut">${esc(v.ar)}</small>
+      // STAGE 2: الكلمات (Vocabulaire)
+      const vocabHtml = u.fullBook
+        ? ((u.vocabBoxes || []).map((box) => `
+            <section class="bookBox">
+              <div class="bookBoxHead">
+                <span class="bookBoxTag vocab">Vocabulaire</span>
+                <strong lang="fr" style="font-size:13px">${esc(box.title)}</strong>
               </div>
-              <button type="button" class="circleBtn" style="width:40px;height:40px" data-speak-text="${esc(v.example.fr)}">${ico('volume', 16)}</button>
-            </div>
-            <div class="verbGrid">
-              ${v.forms.map(([pro, form]) => `
-                <div class="verbCell"><small>${esc(pro)}</small><strong>${frHtml(form)}</strong></div>
-              `).join('')}
-            </div>
-            <div class="feedbackBox" style="margin-bottom:8px">${esc(v.tip)}</div>
-            <div lang="fr" style="font-size:14px;font-weight:700">${frHtml(v.example.fr)}</div>
-            <small class="mut">${esc(v.example.ar)}</small>
-          </section>
-          ${q ? `
-            <section class="surface">
-              <div class="rowBetween" style="margin-bottom:8px">
-                <strong>تدريب سريع على ${esc(v.inf)}</strong>
-                <span class="mut">${dIdxV + 1} / ${drills.length}</span>
-              </div>
-              <div class="focusFr" lang="fr" style="font-size:19px;margin-bottom:10px">${esc(q.pro)} + <span style="color:var(--cyan)">${esc(q.inf)}</span></div>
-              ${q.opts.map((opt) => {
-                let cls = 'optBtn';
-                if (has) {
-                  if (opt === q.ans) cls += ' correct';
-                  else if (picked === opt) cls += ' wrong';
-                }
-                return `<button type="button" class="${cls}" data-unit-verb-opt="${esc(opt)}" data-verb-ans="${esc(q.ans)}" data-verb-key="${esc(q.id)}"><span>${esc(q.pro)} <strong>${esc(opt)}</strong></span></button>`;
-              }).join('')}
-              ${has ? `<div class="feedbackBox" style="margin-bottom:8px">${picked === q.ans ? '✓ ممتاز!' : '✕ الصحيح: ' + esc(q.pro + ' ' + q.ans)}</div>` : ''}
-              <div class="cardPager" style="margin-top:8px">
-                <button type="button" class="pillBtn" id="prevUnitVerbBtn" ${ui.unitVerbDrillIdx === 0 ? 'disabled' : ''}>${ico('chevRight', 14)}<span>السابق</span></button>
-                <button type="button" class="pillBtn accent" id="nextUnitVerbBtn"><span>التمرين التالي</span>${ico('chevLeft', 14)}</button>
+              <div class="iosList" style="margin-bottom:0;background:transparent">
+                ${box.items.map((it) => `
+                  <div class="iosRow" style="padding:10px 2px">
+                    <div class="iosRowText">
+                      <div lang="fr" style="font-size:15px;font-weight:700">${frHtml(it.fr)}</div>
+                      <small style="margin-top:3px">${esc(it.ar)}</small>
+                    </div>
+                    <button type="button" class="circleBtn" style="width:36px;height:36px" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button>
+                  </div>
+                `).join('')}
               </div>
             </section>
-          ` : ''}
-        `;
-      }
+          `).join('') || '<section class="bookBox"><p class="mut">لا توجد قوائم مفردات إضافية لهذه الوحدة.</p></section>')
+        : `
+            <section class="bookBox">
+              <div class="bookBoxHead">
+                <span class="bookBoxTag vocab">Vocabulaire</span>
+                <strong style="font-size:13px">الكلمات والعبارات</strong>
+              </div>
+              <div class="iosList" style="margin-bottom:0;background:transparent">
+                ${(u.cards || []).map(([fr, ar]) => `
+                  <div class="iosRow" style="padding:10px 2px">
+                    <div class="iosRowText">
+                      <div lang="fr" style="font-size:15px;font-weight:700">${frHtml(fr)}</div>
+                      <small style="margin-top:3px">${esc(ar)}</small>
+                    </div>
+                    <button type="button" class="circleBtn" style="width:36px;height:36px" data-speak-text="${esc(fr)}">${ico('volume', 15)}</button>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          `;
+
       return `
         <div class="focusHeader">${headerHtml}</div>
-        <div class="focusScroll">${verbHtml}</div>
+        <div class="focusScroll">${vocabHtml}</div>
         <div class="lessonFooter">
-          <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>الكروت</span></button>
+          <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>القواعد</span></button>
+          <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: التعبيرات</span>${ico('chevLeft', 18)}</button>
+        </div>
+      `;
+    }
+
+    if (stage === 3) {
+      // STAGE 3: التعبيرات (Manières de dire + Remarque culturelle)
+      const exprList = u.fullBook
+        ? (u.manieres || []).map((m, i) => ({ fr: m.fr, ar: m.ar, key: uid + '.m' + i }))
+        : (u.cards || []).map((c, i) => ({ fr: c[0], ar: c[1], key: uid + '.' + i }));
+
+      const culturalHtml = (u.fullBook && Array.isArray(u.culturalNotes) && u.culturalNotes.length > 0)
+        ? `
+          <div class="culturalBox">
+            <strong lang="fr">Remarque culturelle · ملاحظة ثقافية</strong>
+            ${u.culturalNotes.map((n) => `<div>${esc(n)}</div>`).join('')}
+          </div>
+        `
+        : '';
+
+      const exprHtml = `
+        <section class="bookBox">
+          <div class="bookBoxHead">
+            <span class="bookBoxTag expr">Manières de dire</span>
+            <strong style="font-size:13px">التعبيرات الأساسية</strong>
+          </div>
+          <div class="iosList" style="margin-bottom:0;background:transparent">
+            ${exprList.map((it) => {
+              const saved = !!state.srs[it.key];
+              return `
+                <div class="iosRow" style="padding:10px 2px">
+                  <div class="iosRowText">
+                    <div lang="fr" style="font-size:15px;font-weight:700">${frHtml(it.fr)}</div>
+                    <small style="margin-top:3px">${esc(it.ar)}</small>
+                  </div>
+                  <button type="button" class="srsMiniBtn ${saved ? 'saved' : ''}" data-save-srs="${esc(it.key)}" title="${saved ? 'محفوظ في المراجعة' : 'أضف للمراجعة المتباعدة'}">
+                    ${saved ? ico('check', 13) + '<span>في المراجعة</span>' : '<span>+ مراجعة</span>'}
+                  </button>
+                  <button type="button" class="circleBtn" style="width:36px;height:36px" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+        ${culturalHtml}
+      `;
+
+      return `
+        <div class="focusHeader">${headerHtml}</div>
+        <div class="focusScroll">${exprHtml}</div>
+        <div class="lessonFooter">
+          <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>الكلمات</span></button>
           <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: التمارين</span>${ico('chevLeft', 18)}</button>
         </div>
       `;
     }
 
-    // STEP 4: Full Unabridged Book Exercises
+    // STAGE 4: التمارين (Activités)
     const { cards, jumps } = flattenActivities(uid, u);
     const cIdx = Math.min(cards.length - 1, Math.max(0, ui.actCardIdx));
     const cur = cards[cIdx];
@@ -847,7 +909,7 @@
       <div class="focusHeader">${headerHtml}</div>
       <div class="focusScroll">${exBody}</div>
       <div class="lessonFooter">
-        <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>الفعل</span></button>
+        <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>التعبيرات</span></button>
         <button type="button" class="ctaBtn" id="completeUnitBtn">${ico('check', 18)}<span>إنهاء اليوم ${uid} والانتقال للتالي</span></button>
       </div>
     `;
@@ -1398,6 +1460,25 @@
       return;
     }
 
+    const dlgViewBtn = t.closest('[data-dlg-view]');
+    if (dlgViewBtn) {
+      stopAudio();
+      ui.dlgView = dlgViewBtn.dataset.dlgView === 'cards' ? 'cards' : 'full';
+      ui.dlgCardIdx = 0;
+      ui.cardGradeToast = '';
+      ui.shadowStatus = '';
+      render();
+      return;
+    }
+
+    const saveSrsBtn = t.closest('[data-save-srs]');
+    if (saveSrsBtn) {
+      const k = saveSrsBtn.dataset.saveSrs;
+      if (k && !state.srs[k]) rateSrs(k, 'good');
+      render();
+      return;
+    }
+
     if (t.closest('#blindToggleBtn')) { ui.blindListen = !ui.blindListen; render(); return; }
 
     if (t.closest('#prevTurnBtn')) {
@@ -1413,7 +1494,7 @@
       stopAudio();
       const route = parseRoute();
       const u = DATA.units[(route.uid || 1) - 1];
-      const deck = buildStage2Deck(route.uid || 1, u, Math.min(getDialogues(u).length - 1, ui.dlgIdx));
+      const deck = buildDialogueDeck(route.uid || 1, u, Math.min(getDialogues(u).length - 1, ui.dlgIdx));
       ui.dlgCardIdx = Math.min(deck.length - 1, ui.dlgCardIdx + 1);
       ui.cardGradeToast = '';
       ui.shadowStatus = '';
@@ -1433,7 +1514,7 @@
       const route = parseRoute();
       const u = DATA.units[(route.uid || 1) - 1];
       const dIdx = Math.min(getDialogues(u).length - 1, ui.dlgIdx);
-      const deck = buildStage2Deck(route.uid || 1, u, dIdx);
+      const deck = buildDialogueDeck(route.uid || 1, u, dIdx);
       const card = deck[Math.min(deck.length - 1, Math.max(0, ui.dlgCardIdx))];
       if (card && card.audio && card.clip) {
         playNativeSegment(card.audio, card.clip[0], card.clip[1]);
@@ -1482,7 +1563,7 @@
       const u = DATA.units[(route.uid || 1) - 1];
       const dlgs = getDialogues(u);
       const dIdx = Math.min(dlgs.length - 1, ui.dlgIdx);
-      const deck = buildStage2Deck(route.uid || 1, u, dIdx);
+      const deck = buildDialogueDeck(route.uid || 1, u, dIdx);
       ui.cardGradeToast = '';
       ui.shadowStatus = '';
       if (ui.dlgCardIdx < deck.length - 1) {
@@ -1492,56 +1573,13 @@
         ui.dlgIdx = dIdx + 1;
         ui.dlgCardIdx = 0;
         ui.activeLineIdx = -1;
-        location.hash = '#unit/' + (route.uid || 1) + '/0';
+        ui.dlgView = 'full';
+        render();
       } else {
-        location.hash = '#unit/' + (route.uid || 1) + '/2';
+        location.hash = '#unit/' + (route.uid || 1) + '/1';
       }
       return;
     }
-
-    if (t.closest('#openNotesBtn')) {
-      const route = parseRoute();
-      const u = DATA.units[(route.uid || 1) - 1];
-      const body = document.getElementById('notesModalBody');
-      const titleEl = document.getElementById('notesModalTitle');
-      if (titleEl) titleEl.textContent = 'قواعد ومفردات الوحدة ' + u.id;
-      if (body) {
-        if (u.fullBook) {
-          const gr = (u.grammarBoxes || []).map((box) => `
-            <div class="groupLabel"><span>${esc(box.title)}</span></div>
-            <div class="iosList">${box.items.map((it) => `<div class="iosRow"><div class="iosRowText"><div lang="fr" style="font-size:14px;font-weight:700">${frHtml(it.fr)}</div><small>${esc(it.ar)}</small></div><button type="button" class="circleBtn" style="width:36px;height:36px" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button></div>`).join('')}</div>
-          `).join('');
-          const vc = (u.vocabBoxes || []).map((box) => `
-            <div class="groupLabel"><span>${esc(box.title)}</span></div>
-            <div class="iosList">${box.items.map((it) => `<div class="iosRow"><div class="iosRowText"><div lang="fr" style="font-size:14px;font-weight:700">${frHtml(it.fr)}</div><small>${esc(it.ar)}</small></div><button type="button" class="circleBtn" style="width:36px;height:36px" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button></div>`).join('')}</div>
-          `).join('');
-          const cn = (u.culturalNotes || []).length ? `<div class="feedbackBox" style="margin-top:8px">${u.culturalNotes.map((n) => esc(n)).join('<br>')}</div>` : '';
-          body.innerHTML = gr + vc + cn;
-        } else {
-          body.innerHTML = `<div class="iosList">${u.notes.map((n) => `<div class="iosRow"><div class="iosRowText"><strong>${esc(n)}</strong></div></div>`).join('')}</div>`;
-        }
-        document.getElementById('notesModal').hidden = false;
-      }
-      return;
-    }
-
-    if (t.closest('#closeNotesBtn') || t.id === 'notesModal') {
-      const nm = document.getElementById('notesModal');
-      if (nm) nm.hidden = true;
-      return;
-    }
-
-    const uvOpt = t.closest('[data-unit-verb-opt]');
-    if (uvOpt) {
-      const opt = uvOpt.dataset.unitVerbOpt, ans = uvOpt.dataset.verbAns, key = uvOpt.dataset.verbKey;
-      if (typeof ui.unitVerbPicked === 'string') return;
-      ui.unitVerbPicked = opt;
-      if (opt === ans) { state.verbMastery[key] = true; save(); }
-      render();
-      return;
-    }
-    if (t.closest('#prevUnitVerbBtn')) { ui.unitVerbDrillIdx = Math.max(0, ui.unitVerbDrillIdx - 1); ui.unitVerbPicked = null; render(); return; }
-    if (t.closest('#nextUnitVerbBtn')) { ui.unitVerbDrillIdx += 1; ui.unitVerbPicked = null; render(); return; }
 
     if (t.closest('#openVideoBtn')) {
       const route = parseRoute();
@@ -1591,9 +1629,6 @@
       render();
       return;
     }
-
-    const sTab = t.closest('[data-study-tab]');
-    if (sTab) { ui.studyTab = sTab.dataset.studyTab; render(); return; }
 
     if (t.closest('#shadowRecordBtn')) { toggleRecording(); return; }
 
@@ -1944,8 +1979,8 @@
   window.addEventListener('hashchange', () => {
     stopAudio();
     ui.actCardIdx = 0; ui.dlgIdx = 0; ui.dlgCardIdx = 0; ui.activeLineIdx = -1;
-    ui.unitVerbDrillIdx = 0; ui.unitVerbPicked = null; ui.showModelAnswer = false;
-    ui.shadowStatus = ''; ui.cardGradeToast = ''; ui.dlgView = 'cards';
+    ui.showModelAnswer = false;
+    ui.shadowStatus = ''; ui.cardGradeToast = ''; ui.dlgView = 'full';
     render();
   });
 

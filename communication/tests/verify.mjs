@@ -145,9 +145,10 @@ assert.ok(swCode.includes('self.registration.scope'), 'sw.js must restrict fetch
 assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute paths');
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
-for (const ref of ['./manifest.json', './logo.png', './styles.css?v=11', './data/pronunciation.js?v=11', './data/units.js?v=11', './data/full_g1.js?v=11', './data/verbs.js?v=11', './app.js?v=11', 'id="notesModal"', 'href="#verbs"', 'family=Cairo']) {
+for (const ref of ['./manifest.json', './logo.png', './styles.css?v=12', './data/pronunciation.js?v=12', './data/units.js?v=12', './data/full_g1.js?v=12', './data/verbs.js?v=12', './app.js?v=12', 'href="#verbs"', 'family=Cairo']) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
+assert.ok(!html.includes('id="notesModal"'), 'index.html must NOT contain #notesModal');
 assert.ok(!html.includes('href="#book"'), 'index.html bottomNav must NOT include #book');
 assert.ok(!/(?:href|src)=["']\/(?!\/)/.test(html), 'index.html must not contain root-absolute / paths');
 
@@ -155,8 +156,8 @@ const cssCode = fs.readFileSync(path.join(COMM_DIR, 'styles.css'), 'utf8');
 assert.ok(cssCode.includes('100dvh') && cssCode.includes('overflow: hidden') && cssCode.includes('.a1CardFooter'), 'styles.css must lock mobile app-shell viewport');
 
 const appCode = fs.readFileSync(path.join(COMM_DIR, 'app.js'), 'utf8');
-for (const stTitle of ['1. الحوار', '2. الكروت', '3. الفعل', '4. التمارين']) {
-  assert.ok(appCode.includes(stTitle), `app.js missing linear stage title ${stTitle}`);
+for (const stTitle of ['الحوار', 'القواعد', 'الكلمات', 'التعبيرات', 'التمارين', 'Manières de dire', 'Grammaire', 'Vocabulaire', 'Remarque culturelle', 'data-dlg-view']) {
+  assert.ok(appCode.includes(stTitle), `app.js missing expected stage/marker ${stTitle}`);
 }
 new vm.Script(appCode, { filename: 'app.js' });
 new vm.Script(swCode, { filename: 'sw.js' });
