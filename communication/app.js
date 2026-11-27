@@ -674,6 +674,43 @@
     return { ok, total };
   }
 
+  function renderBookItem(fr, ar, extraBtnHtml = '') {
+    const colonIdx = String(fr).indexOf(' : ');
+    const cat = colonIdx > 0 ? String(fr).slice(0, colonIdx).trim() : '';
+    const rest = colonIdx > 0 ? String(fr).slice(colonIdx + 3).trim() : '';
+    const hasChips = cat && rest && rest.includes(',');
+    if (hasChips) {
+      const chips = rest.split(',').map((s) => s.trim()).filter(Boolean);
+      return `
+        <div class="bookItem">
+          <div class="bookItemTop">
+            <div class="bookCatTitle" lang="fr">${frHtml(cat)}</div>
+            <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+              ${extraBtnHtml}
+              <button type="button" class="circleBtn" data-speak-text="${esc(fr)}">${ico('volume', 15)}</button>
+            </div>
+          </div>
+          <div class="wordChips">
+            ${chips.map((ch) => `<button type="button" class="wordChipBtn" lang="fr" data-speak-text="${esc(ch.replace(/\.+$/, ''))}">${frHtml(ch)}</button>`).join('')}
+          </div>
+          ${ar ? `<div class="bookItemAr">${esc(ar)}</div>` : ''}
+        </div>
+      `;
+    }
+    return `
+      <div class="bookItem">
+        <div class="bookItemTop">
+          <div class="bookItemFr" lang="fr">${frHtml(fr)}</div>
+          <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+            ${extraBtnHtml}
+            <button type="button" class="circleBtn" data-speak-text="${esc(fr)}">${ico('volume', 15)}</button>
+          </div>
+        </div>
+        ${ar ? `<div class="bookItemAr">${esc(ar)}</div>` : ''}
+      </div>
+    `;
+  }
+
   function renderUnit(uid, stage, routeDIdx, animCls = '') {
     const u = DATA.units[uid - 1];
     state.currentUnit = uid;
@@ -787,16 +824,8 @@
                 <span class="bookBoxTag vocab">Vocabulaire</span>
                 <strong lang="fr" style="font-size:13px">${esc(box.title)}</strong>
               </div>
-              <div class="iosList" style="margin-bottom:0;background:transparent">
-                ${box.items.map((it) => `
-                  <div class="iosRow" style="padding:10px 2px">
-                    <div class="iosRowText">
-                      <div lang="fr" style="font-size:15.5px;font-weight:600">${frHtml(it.fr)}</div>
-                      <small style="margin-top:3px;color:var(--mut-2)">${esc(it.ar)}</small>
-                    </div>
-                    <button type="button" class="circleBtn" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button>
-                  </div>
-                `).join('')}
+              <div>
+                ${box.items.map((it) => renderBookItem(it.fr, it.ar)).join('')}
               </div>
             </section>
           `).join('') || '<section class="bookBox"><p class="mut">لا توجد قوائم مفردات إضافية لهذا الدرس.</p></section>')
@@ -806,16 +835,8 @@
                 <span class="bookBoxTag vocab">Vocabulaire</span>
                 <strong style="font-size:13px">الكلمات والعبارات</strong>
               </div>
-              <div class="iosList" style="margin-bottom:0;background:transparent">
-                ${(u.cards || []).map(([fr, ar]) => `
-                  <div class="iosRow" style="padding:10px 2px">
-                    <div class="iosRowText">
-                      <div lang="fr" style="font-size:15.5px;font-weight:600">${frHtml(fr)}</div>
-                      <small style="margin-top:3px;color:var(--mut-2)">${esc(ar)}</small>
-                    </div>
-                    <button type="button" class="circleBtn" data-speak-text="${esc(fr)}">${ico('volume', 15)}</button>
-                  </div>
-                `).join('')}
+              <div>
+                ${(u.cards || []).map(([fr, ar]) => renderBookItem(fr, ar)).join('')}
               </div>
             </section>
           `;
@@ -856,21 +877,11 @@
             <span class="bookBoxTag expr">Manières de dire</span>
             <strong style="font-size:13px">التعبيرات الأساسية</strong>
           </div>
-          <div class="iosList" style="margin-bottom:0;background:transparent">
+          <div>
             ${exprList.map((it) => {
               const saved = !!state.srs[it.key];
-              return `
-                <div class="iosRow" style="padding:10px 2px">
-                  <div class="iosRowText">
-                    <div lang="fr" style="font-size:15.5px;font-weight:600">${frHtml(it.fr)}</div>
-                    <small style="margin-top:3px;color:var(--mut-2)">${esc(it.ar)}</small>
-                  </div>
-                  <button type="button" class="srsMiniBtn ${saved ? 'saved' : ''}" data-save-srs="${esc(it.key)}" title="${saved ? 'محفوظ في المراجعة' : 'أضف للمراجعة المتباعدة'}">
-                    ${saved ? ico('check', 13) + '<span>في المراجعة</span>' : '<span>+ مراجعة</span>'}
-                  </button>
-                  <button type="button" class="circleBtn" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button>
-                </div>
-              `;
+              const srsBtn = `<button type="button" class="srsMiniBtn ${saved ? 'saved' : ''}" data-save-srs="${esc(it.key)}" title="${saved ? 'محفوظ في المراجعة' : 'أضف للمراجعة المتباعدة'}">${saved ? ico('check', 13) + '<span>في المراجعة</span>' : '<span>+ مراجعة</span>'}</button>`;
+              return renderBookItem(it.fr, it.ar, srsBtn);
             }).join('')}
           </div>
         </section>
@@ -897,16 +908,8 @@
                 <span class="bookBoxTag gram">Grammaire</span>
                 <strong lang="fr" style="font-size:13px">${esc(box.title)}</strong>
               </div>
-              <div class="iosList" style="margin-bottom:0;background:transparent">
-                ${box.items.map((it) => `
-                  <div class="iosRow" style="padding:10px 2px">
-                    <div class="iosRowText">
-                      <div lang="fr" style="font-size:15.5px;font-weight:600">${frHtml(it.fr)}</div>
-                      <small style="margin-top:3px;color:var(--mut-2)">${esc(it.ar)}</small>
-                    </div>
-                    <button type="button" class="circleBtn" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button>
-                  </div>
-                `).join('')}
+              <div>
+                ${box.items.map((it) => renderBookItem(it.fr, it.ar)).join('')}
               </div>
             </section>
           `).join('') || '<section class="bookBox"><p class="mut">لا توجد صناديق قواعد إضافية لهذا الدرس.</p></section>')
@@ -916,10 +919,10 @@
                 <span class="bookBoxTag gram">Grammaire</span>
                 <strong style="font-size:13px">القواعد والملاحظات</strong>
               </div>
-              <div class="iosList" style="margin-bottom:0;background:transparent">
+              <div>
                 ${(u.notes || []).map((n) => `
-                  <div class="iosRow" style="padding:10px 2px">
-                    <div class="iosRowText"><strong>${esc(n)}</strong></div>
+                  <div class="bookItem">
+                    <div class="bookItemAr" style="color:var(--ink);font-weight:600">${esc(n)}</div>
                   </div>
                 `).join('')}
               </div>
