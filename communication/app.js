@@ -319,10 +319,77 @@
 
   let seanceSpeechTok = 0;
   let seanceAudio = typeof Audio !== 'undefined' ? new Audio() : null;
+  let seanceAudioSrc = '';
+  let seanceClipEnd = null;
+  let seanceRafId = 0;
+  let seanceDoneCb = null;
   let seanceActiveEl = null;
+
+  if (seanceAudio) {
+    seanceAudio.preload = 'auto';
+    const checkStop = () => {
+      if (seanceClipEnd !== null && seanceAudio.currentTime >= seanceClipEnd - 0.012) {
+        seanceClipEnd = null;
+        try { seanceAudio.pause(); } catch (_) {}
+        if (seanceRafId && typeof cancelAnimationFrame === 'function') {
+          cancelAnimationFrame(seanceRafId);
+          seanceRafId = 0;
+        }
+        const cb = seanceDoneCb;
+        seanceDoneCb = null;
+        if (cb) cb();
+      }
+    };
+    seanceAudio.addEventListener('timeupdate', checkStop);
+    seanceAudio.addEventListener('ended', () => {
+      seanceClipEnd = null;
+      const cb = seanceDoneCb;
+      seanceDoneCb = null;
+      if (cb) cb();
+    });
+  }
+
+  function watchSeanceClip() {
+    if (seanceRafId && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(seanceRafId);
+      seanceRafId = 0;
+    }
+    if (typeof requestAnimationFrame !== 'function' || !seanceAudio || seanceClipEnd === null) return;
+    const tick = () => {
+      if (!seanceAudio || seanceClipEnd === null || seanceAudio.paused) { seanceRafId = 0; return; }
+      if (seanceAudio.currentTime >= seanceClipEnd - 0.012) {
+        seanceClipEnd = null;
+        seanceRafId = 0;
+        try { seanceAudio.pause(); } catch (_) {}
+        const cb = seanceDoneCb;
+        seanceDoneCb = null;
+        if (cb) cb();
+        return;
+      }
+      seanceRafId = requestAnimationFrame(tick);
+    };
+    seanceRafId = requestAnimationFrame(tick);
+  }
+
+  function ensureSeanceSpriteLoaded(num) {
+    const sprite = window.COMM_SEANCE_AUDIO && window.COMM_SEANCE_AUDIO[num];
+    if (!seanceAudio || !sprite || !sprite.src) return null;
+    if (seanceAudioSrc !== sprite.src) {
+      seanceAudioSrc = sprite.src;
+      seanceAudio.src = sprite.src;
+      try { seanceAudio.load(); } catch (_) {}
+    }
+    return sprite;
+  }
 
   function stopSeanceAudio() {
     seanceSpeechTok++;
+    seanceClipEnd = null;
+    seanceDoneCb = null;
+    if (seanceRafId && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(seanceRafId);
+      seanceRafId = 0;
+    }
     if (seanceAudio && !seanceAudio.paused) {
       try { seanceAudio.pause(); } catch (_) {}
     }
@@ -348,11 +415,41 @@
     }
   }
 
-  function seancePlayOne(id, text, haveSet, done) {
+  function seancePlayOne(id, text, num, haveSet, done) {
     const tok = seanceSpeechTok;
-    const fin = () => { if (tok === seanceSpeechTok) done(); };
+    let finished = false;
+    const fin = () => {
+      if (finished || tok !== seanceSpeechTok) return;
+      finished = true;
+      done();
+    };
+    const sprite = window.COMM_SEANCE_AUDIO && window.COMM_SEANCE_AUDIO[num];
+    const clip = id && sprite && sprite.clips && sprite.clips[id];
+    if (seanceAudio && clip && Array.isArray(clip)) {
+      ensureSeanceSpriteLoaded(num);
+      const startSec = Math.max(0, Number(clip[0]) || 0);
+      const endSec = Math.max(startSec + 0.08, Number(clip[1]) || startSec + 0.5);
+      seanceClipEnd = endSec;
+      seanceDoneCb = fin;
+      seanceAudio.onended = null;
+      seanceAudio.onerror = () => { seanceClipEnd = null; seanceDoneCb = null; seanceTts(text, fin); };
+      const go = () => {
+        if (tok !== seanceSpeechTok) return;
+        try { seanceAudio.currentTime = startSec; } catch (_) {}
+        seanceAudio.playbackRate = ui.seanceRate || 1;
+        seanceAudio.play()
+          .then(() => { if (tok === seanceSpeechTok) watchSeanceClip(); })
+          .catch(() => { seanceClipEnd = null; seanceDoneCb = null; seanceTts(text, fin); });
+      };
+      if (seanceAudio.readyState >= 1) go();
+      else seanceAudio.addEventListener('loadedmetadata', go, { once: true });
+      return;
+    }
     if (seanceAudio && id && haveSet && haveSet.has(id)) {
-      seanceAudio.src = '../seances/audio/' + id + '.mp3';
+      seanceAudioSrc = '../seances/audio/' + id + '.mp3';
+      seanceClipEnd = null;
+      seanceDoneCb = null;
+      seanceAudio.src = seanceAudioSrc;
       seanceAudio.playbackRate = ui.seanceRate || 1;
       seanceAudio.onended = fin;
       seanceAudio.onerror = () => seanceTts(text, fin);
@@ -368,7 +465,8 @@
     stopAudio();
     if (same) return;
     const route = parseRoute();
-    const cached = ui.seanceCache[route.num];
+    const num = route.num || 1;
+    const cached = ui.seanceCache[num];
     const haveSet = cached ? cached.haveAudio : null;
     seanceActiveEl = el;
     el.classList.add('on');
@@ -385,14 +483,14 @@
         if (tok !== seanceSpeechTok || i >= ids.length) return end();
         const id = ids[i++];
         const row = document.querySelector('.seanceBody [data-a="' + id + '"]');
-        seancePlayOne(id, row ? row.dataset.t : '', haveSet, () => {
+        seancePlayOne(id, row ? row.dataset.t : '', num, haveSet, () => {
           if (tok === seanceSpeechTok) setTimeout(nx, 350);
         });
       };
       nx();
       return;
     }
-    seancePlayOne(el.dataset.a, el.dataset.t || '', haveSet, end);
+    seancePlayOne(el.dataset.a, el.dataset.t || '', num, haveSet, end);
   }
 
   function stopAudio() {
@@ -1673,6 +1771,7 @@
       <div class="iosList">
         ${live.map((s) => {
           const isDone = !!doneMap[String(s.num)];
+          const hasNativeAudio = !!(window.COMM_SEANCE_AUDIO && window.COMM_SEANCE_AUDIO[s.num]);
           return `
             <div class="seanceRow ${isDone ? 'done' : ''}">
               <a class="seanceMain" href="#seances/${s.num}">
@@ -1681,6 +1780,7 @@
                   <strong>${esc(s.title)}</strong>
                   ${s.meta ? `<small>${esc(s.meta)}</small>` : ''}
                 </div>
+                ${hasNativeAudio ? '<span class="fullBadge">صوت بشري</span>' : ''}
                 <span class="chevron">${ico('chevLeft', 16)}</span>
               </a>
               <button type="button" class="seanceCheck" data-seance-toggle="${s.num}" aria-label="تحديد كمكتملة" title="ذاكرتها">${ico('check', 15)}</button>
@@ -1871,6 +1971,7 @@
   function renderSeanceViewer(num) {
     loadSeancesIndex();
     loadSeanceContent(num);
+    ensureSeanceSpriteLoaded(num);
     const data = ui.seanceCache[num];
     const item = ui.seances.find((x) => x.num === num);
     const metaTitle = (data && data.title) || (item && item.title) || ('الحصة ' + num);
