@@ -20,6 +20,11 @@ loadWindowScript('data/verbs.js', sandbox);
 const { COMM_DATA, COMM_PRON, COMM_VERBS } = sandbox.window;
 assert.ok(COMM_DATA, 'window.COMM_DATA must be defined');
 assert.ok(COMM_VERBS && Array.isArray(COMM_VERBS.verbs) && COMM_VERBS.verbs.length >= 20, 'COMM_VERBS must contain >= 20 A1 verbs');
+assert.ok(Array.isArray(COMM_VERBS.dailySchedule) && COMM_VERBS.dailySchedule.length === 40, 'COMM_VERBS.dailySchedule must have 40 days');
+for (let d = 1; d <= 40; d++) {
+  const dv = COMM_VERBS.forDay(d);
+  assert.ok(dv && dv.verb && dv.verb.id && dv.verb.inf, `Day ${d} missing valid scheduled verb`);
+}
 COMM_VERBS.verbs.forEach((v) => {
   assert.ok(v.id && v.cat && v.inf && v.ar && Array.isArray(v.forms) && v.forms.length >= 4 && v.example?.fr && v.example?.ar, `Verb ${v.id} incomplete`);
 });
@@ -116,6 +121,8 @@ const mapped = COMM_PRON.render("Je voudrais un croissant, s'il vous plaît.", t
 assert.ok(mapped.includes('class="na"') || mapped.includes('class="sl"'), 'Mapped sentence should highlight nasal/silent');
 const sylOut = COMM_PRON.syllables('Merci beaucoup ! <script>alert(1)</script>', true);
 assert.ok(sylOut.includes('sylSep') && !sylOut.includes('<script>'), 'Syllables must include sylSep and escape HTML');
+const madameSyl = COMM_PRON.syllables('Madame ?', true);
+assert.ok(!madameSyl.includes('| </span>?'), 'Standalone punctuation must NOT have pipe separator before it');
 const plain = COMM_PRON.render('Bonjour <script>alert(1)</script>', false);
 assert.ok(!plain.includes('<script>'), 'Must escape HTML when disabled');
 const heuristic = COMM_PRON.render('Bonjour monsieur <img onerror=x>', true);
@@ -138,11 +145,14 @@ assert.ok(swCode.includes('self.registration.scope'), 'sw.js must restrict fetch
 assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute paths');
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
-for (const ref of ['./manifest.json', './logo.png', './styles.css?v=9', './data/pronunciation.js?v=9', './data/units.js?v=9', './data/full_g1.js?v=9', './data/verbs.js?v=9', './app.js?v=9', 'href="#verbs"', 'family=Cairo']) {
+for (const ref of ['./manifest.json', './logo.png', './styles.css?v=10', './data/pronunciation.js?v=10', './data/units.js?v=10', './data/full_g1.js?v=10', './data/verbs.js?v=10', './app.js?v=10', 'href="#verbs"', 'family=Cairo']) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
 assert.ok(!html.includes('href="#book"'), 'index.html bottomNav must NOT include #book');
 assert.ok(!/(?:href|src)=["']\/(?!\/)/.test(html), 'index.html must not contain root-absolute / paths');
+
+const cssCode = fs.readFileSync(path.join(COMM_DIR, 'styles.css'), 'utf8');
+assert.ok(cssCode.includes('100dvh') && cssCode.includes('overflow: hidden') && cssCode.includes('.a1CardFooter'), 'styles.css must lock mobile app-shell viewport');
 
 const appCode = fs.readFileSync(path.join(COMM_DIR, 'app.js'), 'utf8');
 new vm.Script(appCode, { filename: 'app.js' });

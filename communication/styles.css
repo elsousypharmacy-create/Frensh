@@ -126,9 +126,65 @@ main {
   margin: auto;
   padding: 14px 16px calc(92px + env(safe-area-inset-bottom, 0px));
 }
+body.focus, body.reviewShell {
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
 body.focus .topbar { display: none; }
-body.focus main { padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+body.focus main {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+body.reviewShell main {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 8px 14px calc(68px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.focusHeader { flex-shrink: 0; }
+.focusScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+.focusScroll::-webkit-scrollbar { display: none; }
+body.focus .lessonFooter {
+  flex-shrink: 0;
+  margin-top: 0;
+  padding-top: 8px;
+  border-top: 0.5px solid var(--line);
+  background: var(--bg);
+}
 body.focus .bottomNav { transform: translate(-50%, 120%); opacity: 0; pointer-events: none; }
+
+.dailyVerbBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.14);
+  color: var(--mint);
+  font-size: 11px;
+  font-weight: 700;
+}
 
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 22px; font-weight: 800; line-height: 1.3; }
@@ -346,11 +402,11 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 7px;
 }
 .backCircle {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: var(--card);
   display: grid;
@@ -359,10 +415,10 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
   flex-shrink: 0;
 }
 .studyHeadText { flex: 1; min-width: 0; }
-.studyHeadText small { display: block; font-size: 12px; color: var(--mut); }
-.studyHeadText h1 { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.studyHeadText small { display: block; font-size: 11px; color: var(--mut); }
+.studyHeadText h1 { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.stageSeg { margin-bottom: 10px; }
+.stageSeg { margin-bottom: 7px; }
 .stageSeg button { font-size: 12px; padding: 0 3px; }
 
 /* Native MP3 Single-Row Audio Bar */
@@ -420,14 +476,14 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
 .sceneImg {
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 204px;
+  max-height: clamp(130px, 24dvh, 200px);
   object-fit: cover;
   background: #0d0f15;
   border-radius: 18px;
   display: block;
 }
 .sceneWrap .sceneImg { border: 0; border-radius: 0; }
-.sceneImg.compact { max-height: 146px; }
+.sceneImg.compact { max-height: clamp(102px, 18dvh, 148px); }
 .sceneImg.gridImg {
   object-fit: contain;
   max-height: 224px;
@@ -437,25 +493,27 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
 
 /* Full-Height Single-Card Focus Composition */
 .a1Card {
+  flex: 1;
+  min-height: 0;
   background: var(--card);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 28px;
-  padding: 15px 16px 16px;
-  min-height: calc(100dvh - 196px);
+  border-radius: 26px;
+  padding: 13px 14px 14px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   box-shadow: var(--sh);
-  margin-bottom: 10px;
+  margin-bottom: 0;
+  overflow: hidden;
   animation: cardIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .a1Card.mastered { border-color: rgba(52, 211, 153, 0.36); }
 .a1CardTop {
+  flex-shrink: 0;
   display: grid;
-  grid-template-columns: 38px 1fr 38px;
+  grid-template-columns: 36px 1fr 44px;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 .a1CardTitle {
   text-align: center;
@@ -468,16 +526,33 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
 }
 .a1CardCount { text-align: end; font-size: 12px; color: var(--mut); font-variant-numeric: tabular-nums; }
 
+.a1CardBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  text-align: center;
+  gap: 8px;
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+.a1CardBody::-webkit-scrollbar { display: none; }
+.a1CardFooter { flex-shrink: 0; padding-top: 4px; }
+
 .syllableBar {
   width: 100%;
-  padding: 9px 6px;
-  margin: 2px 0;
+  padding: 8px 6px;
+  margin: 1px 0;
   border-top: 0.5px solid var(--line);
   border-bottom: 0.5px solid var(--line);
   text-align: center;
-  font-size: clamp(14px, 3.8vw, 17px);
+  font-size: clamp(13.5px, 3.6vw, 16px);
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.45;
   color: #e2e8f0;
   direction: ltr;
   unicode-bidi: isolate;
@@ -490,13 +565,13 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  max-width: 320px;
+  max-width: 316px;
   margin: 0 auto;
   gap: 8px;
 }
 .dockBtn {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   background: var(--soft);
   color: var(--ink);
@@ -506,11 +581,11 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
   place-items: center;
   flex-shrink: 0;
 }
-.dockBtn.bad { width: 48px; height: 48px; background: #e11d48; color: #fff; }
-.dockBtn.good { width: 48px; height: 48px; background: #16a34a; color: #fff; }
+.dockBtn.bad { width: 46px; height: 46px; background: #e11d48; color: #fff; }
+.dockBtn.good { width: 46px; height: 46px; background: #16a34a; color: #fff; }
 .dockBtn.playMain {
-  width: 62px;
-  height: 62px;
+  width: 58px;
+  height: 58px;
   background: #ffffff;
   color: #08090c;
   box-shadow: 0 8px 24px rgba(255, 255, 255, 0.16);

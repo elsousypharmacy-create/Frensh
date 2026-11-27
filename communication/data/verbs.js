@@ -377,6 +377,28 @@
         ],
         example: { fr: 'Elle est arrivée à Lille à 8h45.', ar: 'وصلت إلى ليل الساعة 8:45.' }
       }
+    ],
+    dailySchedule: [
+      'vouloir', 'prendre', 'pouvoir', 'avoir', 'etre',
+      'aller', 'parler', 'faire', 'devoir', 'acheter',
+      'venir', 'voir', 'dire', 'savoir', 'mettre',
+      'manger', 'boire', 'partir', 'connaitre', 'preferer',
+      'futur_proche', 'passe_avoir', 'passe_etre',
+      'etre', 'avoir', 'aller', 'faire', 'vouloir', 'pouvoir',
+      'devoir', 'prendre', 'venir', 'voir', 'dire', 'savoir',
+      'mettre', 'boire', 'partir', 'futur_proche', 'passe_avoir'
     ]
+  };
+
+  const VERB_MAP = new Map(window.COMM_VERBS.verbs.map((v) => [v.id, v]));
+  window.COMM_VERBS.forDay = function (day) {
+    const d = Math.min(40, Math.max(1, Number(day) || 1));
+    const vid = window.COMM_VERBS.dailySchedule[d - 1] || 'etre';
+    return { day: d, isReview: d > 23, verb: VERB_MAP.get(vid) || window.COMM_VERBS.verbs[0] };
+  };
+  window.COMM_VERBS.daysForVerb = function (verbId) {
+    const out = [];
+    window.COMM_VERBS.dailySchedule.forEach((id, idx) => { if (id === verbId) out.push(idx + 1); });
+    return out;
   };
 })();

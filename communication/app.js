@@ -346,13 +346,17 @@
       const stage = Math.min(2, Math.max(0, Number(parts[2]) || 0));
       return { name: 'unit', uid, stage };
     }
-    if (['home', 'units', 'review', 'verbs'].includes(route)) return { name: route };
+    if (route === 'verbs') {
+      return { name: 'verbs', verbId: parts[1] || '' };
+    }
+    if (['home', 'units', 'review'].includes(route)) return { name: route };
     return { name: 'home' };
   }
 
   function updateChrome() {
     const route = parseRoute();
     document.body.classList.toggle('focus', route.name === 'unit');
+    document.body.classList.toggle('reviewShell', route.name === 'review');
     const streakCountEl = document.getElementById('streakCount');
     if (streakCountEl) streakCountEl.textContent = String(state.streak.count || 0);
     const pronBtn = document.getElementById('pronToggleBtn');
@@ -385,6 +389,7 @@
     const remaining = Math.max(0, 40 - doneCount);
     const dayNum = Math.min(40, doneCount + 1);
     const due = dueCards().length;
+    const dailyVerb = VERBS.forDay ? VERBS.forDay(u.id) : null;
 
     return `
       <section class="heroCard">
@@ -408,9 +413,12 @@
           <div><strong>${due}</strong><span>مراجعة اليوم</span></div>
         </div>
 
-        ${due > 0 ? `<a class="pillBtn accent" style="min-height:46px;justify-content:center" href="#review">1. مراجعة التكرار المتباعد (${due} كارت مستحق)</a>` : ''}
+        <div class="rowGap" style="width:100%">
+          ${due > 0 ? `<a class="pillBtn accent" style="flex:1;min-height:42px;justify-content:center" href="#review">مراجعة اليوم (${due})</a>` : ''}
+          ${dailyVerb ? `<a class="pillBtn" style="flex:1;min-height:42px;justify-content:center" href="#verbs/${esc(dailyVerb.verb.id)}">فعل اليوم: <span lang="fr">${esc(dailyVerb.verb.inf)}</span></a>` : ''}
+        </div>
         <a class="ctaBtn" href="#unit/${u.id}/0">
-          ${due > 0 ? '2. ' : ''}${doneCount === 0 ? 'ابدأ الوحدة 1: ' + esc(u.ar) : 'وحدة اليوم ' + u.id + ': ' + esc(u.ar)}
+          ${doneCount === 0 ? 'ابدأ اليوم 1: ' + esc(u.ar) : 'وحدة اليوم ' + u.id + ': ' + esc(u.ar)}
         </a>
       </section>
 
@@ -473,12 +481,13 @@
         <div class="iosList">
           ${grouped[gIdx].map((u) => {
             const done = !!state.completedUnits[u.id];
+            const dv = VERBS.forDay ? VERBS.forDay(u.id) : null;
             return `
               <a class="iosRow ${done ? 'done' : ''}" href="#unit/${u.id}/0">
                 <div class="iosRowIcon">${done ? ico('check', 16) : u.id}</div>
                 <div class="iosRowText">
                   <strong>${esc(u.ar)}</strong>
-                  <small lang="fr">${esc(u.fr)} · ص ${u.bookPages || u.page}</small>
+                  <small lang="fr">${esc(u.fr)} · ص ${u.bookPages || u.page}${dv ? ' · ' + esc(dv.verb.inf) : ''}</small>
                 </div>
                 ${u.fullBook ? '<span class="fullDot" title="الكتاب كامل بالصوت الأصلي"></span>' : ''}
                 <span class="chevron">${ico('chevLeft', 16)}</span>
@@ -573,13 +582,11 @@
       <div class="iosSeg stageSeg">
         ${STAGES.map((label, i) => `<button type="button" class="${i === stage ? 'active' : ''}" data-goto-stage="${i}">${label}</button>`).join('')}
       </div>
-      <div class="progressTrack" style="margin-bottom:10px"><div class="progressFill" style="width:${Math.round(((stage + 1) / STAGES.length) * 100)}%"></div></div>
+      <div class="progressTrack" style="margin-bottom:7px"><div class="progressFill" style="width:${Math.round(((stage + 1) / STAGES.length) * 100)}%"></div></div>
     `;
 
-    let bodyHtml = '';
-
     if (stage === 0) {
-      // Stage 0: Full-Height Single-Card Focus Deck (Card 0 = الانترو, Cards 1..N = Human Audio Turns)
+      // Stage 0: Full-Height Fixed App-Shell Single-Card Focus Deck
       const dialogues = getDialogues(u);
       const dIdx = Math.min(dialogues.length - 1, Math.max(0, ui.dlgIdx));
       const dlg = dialogues[dIdx];
@@ -588,54 +595,57 @@
       if (dlg.audio) syncNativeAudio(dlg.audio);
 
       const switcherHtml = dialogues.length > 1 ? `
-        <div class="iosSeg" style="margin-bottom:10px">
+        <div class="iosSeg" style="margin-bottom:8px">
           ${dialogues.map((d, i) => `<button type="button" class="${i === dIdx ? 'active' : ''}" data-pick-dlg="${i}">حوار ${i + 1}</button>`).join('')}
         </div>
       ` : '';
 
       if (ui.dlgView === 'chat') {
-        bodyHtml = `
-          ${switcherHtml}
-          <div class="rowBetween" style="margin-bottom:10px">
-            <small class="mut">${esc(dlg.title)}</small>
-            <button type="button" class="pillBtn accent" style="min-height:34px" id="toggleTranscriptBtn">${ico('cards', 14)}<span>العودة للكروت</span></button>
-          </div>
-          ${dlg.image ? `<div class="sceneWrap" style="margin-bottom:10px"><img class="sceneImg compact" src="${esc(dlg.image)}?v=9" alt="${esc(dlg.title)}"></div>` : ''}
-          ${turns.map((tItem, idx) => {
-            const k = uid + '-' + dIdx + '-' + idx;
-            const openAr = ui.dlgShowAr || !!ui.dialogueArOpen[k];
-            const msk = ui.blindListen && !ui.dialogueArOpen[k];
-            return `
-              <div class="bubble ${idx % 2 === 1 ? 'alt' : ''}">
-                <div class="rowBetween">
-                  <span class="speakerTag">${esc(tItem.speaker)}</span>
-                  <div class="rowGap">
-                    ${dlg.audio && tItem.clip
-                      ? `<button type="button" class="pillBtn" style="min-height:30px;padding:0 10px" data-play-clip="${dIdx}-${idx}">${ico('play', 12, 'fill')}<span>استماع</span></button>`
-                      : `<button type="button" class="pillBtn" style="min-height:30px;padding:0 10px" data-speak-text="${esc(tItem.fr)}">${ico('volume', 14)}</button>`}
+        return `
+          <div class="focusHeader">${headerHtml}${switcherHtml}</div>
+          <div class="focusScroll">
+            <div class="rowBetween" style="margin-bottom:10px">
+              <small class="mut">${esc(dlg.title)}</small>
+              <button type="button" class="pillBtn accent" style="min-height:34px" id="toggleTranscriptBtn">${ico('cards', 14)}<span>العودة للكروت</span></button>
+            </div>
+            ${dlg.image ? `<div class="sceneWrap" style="margin-bottom:10px"><img class="sceneImg compact" src="${esc(dlg.image)}?v=9" alt="${esc(dlg.title)}"></div>` : ''}
+            ${turns.map((tItem, idx) => {
+              const k = uid + '-' + dIdx + '-' + idx;
+              const openAr = ui.dlgShowAr || !!ui.dialogueArOpen[k];
+              const msk = ui.blindListen && !ui.dialogueArOpen[k];
+              return `
+                <div class="bubble ${idx % 2 === 1 ? 'alt' : ''}">
+                  <div class="rowBetween">
+                    <span class="speakerTag">${esc(tItem.speaker)}</span>
+                    <div class="rowGap">
+                      ${dlg.audio && tItem.clip
+                        ? `<button type="button" class="pillBtn" style="min-height:30px;padding:0 10px" data-play-clip="${dIdx}-${idx}">${ico('play', 12, 'fill')}<span>استماع</span></button>`
+                        : `<button type="button" class="pillBtn" style="min-height:30px;padding:0 10px" data-speak-text="${esc(tItem.fr)}">${ico('volume', 14)}</button>`}
+                    </div>
                   </div>
+                  <div class="bubbleFr ${msk ? 'blindMask' : ''}" data-toggle-turn="${dIdx}-${idx}">${frHtml(tItem.fr)}</div>
+                  <div class="bubbleAr" ${openAr ? '' : 'hidden'}>${esc(tItem.ar)}</div>
                 </div>
-                <div class="bubbleFr ${msk ? 'blindMask' : ''}" data-toggle-turn="${dIdx}-${idx}">${frHtml(tItem.fr)}</div>
-                <div class="bubbleAr" ${openAr ? '' : 'hidden'}>${esc(tItem.ar)}</div>
-              </div>
-            `;
-          }).join('')}
+              `;
+            }).join('')}
+          </div>
         `;
-      } else if (cIdx === 0) {
-        // CARD 0: الانترو (Cinematic Scene + Full Native Human Audio)
+      }
+
+      if (cIdx === 0) {
         const durSec = nativeAudio && nativeAudio.duration ? Math.ceil(nativeAudio.duration) : 100;
         const curSec = nativeAudio ? Math.floor(nativeAudio.currentTime) : 0;
-        bodyHtml = `
-          ${switcherHtml}
+        return `
+          <div class="focusHeader">${headerHtml}${switcherHtml}</div>
           <section class="a1Card">
             <div class="a1CardTop">
               <button type="button" class="iconBtn" id="openVideoBtn" title="فيديو الوحدة">${ico('video', 16)}</button>
               <span class="a1CardTitle">الانترو</span>
               <button type="button" class="iconBtn" id="toggleTranscriptBtn" title="عرض النص الكامل">${ico('list', 16)}</button>
             </div>
-            <div class="focusBody" style="gap:10px">
+            <div class="a1CardBody">
               ${dlg.image ? `<div class="sceneWrap"><img class="sceneImg" src="${esc(dlg.image)}?v=9" alt="${esc(dlg.title)}"></div>` : ''}
-              <h2 lang="fr" style="font-size:17px">${esc(dlg.title)}</h2>
+              <h2 lang="fr" style="font-size:16px">${esc(dlg.title)}</h2>
               <small class="mut">${dlg.audio ? 'استمع للحوار كاملاً بالصوت البشري الأصلي قبل الانتقال للكروت' : 'استمع وتدرّب على جمل الوحدة كارت بكارت'}</small>
               ${dlg.audio ? `
                 <div class="introScrubRow">
@@ -644,64 +654,87 @@
                 </div>
               ` : ''}
             </div>
-            <div class="actionDock">
-              <button type="button" class="dockBtn" id="dockSpeedBtn" title="سرعة الصوت"><span class="icoNum">${nativeAudioRate}×</span></button>
-              <button type="button" class="dockBtn" id="nativeRewindBtn" title="ترجيع 5 ثوانٍ"><span class="icoNum">${ico('rewind', 14)}5</span></button>
-              <button type="button" class="dockBtn playMain" id="introPlayBtn" data-state="${nativeAudio && !nativeAudio.paused ? 'playing' : 'paused'}" aria-label="تشغيل الحوار كامل">${nativeAudio && !nativeAudio.paused ? ico('pause', 24, 'fill') : ico('play', 24, 'fill')}</button>
-              <button type="button" class="dockBtn ${ui.blindListen ? 'active' : ''}" id="blindToggleBtn" title="وضع الاستماع" style="${ui.blindListen ? 'color:var(--cyan)' : ''}">${ico('headphones', 17)}</button>
-              <button type="button" class="dockBtn good" id="startCardsBtn" title="ابدأ كروت الجمل">${ico('chevLeft', 20)}</button>
-            </div>
-          </section>
-        `;
-      } else {
-        // TURN CARD 1..N (Single-Card Focus UI modeled on Screenshot 1)
-        const turnIdx = cIdx - 1;
-        const turn = turns[turnIdx] || { speaker: '', fr: '', ar: '' };
-        const turnKey = uid + '-' + dIdx + '-' + turnIdx;
-        const turnSrsKey = u.fullBook ? (uid + '.d' + dIdx + '.t' + turnIdx) : (uid + '.' + Math.min(u.cards.length - 1, turnIdx));
-        const srsMeta = state.srs[turnSrsKey] || { level: 0 };
-        const mastered = (srsMeta.level || 0) >= 1;
-        const showAr = ui.dlgShowAr || !!ui.dialogueArOpen[turnKey];
-        const masked = ui.blindListen && !ui.dialogueArOpen[turnKey];
-
-        bodyHtml = `
-          ${switcherHtml}
-          <section class="a1Card ${mastered ? 'mastered' : ''}">
-            <div class="a1CardTop">
-              <button type="button" class="iconBtn" id="openVideoBtn" title="فيديو الوحدة">${ico('video', 16)}</button>
-              <span class="a1CardTitle">${esc(turn.speaker)}</span>
-              <span class="a1CardCount">${cIdx} / ${turns.length}</span>
-            </div>
-            <div class="focusBody" data-toggle-turn="${dIdx}-${turnIdx}" style="cursor:pointer;gap:10px">
-              ${dlg.image ? `<div class="sceneWrap"><img class="sceneImg compact" src="${esc(dlg.image)}?v=9" alt="${esc(dlg.title)}"></div>` : ''}
-              <div class="focusFr ${masked ? 'blindMask' : ''}" lang="fr">${esc(turn.fr)}</div>
-              ${!masked
-                ? `<div class="syllableBar" lang="fr">${PRON.syllables(turn.fr, state.prefs.pronColors)}</div>`
-                : '<small class="mut">وضع الاستماع — اضغط هنا لإظهار النص والترجمة</small>'}
-              ${!masked && showAr ? `<div class="focusAr">${esc(turn.ar)}</div>` : ''}
-              ${ui.cardGradeToast ? `<small class="mut" style="color:var(--amber)">${esc(ui.cardGradeToast)}</small>` : ''}
-              ${ui.shadowStatus ? `<small class="mut" style="color:var(--cyan)">${esc(ui.shadowStatus)}</small>` : ''}
-              ${ui.shadowUrl ? `<audio controls src="${ui.shadowUrl}" style="width:100%;height:34px"></audio>` : ''}
-            </div>
-            <div>
-              <div class="rowBetween" style="margin-bottom:10px;padding:0 4px">
-                <button type="button" class="miniPill" id="prevTurnBtn">${ico('chevRight', 14)}<span>${cIdx === 1 ? 'الانترو' : 'السابق'}</span></button>
-                <small class="mut" style="font-size:11px">${mastered ? 'متقنة · م' + srsMeta.level : 'كارت جديد'}</small>
-                <button type="button" class="miniPill" id="nextTurnBtn" ${cIdx >= turns.length ? 'disabled' : ''}><span>التالي</span>${ico('chevLeft', 14)}</button>
-              </div>
+            <div class="a1CardFooter">
               <div class="actionDock">
-                <button type="button" class="dockBtn" id="dockSpeedBtn" title="تبديل السرعة"><span class="icoNum">${nativeAudioRate}×</span></button>
-                <button type="button" class="dockBtn bad" id="cardAgainBtn" data-srs-key="${esc(turnSrsKey)}" title="نسيتها — راجعها اليوم">${ico('x', 20)}</button>
-                <button type="button" class="dockBtn playMain" id="cardPlayBtn" data-state="paused" aria-label="تشغيل الصوت الأصلي للجملة">${ico('play', 24, 'fill')}</button>
-                <button type="button" class="dockBtn good" id="cardGoodBtn" data-srs-key="${esc(turnSrsKey)}" title="أتقنتها — التالي">${ico('check', 20)}</button>
-                <button type="button" class="dockBtn ${ui.shadowRecording ? 'recActive' : ''}" id="shadowRecordBtn" title="سجّل نطقك وقارن">${ui.shadowRecording ? ico('stop', 18, 'fill') : ico('mic', 19)}</button>
+                <button type="button" class="dockBtn" id="dockSpeedBtn" title="سرعة الصوت"><span class="icoNum">${nativeAudioRate}×</span></button>
+                <button type="button" class="dockBtn" id="nativeRewindBtn" title="ترجيع 5 ثوانٍ"><span class="icoNum">${ico('rewind', 14)}5</span></button>
+                <button type="button" class="dockBtn playMain" id="introPlayBtn" data-state="${nativeAudio && !nativeAudio.paused ? 'playing' : 'paused'}" aria-label="تشغيل الحوار كامل">${nativeAudio && !nativeAudio.paused ? ico('pause', 24, 'fill') : ico('play', 24, 'fill')}</button>
+                <button type="button" class="dockBtn ${ui.blindListen ? 'active' : ''}" id="blindToggleBtn" title="وضع الاستماع" style="${ui.blindListen ? 'color:var(--cyan)' : ''}">${ico('headphones', 17)}</button>
+                <button type="button" class="dockBtn good" id="startCardsBtn" title="ابدأ كروت الجمل">${ico('chevLeft', 20)}</button>
               </div>
             </div>
           </section>
         `;
       }
-    } else if (stage === 1) {
-      // Stage 1: Segmented Explanations (Manières / Grammaire / Vocabulaire) + Link to Verbs Lab
+
+      const turnIdx = cIdx - 1;
+      const turn = turns[turnIdx] || { speaker: '', fr: '', ar: '' };
+      const turnKey = uid + '-' + dIdx + '-' + turnIdx;
+      const turnSrsKey = u.fullBook ? (uid + '.d' + dIdx + '.t' + turnIdx) : (uid + '.' + Math.min(u.cards.length - 1, turnIdx));
+      const srsMeta = state.srs[turnSrsKey] || { level: 0 };
+      const mastered = (srsMeta.level || 0) >= 1;
+      const showAr = ui.dlgShowAr || !!ui.dialogueArOpen[turnKey];
+      const masked = ui.blindListen && !ui.dialogueArOpen[turnKey];
+
+      return `
+        <div class="focusHeader">${headerHtml}${switcherHtml}</div>
+        <section class="a1Card ${mastered ? 'mastered' : ''}">
+          <div class="a1CardTop">
+            <button type="button" class="iconBtn" id="openVideoBtn" title="فيديو الوحدة">${ico('video', 16)}</button>
+            <span class="a1CardTitle">${esc(turn.speaker)}</span>
+            <span class="a1CardCount">${cIdx} / ${turns.length}</span>
+          </div>
+          <div class="a1CardBody" data-toggle-turn="${dIdx}-${turnIdx}" style="cursor:pointer">
+            ${dlg.image ? `<div class="sceneWrap"><img class="sceneImg compact" src="${esc(dlg.image)}?v=9" alt="${esc(dlg.title)}"></div>` : ''}
+            <div class="focusFr ${masked ? 'blindMask' : ''}" lang="fr">${esc(turn.fr)}</div>
+            ${!masked
+              ? `<div class="syllableBar" lang="fr">${PRON.syllables(turn.fr, state.prefs.pronColors)}</div>`
+              : '<small class="mut">وضع الاستماع — اضغط هنا لإظهار النص والترجمة</small>'}
+            ${!masked && showAr ? `<div class="focusAr">${esc(turn.ar)}</div>` : ''}
+            ${ui.cardGradeToast ? `<small class="mut" style="color:var(--amber)">${esc(ui.cardGradeToast)}</small>` : ''}
+            ${ui.shadowStatus ? `<small class="mut" style="color:var(--cyan)">${esc(ui.shadowStatus)}</small>` : ''}
+            ${ui.shadowUrl ? `<audio controls src="${ui.shadowUrl}" style="width:100%;height:34px"></audio>` : ''}
+          </div>
+          <div class="a1CardFooter">
+            <div class="rowBetween" style="margin-bottom:8px;padding:0 4px">
+              <button type="button" class="miniPill" id="prevTurnBtn">${ico('chevRight', 14)}<span>${cIdx === 1 ? 'الانترو' : 'السابق'}</span></button>
+              <small class="mut" style="font-size:11px">${mastered ? 'متقنة · م' + srsMeta.level : 'كارت جديد'}</small>
+              <button type="button" class="miniPill" id="nextTurnBtn" ${cIdx >= turns.length ? 'disabled' : ''}><span>التالي</span>${ico('chevLeft', 14)}</button>
+            </div>
+            <div class="actionDock">
+              <button type="button" class="dockBtn" id="dockSpeedBtn" title="تبديل السرعة"><span class="icoNum">${nativeAudioRate}×</span></button>
+              <button type="button" class="dockBtn bad" id="cardAgainBtn" data-srs-key="${esc(turnSrsKey)}" title="نسيتها — راجعها اليوم">${ico('x', 20)}</button>
+              <button type="button" class="dockBtn playMain" id="cardPlayBtn" data-state="paused" aria-label="تشغيل الصوت الأصلي للجملة">${ico('play', 24, 'fill')}</button>
+              <button type="button" class="dockBtn good" id="cardGoodBtn" data-srs-key="${esc(turnSrsKey)}" title="أتقنتها — التالي">${ico('check', 20)}</button>
+              <button type="button" class="dockBtn ${ui.shadowRecording ? 'recActive' : ''}" id="shadowRecordBtn" title="سجّل نطقك وقارن">${ui.shadowRecording ? ico('stop', 18, 'fill') : ico('mic', 19)}</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    let bodyHtml = '';
+    const dv = VERBS.forDay ? VERBS.forDay(uid) : null;
+    const unitVerbHtml = dv ? `
+      <section class="surface">
+        <div class="rowBetween" style="margin-bottom:6px">
+          <div>
+            <span class="dailyVerbBadge">${dv.isReview ? 'مراجعة فعل اليوم' : 'فعل اليوم · الوحدة ' + uid}</span>
+            <h2 lang="fr" style="color:var(--cyan);font-size:19px;margin-top:4px">${esc(dv.verb.inf)}</h2>
+            <small class="mut">${esc(dv.verb.ar)}</small>
+          </div>
+          <a class="pillBtn accent" href="#verbs/${esc(dv.verb.id)}">تدرب الآن</a>
+        </div>
+        <div class="verbGrid">
+          ${dv.verb.forms.map(([pro, form]) => `
+            <div class="verbCell"><small>${esc(pro)}</small><strong>${frHtml(form)}</strong></div>
+          `).join('')}
+        </div>
+        <div class="feedbackBox">${esc(dv.verb.tip)}</div>
+      </section>
+    ` : '';
+    if (stage === 1) {
+      // Stage 1: Segmented Explanations (Manières / Grammaire / Vocabulaire) + Today's Scheduled Verb
       if (u.fullBook) {
         const tabs = [
           ['manieres', 'التعبيرات'],
@@ -776,16 +809,7 @@
               ${u.culturalNotes.map((n) => `<p class="mut" style="margin-bottom:4px;color:#cbd5e1">${esc(n)}</p>`).join('')}
             </div>
           ` : ''}
-          <div class="iosList">
-            <a class="iosRow" href="#verbs">
-              <div class="iosRowIcon mint">${ico('edit', 17)}</div>
-              <div class="iosRowText">
-                <strong>تدرب على تصريف أفعال A1</strong>
-                <small>جداول الأفعال الأساسية وتدريب سريع</small>
-              </div>
-              <span class="chevron">${ico('chevLeft', 16)}</span>
-            </a>
-          </div>
+          ${unitVerbHtml}
         `;
       } else {
         bodyHtml = `
@@ -797,6 +821,7 @@
               </div>
             `).join('')}
           </div>
+          ${unitVerbHtml}
         `;
       }
     } else {
@@ -830,7 +855,7 @@
       </div>
     `;
 
-    return headerHtml + bodyHtml + footerHtml;
+    return `<div class="focusHeader">${headerHtml}</div><div class="focusScroll">${bodyHtml}</div>${footerHtml}`;
   }
 
   function renderFocusExerciseCard(uid, u, cur, cIdx, totalCards) {
@@ -1088,7 +1113,7 @@
           <span class="a1CardTitle">مراجعة وحدة ${item.unit.id} · ${esc(item.speaker)}</span>
           <span class="a1CardCount">${ui.reviewQueue.length}</span>
         </div>
-        <div class="focusBody" id="reviewFlashCard" role="button" tabindex="0" style="gap:10px">
+        <div class="a1CardBody" id="reviewFlashCard" role="button" tabindex="0">
           ${item.image ? `<div class="sceneWrap"><img class="sceneImg compact" src="${esc(item.image)}?v=9" alt=""></div>` : ''}
           ${reverse ? `
             <div class="focusAr mint">${esc(item.ar)}</div>
@@ -1101,19 +1126,23 @@
           <small class="mut" style="font-size:11px">المستحق الآن: ${dueCount}</small>
           ${ui.shadowUrl ? `<audio controls src="${ui.shadowUrl}" style="width:100%;height:34px"></audio>` : ''}
         </div>
-        <div class="actionDock">
-          <button type="button" class="dockBtn" id="dockSpeedBtn" title="تبديل السرعة"><span class="icoNum">${nativeAudioRate}×</span></button>
-          <button type="button" class="dockBtn bad" data-review-grade="again" title="نسيتها — أعدها اليوم">${ico('x', 20)}</button>
-          <button type="button" class="dockBtn playMain" id="reviewPlayBtn" data-state="paused" aria-label="تشغيل الصوت">${ico('play', 24, 'fill')}</button>
-          <button type="button" class="dockBtn good" data-review-grade="good" title="أتقنتها (${SRS_DAYS[Math.min(6, (item.meta.level || 0) + 1)]} ي)">${ico('check', 20)}</button>
-          <button type="button" class="dockBtn ${ui.shadowRecording ? 'recActive' : ''}" id="shadowRecordBtn" title="سجّل نطقك">${ui.shadowRecording ? ico('stop', 18, 'fill') : ico('mic', 19)}</button>
+        <div class="a1CardFooter">
+          <div class="actionDock">
+            <button type="button" class="dockBtn" id="dockSpeedBtn" title="تبديل السرعة"><span class="icoNum">${nativeAudioRate}×</span></button>
+            <button type="button" class="dockBtn bad" data-review-grade="again" title="نسيتها — أعدها اليوم">${ico('x', 20)}</button>
+            <button type="button" class="dockBtn playMain" id="reviewPlayBtn" data-state="paused" aria-label="تشغيل الصوت">${ico('play', 24, 'fill')}</button>
+            <button type="button" class="dockBtn good" data-review-grade="good" title="أتقنتها (${SRS_DAYS[Math.min(6, (item.meta.level || 0) + 1)]} ي)">${ico('check', 20)}</button>
+            <button type="button" class="dockBtn ${ui.shadowRecording ? 'recActive' : ''}" id="shadowRecordBtn" title="سجّل نطقك">${ui.shadowRecording ? ico('stop', 18, 'fill') : ico('mic', 19)}</button>
+          </div>
         </div>
       </section>
     `;
   }
 
-  function buildVerbDrills() {
-    const all = VERBS.verbs.filter((v) => ui.verbsCat === 'all' || v.cat === ui.verbsCat);
+  function buildVerbDrills(focusVerbId) {
+    const all = focusVerbId
+      ? VERBS.verbs.filter((v) => v.id === focusVerbId)
+      : VERBS.verbs.filter((v) => ui.verbsCat === 'all' || v.cat === ui.verbsCat);
     const items = [];
     all.forEach((v) => {
       const formSet = v.forms.map((f) => f[1]);
@@ -1121,7 +1150,6 @@
         const pool = Array.from(new Set(
           formSet.concat(VERBS.verbs.flatMap((ov) => ov.forms.map((x) => x[1])))
         )).filter((x) => x !== ans);
-        // Pick deterministic distractors based on inf + pronoun char sum
         const seed = (v.inf + pro).split('').reduce((a, c) => a + c.charCodeAt(0), 0);
         const distractors = [];
         for (let k = 0; distractors.length < 3 && k < pool.length; k++) {
@@ -1135,32 +1163,37 @@
     return items;
   }
 
-  function renderVerbs() {
+  function renderVerbs(focusVerbId) {
     const cats = VERBS.categories || [];
-    const list = VERBS.verbs.filter((v) => ui.verbsCat === 'all' || v.cat === ui.verbsCat);
+    const focused = focusVerbId ? VERBS.verbs.find((v) => v.id === focusVerbId) : null;
+    const list = focused ? [focused] : VERBS.verbs.filter((v) => ui.verbsCat === 'all' || v.cat === ui.verbsCat);
     const masteredCount = Object.keys(state.verbMastery).length;
 
     const topBar = `
       <section class="surface">
         <div class="rowBetween" style="margin-bottom:10px">
           <div>
-            <h1>مختبر تصريف الأفعال</h1>
-            <small class="mut">أتقنت ${masteredCount} تصريفًا · بدون حفظ أعمى</small>
+            <h1>${focused ? 'فعل: ' + esc(focused.inf) : 'مختبر تصريف الأفعال'}</h1>
+            <small class="mut">أتقنت ${masteredCount} تصريفًا · موزعة على خطة 40 يوم</small>
           </div>
-          <span class="pillBtn">${list.length} فعل</span>
+          ${focused
+            ? `<a class="pillBtn accent" href="#verbs">كل الأفعال (${VERBS.verbs.length})</a>`
+            : `<span class="pillBtn">${list.length} فعل</span>`}
         </div>
         <div class="iosSeg" style="margin-bottom:10px">
           <button type="button" class="${ui.verbsView === 'table' ? 'active' : ''}" data-verbs-view="table">جداول التصريف</button>
           <button type="button" class="${ui.verbsView === 'drill' ? 'active' : ''}" data-verbs-view="drill">تدريب سريع (${ui.verbDrillScore}/${ui.verbDrillTotal})</button>
         </div>
-        <div class="jumpStrip" style="margin-bottom:0;padding-bottom:0">
-          ${cats.map((c) => `<button type="button" class="jumpChip ${ui.verbsCat === c.id ? 'active' : ''}" data-verb-cat="${esc(c.id)}">${esc(c.label)}</button>`).join('')}
-        </div>
+        ${focused ? '' : `
+          <div class="jumpStrip" style="margin-bottom:0;padding-bottom:0">
+            ${cats.map((c) => `<button type="button" class="jumpChip ${ui.verbsCat === c.id ? 'active' : ''}" data-verb-cat="${esc(c.id)}">${esc(c.label)}</button>`).join('')}
+          </div>
+        `}
       </section>
     `;
 
     if (ui.verbsView === 'drill') {
-      const drills = buildVerbDrills();
+      const drills = buildVerbDrills(focused ? focused.id : '');
       const idx = ui.verbDrillIdx % Math.max(1, drills.length);
       const q = drills[idx];
       if (!q) return topBar;
@@ -1173,7 +1206,7 @@
             <span class="a1CardTitle">${esc(q.inf)}</span>
             <button type="button" class="iconBtn" data-speak-text="${esc(q.pro + ' ' + q.ans)}">${ico('volume', 16)}</button>
           </div>
-          <div class="focusBody" style="align-items:stretch;gap:12px">
+          <div class="a1CardBody" style="align-items:stretch;gap:12px">
             <div style="text-align:center">
               <div class="focusFr" lang="fr">${esc(q.pro)} + <span style="color:var(--cyan)">${esc(q.inf)}</span></div>
               <small class="mut">${esc(q.ar)}</small>
@@ -1198,32 +1231,37 @@
       `;
     }
 
-    const cardsHtml = list.map((v) => `
-      <section class="surface">
-        <div class="rowBetween">
-          <div>
-            <h2 lang="fr" style="color:var(--cyan);font-size:19px">${esc(v.inf)}</h2>
-            <small class="mut">${esc(v.ar)}</small>
-          </div>
-          <button type="button" class="circleBtn" style="width:40px;height:40px" data-speak-text="${esc(v.example.fr)}">${ico('volume', 16)}</button>
-        </div>
-        <div class="verbGrid">
-          ${v.forms.map(([pro, form]) => `
-            <div class="verbCell">
-              <small>${esc(pro)}</small>
-              <strong>${frHtml(form)}</strong>
+    const cardsHtml = list.map((v) => {
+      const days = VERBS.daysForVerb ? VERBS.daysForVerb(v.id) : [];
+      return `
+        <section class="surface">
+          <div class="rowBetween">
+            <div>
+              ${days.length ? `<span class="dailyVerbBadge" style="margin-bottom:4px">اليوم ${days[0]}${days.length > 1 ? ' · مراجعة يوم ' + days.slice(1).join(', ') : ''}</span>` : ''}
+              <h2 lang="fr" style="color:var(--cyan);font-size:19px">${esc(v.inf)}</h2>
+              <small class="mut">${esc(v.ar)}</small>
             </div>
-          `).join('')}
-        </div>
-        <div class="feedbackBox" style="margin-bottom:8px">${esc(v.tip)}</div>
-        <div class="rowBetween" style="padding:0 2px">
-          <div>
-            <div lang="fr" style="font-size:14px;font-weight:700">${frHtml(v.example.fr)}</div>
-            <small class="mut">${esc(v.example.ar)}</small>
+            <button type="button" class="circleBtn" style="width:40px;height:40px" data-speak-text="${esc(v.example.fr)}">${ico('volume', 16)}</button>
           </div>
-        </div>
-      </section>
-    `).join('');
+          <div class="verbGrid">
+            ${v.forms.map(([pro, form]) => `
+              <div class="verbCell">
+                <small>${esc(pro)}</small>
+                <strong>${frHtml(form)}</strong>
+              </div>
+            `).join('')}
+          </div>
+          <div class="feedbackBox" style="margin-bottom:8px">${esc(v.tip)}</div>
+          <div class="rowBetween" style="padding:0 2px">
+            <div>
+              <div lang="fr" style="font-size:14px;font-weight:700">${frHtml(v.example.fr)}</div>
+              <small class="mut">${esc(v.example.ar)}</small>
+            </div>
+            ${focused ? `<button type="button" class="pillBtn accent" data-verbs-view="drill">ابدأ التدريب</button>` : ''}
+          </div>
+        </section>
+      `;
+    }).join('');
 
     return topBar + cardsHtml;
   }
@@ -1253,7 +1291,7 @@
     else if (route.name === 'units') app.innerHTML = renderUnits();
     else if (route.name === 'unit') app.innerHTML = renderUnit(route.uid, route.stage);
     else if (route.name === 'review') app.innerHTML = renderReview();
-    else if (route.name === 'verbs') app.innerHTML = renderVerbs();
+    else if (route.name === 'verbs') app.innerHTML = renderVerbs(route.verbId);
     updateAudioBarDom();
     updateChrome();
     syncModalChips();

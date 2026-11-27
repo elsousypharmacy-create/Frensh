@@ -178,7 +178,18 @@
     if (!enabled) return esc(sentence);
     var entry = MAP.get(sentence);
     if (entry) return renderAnnotated(entry, sentence, true);
-    return String(sentence).split(' ').map(syllabifyHeuristicWord).join('<span class="sylSep"> | </span>');
+    var parts = String(sentence).split(' ');
+    var out = '';
+    for (var i = 0; i < parts.length; i++) {
+      var tok = parts[i];
+      if (!tok) continue;
+      if (/^[?!:;»«.,…]+$/.test(tok)) {
+        out += (out ? ' ' : '') + esc(tok);
+      } else {
+        out += (out ? '<span class="sylSep"> | </span>' : '') + syllabifyHeuristicWord(tok);
+      }
+    }
+    return out;
   }
 
   window.COMM_PRON = {
