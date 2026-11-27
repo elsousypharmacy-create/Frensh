@@ -1,20 +1,20 @@
 # CURRENT — Communication Progressive A1
 
-- **Deployment status**: Live on GitHub Pages (`200 OK`, v19 — Eye-Friendly Typography, In-App Font Scale & Tablet/Desktop Layout)
+- **Deployment status**: Live on GitHub Pages (`200 OK`, v20 — Full-Bleed Portrait/Landscape Tablet Layout & Upcoming Units Home Section)
 - **Live URL**: `https://elsousypharmacy-create.github.io/Frensh/communication/`
-- **App Commit SHA**: `42e3fc86d4f7f135e606b3c7a4896116dd78be0b`
-- **Scope (`v19`)**:
-  - **Eye-Friendly Charcoal Palette & Scaled Reading Typography (`styles.css?v=19`, `app.js?v=19`, `index.html?v=19`)**:
-    - Softened OLED black `#000000` to warm dark charcoal (`--bg: #0b0c0f`, `--card: #15171c`, `--card-2: #1e2128`, `--ink: #eceef2`, `--mut: #a3a8b4`, `--mut-2: #cdd2dc`) to eliminate harsh white-on-black eye strain while improving Arabic translation legibility.
-    - Enlarged base and reading typography across dialogues, vocabulary rows, grammar/expression boxes, tabs, buttons, and exercises (`17px` base body, `19.5px` French bubbles, `16–16.5px` Arabic translations, scaled via `--fs`).
-    - Added a persistent **حجم الخط** setting (`عادي` / `كبير` / `كبير جدًا` -> `html[data-font="md|lg|xl"]` synced via `applyPrefs()` + `#fontSizeChips`) inside `#settingsModal`.
-  - **Tablet & Desktop Responsive Layout (`styles.css?v=19`)**:
-    - Parameterized shell width with `--shell-max: 520px` (mobile), expanding to `780px` at `@media (min-width: 720px)` and `860px` at `@media (min-width: 1080px)` with larger scene heights, 2-column lesson links, 3-column verb grids, and roomier padding.
-  - Preserved all **40 complete full-book units** (`full_g1.js`..`full_g8.js`?v=19), 57 calibrated native MP3 tracks, and 58 scene JPEGs.
+- **App Commit SHA**: `69a4bcae0e351a904cfe497d59fb751634f81aca`
+- **Scope (`v20`)**:
+  - **Full-Bleed Tablet Layout (`styles.css?v=20`)**:
+    - Expanded `--shell-max` from `520px` to `920px` (and `980px` at `>=1080px`) so portrait Android/iPad tablets (`~600–834px`) fill the viewport cleanly without narrow center-column margins.
+    - Stretched `.topbar` and `.bottomNav` edge-to-edge (`width: 100%`) while centering inner content padding cleanly via `calc((100% - var(--shell-max)) / 2 + ...)`.
+    - Lowered tablet breakpoint from `720px` to `@media (min-width: 580px)` so all portrait and landscape tablets receive scaled `18.5px` base body, taller cover (`220–300px`), 2-column lessons, 3-column verbs, and roomier cards.
+  - **Balanced Tablet Home Screen (`app.js?v=20`, `styles.css?v=20`)**:
+    - Added `.homeSecHead` + **«الوحدات التالية»** (next 3 upcoming units inside `.iosList`) below `.quickGrid`, eliminating empty lower whitespace on tall tablet screens.
+  - Preserved all **40 complete full-book units** (`full_g1.js`..`full_g8.js`?v=20), 57 calibrated native MP3 tracks, 58 scene JPEGs, and `v19` font-size selector (`#fontSizeChips`).
 
 ## Test results
 - **Automated (`node --check` all 14 JS files + `node communication/tests/verify.mjs`)**: PASS — `PASS: 40 units, 420 cards, 165 exercises, 445 pron entries, manifest/SW scope & security checks ok.`
-- **Live HTTP Rollout**: Verified `HTTP 200` (`READY at attempt=10`) on `communication/`, `styles.css?v=19`, `app.js?v=19`, and `/a1/`.
+- **Live HTTP Rollout**: Verified `HTTP 200` (`READY at attempt=11`) on `communication/`, `styles.css?v=20`, `app.js?v=20`, and `/a1/`.
 
 ## Known issues
 - Pre-existing `/a1/` app logs `ReferenceError: dayIdx is not defined` at `a1/:2033` (untouched per restrictions; `/a1/` loads HTTP 200).
