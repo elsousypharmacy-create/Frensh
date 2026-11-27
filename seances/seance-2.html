@@ -567,10 +567,11 @@ function paintNav(){document.getElementById('cnt').textContent=(idx+1)+' / '+N;d
  document.getElementById('prev').disabled=idx===0;document.getElementById('next').disabled=idx===N-1;document.querySelectorAll('#sheet .g button').forEach((b,j)=>b.classList.toggle('cur',j===idx))}
 function upd(){const w=deck.clientWidth||1;const i=Math.max(0,Math.min(N-1,Math.round(Math.abs(deck.scrollLeft)/w)));if(i!==idx)stop();idx=i;paintNav();try{localStorage.setItem(KEY,idx)}catch(e){}history.replaceState(null,'','#'+(idx+1))}
 let t;deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(upd,80)});
-document.getElementById('prev').onclick=()=>show(idx-1,true);document.getElementById('next').onclick=()=>show(idx+1,true);
+function go(d){const t=Math.max(0,Math.min(N-1,idx+d));if(t===idx)return;stop();idx=t;paintNav();show(t,true)}
+document.getElementById('prev').onclick=()=>go(-1);document.getElementById('next').onclick=()=>go(1);
 const sh=document.getElementById('sheet');document.getElementById('toc').onclick=()=>sh.classList.add('on');
 sh.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b){sh.classList.remove('on');show(+b.dataset.go,false);return}if(e.target===sh)sh.classList.remove('on')});
-document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(idx+1,true);if(e.key==='ArrowRight')show(idx-1,true)});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(1);if(e.key==='ArrowRight')go(-1)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-seq]');if(b){e.preventDefault();speak(b);return}
  const r=e.target.closest('.rv');if(r)r.parentElement.classList.add('open')});
 document.getElementById('spd').onclick=function(){rate=rate===1?.7:1;this.textContent=rate===1?'1×':'0.7×'};
