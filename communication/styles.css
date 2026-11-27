@@ -624,6 +624,38 @@ h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
 }
 .verbCell small { color: var(--mut); font-size: 12px; }
 .verbCell strong { font-weight: 700; color: var(--ink); }
+
+.inlineAudioBar {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 8px 10px;
+  margin: 8px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inlineAudioBar .playMain { width: 40px; height: 40px; flex-shrink: 0; }
+.dlgLine {
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s;
+}
+.dlgLine.alt { background: #161923; }
+.dlgLine.activeLine { border-color: rgba(56, 189, 248, 0.55); background: #182030; }
+.exprBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(155, 135, 245, 0.16);
+  color: var(--violet);
+  font-size: 11px;
+  font-weight: 700;
+}
 .lessonBanner {
   background: var(--card);
   border-radius: 22px;
