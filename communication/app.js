@@ -5,8 +5,16 @@
   const PRON = window.COMM_PRON;
   const VERBS = window.COMM_VERBS || { categories: [], verbs: [] };
   const STORAGE_KEY = 'sousi_comm_a1_v2';
+  const SEANCE_DONE_KEY = 'a1-done';
   const SRS_DAYS = [0, 1, 3, 7, 16, 35, 80];
   const STAGES = ['الحوار', 'الكلمات', 'التعبيرات', 'القواعد', 'التمرين'];
+  const DEFAULT_SEANCES = [
+    { num: 1, title: 'أول خطوة في الفرنساوي', meta: '19 نوفمبر', href: 'seance-1.html', soon: false },
+    { num: 2, title: 'الأفعال وأدوات الجملة', meta: '26 نوفمبر', href: 'seance-2.html', soon: false },
+    { num: 3, title: 'الحصة 3', meta: 'قريباً', href: '', soon: true },
+    { num: 4, title: 'الحصة 4', meta: 'قريباً', href: '', soon: true },
+    { num: 5, title: 'الحصة 5', meta: 'قريباً', href: '', soon: true }
+  ];
 
   const todayStr = () => new Date().toLocaleDateString('en-CA');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
@@ -59,7 +67,14 @@
 
   let state = loadState();
   function applyPrefs() {
-    document.documentElement.dataset.font = (state && state.prefs && state.prefs.fontSize) || 'md';
+    const fs = (state && state.prefs && state.prefs.fontSize) || 'md';
+    document.documentElement.dataset.font = fs;
+    const sf = document.getElementById('seanceFrame');
+    try {
+      if (sf && sf.contentDocument && sf.contentDocument.documentElement) {
+        sf.contentDocument.documentElement.dataset.font = fs;
+      }
+    } catch (_) {}
   }
   function loadState() {
     const base = defaultState();
@@ -88,6 +103,10 @@
   let ui = {
     search: '',
     filter: 'all',
+    seances: DEFAULT_SEANCES.slice(),
+    seancesLoaded: false,
+    seancesLoading: false,
+    seancesMeta: 'Level A1 · Group 120',
     dlgIdx: 0,
     dlgCardIdx: 0,
     activeLineIdx: -1,
@@ -451,6 +470,56 @@
     return state.currentUnit || 1;
   }
 
+  function getSeanceDoneMap() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SEANCE_DONE_KEY) || '{}');
+      return raw && typeof raw === 'object' ? raw : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function toggleSeanceDone(num) {
+    const map = getSeanceDoneMap();
+    const key = String(num);
+    map[key] = !map[key];
+    try { localStorage.setItem(SEANCE_DONE_KEY, JSON.stringify(map)); } catch (_) {}
+    return !!map[key];
+  }
+
+  function loadSeancesIndex() {
+    if (ui.seancesLoaded || ui.seancesLoading || typeof fetch !== 'function') return;
+    ui.seancesLoading = true;
+    fetch('../seances/index.html', { cache: 'no-cache' })
+      .then((res) => (res.ok ? res.text() : ''))
+      .then((html) => {
+        ui.seancesLoading = false;
+        if (!html || typeof DOMParser === 'undefined') return;
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const sub = doc.querySelector('.s')?.textContent?.trim();
+        if (sub) ui.seancesMeta = sub;
+        const parsed = [];
+        doc.querySelectorAll('.cd').forEach((el, idx) => {
+          const n = Number(el.dataset.n || el.querySelector('.n')?.textContent || (idx + 1));
+          const titleNode = el.querySelector('.t');
+          const metaText = el.querySelector('.t small')?.textContent?.trim() || '';
+          const titleClone = titleNode ? titleNode.cloneNode(true) : null;
+          if (titleClone) titleClone.querySelectorAll('small').forEach((s) => s.remove());
+          const titleText = titleClone ? titleClone.textContent.trim() : ('الحصة ' + n);
+          const href = el.tagName === 'A' ? (el.getAttribute('href') || ('seance-' + n + '.html')) : '';
+          const soon = el.classList.contains('soon') || !href;
+          parsed.push({ num: n, title: titleText, meta: metaText, href, soon });
+        });
+        if (parsed.length > 0) {
+          ui.seances = parsed;
+          ui.seancesLoaded = true;
+          const curRoute = parseRoute().name;
+          if (curRoute === 'seances' || curRoute === 'home') render();
+        }
+      })
+      .catch(() => { ui.seancesLoading = false; });
+  }
+
   function parseRoute() {
     const hash = location.hash.slice(1) || 'home';
     const parts = hash.split('/');
@@ -464,13 +533,19 @@
     if (route === 'verbs') {
       return { name: 'verbs', verbId: parts[1] || '' };
     }
+    if (route === 'seances') {
+      const n = Number(parts[1]);
+      return { name: 'seances', num: Number.isFinite(n) && n > 0 ? n : null };
+    }
     if (['home', 'units', 'review'].includes(route)) return { name: route };
     return { name: 'home' };
   }
 
   function updateChrome() {
     const route = parseRoute();
-    document.body.classList.toggle('focus', route.name === 'unit');
+    const isSeanceViewer = route.name === 'seances' && !!route.num;
+    document.body.classList.toggle('focus', route.name === 'unit' || isSeanceViewer);
+    document.body.classList.toggle('seanceShell', isSeanceViewer);
     document.body.classList.toggle('reviewShell', route.name === 'review');
     const streakCountEl = document.getElementById('streakCount');
     if (streakCountEl) streakCountEl.textContent = String(state.streak.count || 0);
@@ -493,16 +568,20 @@
   }
 
   function renderHome() {
+    loadSeancesIndex();
     const doneCount = Object.keys(state.completedUnits).length;
     const activeUnitId = state.completedUnits[state.currentUnit] ? nextPendingUnit() : state.currentUnit;
     const u = DATA.units[activeUnitId - 1];
     const dialogues = getDialogues(u);
-    const coverImg = dialogues[0] && dialogues[0].image ? dialogues[0].image + '?v=18' : '';
+    const coverImg = dialogues[0] && dialogues[0].image ? dialogues[0].image + '?v=22' : '';
     const dayNum = Math.min(40, doneCount + 1);
     const totalPct = Math.round((doneCount / 40) * 100);
     const due = dueCards().length;
     const dailyVerb = VERBS.forDay ? VERBS.forDay(u.id) : null;
     const upcoming = DATA.units.slice(activeUnitId, activeUnitId + 3);
+    const seanceDoneMap = getSeanceDoneMap();
+    const liveSeances = ui.seances.filter((s) => !s.soon);
+    const seanceDoneCount = liveSeances.filter((s) => !!seanceDoneMap[String(s.num)]).length;
 
     return `
       <div class="homeIntro">
@@ -570,6 +649,20 @@
           <span>${due > 0 ? 'مستحقة اليوم' : 'مراجعة حرة بالكروت'}</span>
         </a>
       </div>
+
+      <a class="seanceBanner" href="#seances">
+        <div class="seanceBannerInfo">
+          <div class="iosRowIcon blue">${ico('layers', 18)}</div>
+          <div>
+            <strong>حصص الكورس المباشر (A1)</strong>
+            <small>${esc(ui.seancesMeta)} · ${liveSeances.length} حصص متاحة</small>
+          </div>
+        </div>
+        <div class="seanceBannerMeta">
+          <span class="pillBtn" style="min-height:32px">${seanceDoneCount} / ${liveSeances.length}</span>
+          <span class="chevron">${ico('chevLeft', 16)}</span>
+        </div>
+      </a>
 
       ${upcoming.length ? `
         <div class="homeSecHead">
@@ -814,7 +907,7 @@
           <strong lang="fr" style="font-size:14px">${esc(dlg.title)}</strong>
           <small class="mut" style="font-size:11px">${turns.length} جمل</small>
         </div>
-        ${dlg.image ? `<div class="sceneWrap" style="margin-bottom:4px"><img class="sceneImg compact" src="${esc(dlg.image)}?v=18" alt="${esc(dlg.title)}"></div>` : ''}
+        ${dlg.image ? `<div class="sceneWrap" style="margin-bottom:4px"><img class="sceneImg compact" src="${esc(dlg.image)}?v=22" alt="${esc(dlg.title)}"></div>` : ''}
         <div class="chatStream">
           ${turns.map((tItem, idx) => {
             const isCur = ui.activeLineIdx === dIdx + '-' + idx;
@@ -1110,7 +1203,7 @@
       return `
         <section class="actCard ${solved ? 'solved' : ''}" id="act-${esc(act.id)}">
           ${head}
-          ${act.image ? `<img class="sceneImg ${act.id === 'u2_p15_3' ? 'gridImg' : ''}" src="${esc(act.image)}?v=18" alt="">` : ''}
+          ${act.image ? `<img class="sceneImg ${act.id === 'u2_p15_3' ? 'gridImg' : ''}" src="${esc(act.image)}?v=22" alt="">` : ''}
           <div class="accentBar">
             ${['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'î', 'ô', 'û', 'œ', "'"].map((ch) => `<button type="button" class="accentKey" data-insert-char="${esc(ch)}">${esc(ch)}</button>`).join('')}
           </div>
@@ -1475,6 +1568,170 @@
     });
   }
 
+  function renderSeancesList() {
+    loadSeancesIndex();
+    const doneMap = getSeanceDoneMap();
+    const live = ui.seances.filter((s) => !s.soon);
+    const soon = ui.seances.filter((s) => s.soon);
+    const doneCount = live.filter((s) => !!doneMap[String(s.num)]).length;
+    const pct = live.length ? Math.round((doneCount / live.length) * 100) : 0;
+
+    return `
+      <section class="surface">
+        <div class="rowBetween" style="margin-bottom:8px">
+          <div>
+            <h1>حصص A1</h1>
+            <small class="mut">${esc(ui.seancesMeta)}</small>
+          </div>
+          <span class="pillBtn">${doneCount} / ${live.length}</span>
+        </div>
+        <div class="progressTrack"><div class="progressFill" style="width:${pct}%"></div></div>
+      </section>
+
+      <div class="groupLabel">
+        <span>الحصص المتاحة</span>
+        <span>اضغط للمذاكرة</span>
+      </div>
+      <div class="iosList">
+        ${live.map((s) => {
+          const isDone = !!doneMap[String(s.num)];
+          return `
+            <div class="seanceRow ${isDone ? 'done' : ''}">
+              <a class="seanceMain" href="#seances/${s.num}">
+                <div class="seanceNum">${isDone ? ico('check', 16) : s.num}</div>
+                <div class="iosRowText">
+                  <strong>${esc(s.title)}</strong>
+                  ${s.meta ? `<small>${esc(s.meta)}</small>` : ''}
+                </div>
+                <span class="chevron">${ico('chevLeft', 16)}</span>
+              </a>
+              <button type="button" class="seanceCheck" data-seance-toggle="${s.num}" aria-label="تحديد كمكتملة" title="ذاكرتها">${ico('check', 15)}</button>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      ${soon.length ? `
+        <div class="groupLabel">
+          <span>قادم قريبًا</span>
+          <span>${soon.length} حصص</span>
+        </div>
+        <div class="iosList">
+          ${soon.map((s) => `
+            <div class="seanceRow soon">
+              <div class="seanceMain">
+                <div class="seanceNum">${s.num}</div>
+                <div class="iosRowText">
+                  <strong>${esc(s.title)}</strong>
+                  ${s.meta ? `<small>${esc(s.meta)}</small>` : ''}
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function renderSeanceViewer(num) {
+    loadSeancesIndex();
+    const s = ui.seances.find((x) => x.num === num && !x.soon);
+    const href = s ? s.href : ('seance-' + num + '.html');
+    const title = s ? s.title : ('الحصة ' + num);
+    return `
+      <div class="seanceViewerWrap">
+        <iframe id="seanceFrame" class="seanceFrame" src="../seances/${esc(href)}" title="${esc(title)}"></iframe>
+      </div>
+    `;
+  }
+
+  function enhanceSeanceIframe(iframe, num) {
+    try {
+      const doc = iframe.contentDocument;
+      if (!doc || !doc.head || !doc.body) return;
+      const win = iframe.contentWindow;
+      doc.documentElement.dataset.font = (state && state.prefs && state.prefs.fontSize) || 'md';
+
+      if (!doc.getElementById('sousiSeanceSkin')) {
+        const st = doc.createElement('style');
+        st.id = 'sousiSeanceSkin';
+        st.textContent = `
+          :root{--fs:1;--top:54px;--bot:62px}
+          html[data-font="lg"]{--fs:1.14}
+          html[data-font="xl"]{--fs:1.28}
+          body{font-size:calc(15.5px * var(--fs))!important;line-height:1.62!important;background:#0b0c0f!important}
+          .topbar{background:rgba(11,12,15,.9)!important;padding-inline:max(14px,calc((100% - 920px)/2 + 16px))!important}
+          .ttl strong{font-size:calc(16px * var(--fs))!important}
+          .ttl small{font-size:calc(11.5px * var(--fs))!important}
+          .seanceDonePill{min-height:30px;padding:0 11px;border-radius:999px;background:var(--card2);border:.5px solid var(--line);color:var(--mut2);font:700 12px Cairo;white-space:nowrap;flex-shrink:0;transition:all .18s}
+          .seanceDonePill.done{background:rgba(48,209,88,.18);border-color:rgba(48,209,88,.4);color:#30d158}
+          .in{max-width:920px!important}
+          .intro{font-size:calc(14.5px * var(--fs))!important;line-height:1.75!important}
+          .hd{margin:2px 0 10px!important}
+          .hd .ic{display:none!important}
+          .hd h2{font-size:calc(20px * var(--fs))!important}
+          .c{background:#15171c!important;border:.5px solid rgba(255,255,255,.1)!important;border-radius:20px!important;padding:14px 14px!important;margin:0 0 12px!important;box-shadow:0 10px 26px rgba(0,0,0,.42)!important}
+          .pill{background:#1e2128!important;border:.5px solid rgba(255,255,255,.12);color:#eceef2!important;font-size:calc(14px * var(--fs))!important;padding:2px 13px 2px 6px!important;margin-bottom:8px!important}
+          .pill b{background:rgba(10,132,255,.2)!important;color:#64b5ff!important}
+          .rw{padding:11px 4px!important;gap:4px 10px!important}
+          .pl{width:34px!important;height:34px!important;background:rgba(255,255,255,.07)!important;border:.5px solid rgba(255,255,255,.14)!important;transition:all .18s}
+          .pl svg{fill:#64b5ff!important;width:13px!important;height:13px!important}
+          .rw.on .pl,.seqb.on,.all.on{background:rgba(48,209,88,.22)!important;border-color:rgba(48,209,88,.45)!important;color:#30d158!important}
+          .rw.on .pl svg{fill:#30d158!important}
+          .f,.cg .f{font-size:calc(17px * var(--fs))!important}
+          .m,.tag{font-size:calc(14px * var(--fs))!important}
+          .ex{font-size:calc(15px * var(--fs))!important;padding:11px 2px!important}
+          .rv{min-height:30px;padding:3px 14px!important;border-radius:999px!important;font-size:calc(13px * var(--fs))!important}
+          .bottomNav{background:rgba(11,12,15,.92)!important;padding-inline:max(12px,calc((100% - 920px)/2 + 16px))!important}
+          @media(min-width:580px){
+            :root{--top:60px;--bot:68px}
+            body{font-size:calc(17.5px * var(--fs))!important}
+            .slide{padding:18px 26px 32px!important}
+            .hd h2{font-size:calc(24px * var(--fs))!important}
+            .c{border-radius:24px!important;padding:18px 22px!important;margin:0 0 16px!important}
+            .rw{padding:13px 6px!important}
+            .pl{width:38px!important;height:38px!important}
+            .f,.cg .f{font-size:calc(19.5px * var(--fs))!important}
+            .m,.tag{font-size:calc(15.5px * var(--fs))!important}
+            .ex{font-size:calc(17px * var(--fs))!important}
+          }
+        `;
+        doc.head.appendChild(st);
+      }
+
+      const backLink = doc.querySelector('.topbar a.back');
+      if (backLink && !backLink.dataset.sousiBound) {
+        backLink.dataset.sousiBound = '1';
+        backLink.href = '#';
+        backLink.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          try { if (win && win.speechSynthesis) win.speechSynthesis.cancel(); } catch (_) {}
+          window.location.hash = '#seances';
+        });
+      }
+
+      const topbar = doc.querySelector('.topbar');
+      const spdBtn = doc.getElementById('spd');
+      if (topbar && !doc.getElementById('sousiDonePill')) {
+        const pill = doc.createElement('button');
+        pill.type = 'button';
+        pill.id = 'sousiDonePill';
+        pill.className = 'seanceDonePill';
+        const syncPill = () => {
+          const isDone = !!getSeanceDoneMap()[String(num)];
+          pill.classList.toggle('done', isDone);
+          pill.textContent = isDone ? 'تمت المذاكرة ✓' : 'ذاكرتها';
+        };
+        pill.addEventListener('click', () => {
+          toggleSeanceDone(num);
+          syncPill();
+        });
+        syncPill();
+        topbar.insertBefore(pill, spdBtn || null);
+      }
+    } catch (_) {}
+  }
+
   let lastRoute = { name: '', uid: 0, stage: 0, dIdx: 0 };
 
   function render() {
@@ -1505,6 +1762,12 @@
     else if (route.name === 'unit') app.innerHTML = renderUnit(route.uid, route.stage, route.dIdx, animCls);
     else if (route.name === 'review') app.innerHTML = renderReview();
     else if (route.name === 'verbs') app.innerHTML = `<div class="${animCls}">${renderVerbs(route.verbId)}</div>`;
+    else if (route.name === 'seances') app.innerHTML = route.num ? renderSeanceViewer(route.num) : `<div class="${animCls}">${renderSeancesList()}</div>`;
+
+    if (route.name === 'seances' && route.num) {
+      const sf = document.getElementById('seanceFrame');
+      if (sf) sf.addEventListener('load', () => enhanceSeanceIframe(sf, route.num), { once: true });
+    }
 
     if (prevFocusScroll !== null) {
       const nextFocusEl = app.querySelector('.focusScroll');
@@ -1629,6 +1892,15 @@
 
     const fontChip = t.closest('#fontSizeChips [data-font-size]');
     if (fontChip) { state.prefs.fontSize = fontChip.dataset.fontSize; save(); syncModalChips(); return; }
+
+    const seanceTog = t.closest('[data-seance-toggle]');
+    if (seanceTog) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleSeanceDone(seanceTog.dataset.seanceToggle);
+      render();
+      return;
+    }
 
     const filterBtn = t.closest('[data-filter]');
     if (filterBtn) { ui.filter = filterBtn.dataset.filter; render(); return; }
