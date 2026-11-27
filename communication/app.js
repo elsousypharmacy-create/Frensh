@@ -488,79 +488,80 @@
 
   function renderHome() {
     const doneCount = Object.keys(state.completedUnits).length;
-    const goal = dailyUnitGoal();
-    const todayRec = state.dailyDone[todayStr()] || { units: [], cards: 0 };
-    const todayUnits = todayRec.units.length;
-    const pct = Math.min(100, Math.round((todayUnits / goal) * 100));
-    const arc = Math.round((pct / 100) * 360);
     const activeUnitId = state.completedUnits[state.currentUnit] ? nextPendingUnit() : state.currentUnit;
     const u = DATA.units[activeUnitId - 1];
-    const remaining = Math.max(0, 40 - doneCount);
+    const dialogues = getDialogues(u);
+    const coverImg = dialogues[0] && dialogues[0].image ? dialogues[0].image + '?v=9' : '';
     const dayNum = Math.min(40, doneCount + 1);
+    const totalPct = Math.round((doneCount / 40) * 100);
     const due = dueCards().length;
     const dailyVerb = VERBS.forDay ? VERBS.forDay(u.id) : null;
 
     return `
-      <section class="heroCard">
-        <div class="ringWrap">
-          <div class="ring" style="--arc:${arc}deg">
-            <div class="ringInner">
-              <strong>${todayUnits}/${goal}</strong>
-              <small>هدف اليوم</small>
-            </div>
-          </div>
-          <div>
-            <small class="mut">خطة ${state.pace} يومًا · اليوم ${dayNum} من 40</small>
-            <h1>مسار Communication A1</h1>
-            <small class="mut">${remaining === 0 ? 'أتممت الـ 40 وحدة بالكامل!' : 'متبقي ' + remaining + ' وحدة حتى إنهاء الكتاب'}</small>
-          </div>
-        </div>
-
-        <div class="metricStrip">
-          <div><strong>${doneCount}/40</strong><span>وحدة منجزة</span></div>
-          <div><strong>${Object.keys(state.srs).length}</strong><span>كارت محفوظ</span></div>
-          <div><strong>${due}</strong><span>مراجعة اليوم</span></div>
-        </div>
-
-        <div class="rowGap" style="width:100%">
-          ${due > 0 ? `<a class="pillBtn accent" style="flex:1;min-height:42px;justify-content:center" href="#review">مراجعة اليوم (${due})</a>` : ''}
-          ${dailyVerb ? `<a class="pillBtn" style="flex:1;min-height:42px;justify-content:center" href="#verbs/${esc(dailyVerb.verb.id)}">فعل اليوم: <span lang="fr">${esc(dailyVerb.verb.inf)}</span></a>` : ''}
-        </div>
-        <a class="ctaBtn" href="#unit/${u.id}/0">
-          ${doneCount === 0 ? 'ابدأ اليوم 1: ' + esc(u.ar) : 'وحدة اليوم ' + u.id + ': ' + esc(u.ar)}
-        </a>
-      </section>
-
-      <div class="iosList">
-        <a class="iosRow" href="#units">
-          <div class="iosRowIcon blue">${ico('layers', 18)}</div>
-          <div class="iosRowText">
-            <strong>خريطة الكتاب (40 وحدة)</strong>
-            <small>${Math.round((doneCount / 40) * 100)}% مكتمل · الوحدات 1–5 حرفية بالصوت الأصلي</small>
-          </div>
-          <span class="chevron">${ico('chevLeft', 16)}</span>
-        </a>
-        <a class="iosRow" href="#review">
-          <div class="iosRowIcon violet">${ico('zap', 18)}</div>
-          <div class="iosRowText">
-            <strong>مراجعة التكرار المتباعد (SRS)</strong>
-            <small>${due > 0 ? 'لديك ' + due + ' بطاقة مستحقة للتثبيت' : 'جلسة مراجعة حرة للكروت'}</small>
-          </div>
-          <span class="chevron">${ico('chevLeft', 16)}</span>
-        </a>
-        <a class="iosRow" href="#verbs">
-          <div class="iosRowIcon mint">${ico('edit', 18)}</div>
-          <div class="iosRowText">
-            <strong>مختبر تصريف الأفعال (A1)</strong>
-            <small>المجموعة -er · أهم 16 فعلًا · المستقبل والماضي</small>
-          </div>
-          <span class="chevron">${ico('chevLeft', 16)}</span>
-        </a>
+      <div class="homeIntro">
+        <div class="homeKicker">اليوم ${dayNum} من 40 · خطة ${state.pace} يومًا</div>
+        <h1 class="homeTitle">درسك اليوم</h1>
       </div>
 
-      <div class="legend">
-        <span><b class="sl">أحمر / مشطوب</b> = حرف صامت</span>
-        <span><b class="na">أزرق</b> = صوت أنفي</span>
+      <section class="todayHero">
+        ${coverImg ? `
+          <div class="todayCover">
+            <img src="${esc(coverImg)}" alt="${esc(u.ar)}">
+            <div class="todayCoverMeta">
+              <small>الوحدة ${u.id} · ص ${u.bookPages || u.page}</small>
+              <h2>${esc(u.ar)}</h2>
+            </div>
+          </div>
+        ` : `
+          <div style="padding:18px 18px 4px">
+            <small class="mut">الوحدة ${u.id} · ص ${u.bookPages || u.page}</small>
+            <h2 style="font-size:21px;margin-top:2px">${esc(u.ar)}</h2>
+          </div>
+        `}
+        <div class="todayBody">
+          ${dialogues.length > 1 ? `
+            <div class="todayLessons">
+              ${dialogues.map((d, i) => `
+                <a class="lessonLink" href="#unit/${u.id}/0/${i}">
+                  <span>${i + 1}. ${esc(d.shortTitle || d.title)}</span>
+                  <small>${(d.turns || []).length} جمل</small>
+                </a>
+              `).join('')}
+            </div>
+          ` : ''}
+          <a class="ctaBtn" href="#unit/${u.id}/0/0">
+            <span>${doneCount === 0 ? 'ابدأ الدرس' : 'متابعة اليوم ' + u.id}</span>
+            ${ico('chevLeft', 18)}
+          </a>
+          <div>
+            <div class="progressTrack"><div class="progressFill" style="width:${totalPct}%"></div></div>
+            <div class="todayProgRow">
+              <span>${doneCount} من 40 وحدة</span>
+              <span>${totalPct}%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="quickGrid">
+        ${dailyVerb ? `
+          <a class="quickTile" href="#verbs/${esc(dailyVerb.verb.id)}">
+            <small>فعل اليوم</small>
+            <strong lang="fr">${esc(dailyVerb.verb.inf)}</strong>
+            <span>${esc(dailyVerb.verb.ar)}</span>
+          </a>
+        ` : `
+          <a class="quickTile" href="#verbs">
+            <small>الأفعال</small>
+            <strong>مختبر الأفعال</strong>
+            <span>خطة 40 يوم</span>
+          </a>
+        `}
+        <a class="quickTile" href="#review">
+          <small>المراجعة</small>
+          <strong>${due > 0 ? due + ' بطاقة' : 'جاهز'}</strong>
+          <span>${due > 0 ? 'مستحقة اليوم' : 'مراجعة حرة بالكروت'}</span>
+        </a>
       </div>
     `;
   }
@@ -673,7 +674,7 @@
     return { ok, total };
   }
 
-  function renderUnit(uid, stage, routeDIdx) {
+  function renderUnit(uid, stage, routeDIdx, animCls = '') {
     const u = DATA.units[uid - 1];
     state.currentUnit = uid;
     state.currentStage = stage;
@@ -694,8 +695,8 @@
     }
 
     const lessonPickerHtml = dialogues.length > 1 ? `
-      <div class="iosSeg lessonPicker">
-        ${dialogues.map((d, i) => `<button type="button" class="${i === dIdx ? 'active' : ''}" data-pick-dlg="${i}">${i + 1}. ${esc(d.shortTitle || ('درس ' + (i + 1)))}</button>`).join('')}
+      <div class="lessonPills">
+        ${dialogues.map((d, i) => `<button type="button" class="lessonPill ${i === dIdx ? 'active' : ''}" data-pick-dlg="${i}">${i + 1}. ${esc(d.shortTitle || ('درس ' + (i + 1)))}</button>`).join('')}
       </div>
     ` : '';
 
@@ -721,19 +722,18 @@
 
     const headerHtml = `
       <div class="studyHead">
-        <a class="backCircle" href="#units" aria-label="رجوع للوحدات">${ico('chevRight', 18)}</a>
+        <a class="backGhost" href="#home" aria-label="رجوع للرئيسية">${ico('chevRight', 20)}</a>
         <div class="studyHeadText">
           <small>اليوم ${u.id} · ص ${u.bookPages || u.page}</small>
           <h1>${esc(u.ar)}</h1>
         </div>
-        <button type="button" class="iconBtn" id="focusPronBtn" aria-pressed="${!!state.prefs.pronColors}" title="تلوين النطق والمقاطع">Aa</button>
-        <button type="button" class="iconBtn" id="openVideoBtn" title="فيديو الوحدة">${ico('video', 16)}</button>
+        <button type="button" class="iconGhost" id="focusPronBtn" aria-pressed="${!!state.prefs.pronColors}" title="تلوين النطق">Aa</button>
+        <button type="button" class="iconGhost" id="openVideoBtn" title="فيديو الوحدة">${ico('video', 17)}</button>
       </div>
       ${lessonPickerHtml}
-      <div class="iosSeg stageSeg">
+      <div class="stageTabs">
         ${STAGES.map((label, i) => `<button type="button" class="${i === stage ? 'active' : ''}" data-goto-stage="${i}">${label}</button>`).join('')}
       </div>
-      <div class="progressTrack" style="margin-bottom:6px"><div class="progressFill" style="width:${Math.round(((stage + 1) / STAGES.length) * 100)}%"></div></div>
       ${pinnedAudioHtml}
     `;
 
@@ -770,7 +770,7 @@
 
       return `
         <div class="focusHeader">${headerHtml}</div>
-        <div class="focusScroll">${fullDialogueHtml}</div>
+        <div class="focusScroll ${animCls}">${fullDialogueHtml}</div>
         <div class="lessonFooter">
           <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: الكلمات</span>${ico('chevLeft', 18)}</button>
         </div>
@@ -791,10 +791,10 @@
                 ${box.items.map((it) => `
                   <div class="iosRow" style="padding:10px 2px">
                     <div class="iosRowText">
-                      <div lang="fr" style="font-size:15px;font-weight:700">${frHtml(it.fr)}</div>
-                      <small style="margin-top:3px">${esc(it.ar)}</small>
+                      <div lang="fr" style="font-size:15.5px;font-weight:600">${frHtml(it.fr)}</div>
+                      <small style="margin-top:3px;color:var(--mut-2)">${esc(it.ar)}</small>
                     </div>
-                    <button type="button" class="circleBtn" style="width:36px;height:36px" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button>
+                    <button type="button" class="circleBtn" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button>
                   </div>
                 `).join('')}
               </div>
@@ -810,10 +810,10 @@
                 ${(u.cards || []).map(([fr, ar]) => `
                   <div class="iosRow" style="padding:10px 2px">
                     <div class="iosRowText">
-                      <div lang="fr" style="font-size:15px;font-weight:700">${frHtml(fr)}</div>
-                      <small style="margin-top:3px">${esc(ar)}</small>
+                      <div lang="fr" style="font-size:15.5px;font-weight:600">${frHtml(fr)}</div>
+                      <small style="margin-top:3px;color:var(--mut-2)">${esc(ar)}</small>
                     </div>
-                    <button type="button" class="circleBtn" style="width:36px;height:36px" data-speak-text="${esc(fr)}">${ico('volume', 15)}</button>
+                    <button type="button" class="circleBtn" data-speak-text="${esc(fr)}">${ico('volume', 15)}</button>
                   </div>
                 `).join('')}
               </div>
@@ -822,7 +822,7 @@
 
       return `
         <div class="focusHeader">${headerHtml}</div>
-        <div class="focusScroll">${vocabHtml}</div>
+        <div class="focusScroll ${animCls}">${vocabHtml}</div>
         <div class="lessonFooter">
           <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>الحوار</span></button>
           <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: التعبيرات</span>${ico('chevLeft', 18)}</button>
@@ -862,13 +862,13 @@
               return `
                 <div class="iosRow" style="padding:10px 2px">
                   <div class="iosRowText">
-                    <div lang="fr" style="font-size:15px;font-weight:700">${frHtml(it.fr)}</div>
-                    <small style="margin-top:3px">${esc(it.ar)}</small>
+                    <div lang="fr" style="font-size:15.5px;font-weight:600">${frHtml(it.fr)}</div>
+                    <small style="margin-top:3px;color:var(--mut-2)">${esc(it.ar)}</small>
                   </div>
                   <button type="button" class="srsMiniBtn ${saved ? 'saved' : ''}" data-save-srs="${esc(it.key)}" title="${saved ? 'محفوظ في المراجعة' : 'أضف للمراجعة المتباعدة'}">
                     ${saved ? ico('check', 13) + '<span>في المراجعة</span>' : '<span>+ مراجعة</span>'}
                   </button>
-                  <button type="button" class="circleBtn" style="width:36px;height:36px" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button>
+                  <button type="button" class="circleBtn" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button>
                 </div>
               `;
             }).join('')}
@@ -879,7 +879,7 @@
 
       return `
         <div class="focusHeader">${headerHtml}</div>
-        <div class="focusScroll">${exprHtml}</div>
+        <div class="focusScroll ${animCls}">${exprHtml}</div>
         <div class="lessonFooter">
           <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>الكلمات</span></button>
           <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: القواعد</span>${ico('chevLeft', 18)}</button>
@@ -901,10 +901,10 @@
                 ${box.items.map((it) => `
                   <div class="iosRow" style="padding:10px 2px">
                     <div class="iosRowText">
-                      <div lang="fr" style="font-size:15px;font-weight:700">${frHtml(it.fr)}</div>
-                      <small style="margin-top:3px">${esc(it.ar)}</small>
+                      <div lang="fr" style="font-size:15.5px;font-weight:600">${frHtml(it.fr)}</div>
+                      <small style="margin-top:3px;color:var(--mut-2)">${esc(it.ar)}</small>
                     </div>
-                    <button type="button" class="circleBtn" style="width:36px;height:36px" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button>
+                    <button type="button" class="circleBtn" data-speak-text="${esc(it.fr)}">${ico('volume', 15)}</button>
                   </div>
                 `).join('')}
               </div>
@@ -928,7 +928,7 @@
 
       return `
         <div class="focusHeader">${headerHtml}</div>
-        <div class="focusScroll">${grammarHtml}</div>
+        <div class="focusScroll ${animCls}">${grammarHtml}</div>
         <div class="lessonFooter">
           <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>التعبيرات</span></button>
           <button type="button" class="ctaBtn" id="nextStageBtn"><span>التالي: التمرين</span>${ico('chevLeft', 18)}</button>
@@ -963,7 +963,7 @@
 
     return `
       <div class="focusHeader">${headerHtml}</div>
-      <div class="focusScroll">${exBody}</div>
+      <div class="focusScroll ${animCls}">${exBody}</div>
       <div class="lessonFooter">
         <button type="button" class="pillBtn" style="min-height:50px;padding:0 18px" id="prevStageBtn">${ico('chevRight', 16)}<span>القواعد</span></button>
         ${footerPrimary}
@@ -1397,15 +1397,32 @@
     });
   }
 
+  let lastRoute = { name: '', uid: 0, stage: 0, dIdx: 0 };
+
   function render() {
     const app = document.getElementById('app');
     const route = parseRoute();
     if (route.name !== 'unit') activeDialogueMeta = null;
-    if (route.name === 'home') app.innerHTML = renderHome();
-    else if (route.name === 'units') app.innerHTML = renderUnits();
-    else if (route.name === 'unit') app.innerHTML = renderUnit(route.uid, route.stage, route.dIdx);
+
+    let animCls = '';
+    const sameRoute = lastRoute.name === route.name
+      && lastRoute.uid === (route.uid || 0)
+      && lastRoute.dIdx === (route.dIdx || 0)
+      && lastRoute.stage === (route.stage || 0);
+    if (!sameRoute) {
+      if (route.name === 'unit' && lastRoute.name === 'unit' && lastRoute.uid === route.uid && lastRoute.dIdx === (route.dIdx || 0)) {
+        animCls = (route.stage || 0) > lastRoute.stage ? 'animNext' : 'animPrev';
+      } else {
+        animCls = 'animView';
+      }
+    }
+    lastRoute = { name: route.name, uid: route.uid || 0, stage: route.stage || 0, dIdx: route.dIdx || 0 };
+
+    if (route.name === 'home') app.innerHTML = `<div class="${animCls}">${renderHome()}</div>`;
+    else if (route.name === 'units') app.innerHTML = `<div class="${animCls}">${renderUnits()}</div>`;
+    else if (route.name === 'unit') app.innerHTML = renderUnit(route.uid, route.stage, route.dIdx, animCls);
     else if (route.name === 'review') app.innerHTML = renderReview();
-    else if (route.name === 'verbs') app.innerHTML = renderVerbs(route.verbId);
+    else if (route.name === 'verbs') app.innerHTML = `<div class="${animCls}">${renderVerbs(route.verbId)}</div>`;
     updateAudioBarDom();
     updateChrome();
     syncModalChips();
