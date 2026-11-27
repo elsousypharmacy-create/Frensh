@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0d1017">
+  <meta name="theme-color" content="#08090c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Pas de Sousi — Communication Progressive A1</title>
@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./logo.png" type="image/png">
   <link rel="apple-touch-icon" href="./logo.png">
-  <link rel="stylesheet" href="./styles.css?v=5">
+  <link rel="stylesheet" href="./styles.css?v=6">
 </head>
 <body>
   <header class="topbar">
@@ -61,18 +61,18 @@
       </div>
       <div class="settingBlock">
         <label>خطة إنهاء الكتاب (40 وحدة)</label>
-        <div class="chipRow" id="paceChips">
-          <button type="button" class="chip" data-pace="10">10 أيام (4 وحدات/يوم)</button>
-          <button type="button" class="chip" data-pace="20">20 يومًا (وحدتان/يوم)</button>
-          <button type="button" class="chip" data-pace="40">40 يومًا (وحدة/يوم)</button>
+        <div class="iosSeg" id="paceChips">
+          <button type="button" data-pace="10">10 أيام</button>
+          <button type="button" data-pace="20">20 يومًا</button>
+          <button type="button" data-pace="40">40 يومًا</button>
         </div>
       </div>
       <div class="settingBlock">
-        <label>سرعة النطق الفرنسي (TTS)</label>
-        <div class="chipRow" id="rateChips">
-          <button type="button" class="chip" data-rate="0.75">0.75× بطيء</button>
-          <button type="button" class="chip" data-rate="0.9">0.9× واضح</button>
-          <button type="button" class="chip" data-rate="1">1.0× طبيعي</button>
+        <label>سرعة النطق الفرنسي</label>
+        <div class="iosSeg" id="rateChips">
+          <button type="button" data-rate="0.75">0.75×</button>
+          <button type="button" data-rate="0.9">0.9×</button>
+          <button type="button" data-rate="1">1.0×</button>
         </div>
       </div>
       <div class="settingBlock rowBetween">
@@ -80,13 +80,13 @@
           <strong>تلوين النطق الفرنسي</strong>
           <small class="mut">الأحمر = حرف صامت · الأزرق = صوت أنفي</small>
         </div>
-        <button type="button" class="chip" id="modalPronToggle"></button>
+        <button type="button" class="pillBtn" id="modalPronToggle"></button>
       </div>
       <div class="settingBlock">
         <label>نسخ احتياطي للتقدم</label>
         <div class="rowGap">
-          <button type="button" class="btnSoft" id="exportBtn">تصدير التقدم (JSON)</button>
-          <label class="btnSoft fileLabel">استيراد ملف<input type="file" id="importInput" accept="application/json,.json" hidden></label>
+          <button type="button" class="pillBtn" id="exportBtn">تصدير التقدم (JSON)</button>
+          <label class="pillBtn fileLabel">استيراد ملف<input type="file" id="importInput" accept="application/json,.json" hidden></label>
         </div>
       </div>
       <div class="settingBlock">
@@ -95,9 +95,9 @@
     </section>
   </div>
 
-  <script defer src="./data/pronunciation.js?v=5"></script>
-  <script defer src="./data/units.js?v=5"></script>
-  <script defer src="./data/full_g1.js?v=5"></script>
-  <script defer src="./app.js?v=5"></script>
+  <script defer src="./data/pronunciation.js?v=6"></script>
+  <script defer src="./data/units.js?v=6"></script>
+  <script defer src="./data/full_g1.js?v=6"></script>
+  <script defer src="./app.js?v=6"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@
       dialogues: [
         {
           title: '1. À la boulangerie-pâtisserie (ص 8 · تسجيل 2)',
+          audio: './audio/u1_d1.mp3',
           turns: [
             { speaker: "L'employée", fr: "Madame ?", ar: "تفضلي يا مدام؟ (ماذا تريدين؟)" },
             { speaker: "La cliente", fr: "Bonjour, madame, je voudrais un croissant au beurre, deux pains au chocolat et une brioche au sucre, s'il vous plaît.", ar: "صباح الخير يا مدام، أريد كرواسون بالزبدة، واثنين بان أو شوكولا، وبريوش بالسكر، من فضلك." },
@@ -20,6 +21,7 @@
         },
         {
           title: '2. À la poste (ص 10 · تسجيل 3)',
+          audio: './audio/u1_d2.mp3',
           turns: [
             { speaker: "Susan", fr: "Bonjour, monsieur, je voudrais envoyer ce paquet aux États-Unis, s'il vous plaît.", ar: "صباح الخير يا سيدي، أريد إرسال هذا الطرد إلى الولايات المتحدة، من فضلك." },
             { speaker: "Le postier", fr: "Oui, en tarif normal ou en prioritaire ?", ar: "نعم، بالتعريفة العادية أم السريعة (الأولوية)؟" },
@@ -113,10 +115,10 @@
           title: "Compréhension — الحوار 1: صح أم خطأ؟",
           type: "tf",
           items: [
-            { q: "1. La cliente achète du pain.", answer: false, exp: "خطأ: اشترت croissant وpains au chocolat وbrioche وtarte ولم تشترِ خبزًا (pain/baguette)." },
-            { q: "2. La cliente voudrait aussi une tarte.", answer: true, exp: "صحيح: طلبت « une tarte pour six personnes »." },
-            { q: "3. L'employée propose deux sortes de tarte.", answer: false, exp: "خطأ: اقترحت ثلاث نكهات (aux pommes, aux fraises, au citron...)." },
-            { q: "4. La cliente choisit la tarte aux pommes.", answer: false, exp: "خطأ: اختارت تارت الفراولة (aux fraises)." }
+            { q: "1. La cliente achète du pain.", ar: "الزبونة تشتري خبزًا.", answer: false, exp: "خطأ: اشترت كرواسون وبان أو شوكولا وبريوش وتارت ولم تشترِ خبزًا." },
+            { q: "2. La cliente voudrait aussi une tarte.", ar: "الزبونة تريد أيضًا تارت.", answer: true, exp: "صحيح: طلبت « une tarte pour six personnes »." },
+            { q: "3. L'employée propose deux sortes de tarte.", ar: "الموظفة تقترح نوعين فقط من التارت.", answer: false, exp: "خطأ: اقترحت ثلاث نكهات (بالتفاح، بالفراولة، بالليمون...)." },
+            { q: "4. La cliente choisit la tarte aux pommes.", ar: "الزبونة تختار تارت التفاح.", answer: false, exp: "خطأ: اختارت تارت الفراولة (aux fraises)." }
           ]
         },
         {
@@ -126,16 +128,16 @@
           title: "Grammaire — أكمل بـ « un », « une », « des »",
           type: "fill",
           items: [
-            { prompt: "1. Elle achète ___ baguette.", answers: ["une"], display: "une" },
-            { prompt: "2. Il voudrait ___ glace.", answers: ["une"], display: "une" },
-            { prompt: "3. Vous avez ___ bonbons ?", answers: ["des"], display: "des" },
-            { prompt: "4. Ils achètent ___ pain de campagne.", answers: ["un"], display: "un" },
-            { prompt: "5. Nous mangeons ___ brioche.", answers: ["une"], display: "une" },
-            { prompt: "6. Elle prend ___ gâteaux.", answers: ["des"], display: "des" },
-            { prompt: "7. Il va prendre ___ tarte.", answers: ["une"], display: "une" },
-            { prompt: "8. Il mange ___ gâteau.", answers: ["un"], display: "un" },
-            { prompt: "9. Elle voudrait ___ croissant.", answers: ["un"], display: "un" },
-            { prompt: "10. Ils ont ___ pains au chocolat.", answers: ["des"], display: "des" }
+            { prompt: "1. Elle achète ___ baguette.", ar: "هي تشتري ___ باجيت (مؤنث).", answers: ["une"], display: "une" },
+            { prompt: "2. Il voudrait ___ glace.", ar: "هو يريد ___ آيس كريم (مؤنث).", answers: ["une"], display: "une" },
+            { prompt: "3. Vous avez ___ bonbons ?", ar: "هل عندكم ___ بونبون (جمع)؟", answers: ["des"], display: "des" },
+            { prompt: "4. Ils achètent ___ pain de campagne.", ar: "هم يشترون ___ خبز ريفي (مذكر).", answers: ["un"], display: "un" },
+            { prompt: "5. Nous mangeons ___ brioche.", ar: "نحن نأكل ___ بريوش (مؤنث).", answers: ["une"], display: "une" },
+            { prompt: "6. Elle prend ___ gâteaux.", ar: "هي تأخذ ___ كعكات (جمع).", answers: ["des"], display: "des" },
+            { prompt: "7. Il va prendre ___ tarte.", ar: "هو سيأخذ ___ تارت (مؤنث).", answers: ["une"], display: "une" },
+            { prompt: "8. Il mange ___ gâteau.", ar: "هو يأكل ___ كعكة (مذكر).", answers: ["un"], display: "un" },
+            { prompt: "9. Elle voudrait ___ croissant.", ar: "هي تريد ___ كرواسون (مذكر).", answers: ["un"], display: "un" },
+            { prompt: "10. Ils ont ___ pains au chocolat.", ar: "هم لديهم ___ بان أو شوكولا (جمع).", answers: ["des"], display: "des" }
           ]
         },
         {
@@ -145,19 +147,20 @@
           title: "Grammaire — أكمل بـ « au », « à la » أو « aux »",
           type: "fill",
           items: [
-            { prompt: "1. une tarte ___ pommes", answers: ["aux"], display: "aux" },
-            { prompt: "2. un éclair ___ chocolat", answers: ["au"], display: "au" },
-            { prompt: "3. un chou ___ crème", answers: ["à la"], display: "à la" },
-            { prompt: "4. une glace ___ vanille", answers: ["à la"], display: "à la" },
-            { prompt: "5. un sorbet ___ citron", answers: ["au"], display: "au" },
-            { prompt: "6. un bonbon ___ menthe", answers: ["à la"], display: "à la" }
+            { prompt: "1. une tarte ___ pommes", ar: "تارت بالتفاح (جمع)", answers: ["aux"], display: "aux" },
+            { prompt: "2. un éclair ___ chocolat", ar: "إكلير بالشوكولاتة (مذكر)", answers: ["au"], display: "au" },
+            { prompt: "3. un chou ___ crème", ar: "شو بالكريمة (مؤنث)", answers: ["à la"], display: "à la" },
+            { prompt: "4. une glace ___ vanille", ar: "آيس كريم بالفانيليا (مؤنث)", answers: ["à la"], display: "à la" },
+            { prompt: "5. un sorbet ___ citron", ar: "سوربيه بالليمون (مذكر)", answers: ["au"], display: "au" },
+            { prompt: "6. un bonbon ___ menthe", ar: "بونبون بالنعناع (مؤنث)", answers: ["à la"], display: "à la" }
           ]
         },
         {
           id: "u1_p9_4",
           page: 9,
           num: "4 (ص 9)",
-          title: "Vocabulaire — أيّ هذه الأشياء يمكنك شراؤها من المخبز والحلويات؟",
+          title: "Vocabulaire — أيّ هذه الأشياء تشتريها من المخبز والحلويات؟",
+          ar: "اختر جميع المنتجات التي تُباع في المخبز والحلواني (boulangerie-pâtisserie).",
           type: "multi",
           options: [
             "un croissant", "une fleur", "des bonbons", "une baguette",
@@ -169,18 +172,18 @@
             "un croissant", "des bonbons", "une baguette", "un chausson aux pommes",
             "une tarte aux poires", "une brioche", "un éclair au chocolat", "un pain au chocolat"
           ],
-          exp: "من المخبز والحلواني نشتري: un croissant, des bonbons, une baguette, un chausson aux pommes, une tarte aux poires, une brioche, un éclair au chocolat, un pain au chocolat (أما الزهور والتفاح الطازج واللبن والورق فمن محلات أخرى، وun client شخص!)."
+          exp: "من المخبز نشتري المخبوزات والخبز والحلويات؛ أما الزهور والتفاح الطازج والحليب والورق فمن محلات أخرى."
         },
         {
           id: "u1_p9_5",
           page: 9,
           num: "5 (ص 9)",
-          title: "Communication — أكمل الحوار",
+          title: "Communication — أكمل الحوار في المخبز",
           type: "fill",
           items: [
-            { prompt: "1. — Monsieur ? → (اطلب اثنين كرواسون)", answers: ["Bonjour, je voudrais deux croissants, s'il vous plaît.", "Je voudrais deux croissants, s'il vous plaît.", "Bonjour madame, je voudrais deux croissants.", "Je voudrais deux croissants"], display: "Bonjour, je voudrais deux croissants, s'il vous plaît." },
-            { prompt: "2. — Oui, monsieur. Voilà deux croissants. Et avec ceci ? → (اسأل عن التارت)", answers: ["Je voudrais aussi une petite tarte.", "Qu'est-ce que vous avez comme tartes ?", "Je vais prendre aussi une tarte.", "Qu'avez-vous comme tartes ?"], display: "Qu'est-ce que vous avez comme tartes ? / Je voudrais aussi une tarte." },
-            { prompt: "3. — Nous avons des petites tartes aux pommes, aux framboises, au citron... → (اطلب اثنتين بالليمون)", answers: ["Alors, deux petites tartes au citron, s'il vous plaît.", "Je vais prendre deux petites tartes au citron, s'il vous plaît.", "Deux petites tartes au citron, s'il vous plaît.", "Deux petites tartes au citron."], display: "Je vais prendre deux petites tartes au citron, s'il vous plaît." }
+            { prompt: "1. — Monsieur ? → ___", ar: "اطلب اثنين كرواسون من فضلك.", answers: ["Bonjour, je voudrais deux croissants, s'il vous plaît.", "Je voudrais deux croissants, s'il vous plaît.", "Bonjour madame, je voudrais deux croissants.", "Je voudrais deux croissants"], display: "Bonjour, je voudrais deux croissants, s'il vous plaît." },
+            { prompt: "2. — Oui, monsieur. Voilà deux croissants. Et avec ceci ? → ___", ar: "اسأل عن أنواع التارت الموجودة.", answers: ["Je voudrais aussi une petite tarte.", "Qu'est-ce que vous avez comme tartes ?", "Je vais prendre aussi une tarte.", "Qu'avez-vous comme tartes ?"], display: "Qu'est-ce que vous avez comme tartes ?" },
+            { prompt: "3. — Nous avons des petites tartes aux pommes, aux framboises, au citron... → ___", ar: "اطلب اثنتين صغيرتين بالليمون من فضلك.", answers: ["Alors, deux petites tartes au citron, s'il vous plaît.", "Je vais prendre deux petites tartes au citron, s'il vous plaît.", "Deux petites tartes au citron, s'il vous plaît.", "Deux petites tartes au citron."], display: "Je vais prendre deux petites tartes au citron, s'il vous plaît." }
           ]
         },
         {
@@ -190,24 +193,24 @@
           title: "Compréhension — الحوار 2 (البريد): صح أم خطأ؟",
           type: "tf",
           items: [
-            { q: "1. Susan envoie une lettre aux États-Unis.", answer: false, exp: "خطأ: ترسل طردًا (un paquet) فيه كتاب طبخ، وليس خطابًا." },
-            { q: "2. Susan achète dix timbres pour l'Europe.", answer: true, exp: "صحيح: طلبت « un carnet de timbres pour l'Europe » وهو 10 طوابع." },
-            { q: "3. Susan n'aime pas les timbres.", answer: false, exp: "خطأ: طلبت طوابع جميلة وأُعجبت بها (C'est parfait !)." },
-            { q: "4. Elle achète un carnet de beaux timbres.", answer: false, exp: "خطأ: اشترت 5 طوابع جميلة فقط (« cinq jolis timbres »)، وليس دفترًا كاملاً." }
+            { q: "1. Susan envoie une lettre aux États-Unis.", ar: "سوزان ترسل خطابًا إلى الولايات المتحدة.", answer: false, exp: "خطأ: ترسل طردًا (un paquet) فيه كتاب طبخ، وليس خطابًا." },
+            { q: "2. Susan achète dix timbres pour l'Europe.", ar: "سوزان تشتري عشرة طوابع لأوروبا.", answer: true, exp: "صحيح: طلبت دفتر طوابع لأوروبا وهو 10 طوابع." },
+            { q: "3. Susan n'aime pas les timbres.", ar: "سوزان لا تحب الطوابع.", answer: false, exp: "خطأ: طلبت طوابع جميلة وأُعجبت بها (C'est parfait !)." },
+            { q: "4. Elle achète un carnet de beaux timbres.", ar: "هي تشتري دفترًا من الطوابع الجميلة.", answer: false, exp: "خطأ: اشترت 5 طوابع جميلة فقط (« cinq jolis timbres »)." }
           ]
         },
         {
           id: "u1_p11_2",
           page: 11,
           num: "2 (ص 11)",
-          title: "Grammaire — اكتب سؤالاً مناسبًا للإجابة مع تنويع الأسلوب",
+          title: "Grammaire — كوّن سؤالاً مناسبًا للإجابة",
           type: "fill",
           items: [
-            { prompt: "1. ___ ? — Non, je n'ai pas l'adresse du restaurant.", answers: ["Avez-vous l'adresse du restaurant", "Est-ce que vous avez l'adresse du restaurant", "Vous avez l'adresse du restaurant", "Tu as l'adresse du restaurant"], display: "Avez-vous l'adresse du restaurant ? / Est-ce que vous avez l'adresse du restaurant ?" },
-            { prompt: "2. ___ ? — Oui, je travaille à la Poste.", answers: ["Travaillez-vous à la Poste", "Est-ce que vous travaillez à la Poste", "Vous travaillez à la Poste", "Tu travailles à la Poste"], display: "Est-ce que vous travaillez à la Poste ?" },
-            { prompt: "3. ___ ? — Non, je préfère envoyer le paquet en tarif normal.", answers: ["Préférez-vous envoyer le paquet en prioritaire", "Est-ce que vous envoyez le paquet en prioritaire", "Vous l'envoyez en prioritaire", "En tarif prioritaire"], display: "Est-ce que vous envoyez le paquet en prioritaire ?" },
-            { prompt: "4. ___ ? — Oui, je reçois souvent des lettres.", answers: ["Recevez-vous souvent des lettres", "Est-ce que vous recevez souvent des lettres", "Vous recevez souvent des lettres"], display: "Recevez-vous souvent des lettres ?" },
-            { prompt: "5. ___ ? — Oui, je connais le code postal de cette ville.", answers: ["Connaissez-vous le code postal de cette ville", "Est-ce que vous connaissez le code postal de cette ville", "Vous connaissez le code postal de cette ville"], display: "Connaissez-vous le code postal de cette ville ?" }
+            { prompt: "1. ___ ? — Non, je n'ai pas l'adresse du restaurant.", ar: "اسأل: هل لديك عنوان المطعم؟", answers: ["Avez-vous l'adresse du restaurant", "Est-ce que vous avez l'adresse du restaurant", "Vous avez l'adresse du restaurant", "Tu as l'adresse du restaurant"], display: "Est-ce que vous avez l'adresse du restaurant ?" },
+            { prompt: "2. ___ ? — Oui, je travaille à la Poste.", ar: "اسأل: هل تعمل في البريد؟", answers: ["Travaillez-vous à la Poste", "Est-ce que vous travaillez à la Poste", "Vous travaillez à la Poste", "Tu travailles à la Poste"], display: "Est-ce que vous travaillez à la Poste ?" },
+            { prompt: "3. ___ ? — Non, je préfère envoyer le paquet en tarif normal.", ar: "اسأل: هل ترسل الطرد بالبريد السريع (الأولوية)؟", answers: ["Préférez-vous envoyer le paquet en prioritaire", "Est-ce que vous envoyez le paquet en prioritaire", "Vous l'envoyez en prioritaire", "En tarif prioritaire"], display: "Est-ce que vous envoyez le paquet en prioritaire ?" },
+            { prompt: "4. ___ ? — Oui, je reçois souvent des lettres.", ar: "اسأل: هل تستلم خطابات كثيرًا؟", answers: ["Recevez-vous souvent des lettres", "Est-ce que vous recevez souvent des lettres", "Vous recevez souvent des lettres"], display: "Recevez-vous souvent des lettres ?" },
+            { prompt: "5. ___ ? — Oui, je connais le code postal de cette ville.", ar: "اسأل: هل تعرف الرمز البريدي لهذه المدينة؟", answers: ["Connaissez-vous le code postal de cette ville", "Est-ce que vous connaissez le code postal de cette ville", "Vous connaissez le code postal de cette ville"], display: "Connaissez-vous le code postal de cette ville ?" }
           ]
         },
         {
@@ -217,11 +220,11 @@
           title: "Vocabulaire — اختر الكلمة الصحيحة (ص 11)",
           type: "mcq_group",
           items: [
-            { q: "1. Vous envoyez cette lettre en ___ normal ?", options: ["tarif", "prix"], answer: "tarif", exp: "في البريد نستخدم تعبير en tarif normal / prioritaire." },
-            { q: "2. J'ai reçu un ___ de Grèce.", options: ["carnet", "colis"], answer: "colis", exp: "colis = طرد بريدي." },
-            { q: "3. Je voudrais ___ cette lettre en Pologne.", options: ["recevoir", "envoyer"], answer: "envoyer", exp: "envoyer = يُرسل (عكس recevoir)." },
-            { q: "4. Vous devez remplir une fiche de ___.", options: ["douane", "timbre"], answer: "douane", exp: "fiche de douane = استمارة الجمارك." },
-            { q: "5. Vous connaissez le code ___ de ce village ?", options: ["prioritaire", "postal"], answer: "postal", exp: "le code postal = الرمز البريدي." }
+            { q: "1. Vous envoyez cette lettre en ___ normal ?", ar: "هل ترسل هذا الخطاب بالتعريفة العادية؟", options: ["tarif", "prix"], answer: "tarif", exp: "في البريد نستخدم تعبير en tarif normal / prioritaire." },
+            { q: "2. J'ai reçu un ___ de Grèce.", ar: "استلمت طردًا من اليونان.", options: ["carnet", "colis"], answer: "colis", exp: "colis = طرد بريدي." },
+            { q: "3. Je voudrais ___ cette lettre en Pologne.", ar: "أريد إرسال هذا الخطاب إلى بولندا.", options: ["recevoir", "envoyer"], answer: "envoyer", exp: "envoyer = يُرسل (عكس recevoir)." },
+            { q: "4. Vous devez remplir une fiche de ___.", ar: "يجب أن تملأ استمارة جمارك.", options: ["douane", "timbre"], answer: "douane", exp: "fiche de douane = استمارة الجمارك." },
+            { q: "5. Vous connaissez le code ___ de ce village ?", ar: "هل تعرف الرمز البريدي لهذه القرية؟", options: ["prioritaire", "postal"], answer: "postal", exp: "le code postal = الرمز البريدي." }
           ]
         },
         {
@@ -231,9 +234,9 @@
           title: "Communication — أكمل حوار البريد",
           type: "fill",
           items: [
-            { prompt: "1. — Je ___ envoyer ce colis en Angleterre, s'il vous plaît.", answers: ["voudrais"], display: "voudrais" },
-            { prompt: "2a. — Oui, monsieur. En ___ normal...", answers: ["tarif"], display: "tarif" },
-            { prompt: "2b. ... ou ___ ?", answers: ["en prioritaire", "prioritaire"], display: "en prioritaire" }
+            { prompt: "1. — Je ___ envoyer ce colis en Angleterre, s'il vous plaît.", ar: "أريد إرسال هذا الطرد إلى إنجلترا من فضلك.", answers: ["voudrais"], display: "voudrais" },
+            { prompt: "2a. — Oui, monsieur. En ___ normal...", ar: "نعم يا سيدي. بالتعريفة العادية...", answers: ["tarif"], display: "tarif" },
+            { prompt: "2b. ... ou ___ ?", ar: "... أم بالبريد السريع (الأولوية)؟", answers: ["en prioritaire", "prioritaire"], display: "en prioritaire" }
           ]
         },
         {
@@ -254,6 +257,7 @@
       dialogues: [
         {
           title: '1. Au marché (ص 12 · تسجيل 4)',
+          audio: './audio/u2_d1.mp3',
           turns: [
             { speaker: "Le marchand", fr: "Bonjour, madame, vous désirez ?", ar: "صباح الخير يا مدام، ماذا تريدين؟" },
             { speaker: "La cliente", fr: "Je voudrais un kilo de tomates, deux courgettes et un poivron vert, s'il vous plaît.", ar: "أريد كيلو طماطم، وكوستين، وفلفلة خضراء، من فضلك." },
@@ -265,6 +269,7 @@
         },
         {
           title: '2. À l’épicerie (ص 14 · تسجيل 5)',
+          audio: './audio/u2_d2.mp3',
           turns: [
             { speaker: "Le client", fr: "Alors, il me faut... du jambon, du comté, de la crème fraîche, des œufs, de l'eau... Bonjour monsieur, je voudrais un morceau de comté, s'il vous plaît.", ar: "إذن، أحتاج... لحم جامبون، وجبن كونتيه، وقشطة طازجة، وبيضًا، وماءً... صباح الخير يا سيدي، أريد قطعة من جبن الكونتيه، من فضلك." },
             { speaker: "L'épicier", fr: "Voilà, monsieur, et avec ceci ?", ar: "تفضل يا سيدي، وماذا أيضًا؟" },
@@ -346,10 +351,10 @@
           title: "Compréhension — الحوار 1 (السوق): صح أم خطأ؟",
           type: "tf",
           items: [
-            { q: "1. La cliente achète seulement des légumes.", answer: false, exp: "خطأ: اشترت فواكه أيضًا (أربع تفاحات ونصف كيلو فراولة) وبقدونس." },
-            { q: "2. Les pommes sont des légumes.", answer: false, exp: "خطأ: التفاح من الفواكه (des fruits)." },
-            { q: "3. La cliente achète 500 grammes de fraises.", answer: true, exp: "صحيح: طلبت « une livre de fraises » وune livre تساوي 500 جرام." },
-            { q: "4. La cliente achète une herbe.", answer: true, exp: "صحيح: طلبت البقدونس (un peu de persil)." }
+            { q: "1. La cliente achète seulement des légumes.", ar: "الزبونة تشتري خضروات فقط.", answer: false, exp: "خطأ: اشترت فواكه أيضًا (أربع تفاحات ونصف كيلو فراولة) وبقدونس." },
+            { q: "2. Les pommes sont des légumes.", ar: "التفاح من الخضروات.", answer: false, exp: "خطأ: التفاح من الفواكه (des fruits)." },
+            { q: "3. La cliente achète 500 grammes de fraises.", ar: "الزبونة تشتري 500 جرام من الفراولة.", answer: true, exp: "صحيح: طلبت « une livre de fraises » وune livre تساوي 500 جرام." },
+            { q: "4. La cliente achète une herbe.", ar: "الزبونة تشتري عشبًا عطريًا.", answer: true, exp: "صحيح: طلبت البقدونس (un peu de persil)." }
           ]
         },
         {
@@ -359,12 +364,12 @@
           title: "Grammaire — أكمل بـ « de » أو « d' »",
           type: "fill",
           items: [
-            { prompt: "1. un litre ___ eau", answers: ["d'"], display: "d'" },
-            { prompt: "2. un kilo ___ carottes", answers: ["de"], display: "de" },
-            { prompt: "3. une bouteille ___ huile", answers: ["d'"], display: "d'" },
-            { prompt: "4. beaucoup ___ oignons", answers: ["d'"], display: "d'" },
-            { prompt: "5. une livre ___ abricots", answers: ["d'"], display: "d'" },
-            { prompt: "6. un paquet ___ sucre", answers: ["de"], display: "de" }
+            { prompt: "1. un litre ___ eau", ar: "لتر ماء", answers: ["d'"], display: "d'" },
+            { prompt: "2. un kilo ___ carottes", ar: "كيلو جزر", answers: ["de"], display: "de" },
+            { prompt: "3. une bouteille ___ huile", ar: "زجاجة زيت", answers: ["d'"], display: "d'" },
+            { prompt: "4. beaucoup ___ oignons", ar: "الكثير من البصل", answers: ["d'"], display: "d'" },
+            { prompt: "5. une livre ___ abricots", ar: "نصف كيلو مشمش", answers: ["d'"], display: "d'" },
+            { prompt: "6. un paquet ___ sucre", ar: "باكو سكر", answers: ["de"], display: "de" }
           ]
         },
         {
@@ -374,16 +379,16 @@
           title: "Grammaire & Vocabulaire — ضع « un », « une » أو « des »",
           type: "fill",
           items: [
-            { prompt: "1. ___ fraises (فاكهة)", answers: ["des"], display: "des (fruit)" },
-            { prompt: "2. ___ carotte (خضار)", answers: ["une"], display: "une (légume)" },
-            { prompt: "3. ___ poireau (خضار)", answers: ["un"], display: "un (légume)" },
-            { prompt: "4. ___ citron (فاكهة)", answers: ["un"], display: "un (fruit)" },
-            { prompt: "5. ___ poivron (خضار)", answers: ["un"], display: "un (légume)" },
-            { prompt: "6. ___ cerises (فاكهة)", answers: ["des"], display: "des (fruit)" },
-            { prompt: "7. ___ oignon (خضار)", answers: ["un"], display: "un (légume)" },
-            { prompt: "8. ___ poire (فاكهة)", answers: ["une"], display: "une (fruit)" },
-            { prompt: "9. ___ chou-fleur (خضار)", answers: ["un"], display: "un (légume)" },
-            { prompt: "10. ___ aubergines (خضار)", answers: ["des"], display: "des (légume)" }
+            { prompt: "1. ___ fraises", ar: "فراولة (جمع · فاكهة)", answers: ["des"], display: "des (fruit)" },
+            { prompt: "2. ___ carotte", ar: "جزرة (مؤنث · خضار)", answers: ["une"], display: "une (légume)" },
+            { prompt: "3. ___ poireau", ar: "كرات (مذكر · خضار)", answers: ["un"], display: "un (légume)" },
+            { prompt: "4. ___ citron", ar: "ليمونة (مذكر · فاكهة)", answers: ["un"], display: "un (fruit)" },
+            { prompt: "5. ___ poivron", ar: "فلفلة (مذكر · خضار)", answers: ["un"], display: "un (légume)" },
+            { prompt: "6. ___ cerises", ar: "كرز (جمع · فاكهة)", answers: ["des"], display: "des (fruit)" },
+            { prompt: "7. ___ oignon", ar: "بصلة (مذكر · خضار)", answers: ["un"], display: "un (légume)" },
+            { prompt: "8. ___ poire", ar: "كمثرى (مؤنث · فاكهة)", answers: ["une"], display: "une (fruit)" },
+            { prompt: "9. ___ chou-fleur", ar: "قرنبيطة (مذكر · خضار)", answers: ["un"], display: "un (légume)" },
+            { prompt: "10. ___ aubergines", ar: "باذنجان (جمع · خضار)", answers: ["des"], display: "des (légume)" }
           ]
         },
         {
@@ -393,12 +398,13 @@
           title: "Communication — رتّب جمل الحوار بالترتيب الصحيح",
           type: "order",
           q: "رتّب جمل الحوار الأربعة (من 1 إلى 4):",
+          ar: "اضغط الجمل بالترتيب الطبيعي للمحادثة عند بائع الفاكهة.",
           tokens: [
-            "c. — Bonjour, monsieur, vous désirez ?",
-            "b. — Je voudrais six pêches et une livre de cerises, s'il vous plaît.",
+            "d. — Ce sera tout, merci.",
             "a. — Voilà, monsieur. Et avec ceci ?",
-            "d. — Ce sera tout, merci."
-          ].slice().reverse(),
+            "b. — Je voudrais six pêches et une livre de cerises, s'il vous plaît.",
+            "c. — Bonjour, monsieur, vous désirez ?"
+          ],
           answer: [
             "c. — Bonjour, monsieur, vous désirez ?",
             "b. — Je voudrais six pêches et une livre de cerises, s'il vous plaît.",
@@ -415,9 +421,9 @@
           title: "Compréhension — الحوار 2 (البقالة): صح أم خطأ؟",
           type: "tf",
           items: [
-            { q: "1. Le client achète un morceau de fromage.", answer: true, exp: "صحيح: طلب « un morceau de comté » (الكونتيه نوع جبن)." },
-            { q: "2. Il achète aussi douze œufs.", answer: true, exp: "صحيح: طلب « une douzaine d'œufs » أي 12 بيضة." },
-            { q: "3. L'épicier n'a pas d'eau minérale.", answer: false, exp: "خطأ: العميل يطلب زجاجتي ماء عادي ولا يوجد ما يمنع توفره." }
+            { q: "1. Le client achète un morceau de fromage.", ar: "الزبون يشتري قطعة جبن.", answer: true, exp: "صحيح: طلب « un morceau de comté » (الكونتيه نوع جبن)." },
+            { q: "2. Il achète aussi douze œufs.", ar: "هو يشتري أيضًا اثنتي عشرة بيضة.", answer: true, exp: "صحيح: طلب « une douzaine d'œufs » أي 12 بيضة." },
+            { q: "3. L'épicier n'a pas d'eau minérale.", ar: "البقال ليس لديه مياه معدنية.", answer: false, exp: "خطأ: الزبون يطلب زجاجتي ماء عادي ولا يوجد ما يمنع توفره." }
           ]
         },
         {
@@ -427,16 +433,16 @@
           title: "Grammaire — أكمل بـ « du », « de la », « de l' », « des », « de » أو « d' »",
           type: "fill",
           items: [
-            { prompt: "1. ___ jambon", answers: ["du"], display: "du" },
-            { prompt: "2. deux tranches ___ jambon", answers: ["de"], display: "de" },
-            { prompt: "3. une bouteille ___ huile", answers: ["d'"], display: "d'" },
-            { prompt: "4. ___ huile", answers: ["de l'"], display: "de l'" },
-            { prompt: "5. un kilo ___ farine", answers: ["de"], display: "de" },
-            { prompt: "6. ___ farine", answers: ["de la"], display: "de la" },
-            { prompt: "7. ___ œufs", answers: ["des"], display: "des" },
-            { prompt: "8. une douzaine ___ œufs", answers: ["d'"], display: "d'" },
-            { prompt: "9. ___ biscuits", answers: ["des"], display: "des" },
-            { prompt: "10. un paquet ___ biscuits", answers: ["de"], display: "de" }
+            { prompt: "1. ___ jambon", ar: "لحم جامبون (كمية غير محددة · مذكر)", answers: ["du"], display: "du" },
+            { prompt: "2. deux tranches ___ jambon", ar: "شريحتان من الجامبون (كمية محددة)", answers: ["de"], display: "de" },
+            { prompt: "3. une bouteille ___ huile", ar: "زجاجة زيت (كمية محددة + متحرك)", answers: ["d'"], display: "d'" },
+            { prompt: "4. ___ huile", ar: "زيت (كمية غير محددة + h صامتة)", answers: ["de l'"], display: "de l'" },
+            { prompt: "5. un kilo ___ farine", ar: "كيلو دقيق (كمية محددة)", answers: ["de"], display: "de" },
+            { prompt: "6. ___ farine", ar: "دقيق (كمية غير محددة · مؤنث)", answers: ["de la"], display: "de la" },
+            { prompt: "7. ___ œufs", ar: "بيض (كمية غير محددة · جمع)", answers: ["des"], display: "des" },
+            { prompt: "8. une douzaine ___ œufs", ar: "دستة بيض (كمية محددة + متحرك)", answers: ["d'"], display: "d'" },
+            { prompt: "9. ___ biscuits", ar: "بسكويت (كمية غير محددة · جمع)", answers: ["des"], display: "des" },
+            { prompt: "10. un paquet ___ biscuits", ar: "علبة بسكويت (كمية محددة)", answers: ["de"], display: "de" }
           ]
         },
         {
@@ -446,12 +452,12 @@
           title: "Vocabulaire — سمِّ المنتجات المرسومة في الكتاب (ص 15)",
           type: "fill",
           items: [
-            { prompt: "1. مكرونة (رسم رقم 1):", answers: ["des pâtes", "les pâtes", "pâtes"], display: "des pâtes" },
-            { prompt: "2. دجاج (رسم رقم 2):", answers: ["un poulet", "du poulet", "le poulet", "poulet"], display: "un poulet / du poulet" },
-            { prompt: "3. زبادي (رسم رقم 3):", answers: ["un yaourt", "du yaourt", "des yaourts", "yaourt"], display: "un yaourt" },
-            { prompt: "4. مربى (رسم رقم 4):", answers: ["de la confiture", "la confiture", "un pot de confiture", "confiture"], display: "de la confiture" },
-            { prompt: "5. بيض (رسم رقم 5):", answers: ["des œufs", "les œufs", "œufs"], display: "des œufs" },
-            { prompt: "6. زيت (رسم رقم 6):", answers: ["de l'huile", "l'huile", "une bouteille d'huile", "huile"], display: "de l'huile" }
+            { prompt: "1. ___ (رسم رقم 1)", ar: "مكرونة (من رسوم ص 15)", answers: ["des pâtes", "les pâtes", "pâtes"], display: "des pâtes" },
+            { prompt: "2. ___ (رسم رقم 2)", ar: "دجاجة / لحم دجاج", answers: ["un poulet", "du poulet", "le poulet", "poulet"], display: "un poulet / du poulet" },
+            { prompt: "3. ___ (رسم رقم 3)", ar: "زبادي", answers: ["un yaourt", "du yaourt", "des yaourts", "yaourt"], display: "un yaourt" },
+            { prompt: "4. ___ (رسم رقم 4)", ar: "مربى", answers: ["de la confiture", "la confiture", "un pot de confiture", "confiture"], display: "de la confiture" },
+            { prompt: "5. ___ (رسم رقم 5)", ar: "بيض", answers: ["des œufs", "les œufs", "œufs"], display: "des œufs" },
+            { prompt: "6. ___ (رسم رقم 6)", ar: "زيت", answers: ["de l'huile", "l'huile", "une bouteille d'huile", "huile"], display: "de l'huile" }
           ]
         },
         {
@@ -461,10 +467,10 @@
           title: "Communication — اختر الإجابة الصحيحة",
           type: "mcq_group",
           items: [
-            { q: "1. — Bonjour, madame, vous ___ ?", options: ["désirez", "donnez"], answer: "désirez", exp: "vous désirez ? = ماذا تريدين؟" },
-            { q: "2. — Je ___ une bouteille d'huile d'olive, s'il vous plaît.", options: ["vais", "voudrais"], answer: "voudrais", exp: "Je voudrais + اسم، أما vais فتأتي قبل prendre." },
-            { q: "4. — ___ aussi six œufs et un pot de crème fraîche.", options: ["Dites", "Donnez-moi"], answer: "Donnez-moi", exp: "Donnez-moi = أعطني." },
-            { q: "5. — Voilà. Ce ___ tout ?", options: ["sera", "faut"], answer: "sera", exp: "Ce sera tout ? = هل هذا كل شيء؟" }
+            { q: "1. — Bonjour, madame, vous ___ ?", ar: "صباح الخير يا مدام، ماذا تريدين؟", options: ["désirez", "donnez"], answer: "désirez", exp: "vous désirez ? = ماذا تريدين؟" },
+            { q: "2. — Je ___ une bouteille d'huile d'olive, s'il vous plaît.", ar: "أريد زجاجة زيت زيتون، من فضلك.", options: ["vais", "voudrais"], answer: "voudrais", exp: "Je voudrais + اسم، أما vais فتأتي قبل prendre." },
+            { q: "4. — ___ aussi six œufs et un pot de crème fraîche.", ar: "أعطني أيضًا ست بيضات وعلبة قشطة طازجة.", options: ["Dites", "Donnez-moi"], answer: "Donnez-moi", exp: "Donnez-moi = أعطني." },
+            { q: "5. — Voilà. Ce ___ tout ?", ar: "تفضلي. هل هذا كل شيء؟", options: ["sera", "faut"], answer: "sera", exp: "Ce sera tout ? = هل هذا كل شيء؟" }
           ]
         },
         {
@@ -485,6 +491,7 @@
       dialogues: [
         {
           title: 'Dans une papeterie (ص 16 · تسجيل 6)',
+          audio: './audio/u3_d1.mp3',
           turns: [
             { speaker: "La vendeuse", fr: "Bonjour, monsieur, je peux vous renseigner ?", ar: "صباح الخير يا سيدي، هل يمكنني مساعدتك (إفادتك)؟" },
             { speaker: "Le client", fr: "Oui, je voudrais voir les stylos à plume, s'il vous plaît.", ar: "نعم، أريد رؤية أقلام الحبر السائل (الريشة)، من فضلك." },
@@ -558,10 +565,10 @@
           title: "Compréhension — الحوار: صح أم خطأ؟",
           type: "tf",
           items: [
-            { q: "1. Le client sait exactement combien il veut dépenser.", answer: false, exp: "خطأ: قال « Je ne sais pas, 40, 50 €, ça dépend »." },
-            { q: "2. Le client n'aime pas le stylo à 75 €.", answer: false, exp: "خطأ: أعجبه جدًا (ce stylo est très joli) لكنه غالي الثمن عليه." },
-            { q: "3. Il décide d'acheter un stylo bleu.", answer: true, exp: "صحيح: قال « Alors, je vais prendre le bleu »." },
-            { q: "4. Le client veut faire un cadeau.", answer: true, exp: "صحيح: سألته البائعة « C'est pour offrir ? » فأجاب « Oui, s'il vous plaît »." }
+            { q: "1. Le client sait exactement combien il veut dépenser.", ar: "الزبون يعرف بالضبط المبلغ الذي يريد إنفاقه.", answer: false, exp: "خطأ: قال « Je ne sais pas, 40, 50 €, ça dépend »." },
+            { q: "2. Le client n'aime pas le stylo à 75 €.", ar: "الزبون لا يعجبه القلم أبو 75 يورو.", answer: false, exp: "خطأ: أعجبه جدًا (ce stylo est très joli) لكنه غالي الثمن عليه." },
+            { q: "3. Il décide d'acheter un stylo bleu.", ar: "هو يقرر شراء قلم أزرق.", answer: true, exp: "صحيح: قال « Alors, je vais prendre le bleu »." },
+            { q: "4. Le client veut faire un cadeau.", ar: "الزبون يريد تقديم هدية.", answer: true, exp: "صحيح: سألته البائعة « C'est pour offrir ? » فأجاب « Oui, s'il vous plaît »." }
           ]
         },
         {
@@ -571,11 +578,11 @@
           title: "Grammaire & Vocabulaire — أكمل بالفعل في المصدر من الحوار",
           type: "fill",
           items: [
-            { prompt: "1. Vous voulez ___ combien ?", answers: ["mettre"], display: "mettre" },
-            { prompt: "2. Je vais ___ le classeur rouge.", answers: ["prendre"], display: "prendre" },
-            { prompt: "3. Je peux vous ___ ?", answers: ["renseigner"], display: "renseigner" },
-            { prompt: "4. Je voudrais ___ les stylos à plume.", answers: ["voir"], display: "voir" },
-            { prompt: "5. Vous pouvez me ___ le prix de ce porte-mine ?", answers: ["dire"], display: "dire" }
+            { prompt: "1. Vous voulez ___ combien ?", ar: "كم تريد أن تدفع (تضع من مبلغ)؟", answers: ["mettre"], display: "mettre" },
+            { prompt: "2. Je vais ___ le classeur rouge.", ar: "سآخذ الملف الأحمر.", answers: ["prendre"], display: "prendre" },
+            { prompt: "3. Je peux vous ___ ?", ar: "هل يمكنني إفادتك / مساعدتك؟", answers: ["renseigner"], display: "renseigner" },
+            { prompt: "4. Je voudrais ___ les stylos à plume.", ar: "أريد أن أرى أقلام الحبر.", answers: ["voir"], display: "voir" },
+            { prompt: "5. Vous pouvez me ___ le prix de ce porte-mine ?", ar: "هل يمكنك أن تقولي لي سعر هذا القلم السنون؟", answers: ["dire"], display: "dire" }
           ]
         },
         {
@@ -585,26 +592,26 @@
           title: "Vocabulaire — اختر الكلمة الصحيحة",
           type: "mcq_group",
           items: [
-            { q: "1. Je voudrais du papier à ___.", options: ["lettres", "plume"], answer: "lettres", exp: "du papier à lettres = ورق رسائل." },
-            { q: "2. L'enfant dessine avec un ___ de couleur.", options: ["stylo", "crayon"], answer: "crayon", exp: "un crayon de couleur = قلم تلوين." },
-            { q: "3. J'efface avec une ___.", options: ["gomme", "cartouche"], answer: "gomme", exp: "une gomme = ممحاة." },
-            { q: "4. Il me faut un porte-___.", options: ["mine", "bille"], answer: "mine", exp: "un porte-mine = قلم سنون (أما الجاف فهو stylo-bille)." },
-            { q: "5. Je mets les documents dans un ___.", options: ["papier", "dossier"], answer: "dossier", exp: "un dossier = حافظة/ملف مستندات." }
+            { q: "1. Je voudrais du papier à ___.", ar: "أريد ورق رسائل.", options: ["lettres", "plume"], answer: "lettres", exp: "du papier à lettres = ورق رسائل." },
+            { q: "2. L'enfant dessine avec un ___ de couleur.", ar: "الطفل يرسم بقلم تلوين.", options: ["stylo", "crayon"], answer: "crayon", exp: "un crayon de couleur = قلم تلوين." },
+            { q: "3. J'efface avec une ___.", ar: "أمسح بممحاة (أستيكة).", options: ["gomme", "cartouche"], answer: "gomme", exp: "une gomme = ممحاة." },
+            { q: "4. Il me faut un porte-___.", ar: "أحتاج قلم سنون.", options: ["mine", "bille"], answer: "mine", exp: "un porte-mine = قلم سنون (أما الجاف فهو stylo-bille)." },
+            { q: "5. Je mets les documents dans un ___.", ar: "أضع المستندات في حافظة/ملف.", options: ["papier", "dossier"], answer: "dossier", exp: "un dossier = حافظة/ملف مستندات." }
           ]
         },
         {
           id: "u3_p17_4",
           page: 17,
           num: "4 (ص 17)",
-          title: "Communication — صِل البداية بالنهاية المناسبة (قد تتكرر النهاية)",
+          title: "Communication — صِل البداية بالنهاية المناسبة",
           type: "mcq_group",
           items: [
-            { q: "1. Vous pouvez me dire ___", options: ["à combien ?", "combien ?", "le prix de ce stylo ?"], answer: "le prix de ce stylo ?", exp: "Vous pouvez me dire le prix de ce stylo ?" },
-            { q: "2. Le stylo fait ___", options: ["à combien ?", "combien ?", "le prix de ce stylo ?"], answer: "combien ?", exp: "Le stylo fait combien ?" },
-            { q: "3. C'est ___", options: ["à combien ?", "combien ?", "le prix de ce stylo ?"], answer: "combien ?", exp: "C'est combien ?" },
-            { q: "4. Les enveloppes sont ___", options: ["à combien ?", "combien ?", "le prix de ce stylo ?"], answer: "à combien ?", exp: "Les enveloppes sont à combien ?" },
-            { q: "5. Ça fait ___", options: ["à combien ?", "combien ?", "le prix de ce stylo ?"], answer: "combien ?", exp: "Ça fait combien ?" },
-            { q: "6. Quel est ___", options: ["à combien ?", "combien ?", "le prix de ce stylo ?"], answer: "le prix de ce stylo ?", exp: "Quel est le prix de ce stylo ?" }
+            { q: "1. Vous pouvez me dire ___", ar: "هل يمكنك أن تقول لي سعر هذا القلم؟", options: ["à combien ?", "combien ?", "le prix de ce stylo ?"], answer: "le prix de ce stylo ?", exp: "Vous pouvez me dire le prix de ce stylo ?" },
+            { q: "2. Le stylo fait ___", ar: "القلم بكم؟", options: ["à combien ?", "combien ?", "le prix de ce stylo ?"], answer: "combien ?", exp: "Le stylo fait combien ?" },
+            { q: "3. C'est ___", ar: "بكم هذا؟", options: ["à combien ?", "combien ?", "le prix de ce stylo ?"], answer: "combien ?", exp: "C'est combien ?" },
+            { q: "4. Les enveloppes sont ___", ar: "الأظرف بكم؟ (للجمع)", options: ["à combien ?", "combien ?", "le prix de ce stylo ?"], answer: "à combien ?", exp: "Les enveloppes sont à combien ?" },
+            { q: "5. Ça fait ___", ar: "كم المجموع؟", options: ["à combien ?", "combien ?", "le prix de ce stylo ?"], answer: "combien ?", exp: "Ça fait combien ?" },
+            { q: "6. Quel est ___", ar: "ما هو سعر هذا القلم؟", options: ["à combien ?", "combien ?", "le prix de ce stylo ?"], answer: "le prix de ce stylo ?", exp: "Quel est le prix de ce stylo ?" }
           ]
         },
         {
@@ -625,6 +632,7 @@
       dialogues: [
         {
           title: '1. Chez le poissonnier (ص 18 · تسجيل 7)',
+          audio: './audio/u4_d1.mp3',
           turns: [
             { speaker: "Madame Vignon", fr: "Je voudrais commander un plateau de fruits de mer, s'il vous plaît.", ar: "أريد أن أطلب طبق مأكولات بحرية، من فضلك." },
             { speaker: "Le poissonnier", fr: "Oui, madame. Pour combien de personnes ?", ar: "نعم يا مدام. لكم شخصًا؟" },
@@ -641,6 +649,7 @@
         },
         {
           title: '2. Au café (ص 20 · تسجيل 8)',
+          audio: './audio/u4_d2.mp3',
           turns: [
             { speaker: "Le serveur", fr: "Monsieur, vous avez choisi ?", ar: "سيدي، هل اخترت؟" },
             { speaker: "Thomas", fr: "Oui, je vais prendre un menu à 12 € avec une soupe à l'oignon en entrée et une entrecôte au roquefort.", ar: "نعم، سآخذ قائمة الـ 12 يورو مع حساء البصل كمقبلات وشريحة لحم بالروكفور." },
@@ -730,9 +739,9 @@
           title: "Compréhension — الحوار 1 (السمّاك): صح أم خطأ؟",
           type: "tf",
           items: [
-            { q: "1. Madame Vignon achète du poisson.", answer: false, exp: "خطأ: تطلب طبق مأكولات بحرية (محاريات فقط)، وليس سمكًا." },
-            { q: "2. La commande est pour samedi matin.", answer: false, exp: "خطأ: ليوم السبت في آخر الظهيرة (en fin d'après-midi) للعشاء." },
-            { q: "3. Madame Vignon choisit le plateau le moins cher.", answer: true, exp: "صحيح: اختارت الطبق الكلاسيكي بـ 20 يورو بدلاً من 30 يورو." }
+            { q: "1. Madame Vignon achète du poisson.", ar: "مدام فينيون تشتري سمكًا.", answer: false, exp: "خطأ: تطلب طبق مأكولات بحرية (محاريات فقط)، وليس سمكًا." },
+            { q: "2. La commande est pour samedi matin.", ar: "الطلب ليوم السبت صباحًا.", answer: false, exp: "خطأ: ليوم السبت في آخر الظهيرة (en fin d'après-midi) للعشاء." },
+            { q: "3. Madame Vignon choisit le plateau le moins cher.", ar: "مدام فينيون تختار الطبق الأرخص سعرًا.", answer: true, exp: "صحيح: اختارت الطبق الكلاسيكي بـ 20 يورو بدلاً من 30 يورو." }
           ]
         },
         {
@@ -742,12 +751,12 @@
           title: "Grammaire — اكتب السؤال بـ « pour » المناسب لكل إجابة",
           type: "fill",
           items: [
-            { prompt: "1. ___ ? — Pour deux personnes.", answers: ["Pour combien de personnes"], display: "Pour combien de personnes" },
-            { prompt: "2. ___ ? — Pour la semaine prochaine.", answers: ["Pour quand"], display: "Pour quand" },
-            { prompt: "3. ___ ? — Pour dimanche.", answers: ["Pour quel jour", "Pour quand"], display: "Pour quel jour" },
-            { prompt: "4. ___ ? — Pour Manon.", answers: ["Pour qui", "C'est pour qui"], display: "Pour qui / C'est pour qui" },
-            { prompt: "5. ___ ? — Pour ouvrir les huîtres.", answers: ["C'est pour quoi faire", "Pour quoi faire"], display: "C'est pour quoi faire" },
-            { prompt: "6. ___ ? — Pour trois semaines.", answers: ["Pour combien de temps"], display: "Pour combien de temps" }
+            { prompt: "1. ___ ? — Pour deux personnes.", ar: "اسأل: لكم شخصًا؟", answers: ["Pour combien de personnes"], display: "Pour combien de personnes" },
+            { prompt: "2. ___ ? — Pour la semaine prochaine.", ar: "اسأل: لمتى؟", answers: ["Pour quand"], display: "Pour quand" },
+            { prompt: "3. ___ ? — Pour dimanche.", ar: "اسأل: لأي يوم؟", answers: ["Pour quel jour", "Pour quand"], display: "Pour quel jour" },
+            { prompt: "4. ___ ? — Pour Manon.", ar: "اسأل: لمن؟", answers: ["Pour qui", "C'est pour qui"], display: "Pour qui / C'est pour qui" },
+            { prompt: "5. ___ ? — Pour ouvrir les huîtres.", ar: "اسأل: لأي غرض / لفعل ماذا؟", answers: ["C'est pour quoi faire", "Pour quoi faire"], display: "C'est pour quoi faire" },
+            { prompt: "6. ___ ? — Pour trois semaines.", ar: "اسأل: لكم من الوقت؟", answers: ["Pour combien de temps"], display: "Pour combien de temps" }
           ]
         },
         {
@@ -757,12 +766,12 @@
           title: "Vocabulaire — صنّف كل مأكول بحري",
           type: "mcq_group",
           items: [
-            { q: "a. des moules (بلح البحر)", options: ["un poisson", "des coquillages", "des crustacés"], answer: "des coquillages", exp: "بلح البحر من المحاريات (coquillages)." },
-            { q: "b. une sole (سمك موسى)", options: ["un poisson", "des coquillages", "des crustacés"], answer: "un poisson", exp: "من الأسماك." },
-            { q: "c. du crabe (سلطعون)", options: ["un poisson", "des coquillages", "des crustacés"], answer: "des crustacés", exp: "من القشريات." },
-            { q: "f. des huîtres (محار)", options: ["un poisson", "des coquillages", "des crustacés"], answer: "des coquillages", exp: "من المحاريات." },
-            { q: "g. des crevettes (جمبري)", options: ["un poisson", "des coquillages", "des crustacés"], answer: "des crustacés", exp: "من القشريات." },
-            { q: "h. du saumon (سلمون)", options: ["un poisson", "des coquillages", "des crustacés"], answer: "un poisson", exp: "من الأسماك." }
+            { q: "a. des moules", ar: "بلح البحر", options: ["un poisson", "des coquillages", "des crustacés"], answer: "des coquillages", exp: "بلح البحر من المحاريات (coquillages)." },
+            { q: "b. une sole", ar: "سمك موسى", options: ["un poisson", "des coquillages", "des crustacés"], answer: "un poisson", exp: "من الأسماك." },
+            { q: "c. du crabe", ar: "سلطعون / كابوريا", options: ["un poisson", "des coquillages", "des crustacés"], answer: "des crustacés", exp: "من القشريات." },
+            { q: "f. des huîtres", ar: "محار", options: ["un poisson", "des coquillages", "des crustacés"], answer: "des coquillages", exp: "من المحاريات." },
+            { q: "g. des crevettes", ar: "جمبري", options: ["un poisson", "des coquillages", "des crustacés"], answer: "des crustacés", exp: "من القشريات." },
+            { q: "h. du saumon", ar: "سلمون", options: ["un poisson", "des coquillages", "des crustacés"], answer: "un poisson", exp: "من الأسماك." }
           ]
         },
         {
@@ -772,10 +781,10 @@
           title: "Communication — أكمل حوار طلب تورتة بالشوكولاتة",
           type: "fill",
           items: [
-            { prompt: "1. — Bonjour, je voudrais ___ un gâteau au chocolat, s'il vous plaît.", answers: ["commander"], display: "commander" },
-            { prompt: "2. — Oui, madame, ___ ? (الإجابة: Pour dix personnes)", answers: ["pour combien de personnes"], display: "pour combien de personnes" },
-            { prompt: "4. — ___ ? (الإجابة: Pour vendredi soir)", answers: ["Pour quel jour", "Pour quand"], display: "Pour quel jour" },
-            { prompt: "6. — ___ ? (الإجابة: Au nom de Perrier)", answers: ["C'est à quel nom"], display: "C'est à quel nom" }
+            { prompt: "1. — Bonjour, je voudrais ___ un gâteau au chocolat, s'il vous plaît.", ar: "مرحبًا، أريد أن أطلب كعكة بالشوكولاتة من فضلك.", answers: ["commander"], display: "commander" },
+            { prompt: "2. — Oui, madame, ___ ? (— Pour dix personnes.)", ar: "نعم يا مدام، لكم شخصًا؟", answers: ["pour combien de personnes"], display: "pour combien de personnes" },
+            { prompt: "4. — ___ ? (— Pour vendredi soir.)", ar: "لأي يوم؟", answers: ["Pour quel jour", "Pour quand"], display: "Pour quel jour" },
+            { prompt: "6. — ___ ? (— Au nom de Perrier.)", ar: "باسم من؟", answers: ["C'est à quel nom"], display: "C'est à quel nom" }
           ]
         },
         {
@@ -785,10 +794,10 @@
           title: "Compréhension — الحوار 2 (الكافيه): صح أم خطأ؟",
           type: "tf",
           items: [
-            { q: "1. Thomas ne prend pas d'entrée.", answer: false, exp: "خطأ: أخذ حساء البصل كمقبلات (« une soupe à l'oignon en entrée »)." },
-            { q: "2. Il prend un morceau de bœuf.", answer: true, exp: "صحيح: طلب entrecôte (شريحة لحم بقري)." },
-            { q: "3. Il ne prend pas de vin.", answer: true, exp: "صحيح: طلب مشروبًا آخر مع إبريق ماء." },
-            { q: "4. Il boit de l'eau minérale.", answer: false, exp: "خطأ: طلب « une carafe d'eau » (إبريق ماء عادي من الصنبور)، وليس مياهًا معدنية معبأة." }
+            { q: "1. Thomas ne prend pas d'entrée.", ar: "توما لا يأخذ مقبلات.", answer: false, exp: "خطأ: أخذ حساء البصل كمقبلات (« une soupe à l'oignon en entrée »)." },
+            { q: "2. Il prend un morceau de bœuf.", ar: "هو يأخذ قطعة لحم بقري.", answer: true, exp: "صحيح: طلب entrecôte (شريحة لحم بقري)." },
+            { q: "3. Il ne prend pas de vin.", ar: "هو لا يطلب نبيذًا.", answer: true, exp: "صحيح: طلب مشروبًا آخر مع إبريق ماء." },
+            { q: "4. Il boit de l'eau minérale.", ar: "هو يشرب مياهًا معدنية معبأة.", answer: false, exp: "خطأ: طلب « une carafe d'eau » (إبريق ماء عادي)، وليس مياهًا معدنية." }
           ]
         },
         {
@@ -798,12 +807,12 @@
           title: "Grammaire — صرّف الأفعال في المضارع",
           type: "fill",
           items: [
-            { prompt: "1. Qu'est-ce que vous ___ comme tartes ? (avoir)", answers: ["avez"], display: "avez" },
-            { prompt: "2. Nous ___ un dessert. (prendre)", answers: ["prenons"], display: "prenons" },
-            { prompt: "3. Je ___ prendre du vin. (aller)", answers: ["vais"], display: "vais" },
-            { prompt: "4. Vous ___ une entrée ? (prendre)", answers: ["prenez"], display: "prenez" },
-            { prompt: "5. Nous ___ des glaces, des sorbets, des tartes... (avoir)", answers: ["avons"], display: "avons" },
-            { prompt: "6. Vous ___ au restaurant ? (aller)", answers: ["allez"], display: "allez" }
+            { prompt: "1. Qu'est-ce que vous ___ comme tartes ? (avoir)", ar: "ماذا لديكم من التارت؟", answers: ["avez"], display: "avez" },
+            { prompt: "2. Nous ___ un dessert. (prendre)", ar: "نحن سنأخذ حلوى.", answers: ["prenons"], display: "prenons" },
+            { prompt: "3. Je ___ prendre du vin. (aller)", ar: "سآخذ (أنا ذاهب لأخذ)...", answers: ["vais"], display: "vais" },
+            { prompt: "4. Vous ___ une entrée ? (prendre)", ar: "هل تأخذون مقبلات؟", answers: ["prenez"], display: "prenez" },
+            { prompt: "5. Nous ___ des glaces, des sorbets, des tartes... (avoir)", ar: "لدينا آيس كريم وسوربيه وتارت...", answers: ["avons"], display: "avons" },
+            { prompt: "6. Vous ___ au restaurant ? (aller)", ar: "هل تذهبون إلى المطعم؟", answers: ["allez"], display: "allez" }
           ]
         },
         {
@@ -813,10 +822,10 @@
           title: "Vocabulaire — اختر الإجابة الصحيحة",
           type: "mcq_group",
           items: [
-            { q: "2. Louise prend une assiette de ___.", options: ["vins", "crudités"], answer: "crudités", exp: "une assiette de crudités = طبق خضروات طازجة." },
-            { q: "3. Raphaël prend ___ à 10 €.", options: ["un menu", "une carte"], answer: "un menu", exp: "un menu = قائمة بسعر ثابت." },
-            { q: "4. Je prends le ___ du jour, le saumon aux herbes.", options: ["plat", "dessert"], answer: "plat", exp: "le plat du jour = طبق اليوم الرئيسي." },
-            { q: "5. Félix mange son steak à ___.", options: ["point", "cuit"], answer: "point", exp: "à point = تسوية متوسطة." }
+            { q: "2. Louise prend une assiette de ___.", ar: "لويز تأخذ طبق خضروات نيئة مقبّلة.", options: ["vins", "crudités"], answer: "crudités", exp: "une assiette de crudités = طبق خضروات طازجة." },
+            { q: "3. Raphaël prend ___ à 10 €.", ar: "رافائيل يأخذ قائمة طعام بـ 10 يورو.", options: ["un menu", "une carte"], answer: "un menu", exp: "un menu = قائمة بسعر ثابت." },
+            { q: "4. Je prends le ___ du jour, le saumon aux herbes.", ar: "سآخذ طبق اليوم، السلمون بالأعشاب.", options: ["plat", "dessert"], answer: "plat", exp: "le plat du jour = طبق اليوم الرئيسي." },
+            { q: "5. Félix mange son steak à ___.", ar: "فيليكس يأكل شريحة اللحم متوسطة التسوية.", options: ["point", "cuit"], answer: "point", exp: "à point = تسوية متوسطة." }
           ]
         },
         {
@@ -826,14 +835,14 @@
           title: "Communication — من يتكلم: النادل (a) أم الزبون (b)؟",
           type: "mcq_group",
           items: [
-            { q: "1. « Ça a été ? »", options: ["Le serveur (a)", "Le client (b)"], answer: "Le serveur (a)", exp: "النادل يسأل الزبون بعد الأكل." },
-            { q: "2. « Non merci. L'addition, simplement. »", options: ["Le serveur (a)", "Le client (b)"], answer: "Le client (b)", exp: "الزبون يطلب الفاتورة." },
-            { q: "3. « Vous avez choisi ? »", options: ["Le serveur (a)", "Le client (b)"], answer: "Le serveur (a)", exp: "النادل يسأل عند أخذ الطلب." },
-            { q: "4. « Et comme boisson ? »", options: ["Le serveur (a)", "Le client (b)"], answer: "Le serveur (a)", exp: "النادل يسأل عن المشروب." },
-            { q: "5. « Oui, je vais prendre un steak au poivre. »", options: ["Le serveur (a)", "Le client (b)"], answer: "Le client (b)", exp: "الزبون يحدد طلبه." },
-            { q: "6. « Vous prenez un café ? »", options: ["Le serveur (a)", "Le client (b)"], answer: "Le serveur (a)", exp: "النادل يعرض القهوة." },
-            { q: "7. « Oui, très bien. »", options: ["Le serveur (a)", "Le client (b)"], answer: "Le client (b)", exp: "الزبون يرد على Ça a été." },
-            { q: "8. « Une carafe d'eau. »", options: ["Le serveur (a)", "Le client (b)"], answer: "Le client (b)", exp: "الزبون يرد على Et comme boisson." }
+            { q: "1. « Ça a été ? »", ar: "هل كان الطعام جيدًا؟", options: ["Le serveur (a)", "Le client (b)"], answer: "Le serveur (a)", exp: "النادل يسأل الزبون بعد الأكل." },
+            { q: "2. « Non merci. L'addition, simplement. »", ar: "لا شكرًا، الحساب فقط.", options: ["Le serveur (a)", "Le client (b)"], answer: "Le client (b)", exp: "الزبون يطلب الفاتورة." },
+            { q: "3. « Vous avez choisi ? »", ar: "هل اخترتم؟", options: ["Le serveur (a)", "Le client (b)"], answer: "Le serveur (a)", exp: "النادل يسأل عند أخذ الطلب." },
+            { q: "4. « Et comme boisson ? »", ar: "وماذا كمشروب؟", options: ["Le serveur (a)", "Le client (b)"], answer: "Le serveur (a)", exp: "النادل يسأل عن المشروب." },
+            { q: "5. « Oui, je vais prendre un steak au poivre. »", ar: "نعم، سآخذ ستيك بالفلفل.", options: ["Le serveur (a)", "Le client (b)"], answer: "Le client (b)", exp: "الزبون يحدد طلبه." },
+            { q: "6. « Vous prenez un café ? »", ar: "هل تأخذ قهوة؟", options: ["Le serveur (a)", "Le client (b)"], answer: "Le serveur (a)", exp: "النادل يعرض القهوة." },
+            { q: "7. « Oui, très bien. »", ar: "نعم، ممتاز جدًا.", options: ["Le serveur (a)", "Le client (b)"], answer: "Le client (b)", exp: "الزبون يرد على Ça a été." },
+            { q: "8. « Une carafe d'eau. »", ar: "إبريق ماء.", options: ["Le serveur (a)", "Le client (b)"], answer: "Le client (b)", exp: "الزبون يرد على Et comme boisson." }
           ]
         },
         {
@@ -854,6 +863,7 @@
       dialogues: [
         {
           title: '1. À l’hôtel (ص 22 · تسجيل 9)',
+          audio: './audio/u5_d1.mp3',
           turns: [
             { speaker: "Le réceptionniste", fr: "Hôtel du Moulin, bonjour !", ar: "فندق دو مولان، صباح الخير!" },
             { speaker: "Le client", fr: "Bonjour, monsieur, est-ce que vous avez une chambre libre pour demain soir, s'il vous plaît ? Une chambre pour deux personnes.", ar: "صباح الخير يا سيدي، هل لديكم غرفة متاحة لغدٍ مساءً، من فضلك؟ غرفة لشخصين." },
@@ -871,6 +881,7 @@
         },
         {
           title: '2. À la gare (ص 24 · تسجيل 10)',
+          audio: './audio/u5_d2.mp3',
           turns: [
             { speaker: "Le client", fr: "Bonjour, madame, je voudrais réserver des billets de train, s'il vous plaît.", ar: "صباح الخير يا مدام، أريد حجز تذاكر قطار، من فضلك." },
             { speaker: "L'employée", fr: "Oui, monsieur. Pour quelle destination ?", ar: "نعم يا سيدي. لأي وجهة؟" },
@@ -956,10 +967,10 @@
           title: "Compréhension — الحوار 1 (الفندق): صح أم خطأ؟",
           type: "tf",
           items: [
-            { q: "1. Le client voudrait une chambre pour deux jours.", answer: false, exp: "خطأ: طلب غرفة لغدٍ مساءً فقط (« pour demain soir ») أي لليلة واحدة." },
-            { q: "2. Il voudrait une chambre double avec un grand lit.", answer: true, exp: "صحيح: لشخصين وبسرير كبير (« avec un grand lit »)." },
-            { q: "3. Le prix du petit-déjeuner n'est pas inclus.", answer: true, exp: "صحيح: الإفطار غير مشمول وتكلفته 8 يورو للشخص." },
-            { q: "4. Le client doit confirmer la réservation par écrit.", answer: true, exp: "صحيح: طُلب منه إرسال فاكس أو بريد إلكتروني للتأكيد." }
+            { q: "1. Le client voudrait une chambre pour deux jours.", ar: "الزبون يريد غرفة لمدة يومين.", answer: false, exp: "خطأ: طلب غرفة لغدٍ مساءً فقط (« pour demain soir ») أي لليلة واحدة." },
+            { q: "2. Il voudrait une chambre double avec un grand lit.", ar: "هو يريد غرفة مزدوجة بسرير كبير.", answer: true, exp: "صحيح: لشخصين وبسرير كبير (« avec un grand lit »)." },
+            { q: "3. Le prix du petit-déjeuner n'est pas inclus.", ar: "سعر الإفطار غير مشمول.", answer: true, exp: "صحيح: الإفطار غير مشمول وتكلفته 8 يورو للشخص." },
+            { q: "4. Le client doit confirmer la réservation par écrit.", ar: "يجب على الزبون تأكيد الحجز كتابيًا.", answer: true, exp: "صحيح: طُلب منه إرسال فاكس أو بريد إلكتروني للتأكيد." }
           ]
         },
         {
@@ -969,12 +980,12 @@
           title: "Grammaire — ضع الصفة في شكلها الصحيح (ص 23)",
           type: "fill",
           items: [
-            { prompt: "1. un ___ hôtel (grand)", answers: ["grand"], display: "grand" },
-            { prompt: "2. une ___ femme (joli)", answers: ["jolie"], display: "jolie" },
-            { prompt: "3. des lits ___ (séparé)", answers: ["séparés"], display: "séparés" },
-            { prompt: "4. des ___ restaurants (bon)", answers: ["bons"], display: "bons" },
-            { prompt: "5. une ___ chambre (beau)", answers: ["belle"], display: "belle" },
-            { prompt: "6. des personnes ___ (nouveau)", answers: ["nouvelles"], display: "nouvelles" }
+            { prompt: "1. un ___ hôtel (grand)", ar: "فندق كبير (مذكر مفرد)", answers: ["grand"], display: "grand" },
+            { prompt: "2. une ___ femme (joli)", ar: "امرأة جميلة (مؤنث مفرد)", answers: ["jolie"], display: "jolie" },
+            { prompt: "3. des lits ___ (séparé)", ar: "أسرّة منفصلة (مذكر جمع)", answers: ["séparés"], display: "séparés" },
+            { prompt: "4. des ___ restaurants (bon)", ar: "مطاعم جيدة (مذكر جمع)", answers: ["bons"], display: "bons" },
+            { prompt: "5. une ___ chambre (beau)", ar: "غرفة جميلة (مؤنث شاذ من beau)", answers: ["belle"], display: "belle" },
+            { prompt: "6. des personnes ___ (nouveau)", ar: "أشخاص جدد (مؤنث جمع من nouveau)", answers: ["nouvelles"], display: "nouvelles" }
           ]
         },
         {
@@ -984,11 +995,11 @@
           title: "Vocabulaire — أكمل الإجابة (ص 23)",
           type: "fill",
           items: [
-            { prompt: "1. — C'est une chambre double ? — Non, c'est une chambre ___.", answers: ["simple"], display: "simple" },
-            { prompt: "2. — C'est un bon hôtel ? — Oui, c'est un hôtel trois ___.", answers: ["étoiles"], display: "étoiles" },
-            { prompt: "3. — Il y a de la place dans l'hôtel ? — Non, l'hôtel est ___.", answers: ["complet"], display: "complet" },
-            { prompt: "4. — Les W.-C. sont dans la salle de bains ? — Non, ils sont ___.", answers: ["séparés"], display: "séparés" },
-            { prompt: "5. — C'est une chambre à deux lits ? — Oui, c'est une chambre ___.", answers: ["à deux lits", "double"], display: "double / à deux lits" }
+            { prompt: "1. — C'est une chambre double ? — Non, c'est une chambre ___.", ar: "هل هي غرفة مزدوجة؟ — لا، إنها غرفة فردية.", answers: ["simple"], display: "simple" },
+            { prompt: "2. — C'est un bon hôtel ? — Oui, c'est un hôtel trois ___.", ar: "هل هو فندق جيد؟ — نعم، فندق ثلاث نجوم.", answers: ["étoiles"], display: "étoiles" },
+            { prompt: "3. — Il y a de la place dans l'hôtel ? — Non, l'hôtel est ___.", ar: "هل يوجد مكان في الفندق؟ — لا، الفندق ممتلئ.", answers: ["complet"], display: "complet" },
+            { prompt: "4. — Les W.-C. sont dans la salle de bains ? — Non, ils sont ___.", ar: "هل المرحاض داخل الحمام؟ — لا، منفصلان.", answers: ["séparés"], display: "séparés" },
+            { prompt: "5. — C'est une chambre à deux lits ? — Oui, c'est une chambre ___.", ar: "هل هي غرفة بسريرين؟ — نعم، مزدوجة.", answers: ["à deux lits", "double"], display: "double / à deux lits" }
           ]
         },
         {
@@ -998,13 +1009,13 @@
           title: "Communication — أكمل حوار الحجز الفندقي (ص 23)",
           type: "fill",
           items: [
-            { prompt: "1a. Est-ce que vous avez une ___ libre...", answers: ["chambre"], display: "chambre" },
-            { prompt: "1b. ... pour 5 ___ du 10 au 15 mars, s'il vous plaît ?", answers: ["nuits", "jours"], display: "nuits" },
-            { prompt: "2a. — Oui, monsieur. Vous voulez une ___ simple...", answers: ["chambre"], display: "chambre" },
-            { prompt: "2b. ... ou ___ ?", answers: ["double"], display: "double" },
-            { prompt: "3. — ___, s'il vous plaît, avec salle de bains et toilettes.", answers: ["Double", "Une chambre double"], display: "Double / Une chambre double" },
-            { prompt: "4. — Très bien. J'ai une ___ avec un grand lit à 85 €.", answers: ["chambre"], display: "chambre" },
-            { prompt: "5. — Est-ce que le ___ est inclus ?", answers: ["petit-déjeuner", "petit déjeuner"], display: "petit-déjeuner" }
+            { prompt: "1a. Est-ce que vous avez une ___ libre...", ar: "هل لديكم غرفة خالية...", answers: ["chambre"], display: "chambre" },
+            { prompt: "1b. ... pour 5 ___ du 10 au 15 mars, s'il vous plaît ?", ar: "... لمدة 5 ليالٍ من 10 إلى 15 مارس من فضلك؟", answers: ["nuits", "jours"], display: "nuits" },
+            { prompt: "2a. — Oui, monsieur. Vous voulez une ___ simple...", ar: "هل تريد غرفة فردية...", answers: ["chambre"], display: "chambre" },
+            { prompt: "2b. ... ou ___ ?", ar: "... أم مزدوجة؟", answers: ["double"], display: "double" },
+            { prompt: "3. — ___, s'il vous plaît, avec salle de bains et toilettes.", ar: "مزدوجة من فضلك، بحمام ومرحاض.", answers: ["Double", "Une chambre double"], display: "Double / Une chambre double" },
+            { prompt: "4. — Très bien. J'ai une ___ avec un grand lit à 85 €.", ar: "ممتاز. لديّ غرفة بسرير كبير بـ 85 يورو.", answers: ["chambre"], display: "chambre" },
+            { prompt: "5. — Est-ce que le ___ est inclus ?", ar: "هل الإفطار مشمول؟", answers: ["petit-déjeuner", "petit déjeuner"], display: "petit-déjeuner" }
           ]
         },
         {
@@ -1014,9 +1025,9 @@
           title: "Compréhension — الحوار 2 (المحطة): صح أم خطأ؟",
           type: "tf",
           items: [
-            { q: "1. Le client va à Lille pour une journée.", answer: false, exp: "خطأ: يسافر من الأربعاء 15 صباحًا حتى الجمعة 17 مساءً (3 أيام)." },
-            { q: "2. Il n'y a pas de train le matin.", answer: false, exp: "خطأ: يوجد قطار كل نصف ساعة بين 6 و9 صباحًا." },
-            { q: "3. Le client ne voyage pas en première.", answer: true, exp: "صحيح: اختار الدرجة الثانية (« Seconde »)." }
+            { q: "1. Le client va à Lille pour une journée.", ar: "الزبون يذهب إلى ليل ليوم واحد.", answer: false, exp: "خطأ: يسافر من الأربعاء 15 صباحًا حتى الجمعة 17 مساءً (3 أيام)." },
+            { q: "2. Il n'y a pas de train le matin.", ar: "لا يوجد قطار في الصباح.", answer: false, exp: "خطأ: يوجد قطار كل نصف ساعة بين 6 و9 صباحًا." },
+            { q: "3. Le client ne voyage pas en première.", ar: "الزبون لا يسافر في الدرجة الأولى.", answer: true, exp: "صحيح: اختار الدرجة الثانية (« Seconde »)." }
           ]
         },
         {
@@ -1026,16 +1037,16 @@
           title: "Grammaire — اسأل باستخدام « quel », « quelle », « quels » أو « quelles »",
           type: "fill",
           items: [
-            { prompt: "1. Je prends le train. — ___ train ?", answers: ["Quel"], display: "Quel" },
-            { prompt: "2. Tu prends les billets ? — ___ billets ?", answers: ["Quels"], display: "Quels" },
-            { prompt: "3. Je pars demain soir. — À ___ heure ?", answers: ["quelle"], display: "quelle" },
-            { prompt: "4. Il rentre bientôt. — ___ jour ?", answers: ["Quel"], display: "Quel" },
-            { prompt: "5. Je pars avec des amies. — ___ amies ?", answers: ["Quelles"], display: "Quelles" },
-            { prompt: "6. Nous allons à la gare. — ___ gare ?", answers: ["Quelle"], display: "Quelle" },
-            { prompt: "7. Le train est entré en gare. — Sur ___ quai ?", answers: ["quel"], display: "quel" },
-            { prompt: "8. Je voudrais du fromage. — ___ fromage ?", answers: ["Quel"], display: "Quel" },
-            { prompt: "9. Il parle avec les clients. — ___ clients ?", answers: ["Quels"], display: "Quels" },
-            { prompt: "10. Elle achète des croissants dans une boulangerie. — Dans ___ boulangerie ?", answers: ["quelle"], display: "quelle" }
+            { prompt: "1. Je prends le train. — ___ train ?", ar: "سآخذ القطار. — أيّ قطار؟ (مذكر مفرد)", answers: ["Quel"], display: "Quel" },
+            { prompt: "2. Tu prends les billets ? — ___ billets ?", ar: "هل تأخذ التذاكر؟ — أيّ تذاكر؟ (مذكر جمع)", answers: ["Quels"], display: "Quels" },
+            { prompt: "3. Je pars demain soir. — À ___ heure ?", ar: "سأسافر غدًا مساءً. — في أي ساعة؟ (مؤنث مفرد)", answers: ["quelle"], display: "quelle" },
+            { prompt: "4. Il rentre bientôt. — ___ jour ?", ar: "سيعود قريبًا. — في أي يوم؟ (مذكر مفرد)", answers: ["Quel"], display: "Quel" },
+            { prompt: "5. Je pars avec des amies. — ___ amies ?", ar: "أسافر مع صديقات. — أيّ صديقات؟ (مؤنث جمع)", answers: ["Quelles"], display: "Quelles" },
+            { prompt: "6. Nous allons à la gare. — ___ gare ?", ar: "نذهب إلى المحطة. — أيّ محطة؟ (مؤنث مفرد)", answers: ["Quelle"], display: "Quelle" },
+            { prompt: "7. Le train est entré en gare. — Sur ___ quai ?", ar: "دخل القطار المحطة. — على أي رصيف؟ (مذكر مفرد)", answers: ["quel"], display: "quel" },
+            { prompt: "8. Je voudrais du fromage. — ___ fromage ?", ar: "أريد جبنًا. — أيّ جبن؟ (مذكر مفرد)", answers: ["Quel"], display: "Quel" },
+            { prompt: "9. Il parle avec les clients. — ___ clients ?", ar: "يتحدث مع العملاء. — أيّ عملاء؟ (مذكر جمع)", answers: ["Quels"], display: "Quels" },
+            { prompt: "10. Elle achète des croissants dans une boulangerie. — Dans ___ boulangerie ?", ar: "تشتري كرواسون من مخبز. — في أي مخبز؟ (مؤنث مفرد)", answers: ["quelle"], display: "quelle" }
           ]
         },
         {
@@ -1045,14 +1056,14 @@
           title: "Vocabulaire — أكمل بالكلمة المناسبة (ص 25)",
           type: "fill",
           items: [
-            { prompt: "1. Pour ses voyages en train, le vieux monsieur a une ___ de 25 %.", answers: ["réduction"], display: "réduction" },
-            { prompt: "2. Le train part à 14 h 02. Le ___ est à 14 h 02.", answers: ["départ"], display: "départ" },
-            { prompt: "3. Le TGV arrive à 19 h 24. L'___ est à 19 h 24.", answers: ["arrivée"], display: "arrivée" },
-            { prompt: "4. Avant de monter dans le train, on doit ___ le billet qu'on a acheté.", answers: ["composter"], display: "composter" },
-            { prompt: "5. On attend le train sur le ___.", answers: ["quai"], display: "quai" },
-            { prompt: "6a. Le billet en ___ classe...", answers: ["seconde", "2e"], display: "seconde" },
-            { prompt: "6b. ... est moins cher qu'en ___.", answers: ["première", "1re"], display: "première" },
-            { prompt: "7. Sami est étudiant, il a une ___ sur le prix du billet.", answers: ["réduction"], display: "réduction" }
+            { prompt: "1. Pour ses voyages en train, le vieux monsieur a une ___ de 25 %.", ar: "للسفر بالقطار، لدى الرجل المسن تخفيض 25٪.", answers: ["réduction"], display: "réduction" },
+            { prompt: "2. Le train part à 14 h 02. Le ___ est à 14 h 02.", ar: "القطار يغادر 14:02. المغادرة الساعة 14:02.", answers: ["départ"], display: "départ" },
+            { prompt: "3. Le TGV arrive à 19 h 24. L'___ est à 19 h 24.", ar: "القطار يصل 19:24. الوصول الساعة 19:24.", answers: ["arrivée"], display: "arrivée" },
+            { prompt: "4. Avant de monter dans le train, on doit ___ le billet qu'on a acheté.", ar: "قبل ركوب القطار، يجب ختم التذكرة التي اشتريناها.", answers: ["composter"], display: "composter" },
+            { prompt: "5. On attend le train sur le ___.", ar: "ننتظر القطار على الرصيف.", answers: ["quai"], display: "quai" },
+            { prompt: "6a. Le billet en ___ classe...", ar: "تذكرة الدرجة الثانية...", answers: ["seconde", "2e"], display: "seconde" },
+            { prompt: "6b. ... est moins cher qu'en ___.", ar: "... أرخص من الدرجة الأولى.", answers: ["première", "1re"], display: "première" },
+            { prompt: "7. Sami est étudiant, il a une ___ sur le prix du billet.", ar: "سامي طالب، لديه تخفيض على سعر التذكرة.", answers: ["réduction"], display: "réduction" }
           ]
         },
         {

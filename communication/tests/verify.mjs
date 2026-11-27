@@ -62,12 +62,17 @@ COMM_DATA.units.forEach((u, idx) => {
     });
     u.activities.forEach((act) => {
       assert.ok(act.id && act.type, `Unit ${u.id} activity missing id/type`);
-      if (act.type === 'tf') assert.ok(act.items.every((it) => typeof it.answer === 'boolean'));
-      else if (act.type === 'fill') assert.ok(act.items.every((it) => Array.isArray(it.answers) && it.answers.length >= 1));
-      else if (act.type === 'mcq_group') assert.ok(act.items.every((it) => it.options.includes(it.answer)));
-      else if (act.type === 'multi') assert.ok(act.answers.every((a) => act.options.includes(a)));
+      if (act.type === 'tf') assert.ok(act.items.every((it) => typeof it.answer === 'boolean' && it.ar));
+      else if (act.type === 'fill') assert.ok(act.items.every((it) => Array.isArray(it.answers) && it.answers.length >= 1 && it.ar));
+      else if (act.type === 'mcq_group') assert.ok(act.items.every((it) => it.options.includes(it.answer) && it.ar));
+      else if (act.type === 'multi') assert.ok(act.answers.every((a) => act.options.includes(a)) && act.ar);
       else if (act.type === 'order') assert.equal(act.tokens.slice().sort().join('|'), act.answer.slice().sort().join('|'));
       else if (act.type !== 'open') assert.fail(`Unknown activity type ${act.type}`);
+    });
+    u.dialogues.forEach((d) => {
+      assert.ok(d.audio && d.audio.startsWith('./audio/'), `Unit ${u.id} dialogue "${d.title}" missing native MP3 audio`);
+      const audioPath = path.join(COMM_DIR, d.audio.replace('./', ''));
+      assert.ok(fs.existsSync(audioPath) && fs.statSync(audioPath).size > 10000, `Audio file missing or too small: ${audioPath}`);
     });
   }
 
@@ -113,7 +118,7 @@ assert.ok(swCode.includes('self.registration.scope'), 'sw.js must restrict fetch
 assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute paths');
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
-for (const ref of ['./manifest.json', './logo.png', './styles.css?v=5', './data/pronunciation.js?v=5', './data/units.js?v=5', './data/full_g1.js?v=5', './app.js?v=5', 'family=Cairo']) {
+for (const ref of ['./manifest.json', './logo.png', './styles.css?v=6', './data/pronunciation.js?v=6', './data/units.js?v=6', './data/full_g1.js?v=6', './app.js?v=6', 'family=Cairo']) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
 assert.ok(!/(?:href|src)=["']\/(?!\/)/.test(html), 'index.html must not contain root-absolute / paths');

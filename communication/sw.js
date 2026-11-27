@@ -1,12 +1,12 @@
-const CACHE_NAME = 'sousi-comm-a1-v5';
+const CACHE_NAME = 'sousi-comm-a1-v6';
 const PRECACHE = [
   './',
   './index.html',
-  './styles.css?v=5',
-  './app.js?v=5',
-  './data/units.js?v=5',
-  './data/full_g1.js?v=5',
-  './data/pronunciation.js?v=5',
+  './styles.css?v=6',
+  './app.js?v=6',
+  './data/units.js?v=6',
+  './data/full_g1.js?v=6',
+  './data/pronunciation.js?v=6',
   './manifest.json',
   './logo.png'
 ];
@@ -31,7 +31,6 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
-  // Stay strictly inside this Service Worker's /communication/ scope
   const scopePath = new URL(self.registration.scope).pathname;
   if (!reqUrl.pathname.startsWith(scopePath)) return;
 
