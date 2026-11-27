@@ -3,18 +3,18 @@
 Updated: 2026-11-27
 
 ## Deployment status
-- **Status**: Deployed and live on GitHub Pages (`main` branch, `/communication/`, v12)
+- **Status**: Deployed and live on GitHub Pages (`main` branch, `/communication/`, v13)
 - **Live URL**: `https://elsousypharmacy-create.github.io/Frensh/communication/`
-- **App Commit SHA**: `e43525e2ce4dc52573941052e7b53edc310f49c9`
+- **App Commit SHA**: `c136b12edd7e4ee963a982157a8c843843c36b46`
 - **Restrictions upheld**: Zero edits outside `/communication/`; `/a1/`, `/progressive/`, root `index.html`, and GitHub Pages settings untouched.
 
-## Architecture (v12)
-- `communication/app.js?v=12`, `styles.css?v=12`, `index.html?v=12`, `sw.js` (`sousi-comm-a1-v12`) — Exact 5-stage physical textbook sequence inside every unit: `الحوار` (full dialogue default + `كارت بكارت` toggle with `.a1Card` & native MP3 turn clips) → `القواعد` (`Grammaire` boxes) → `الكلمات` (`Vocabulaire` boxes) → `التعبيرات` (`Manières de dire` with SRS saving + `Remarque culturelle`) → `التمارين` (unabridged book `Activités`). Daily 40-day verbs remain cleanly on `#home`, `#units`, and `#verbs` without interrupting the lesson page.
-- `communication/data/verbs.js?v=12` & `data/full_g1.js?v=12` & `data/pronunciation.js?v=12` — 40-day verb schedule, per-turn `[start, end]` human MP3 clips, and clean syllable breakdowns (`Ma | dame ?`).
+## Architecture (v13)
+- `communication/app.js?v=13`, `styles.css?v=13`, `index.html?v=13`, `sw.js` (`sousi-comm-a1-v13`) — Independent per-situation 5-stage sequence (`الحوار` 60fps synced karaoke chat with pinned audio bar + auto-scroll → `الكلمات` scoped `Vocabulaire` → `التعبيرات` scoped `Manières de dire` + `Remarque culturelle` → `القواعد` scoped `Grammaire` → `التمرين` scoped `Activités`), with `#review` keeping spaced-repetition flashcards + syllables + mic shadowing and `#verbs` keeping the 40-day conjugation schedule.
+- `communication/data/full_g1.js?v=13` — Audited, monotonic turn-level `[start, end]` human MP3 clips across all 9 Units 1–5 tracks (`u1_d1.mp3`–`u5_d2.mp3`) plus `dlgIdx` scoping on every `grammarBoxes`, `vocabBoxes`, `manieres`, `culturalNotes`, and `activities` entry.
 
 ## Test results
 - `node --check` + `node communication/tests/verify.mjs`: PASS (`40 units, 402 cards, 165 exercises, 445 pron entries, manifest/SW scope & security checks ok.`).
-- Live HTTP check: `index.html`, `app.js?v=12`, `styles.css?v=12`, and `/a1/` all returned `HTTP 200`.
+- Live HTTP check: `index.html`, `app.js?v=13`, `styles.css?v=13`, `data/full_g1.js?v=13`, and `/a1/` all returned `HTTP 200`.
 
 ## Known issues
 - Units 6–40 await verbatim transcription (`full_g2.js`..`full_g8.js`), dark 16:9 scenes, and native MP3 + turn-clip extraction from remaining Compilation MP4s.
