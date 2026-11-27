@@ -502,6 +502,7 @@
     const totalPct = Math.round((doneCount / 40) * 100);
     const due = dueCards().length;
     const dailyVerb = VERBS.forDay ? VERBS.forDay(u.id) : null;
+    const upcoming = DATA.units.slice(activeUnitId, activeUnitId + 3);
 
     return `
       <div class="homeIntro">
@@ -569,6 +570,28 @@
           <span>${due > 0 ? 'مستحقة اليوم' : 'مراجعة حرة بالكروت'}</span>
         </a>
       </div>
+
+      ${upcoming.length ? `
+        <div class="homeSecHead">
+          <span>الوحدات التالية</span>
+          <a href="#units">عرض الكل (40)</a>
+        </div>
+        <div class="iosList">
+          ${upcoming.map((nu) => `
+            <a class="iosRow ${state.completedUnits[nu.id] ? 'done' : ''}" href="#unit/${nu.id}/0/0">
+              <div class="iosRowIcon">${state.completedUnits[nu.id] ? ico('check', 16) : nu.id}</div>
+              <div class="iosRowText">
+                <strong>${esc(nu.ar)}</strong>
+                <div class="iosRowMeta">
+                  <span lang="fr">${esc(nu.fr)}</span>
+                  <span>· ص ${nu.bookPages || nu.page}</span>
+                </div>
+              </div>
+              <span class="chevron">${ico('chevLeft', 16)}</span>
+            </a>
+          `).join('')}
+        </div>
+      ` : ''}
     `;
   }
 
