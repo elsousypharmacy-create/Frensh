@@ -1175,7 +1175,7 @@ body.focus.seanceShell main {
   max-width: none;
   width: 100%;
 }
-.seanceViewerWrap {
+.seanceShellWrap {
   flex: 1;
   min-height: 0;
   width: 100%;
@@ -1185,14 +1185,350 @@ body.focus.seanceShell main {
   overflow: hidden;
   background: var(--bg);
 }
-.seanceFrame {
-  flex: 1;
+.seanceTopbar {
+  flex-shrink: 0;
   width: 100%;
-  height: 100%;
-  border: 0;
-  display: block;
-  background: var(--bg);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(14px, calc((100% - var(--shell-max)) / 2 + 14px)) 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(11, 12, 15, 0.9);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--line);
 }
+.seanceHeadText { flex: 1; min-width: 0; }
+.seanceHeadText small { display: block; font-size: calc(11.5px * var(--fs)); color: var(--mut); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seanceHeadText strong { display: block; font-size: calc(16px * var(--fs)); font-weight: 700; color: var(--ink); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seanceMiniPill {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--card-2);
+  border: 0.5px solid var(--line);
+  color: var(--mut-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.seanceDoneIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--card-2);
+  border: 0.5px solid var(--line);
+  color: var(--mut);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: all 0.18s;
+}
+.seanceDoneIcon.done { background: var(--mint); border-color: var(--mint); color: #04230f; }
+
+.seanceProg { flex-shrink: 0; width: 100%; height: 2px; background: rgba(255, 255, 255, 0.06); }
+.seanceProg i { display: block; height: 100%; background: var(--blue); transition: width 0.25s ease; }
+
+.seanceBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px max(14px, calc((100% - var(--shell-max)) / 2 + 14px)) 24px;
+  scrollbar-width: none;
+}
+.seanceBody::-webkit-scrollbar { display: none; }
+.seanceIn { width: 100%; direction: ltr; }
+.seanceBody .hd { direction: rtl; display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; }
+.seanceBody .hd h2 { margin: 0; font-size: calc(20px * var(--fs)); font-weight: 800; color: var(--ink); }
+.seanceBody .c {
+  background: var(--card);
+  border: 0.5px solid var(--line);
+  border-radius: 20px;
+  padding: 14px;
+  margin: 0 0 12px;
+  box-shadow: var(--sh);
+}
+.seanceBody .pill {
+  display: inline-flex;
+  width: fit-content;
+  margin: 0 0 10px auto;
+  direction: rtl;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(13.5px * var(--fs));
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--card-2);
+  border: 0.5px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 13px 3px 6px;
+}
+.seanceBody .pill b {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(10, 132, 255, 0.2);
+  color: #64b5ff;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+.seanceBody .rw {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 10px 2px;
+  border-bottom: 0.5px solid var(--line);
+  cursor: pointer;
+  direction: ltr;
+}
+.seanceBody .rw:last-child { border-bottom: 0; }
+.seanceBody .pl {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.18s;
+}
+.seanceBody .pl svg { width: 13px; height: 13px; fill: #64b5ff; margin-left: 2px; }
+.seanceBody .rw.on .pl, .seanceBody .seqb.on, .seanceBody .all.on {
+  background: rgba(48, 209, 88, 0.22) !important;
+  border-color: rgba(48, 209, 88, 0.45) !important;
+  color: var(--mint) !important;
+}
+.seanceBody .rw.on .pl svg { fill: var(--mint); }
+.seanceBody .rw.on .f { color: var(--mint); }
+.seanceBody .tx { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.seanceBody .f { font-size: calc(17px * var(--fs)); font-weight: 700; line-height: 1.45; color: var(--ink); }
+.seanceBody .m {
+  flex: 0 0 100%;
+  order: 3;
+  direction: rtl;
+  text-align: right;
+  color: var(--mut-2);
+  font-size: calc(14px * var(--fs));
+  line-height: 1.6;
+  padding-right: 2px;
+}
+.seanceInfoBtn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(245, 185, 66, 0.14);
+  border: 0.5px solid rgba(245, 185, 66, 0.36);
+  color: var(--amber);
+  font-size: 12px;
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.seanceBody .rw.tipOpen .seanceInfoBtn { background: var(--amber); color: #0b0c0f; border-color: var(--amber); }
+.seanceTip {
+  display: none;
+  flex: 0 0 100%;
+  order: 4;
+  margin-top: 6px;
+  padding: 7px 11px;
+  border-radius: 11px;
+  background: rgba(245, 185, 66, 0.09);
+  border: 0.5px solid rgba(245, 185, 66, 0.28);
+  color: #f3dfa6;
+  font-size: calc(13px * var(--fs));
+  line-height: 1.55;
+  direction: rtl;
+  text-align: right;
+}
+.seanceBody .rw.tipOpen .seanceTip { display: block; }
+.seanceBody .sl { color: var(--sl); font-weight: 600; }
+.seanceBody .s { color: var(--cyan); font-weight: 700; cursor: pointer; border-radius: 4px; padding-inline: 2px; }
+.seanceBody .s.on { background: rgba(48, 209, 88, 0.2); color: var(--mint); }
+.seanceBody .rule {
+  direction: rtl;
+  text-align: right;
+  background: rgba(10, 132, 255, 0.1);
+  border: 0.5px solid rgba(10, 132, 255, 0.28);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin: 8px 0;
+  font-weight: 600;
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.65;
+}
+.seanceBody .note {
+  direction: rtl;
+  text-align: right;
+  background: rgba(245, 185, 66, 0.08);
+  border: 0.5px solid rgba(245, 185, 66, 0.26);
+  border-radius: 14px;
+  padding: 9px 14px;
+  margin: 8px 0;
+  font-size: calc(14px * var(--fs));
+  line-height: 1.65;
+  color: #e8d9b3;
+}
+.seanceBody .dlg { background: var(--card-2); border-radius: 16px; padding: 6px 12px 4px; margin: 8px 0; border: 0.5px solid var(--line); }
+.seanceBody .dh { display: flex; justify-content: flex-end; padding: 6px 0; }
+.seanceBody .seqb, .seanceBody .all {
+  background: var(--soft);
+  border: 0.5px solid var(--line);
+  border-radius: 999px;
+  font-size: calc(12.5px * var(--fs));
+  font-weight: 700;
+  padding: 4px 14px;
+  color: var(--ink);
+}
+.seanceBody .who { flex: none; width: 20px; font-weight: 800; color: var(--cyan); font-size: 13px; }
+.seanceBody .conj { background: var(--card-2); border-radius: 16px; margin: 10px 0; overflow: hidden; border: 0.5px solid var(--line); }
+.seanceBody .ch { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 0.5px solid var(--line); flex-wrap: wrap; }
+.seanceBody .ch .v { font-size: calc(19px * var(--fs)); font-weight: 800; color: var(--ink); }
+.seanceBody .ch .mm { margin-left: auto; direction: rtl; font-size: calc(14px * var(--fs)); color: var(--mut-2); }
+.seanceBody .cg { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; padding: 4px 10px 6px; direction: ltr; }
+.seanceBody .cg .rw { padding: 7px 0; gap: 6px; border-bottom: 0.5px solid var(--line); }
+.seanceBody .cg .pl { width: 28px; height: 28px; }
+.seanceBody .cg .pl svg { width: 11px; height: 11px; }
+.seanceBody .cg .f { font-size: calc(15.5px * var(--fs)); }
+.seanceBody .ex { direction: rtl; text-align: right; padding: 11px 2px; border-bottom: 0.5px solid var(--line); font-size: calc(15px * var(--fs)); line-height: 1.65; }
+.seanceBody .ex:last-child { border-bottom: 0; }
+.seanceBody .ex .q { display: block; margin-bottom: 6px; }
+.seanceBody .rv {
+  background: rgba(10, 132, 255, 0.16);
+  border: 0.5px solid rgba(10, 132, 255, 0.28);
+  color: #64b5ff;
+  border-radius: 999px;
+  font-size: calc(13px * var(--fs));
+  font-weight: 700;
+  padding: 4px 15px;
+}
+.seanceBody .ans { display: none; color: var(--mint); font-weight: 700; }
+.seanceBody .ex.open .ans { display: inline; }
+.seanceBody .ex.open .rv { display: none; }
+.seanceBody .end { direction: rtl; text-align: center; color: var(--mut); font-size: calc(13px * var(--fs)); margin: 14px 0 4px; }
+
+.seanceIntroCard { direction: rtl; text-align: right; }
+.seanceGoalText { direction: rtl; text-align: right; font-size: calc(15px * var(--fs)); color: var(--mut-2); line-height: 1.75; }
+.seanceGuideList { display: flex; flex-direction: column; gap: 10px; direction: rtl; text-align: right; }
+.seanceGuideRow { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 14px; background: var(--card-2); border: 0.5px solid var(--line); }
+.seanceGuideRow strong { display: block; font-size: calc(14.5px * var(--fs)); color: var(--ink); margin-bottom: 2px; }
+.seanceGuideRow small { display: block; font-size: calc(13px * var(--fs)); color: var(--mut-2); line-height: 1.55; }
+.seanceGuideIcon { width: 32px; height: 32px; border-radius: 10px; background: rgba(10, 132, 255, 0.14); color: #64b5ff; display: grid; place-items: center; flex-shrink: 0; font-weight: 800; }
+.seanceGuideIcon.amber { background: rgba(245, 185, 66, 0.16); color: var(--amber); font-style: italic; font-size: 16px; }
+
+.seanceRoadmap { display: grid; gap: 8px; direction: rtl; }
+.seanceRoadmapBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--card-2);
+  border: 0.5px solid var(--line);
+  text-align: right;
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 600;
+  color: var(--ink);
+}
+.seanceRoadmapBtn i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--mut-2);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.seanceRoadmapBtn span:first-of-type { flex: 1; }
+
+.seanceBotNav {
+  flex-shrink: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  gap: 6px;
+  padding: 8px max(12px, calc((100% - var(--shell-max)) / 2 + 12px)) calc(8px + env(safe-area-inset-bottom, 0px));
+  background: rgba(11, 12, 15, 0.92);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-top: 0.5px solid var(--line);
+}
+.seanceBotNav button {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  min-height: 44px;
+  border-radius: 12px;
+  color: var(--mut-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.seanceBotNav button.tocAct { background: var(--card-2); border: 0.5px solid var(--line); color: var(--ink); }
+.seanceBotNav button b { font-weight: 700; color: var(--cyan); }
+
+.seanceSheet {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.65);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.seanceSheetCard {
+  width: min(100%, var(--shell-max));
+  max-height: 78dvh;
+  overflow-y: auto;
+  background: var(--card);
+  border-top: 0.5px solid var(--line);
+  border-radius: 24px 24px 0 0;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+}
+.seanceSheetGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.seanceSheetBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: 13px;
+  background: var(--card-2);
+  border: 0.5px solid var(--line);
+  text-align: right;
+  font-size: calc(13.5px * var(--fs));
+  font-weight: 600;
+  color: var(--ink);
+}
+.seanceSheetBtn i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--mut-2);
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.seanceSheetBtn.active { border-color: var(--blue); background: rgba(10, 132, 255, 0.14); }
+.seanceSheetBtn.active i { background: var(--blue); color: #fff; }
 
 @media (min-width: 580px) {
   body { font-size: calc(18px * var(--fs)); line-height: 1.78; }
@@ -1270,6 +1606,28 @@ body.focus.seanceShell main {
   .seanceBanner small { font-size: calc(14px * var(--fs)); }
   .seanceRow { padding: 8px 18px; }
   .seanceNum { width: 42px; height: 42px; font-size: 16px; }
+  .seanceTopbar { padding: calc(14px + env(safe-area-inset-top, 0px)) max(26px, calc((100% - var(--shell-max)) / 2 + 26px)) 14px; gap: 12px; }
+  .seanceHeadText small { font-size: calc(13px * var(--fs)); }
+  .seanceHeadText strong { font-size: calc(19px * var(--fs)); }
+  .seanceMiniPill, .seanceDoneIcon { height: 36px; min-width: 36px; font-size: 13.5px; }
+  .seanceBody { padding: 20px max(26px, calc((100% - var(--shell-max)) / 2 + 26px)) 32px; }
+  .seanceBody .hd h2 { font-size: calc(24px * var(--fs)); }
+  .seanceBody .c { border-radius: 24px; padding: 20px 22px; margin-bottom: 16px; }
+  .seanceBody .pill { font-size: calc(15px * var(--fs)); }
+  .seanceBody .rw { padding: 13px 6px; }
+  .seanceBody .pl { width: 38px; height: 38px; }
+  .seanceBody .f, .seanceBody .cg .f { font-size: calc(19.5px * var(--fs)); }
+  .seanceBody .m { font-size: calc(16px * var(--fs)); }
+  .seanceInfoBtn { width: 24px; height: 24px; font-size: 13px; }
+  .seanceTip { font-size: calc(14.5px * var(--fs)); padding: 9px 14px; }
+  .seanceBody .ex { font-size: calc(17px * var(--fs)); }
+  .seanceGoalText { font-size: calc(17px * var(--fs)); }
+  .seanceGuideRow { padding: 12px 14px; }
+  .seanceGuideRow strong { font-size: calc(16.5px * var(--fs)); }
+  .seanceGuideRow small { font-size: calc(14.5px * var(--fs)); }
+  .seanceRoadmapBtn { padding: 13px 16px; font-size: calc(16.5px * var(--fs)); }
+  .seanceBotNav { padding: 10px max(20px, calc((100% - var(--shell-max)) / 2 + 20px)) calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .seanceBotNav button { min-height: 50px; font-size: 14px; }
   .bottomNav {
     padding: 8px max(16px, calc((100% - var(--shell-max)) / 2 + 16px)) calc(8px + env(safe-area-inset-bottom, 0px));
   }

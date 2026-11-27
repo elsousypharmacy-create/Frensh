@@ -67,14 +67,7 @@
 
   let state = loadState();
   function applyPrefs() {
-    const fs = (state && state.prefs && state.prefs.fontSize) || 'md';
-    document.documentElement.dataset.font = fs;
-    const sf = document.getElementById('seanceFrame');
-    try {
-      if (sf && sf.contentDocument && sf.contentDocument.documentElement) {
-        sf.contentDocument.documentElement.dataset.font = fs;
-      }
-    } catch (_) {}
+    document.documentElement.dataset.font = (state && state.prefs && state.prefs.fontSize) || 'md';
   }
   function loadState() {
     const base = defaultState();
@@ -107,6 +100,12 @@
     seancesLoaded: false,
     seancesLoading: false,
     seancesMeta: 'Level A1 · Group 120',
+    seanceCache: {},
+    seanceLoadingNum: 0,
+    seanceIdx: 0,
+    seanceSheetOpen: false,
+    seanceRate: 1,
+    seanceError: '',
     dlgIdx: 0,
     dlgCardIdx: 0,
     activeLineIdx: -1,
@@ -318,9 +317,88 @@
   let speechSession = 0;
   let lastFocusedInput = null;
 
+  let seanceSpeechTok = 0;
+  let seanceAudio = typeof Audio !== 'undefined' ? new Audio() : null;
+  let seanceActiveEl = null;
+
+  function stopSeanceAudio() {
+    seanceSpeechTok++;
+    if (seanceAudio && !seanceAudio.paused) {
+      try { seanceAudio.pause(); } catch (_) {}
+    }
+    if (seanceActiveEl) {
+      seanceActiveEl.classList.remove('on');
+      seanceActiveEl = null;
+    }
+  }
+
+  function seanceTts(text, done) {
+    if (typeof speechSynthesis === 'undefined') { done(); return; }
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'fr-FR';
+      const v = pickFrenchVoice();
+      if (v) u.voice = v;
+      u.rate = 0.95 * (ui.seanceRate || 1);
+      u.onend = done;
+      u.onerror = done;
+      speechSynthesis.speak(u);
+    } catch (_) {
+      done();
+    }
+  }
+
+  function seancePlayOne(id, text, haveSet, done) {
+    const tok = seanceSpeechTok;
+    const fin = () => { if (tok === seanceSpeechTok) done(); };
+    if (seanceAudio && id && haveSet && haveSet.has(id)) {
+      seanceAudio.src = '../seances/audio/' + id + '.mp3';
+      seanceAudio.playbackRate = ui.seanceRate || 1;
+      seanceAudio.onended = fin;
+      seanceAudio.onerror = () => seanceTts(text, fin);
+      seanceAudio.play().catch(() => seanceTts(text, fin));
+      return;
+    }
+    seanceTts(text, fin);
+  }
+
+  function playSeanceAudio(el) {
+    if (!el) return;
+    const same = seanceActiveEl === el;
+    stopAudio();
+    if (same) return;
+    const route = parseRoute();
+    const cached = ui.seanceCache[route.num];
+    const haveSet = cached ? cached.haveAudio : null;
+    seanceActiveEl = el;
+    el.classList.add('on');
+    const tok = seanceSpeechTok;
+    const end = () => {
+      if (tok !== seanceSpeechTok) return;
+      if (el) el.classList.remove('on');
+      if (seanceActiveEl === el) seanceActiveEl = null;
+    };
+    if (el.dataset.seq) {
+      const ids = el.dataset.seq.split(',');
+      let i = 0;
+      const nx = () => {
+        if (tok !== seanceSpeechTok || i >= ids.length) return end();
+        const id = ids[i++];
+        const row = document.querySelector('.seanceBody [data-a="' + id + '"]');
+        seancePlayOne(id, row ? row.dataset.t : '', haveSet, () => {
+          if (tok === seanceSpeechTok) setTimeout(nx, 350);
+        });
+      };
+      nx();
+      return;
+    }
+    seancePlayOne(el.dataset.a, el.dataset.t || '', haveSet, end);
+  }
+
   function stopAudio() {
     speechSession++;
     stopSyncLoop();
+    stopSeanceAudio();
     nativeClipEnd = null;
     lastSyncedTurn = -1;
     ui.activeLineIdx = -1;
@@ -659,7 +737,7 @@
           </div>
         </div>
         <div class="seanceBannerMeta">
-          <span class="pillBtn" style="min-height:32px">${seanceDoneCount} / ${liveSeances.length}</span>
+          <span class="pillBtn icoNum" style="min-height:32px">${seanceDoneCount} / ${liveSeances.length}</span>
           <span class="chevron">${ico('chevLeft', 16)}</span>
         </div>
       </a>
@@ -1583,7 +1661,7 @@
             <h1>حصص A1</h1>
             <small class="mut">${esc(ui.seancesMeta)}</small>
           </div>
-          <span class="pillBtn">${doneCount} / ${live.length}</span>
+          <span class="pillBtn icoNum">${doneCount} / ${live.length}</span>
         </div>
         <div class="progressTrack"><div class="progressFill" style="width:${pct}%"></div></div>
       </section>
@@ -1633,103 +1711,230 @@
     `;
   }
 
-  function renderSeanceViewer(num) {
-    loadSeancesIndex();
-    const s = ui.seances.find((x) => x.num === num && !x.soon);
-    const href = s ? s.href : ('seance-' + num + '.html');
-    const title = s ? s.title : ('الحصة ' + num);
-    return `
-      <div class="seanceViewerWrap">
-        <iframe id="seanceFrame" class="seanceFrame" src="../seances/${esc(href)}" title="${esc(title)}"></iframe>
-      </div>
-    `;
+  function loadSeanceContent(num) {
+    if (ui.seanceCache[num] || ui.seanceLoadingNum === num || typeof fetch !== 'function') return;
+    const item = ui.seances.find((x) => x.num === num && !x.soon);
+    const href = item ? item.href : ('seance-' + num + '.html');
+    const metaTitle = item ? item.title : ('الحصة ' + num);
+    const metaDate = item ? item.meta : '';
+    ui.seanceLoadingNum = num;
+    ui.seanceError = '';
+
+    fetch('../seances/' + href, { cache: 'no-cache' })
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then((html) => {
+        ui.seanceLoadingNum = 0;
+        if (typeof DOMParser === 'undefined') return;
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const haveMatch = html.match(/const\s+HAVE\s*=\s*new\s+Set\(\[([^\]]*)\]\)/);
+        const haveAudio = new Set();
+        if (haveMatch && haveMatch[1]) {
+          Array.from(haveMatch[1].matchAll(/['"]([^'"]+)['"]/g)).forEach((m) => haveAudio.add(m[1]));
+        }
+
+        let introHtml = '';
+        const contentSlides = [];
+        doc.querySelectorAll('section.slide').forEach((sec, idx) => {
+          const title = sec.getAttribute('data-title') || ('محور ' + (idx + 1));
+          const introEl = sec.querySelector('.intro');
+          if (introEl) {
+            if (!introHtml) introHtml = introEl.innerHTML.trim();
+            introEl.remove();
+          }
+          sec.querySelectorAll('.hd .ic').forEach((el) => el.remove());
+          sec.querySelectorAll('.rw').forEach((rw) => {
+            const tags = Array.from(rw.querySelectorAll('.tag'));
+            if (tags.length > 0) {
+              const tipText = tags.map((t) => t.textContent.trim()).filter(Boolean).join(' · ');
+              tags.forEach((t, ti) => {
+                if (ti === 0) {
+                  const btn = doc.createElement('button');
+                  btn.type = 'button';
+                  btn.className = 'seanceInfoBtn';
+                  btn.setAttribute('aria-expanded', 'false');
+                  btn.setAttribute('aria-label', 'توضيح الاستخدام');
+                  btn.textContent = 'i';
+                  t.replaceWith(btn);
+                } else {
+                  t.remove();
+                }
+              });
+              if (tipText) {
+                const tipBox = doc.createElement('div');
+                tipBox.className = 'seanceTip';
+                tipBox.textContent = tipText;
+                rw.appendChild(tipBox);
+              }
+            }
+          });
+          sec.querySelectorAll('.seqb, .all').forEach((b) => {
+            b.textContent = b.textContent.replace(/^\s*▶\s*/, '').trim();
+          });
+          const inner = sec.querySelector('.in');
+          contentSlides.push({ title, html: (inner || sec).innerHTML });
+        });
+
+        const introSlideHtml = `
+          <section class="c seanceIntroCard">
+            <div class="pill"><b>0</b>هدف الحصة</div>
+            <h2 style="font-size:calc(19px * var(--fs));margin-bottom:4px">الحصة ${num}: ${esc(metaTitle)}</h2>
+            ${metaDate ? `<small class="mut" style="margin-bottom:10px">${esc(metaDate)}</small>` : ''}
+            <div class="seanceGoalText">${introHtml || 'ملخص منظّم لأهم قواعد وجمل الحصة مع النطق التفاعلي والتدريبات.'}</div>
+          </section>
+
+          <section class="c">
+            <div class="pill"><b>?</b>طريقة الاستعمال</div>
+            <div class="seanceGuideList">
+              <div class="seanceGuideRow">
+                <div class="seanceGuideIcon">${ico('volume', 16)}</div>
+                <div>
+                  <strong>الاستماع للنطق</strong>
+                  <small>اضغط على أي جملة فرنسية لسماع نطقها، أو استخدم زر السرعة بالأعلى (<span class="icoNum">0.7× / 1×</span>).</small>
+                </div>
+              </div>
+              <div class="seanceGuideRow">
+                <div class="seanceGuideIcon amber">i</div>
+                <div>
+                  <strong>التوضيحات السريعة</strong>
+                  <small>اضغط على علامة <b>i</b> بجانب الجملة عند الحاجة لإظهار ملاحظة الاستخدام المختصرة.</small>
+                </div>
+              </div>
+              <div class="seanceGuideRow">
+                <div class="seanceGuideIcon">${ico('list', 16)}</div>
+                <div>
+                  <strong>التنقل بين المحاور</strong>
+                  <small>استخدم أزرار <b>السابق / الفهرس / التالي</b> بالأسفل للانتقال السلس بين شرائح الحصة.</small>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="c">
+            <div class="pill"><b>${contentSlides.length}</b>محاور الحصة</div>
+            <div class="seanceRoadmap">
+              ${contentSlides.map((s, i) => `
+                <button type="button" class="seanceRoadmapBtn" data-seance-go="${i + 1}">
+                  <i>${i + 1}</i>
+                  <span>${esc(s.title)}</span>
+                  <span class="chevron">${ico('chevLeft', 15)}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div style="margin-top:14px">
+              <button type="button" class="ctaBtn" data-seance-go="1">
+                <span>ابدأ الحصة</span>
+                ${ico('chevLeft', 18)}
+              </button>
+            </div>
+          </section>
+        `;
+
+        const slides = [{ title: 'مقدمة الحصة', isIntro: true, html: introSlideHtml }].concat(contentSlides);
+        let savedPos = 0;
+        try {
+          const p = parseInt(localStorage.getItem('a1-s' + num + '-pos') || '0', 10);
+          if (Number.isFinite(p) && p >= 0 && p < slides.length) savedPos = p;
+        } catch (_) {}
+
+        ui.seanceCache[num] = { num, title: metaTitle, meta: metaDate, slides, haveAudio };
+        const route = parseRoute();
+        if (route.name === 'seances' && route.num === num) {
+          ui.seanceIdx = savedPos;
+          ui.seanceSheetOpen = false;
+          render();
+        }
+      })
+      .catch(() => {
+        ui.seanceLoadingNum = 0;
+        ui.seanceError = 'تعذّر تحميل محتوى الحصة. تأكد من الاتصال ثم أعد المحاولة.';
+        if (parseRoute().name === 'seances') render();
+      });
   }
 
-  function enhanceSeanceIframe(iframe, num) {
-    try {
-      const doc = iframe.contentDocument;
-      if (!doc || !doc.head || !doc.body) return;
-      const win = iframe.contentWindow;
-      doc.documentElement.dataset.font = (state && state.prefs && state.prefs.fontSize) || 'md';
+  function goToSeanceSlide(num, idx) {
+    const data = ui.seanceCache[num];
+    if (!data) return;
+    const max = data.slides.length - 1;
+    const nextIdx = Math.max(0, Math.min(max, idx));
+    stopAudio();
+    ui.seanceIdx = nextIdx;
+    ui.seanceSheetOpen = false;
+    try { localStorage.setItem('a1-s' + num + '-pos', String(nextIdx)); } catch (_) {}
+    render();
+    const sb = document.getElementById('seanceBodyScroll');
+    if (sb) sb.scrollTop = 0;
+  }
 
-      if (!doc.getElementById('sousiSeanceSkin')) {
-        const st = doc.createElement('style');
-        st.id = 'sousiSeanceSkin';
-        st.textContent = `
-          :root{--fs:1;--top:54px;--bot:62px}
-          html[data-font="lg"]{--fs:1.14}
-          html[data-font="xl"]{--fs:1.28}
-          body{font-size:calc(15.5px * var(--fs))!important;line-height:1.62!important;background:#0b0c0f!important}
-          .topbar{background:rgba(11,12,15,.9)!important;padding-inline:max(14px,calc((100% - 920px)/2 + 16px))!important}
-          .ttl strong{font-size:calc(16px * var(--fs))!important}
-          .ttl small{font-size:calc(11.5px * var(--fs))!important}
-          .seanceDonePill{min-height:30px;padding:0 11px;border-radius:999px;background:var(--card2);border:.5px solid var(--line);color:var(--mut2);font:700 12px Cairo;white-space:nowrap;flex-shrink:0;transition:all .18s}
-          .seanceDonePill.done{background:rgba(48,209,88,.18);border-color:rgba(48,209,88,.4);color:#30d158}
-          .in{max-width:920px!important}
-          .intro{font-size:calc(14.5px * var(--fs))!important;line-height:1.75!important}
-          .hd{margin:2px 0 10px!important}
-          .hd .ic{display:none!important}
-          .hd h2{font-size:calc(20px * var(--fs))!important}
-          .c{background:#15171c!important;border:.5px solid rgba(255,255,255,.1)!important;border-radius:20px!important;padding:14px 14px!important;margin:0 0 12px!important;box-shadow:0 10px 26px rgba(0,0,0,.42)!important}
-          .pill{background:#1e2128!important;border:.5px solid rgba(255,255,255,.12);color:#eceef2!important;font-size:calc(14px * var(--fs))!important;padding:2px 13px 2px 6px!important;margin-bottom:8px!important}
-          .pill b{background:rgba(10,132,255,.2)!important;color:#64b5ff!important}
-          .rw{padding:11px 4px!important;gap:4px 10px!important}
-          .pl{width:34px!important;height:34px!important;background:rgba(255,255,255,.07)!important;border:.5px solid rgba(255,255,255,.14)!important;transition:all .18s}
-          .pl svg{fill:#64b5ff!important;width:13px!important;height:13px!important}
-          .rw.on .pl,.seqb.on,.all.on{background:rgba(48,209,88,.22)!important;border-color:rgba(48,209,88,.45)!important;color:#30d158!important}
-          .rw.on .pl svg{fill:#30d158!important}
-          .f,.cg .f{font-size:calc(17px * var(--fs))!important}
-          .m,.tag{font-size:calc(14px * var(--fs))!important}
-          .ex{font-size:calc(15px * var(--fs))!important;padding:11px 2px!important}
-          .rv{min-height:30px;padding:3px 14px!important;border-radius:999px!important;font-size:calc(13px * var(--fs))!important}
-          .bottomNav{background:rgba(11,12,15,.92)!important;padding-inline:max(12px,calc((100% - 920px)/2 + 16px))!important}
-          @media(min-width:580px){
-            :root{--top:60px;--bot:68px}
-            body{font-size:calc(17.5px * var(--fs))!important}
-            .slide{padding:18px 26px 32px!important}
-            .hd h2{font-size:calc(24px * var(--fs))!important}
-            .c{border-radius:24px!important;padding:18px 22px!important;margin:0 0 16px!important}
-            .rw{padding:13px 6px!important}
-            .pl{width:38px!important;height:38px!important}
-            .f,.cg .f{font-size:calc(19.5px * var(--fs))!important}
-            .m,.tag{font-size:calc(15.5px * var(--fs))!important}
-            .ex{font-size:calc(17px * var(--fs))!important}
-          }
-        `;
-        doc.head.appendChild(st);
-      }
+  function renderSeanceViewer(num) {
+    loadSeancesIndex();
+    loadSeanceContent(num);
+    const data = ui.seanceCache[num];
+    const item = ui.seances.find((x) => x.num === num);
+    const metaTitle = (data && data.title) || (item && item.title) || ('الحصة ' + num);
+    const metaDate = (data && data.meta) || (item && item.meta) || '';
+    const isDone = !!getSeanceDoneMap()[String(num)];
 
-      const backLink = doc.querySelector('.topbar a.back');
-      if (backLink && !backLink.dataset.sousiBound) {
-        backLink.dataset.sousiBound = '1';
-        backLink.href = '#';
-        backLink.addEventListener('click', (ev) => {
-          ev.preventDefault();
-          try { if (win && win.speechSynthesis) win.speechSynthesis.cancel(); } catch (_) {}
-          window.location.hash = '#seances';
-        });
-      }
+    const curIdx = data ? Math.max(0, Math.min(data.slides.length - 1, ui.seanceIdx)) : 0;
+    const total = data ? data.slides.length : 1;
+    const curSlide = data ? data.slides[curIdx] : null;
+    const pct = Math.round(((curIdx + 1) / total) * 100);
 
-      const topbar = doc.querySelector('.topbar');
-      const spdBtn = doc.getElementById('spd');
-      if (topbar && !doc.getElementById('sousiDonePill')) {
-        const pill = doc.createElement('button');
-        pill.type = 'button';
-        pill.id = 'sousiDonePill';
-        pill.className = 'seanceDonePill';
-        const syncPill = () => {
-          const isDone = !!getSeanceDoneMap()[String(num)];
-          pill.classList.toggle('done', isDone);
-          pill.textContent = isDone ? 'تمت المذاكرة ✓' : 'ذاكرتها';
-        };
-        pill.addEventListener('click', () => {
-          toggleSeanceDone(num);
-          syncPill();
-        });
-        syncPill();
-        topbar.insertBefore(pill, spdBtn || null);
-      }
-    } catch (_) {}
+    const bodyHtml = !data
+      ? `<div class="seanceIn"><section class="c" style="text-align:center;padding:28px 18px"><p style="font-weight:700">${esc(ui.seanceError || 'جاري تحميل الحصة…')}</p>${ui.seanceError ? `<button type="button" class="pillBtn accent" style="margin-top:12px" id="retrySeanceBtn">إعادة المحاولة</button>` : ''}</section></div>`
+      : `<div class="seanceIn animView">${curSlide.html}</div>`;
+
+    const sheetHtml = (data && ui.seanceSheetOpen) ? `
+      <div class="seanceSheet" id="seanceSheetBackdrop">
+        <div class="seanceSheetCard" role="dialog" aria-modal="true" aria-label="فهرس الحصة">
+          <div class="rowBetween" style="margin-bottom:10px">
+            <strong>محتويات الحصة ${num}</strong>
+            <button type="button" class="iconBtn" id="closeSeanceSheetBtn" aria-label="إغلاق">${ico('x', 16)}</button>
+          </div>
+          <div class="seanceSheetGrid">
+            ${data.slides.map((s, i) => `
+              <button type="button" class="seanceSheetBtn ${i === curIdx ? 'active' : ''}" data-seance-go="${i}">
+                <i>${i === 0 ? '★' : i}</i>
+                <span>${esc(s.title)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    ` : '';
+
+    return `
+      <div class="seanceShellWrap">
+        <header class="seanceTopbar">
+          <a class="backGhost" href="#seances" aria-label="كل الحصص">${ico('chevRight', 20)}</a>
+          <div class="seanceHeadText">
+            <small>الحصة ${num}${metaDate ? ' · ' + esc(metaDate) : ''}</small>
+            <strong>${esc(curSlide ? curSlide.title : metaTitle)}</strong>
+          </div>
+          <button type="button" class="seanceMiniPill" id="seanceSpeedBtn" title="تغيير سرعة النطق"><span class="icoNum">${ui.seanceRate || 1}×</span></button>
+          <button type="button" class="seanceDoneIcon ${isDone ? 'done' : ''}" data-seance-toggle="${num}" aria-label="تحديد كمكتملة" title="${isDone ? 'تمت المذاكرة' : 'ذاكرتها'}">${ico('check', 16)}</button>
+        </header>
+        <div class="seanceProg"><i style="width:${pct}%"></i></div>
+        <div class="seanceBody" id="seanceBodyScroll">${bodyHtml}</div>
+        <footer class="seanceBotNav">
+          <button type="button" id="seancePrevBtn" ${!data || curIdx === 0 ? 'disabled' : ''}>
+            ${ico('chevRight', 18)}
+            <span>السابق</span>
+          </button>
+          <button type="button" class="tocAct" id="seanceTocBtn" ${!data ? 'disabled' : ''}>
+            ${ico('list', 18)}
+            <span>الفهرس · <b class="icoNum">${curIdx + 1}/${total}</b></span>
+          </button>
+          <button type="button" id="seanceNextBtn" ${!data || curIdx >= total - 1 ? 'disabled' : ''}>
+            ${ico('chevLeft', 18)}
+            <span>التالي</span>
+          </button>
+        </footer>
+        ${sheetHtml}
+      </div>
+    `;
   }
 
   let lastRoute = { name: '', uid: 0, stage: 0, dIdx: 0 };
@@ -1754,7 +1959,7 @@
     }
     lastRoute = { name: route.name, uid: route.uid || 0, stage: route.stage || 0, dIdx: route.dIdx || 0 };
 
-    const prevFocusEl = sameRoute ? app.querySelector('.focusScroll') : null;
+    const prevFocusEl = sameRoute ? app.querySelector('.focusScroll, .seanceBody') : null;
     const prevFocusScroll = prevFocusEl ? prevFocusEl.scrollTop : null;
 
     if (route.name === 'home') app.innerHTML = `<div class="${animCls}">${renderHome()}</div>`;
@@ -1764,13 +1969,8 @@
     else if (route.name === 'verbs') app.innerHTML = `<div class="${animCls}">${renderVerbs(route.verbId)}</div>`;
     else if (route.name === 'seances') app.innerHTML = route.num ? renderSeanceViewer(route.num) : `<div class="${animCls}">${renderSeancesList()}</div>`;
 
-    if (route.name === 'seances' && route.num) {
-      const sf = document.getElementById('seanceFrame');
-      if (sf) sf.addEventListener('load', () => enhanceSeanceIframe(sf, route.num), { once: true });
-    }
-
     if (prevFocusScroll !== null) {
-      const nextFocusEl = app.querySelector('.focusScroll');
+      const nextFocusEl = app.querySelector('.focusScroll, .seanceBody');
       if (nextFocusEl) nextFocusEl.scrollTop = prevFocusScroll;
     }
     updateAudioBarDom();
@@ -1899,6 +2099,70 @@
       e.stopPropagation();
       toggleSeanceDone(seanceTog.dataset.seanceToggle);
       render();
+      return;
+    }
+
+    const infoBtn = t.closest('.seanceInfoBtn');
+    if (infoBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const rw = infoBtn.closest('.rw');
+      if (rw) {
+        const open = rw.classList.toggle('tipOpen');
+        infoBtn.setAttribute('aria-expanded', String(open));
+      }
+      return;
+    }
+
+    const seanceGo = t.closest('[data-seance-go]');
+    if (seanceGo) {
+      const route = parseRoute();
+      if (route.name === 'seances' && route.num) goToSeanceSlide(route.num, Number(seanceGo.dataset.seanceGo) || 0);
+      return;
+    }
+    if (t.closest('#seancePrevBtn')) {
+      const route = parseRoute();
+      if (route.name === 'seances' && route.num) goToSeanceSlide(route.num, ui.seanceIdx - 1);
+      return;
+    }
+    if (t.closest('#seanceNextBtn')) {
+      const route = parseRoute();
+      if (route.name === 'seances' && route.num) goToSeanceSlide(route.num, ui.seanceIdx + 1);
+      return;
+    }
+    if (t.closest('#seanceTocBtn')) {
+      ui.seanceSheetOpen = !ui.seanceSheetOpen;
+      render();
+      return;
+    }
+    if (t.closest('#closeSeanceSheetBtn') || t.id === 'seanceSheetBackdrop') {
+      ui.seanceSheetOpen = false;
+      render();
+      return;
+    }
+    if (t.closest('#seanceSpeedBtn')) {
+      ui.seanceRate = ui.seanceRate === 1 ? 0.7 : 1;
+      render();
+      return;
+    }
+    if (t.closest('#retrySeanceBtn')) {
+      const route = parseRoute();
+      if (route.name === 'seances' && route.num) {
+        delete ui.seanceCache[route.num];
+        ui.seanceError = '';
+        render();
+      }
+      return;
+    }
+    const seanceRv = t.closest('.seanceBody .rv');
+    if (seanceRv) {
+      if (seanceRv.parentElement) seanceRv.parentElement.classList.add('open');
+      return;
+    }
+    const seanceAudioEl = t.closest('.seanceBody [data-a], .seanceBody [data-seq]');
+    if (seanceAudioEl) {
+      e.preventDefault();
+      playSeanceAudio(seanceAudioEl);
       return;
     }
 
@@ -2416,6 +2680,12 @@
       } else {
         checkFillAll(id);
       }
+      return;
+    }
+    const route = parseRoute();
+    if (route.name === 'seances' && route.num && !e.target?.matches?.('input, textarea')) {
+      if (e.key === 'ArrowLeft') goToSeanceSlide(route.num, ui.seanceIdx + 1);
+      else if (e.key === 'ArrowRight') goToSeanceSlide(route.num, ui.seanceIdx - 1);
     }
   });
 
@@ -2461,6 +2731,7 @@
     ui.showModelAnswer = false;
     ui.reviewSessionDone = false;
     ui.shadowStatus = ''; ui.cardGradeToast = ''; ui.dlgView = 'full';
+    ui.seanceSheetOpen = false;
     render();
   });
 

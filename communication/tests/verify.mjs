@@ -162,11 +162,11 @@ assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute p
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
 for (const ref of [
-  './manifest.json', './logo.png', './styles.css?v=22', './data/pronunciation.js?v=22',
-  './data/units.js?v=22', './data/full_g1.js?v=22', './data/full_g2.js?v=22',
-  './data/full_g3.js?v=22', './data/full_g4.js?v=22', './data/full_g5.js?v=22',
-  './data/full_g6.js?v=22', './data/full_g7.js?v=22', './data/full_g8.js?v=22',
-  './data/verbs.js?v=22', './app.js?v=22', 'href="#verbs"', 'href="#seances"', 'family=Cairo'
+  './manifest.json', './logo.png', './styles.css?v=23', './data/pronunciation.js?v=23',
+  './data/units.js?v=23', './data/full_g1.js?v=23', './data/full_g2.js?v=23',
+  './data/full_g3.js?v=23', './data/full_g4.js?v=23', './data/full_g5.js?v=23',
+  './data/full_g6.js?v=23', './data/full_g7.js?v=23', './data/full_g8.js?v=23',
+  './data/verbs.js?v=23', './app.js?v=23', 'href="#verbs"', 'href="#seances"', 'family=Cairo'
 ]) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
@@ -177,12 +177,12 @@ assert.ok(!/(?:href|src)=["']\/(?!\/)/.test(html), 'index.html must not contain 
 assert.ok(html.includes('id="fontSizeChips"') && html.includes('data-font-size="xl"'), 'index.html must include fontSizeChips settings');
 
 const cssCode = fs.readFileSync(path.join(COMM_DIR, 'styles.css'), 'utf8');
-assert.ok(cssCode.includes('100dvh') && cssCode.includes('overflow: hidden') && cssCode.includes('.a1CardFooter') && cssCode.includes('.stageTabs') && cssCode.includes('.todayHero') && cssCode.includes('.wordChips') && cssCode.includes('.vocabRow') && cssCode.includes('.fullBadge') && cssCode.includes('.iosRowMeta') && cssCode.includes('.bookItemFoot') && cssCode.includes('--shell-max') && cssCode.includes('--fs:') && cssCode.includes('@media (min-width: 580px)') && cssCode.includes('html[data-font="xl"]') && cssCode.includes('.homeSecHead') && cssCode.includes('.actStream') && cssCode.includes('.actCard') && cssCode.includes('.seanceFrame') && cssCode.includes('.seanceBanner'), 'styles.css must lock mobile app-shell viewport and include v22 seances, responsive & scrollable exercise primitives');
+assert.ok(cssCode.includes('100dvh') && cssCode.includes('overflow: hidden') && cssCode.includes('.a1CardFooter') && cssCode.includes('.stageTabs') && cssCode.includes('.todayHero') && cssCode.includes('.wordChips') && cssCode.includes('.vocabRow') && cssCode.includes('.fullBadge') && cssCode.includes('.iosRowMeta') && cssCode.includes('.bookItemFoot') && cssCode.includes('--shell-max') && cssCode.includes('--fs:') && cssCode.includes('@media (min-width: 580px)') && cssCode.includes('html[data-font="xl"]') && cssCode.includes('.homeSecHead') && cssCode.includes('.actStream') && cssCode.includes('.actCard') && cssCode.includes('.seanceTopbar') && cssCode.includes('.seanceInfoBtn') && cssCode.includes('.seanceTip') && cssCode.includes('.seanceBanner'), 'styles.css must lock mobile app-shell viewport and include v23 native seances, responsive & scrollable exercise primitives');
 assert.ok(/\.audioScrub\s*\{[^}]*direction:\s*ltr/.test(cssCode), '.audioScrub must set direction: ltr');
 assert.ok(!cssCode.includes('#0d0f15'), 'styles.css must not contain legacy #0d0f15 backgrounds');
 
 const appCode = fs.readFileSync(path.join(COMM_DIR, 'app.js'), 'utf8');
-for (const stTitle of ['الحوار', 'الكلمات', 'التعبيرات', 'القواعد', 'التمرين', 'Manières de dire', 'Grammaire', 'Vocabulaire', 'Remarque culturelle', 'syncChatToAudio', 'requestAnimationFrame', 'scrollIntoView', 'toggleDlgArBtn', 'todayHero', 'stageTabs', 'renderBookItem', 'vocabRow', 'reviewSessionDone', 'checked-', 'showVideoModal', 'fullBadge', 'restartReviewBtn', 'applyPrefs', 'fontSize', 'actStream', 'renderScrollActivityCard', 'data-scroll-act', 'data-fill-check-all', 'prevFocusScroll', 'renderSeancesList', 'renderSeanceViewer', 'enhanceSeanceIframe', 'loadSeancesIndex', 'a1-done']) {
+for (const stTitle of ['الحوار', 'الكلمات', 'التعبيرات', 'القواعد', 'التمرين', 'Manières de dire', 'Grammaire', 'Vocabulaire', 'Remarque culturelle', 'syncChatToAudio', 'requestAnimationFrame', 'scrollIntoView', 'toggleDlgArBtn', 'todayHero', 'stageTabs', 'renderBookItem', 'vocabRow', 'reviewSessionDone', 'checked-', 'showVideoModal', 'fullBadge', 'restartReviewBtn', 'applyPrefs', 'fontSize', 'actStream', 'renderScrollActivityCard', 'data-scroll-act', 'data-fill-check-all', 'prevFocusScroll', 'renderSeancesList', 'renderSeanceViewer', 'loadSeanceContent', 'playSeanceAudio', 'seanceInfoBtn', 'مقدمة الحصة', 'loadSeancesIndex', 'a1-done']) {
   assert.ok(appCode.includes(stTitle), `app.js missing expected stage/marker ${stTitle}`);
 }
 new vm.Script(appCode, { filename: 'app.js' });
