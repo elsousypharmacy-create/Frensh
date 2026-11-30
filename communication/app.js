@@ -4,6 +4,7 @@
   const DATA = window.COMM_DATA;
   const PRON = window.COMM_PRON;
   const VERBS = window.COMM_VERBS || { categories: [], verbs: [] };
+  const MEMORY = window.COMM_SEANCE_MEMORY || { seances: {}, phraseHooks: {}, normKey: (s) => String(s || '').toLowerCase().trim() };
   const STORAGE_KEY = 'sousi_comm_a1_v2';
   const SEANCE_DONE_KEY = 'a1-done';
   const SRS_DAYS = [0, 1, 3, 7, 16, 35, 80];
@@ -42,6 +43,12 @@
     list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
     info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
     bookmark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+    star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+    starFill: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/>',
+    bulb: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>',
+    bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+    trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
     upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
     sparkles: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>'
@@ -61,7 +68,9 @@
       dailyDone: {},
       prefs: { pronColors: true, rate: 1, autoShowAr: true, fontSize: 'md' },
       missionNotes: {},
-      verbMastery: {}
+      verbMastery: {},
+      favorites: {},
+      hooks: {}
     };
   }
 
@@ -82,6 +91,8 @@
         base.dailyDone = raw.dailyDone || {};
         base.missionNotes = raw.missionNotes || {};
         base.verbMastery = raw.verbMastery || {};
+        base.favorites = raw.favorites || {};
+        base.hooks = raw.hooks || {};
       }
     } catch (_) {}
     return base;
@@ -106,6 +117,17 @@
     seanceSheetOpen: false,
     seanceRate: 1,
     seanceError: '',
+    seanceMode: 'study',
+    sprintQueue: [],
+    sprintFlipped: false,
+    sprintShowHint: false,
+    sprintStats: { fast: 0, slow: 0, again: 0 },
+    sprintSource: '',
+    sprintHookEditing: false,
+    editingHookKey: '',
+    reviewTab: 'srs',
+    favFilter: 'all',
+    favSearch: '',
     dlgIdx: 0,
     dlgCardIdx: 0,
     activeLineIdx: -1,
@@ -588,6 +610,114 @@
     return !!map[key];
   }
 
+  function normHookKey(fr) {
+    return MEMORY.normKey ? MEMORY.normKey(fr) : String(fr || '').toLowerCase().replace(/[.,!?;:()«»"“”'’‿]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function getHook(fr) {
+    const k = normHookKey(fr);
+    if (!k) return { key: '', text: '', isPersonal: false };
+    if (state.hooks && state.hooks[k]) return { key: k, text: state.hooks[k], isPersonal: true };
+    if (MEMORY.phraseHooks && MEMORY.phraseHooks[k]) return { key: k, text: MEMORY.phraseHooks[k], isPersonal: false };
+    return { key: k, text: '', isPersonal: false };
+  }
+
+  function setPersonalHook(fr, text) {
+    const k = normHookKey(fr);
+    if (!k) return;
+    if (!state.hooks) state.hooks = {};
+    const clean = String(text || '').trim();
+    if (clean) state.hooks[k] = clean;
+    else delete state.hooks[k];
+    save();
+  }
+
+  function makeFavKey(src, idOrFr) {
+    if (src === 'seance') return 's:' + idOrFr;
+    if (src === 'verb') return 'v:' + idOrFr;
+    return 'u:' + normHookKey(idOrFr);
+  }
+
+  function isFav(key) {
+    return !!(state.favorites && state.favorites[key]);
+  }
+
+  function toggleFavorite(item) {
+    if (!item || !item.fr) return false;
+    if (!state.favorites) state.favorites = {};
+    const key = item.key || makeFavKey(item.src || 'unit', item.audioId || item.fr);
+    if (state.favorites[key]) {
+      delete state.favorites[key];
+      save();
+      return false;
+    }
+    state.favorites[key] = {
+      key,
+      fr: String(item.fr).trim(),
+      ar: String(item.ar || '').trim(),
+      src: item.src || 'unit',
+      seanceNum: item.seanceNum ? Number(item.seanceNum) : 0,
+      audioId: item.audioId || '',
+      unitId: item.unitId ? Number(item.unitId) : 0,
+      verbId: item.verbId || '',
+      slideIdx: item.slideIdx ? Number(item.slideIdx) : 0,
+      savedAt: Date.now()
+    };
+    save();
+    return true;
+  }
+
+  function favAttrs(obj) {
+    const key = obj.key || makeFavKey(obj.src || 'unit', obj.audioId || obj.fr);
+    return `data-fav-toggle="${esc(key)}" data-fav-fr="${esc(obj.fr || '')}" data-fav-ar="${esc(obj.ar || '')}" data-fav-src="${esc(obj.src || 'unit')}"${obj.seanceNum ? ` data-fav-snum="${Number(obj.seanceNum)}"` : ''}${obj.audioId ? ` data-fav-aid="${esc(obj.audioId)}"` : ''}${obj.unitId ? ` data-fav-uid="${Number(obj.unitId)}"` : ''}${obj.verbId ? ` data-fav-vid="${esc(obj.verbId)}"` : ''}${obj.slideIdx ? ` data-fav-slide="${Number(obj.slideIdx)}"` : ''}`;
+  }
+
+  function favItemFromDataset(el) {
+    if (!el) return null;
+    const ds = el.dataset || {};
+    return {
+      key: ds.favToggle || makeFavKey(ds.favSrc || 'unit', ds.favAid || ds.favFr || ''),
+      fr: ds.favFr || '',
+      ar: ds.favAr || '',
+      src: ds.favSrc || 'unit',
+      seanceNum: Number(ds.favSnum) || 0,
+      audioId: ds.favAid || '',
+      unitId: Number(ds.favUid) || 0,
+      verbId: ds.favVid || '',
+      slideIdx: Number(ds.favSlide) || 0
+    };
+  }
+
+  function playFavAudio(item) {
+    if (!item || !item.fr) return;
+    if (item.seanceNum && item.audioId) {
+      const cached = ui.seanceCache[item.seanceNum];
+      const haveSet = cached ? cached.haveAudio : null;
+      stopAudio();
+      seancePlayOne(item.audioId, item.fr, item.seanceNum, haveSet, () => {});
+      return;
+    }
+    speak(item.fr, state.prefs.rate || 1);
+  }
+
+  function startSprint(items, sourceLabel, targetMode) {
+    const clean = (items || []).filter((it) => it && it.fr && (it.ar || it.tip));
+    // Prioritize unmastered favorites first, then shuffle gently
+    const list = clean.slice();
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+    }
+    ui.sprintQueue = list.slice(0, 20).map((it) => Object.assign({}, it));
+    ui.sprintFlipped = false;
+    ui.sprintShowHint = false;
+    ui.sprintHookEditing = false;
+    ui.sprintStats = { fast: 0, slow: 0, again: 0 };
+    ui.sprintSource = sourceLabel || 'تسميع سريع';
+    if (targetMode === 'seance') ui.seanceMode = 'sprint';
+    else if (targetMode === 'review') ui.reviewTab = 'sprint';
+  }
+
   function loadSeancesIndex() {
     if (ui.seancesLoaded || ui.seancesLoading || typeof fetch !== 'function') return;
     ui.seancesLoading = true;
@@ -639,6 +769,7 @@
       return { name: 'seances', num: Number.isFinite(n) && n > 0 ? n : null };
     }
     if (['home', 'units', 'review'].includes(route)) return { name: route };
+    if (route === 'favs') return { name: 'review', openFavs: true };
     return { name: 'home' };
   }
 
@@ -761,6 +892,20 @@
         </div>
         <div class="seanceBannerMeta">
           <span class="pillBtn icoNum" style="min-height:32px">${seanceDoneCount} / ${liveSeances.length}</span>
+          <span class="chevron">${ico('chevLeft', 16)}</span>
+        </div>
+      </a>
+
+      <a class="favHomeCard" href="#favs">
+        <div class="seanceBannerInfo">
+          <div class="iosRowIcon amber">${ico('starFill', 17)}</div>
+          <div>
+            <strong>المفضلة وروابط الذاكرة</strong>
+            <small>${Object.keys(state.favorites || {}).length > 0 ? 'تسميع سريع عربي ← فرنساوي على كلماتك المحفوظة' : 'احفظ أي كلمة بعلامة النجمة للرجوع السريع وتثبيتها'}</small>
+          </div>
+        </div>
+        <div class="seanceBannerMeta">
+          <span class="pillBtn icoNum" style="min-height:32px">${Object.keys(state.favorites || {}).length}</span>
           <span class="chevron">${ico('chevLeft', 16)}</span>
         </div>
       </a>
@@ -1052,15 +1197,22 @@
                 <strong lang="fr" style="font-size:13px">${esc(box.title)}</strong>
               </div>
               <div class="vocabList">
-                ${box.items.map((it) => `
-                  <button type="button" class="vocabRow" data-speak-text="${esc(it.fr)}">
-                    <span class="vocabAr">${esc(it.ar)}</span>
-                    <span class="vocabFrSide">
-                      <span class="vocabFrText" lang="fr">${frHtml(it.fr)}</span>
-                      <span class="vocabIco">${ico('volume', 14)}</span>
-                    </span>
-                  </button>
-                `).join('')}
+                ${box.items.map((it) => {
+                  const fKey = makeFavKey('unit', uid + ':' + it.fr);
+                  const favOn = isFav(fKey);
+                  return `
+                    <div class="vocabItemWrap">
+                      <button type="button" class="vocabRow" data-speak-text="${esc(it.fr)}">
+                        <span class="vocabAr">${esc(it.ar)}</span>
+                        <span class="vocabFrSide">
+                          <span class="vocabFrText" lang="fr">${frHtml(it.fr)}</span>
+                          <span class="vocabIco">${ico('volume', 14)}</span>
+                        </span>
+                      </button>
+                      <button type="button" class="favStarBtn ${favOn ? 'saved' : ''}" ${favAttrs({ key: fKey, fr: it.fr, ar: it.ar, src: 'unit', unitId: uid })} aria-label="حفظ للمفضلة">${ico(favOn ? 'starFill' : 'star', 15)}</button>
+                    </div>
+                  `;
+                }).join('')}
               </div>
             </section>
           `).join('') || '<section class="bookBox"><p class="mut">لا توجد قوائم مفردات إضافية لهذا الدرس.</p></section>')
@@ -1071,15 +1223,22 @@
                 <strong lang="fr" style="font-size:13px">Vocabulaire</strong>
               </div>
               <div class="vocabList">
-                ${(u.cards || []).map(([fr, ar]) => `
-                  <button type="button" class="vocabRow" data-speak-text="${esc(fr)}">
-                    <span class="vocabAr">${esc(ar)}</span>
-                    <span class="vocabFrSide">
-                      <span class="vocabFrText" lang="fr">${frHtml(fr)}</span>
-                      <span class="vocabIco">${ico('volume', 14)}</span>
-                    </span>
-                  </button>
-                `).join('')}
+                ${(u.cards || []).map(([fr, ar]) => {
+                  const fKey = makeFavKey('unit', uid + ':' + fr);
+                  const favOn = isFav(fKey);
+                  return `
+                    <div class="vocabItemWrap">
+                      <button type="button" class="vocabRow" data-speak-text="${esc(fr)}">
+                        <span class="vocabAr">${esc(ar)}</span>
+                        <span class="vocabFrSide">
+                          <span class="vocabFrText" lang="fr">${frHtml(fr)}</span>
+                          <span class="vocabIco">${ico('volume', 14)}</span>
+                        </span>
+                      </button>
+                      <button type="button" class="favStarBtn ${favOn ? 'saved' : ''}" ${favAttrs({ key: fKey, fr, ar, src: 'unit', unitId: uid })} aria-label="حفظ للمفضلة">${ico(favOn ? 'starFill' : 'star', 15)}</button>
+                    </div>
+                  `;
+                }).join('')}
               </div>
             </section>
           `;
@@ -1123,7 +1282,9 @@
           <div>
             ${exprList.map((it) => {
               const saved = !!state.srs[it.key];
-              const srsBtn = `<button type="button" class="srsMiniBtn ${saved ? 'saved' : ''}" data-save-srs="${esc(it.key)}" title="${saved ? 'محفوظ في المراجعة' : 'أضف للمراجعة المتباعدة'}">${saved ? ico('check', 13) + '<span>في المراجعة</span>' : '<span>+ مراجعة</span>'}</button>`;
+              const fKey = makeFavKey('unit', uid + ':' + it.fr);
+              const favOn = isFav(fKey);
+              const srsBtn = `<button type="button" class="srsMiniBtn ${saved ? 'saved' : ''}" data-save-srs="${esc(it.key)}" title="${saved ? 'محفوظ في المراجعة' : 'أضف للمراجعة المتباعدة'}">${saved ? ico('check', 13) + '<span>في المراجعة</span>' : '<span>+ مراجعة</span>'}</button><button type="button" class="srsMiniBtn ${favOn ? 'favSaved' : ''}" ${favAttrs({ key: fKey, fr: it.fr, ar: it.ar, src: 'unit', unitId: uid })}>${ico(favOn ? 'starFill' : 'star', 13)}<span>${favOn ? 'في المفضلة' : 'مفضلة'}</span></button>`;
               return renderBookItem(it.fr, it.ar, srsBtn);
             }).join('')}
           </div>
@@ -1455,6 +1616,182 @@
     return exCards + renderOpenMissionCard(uid, u, null);
   }
 
+  function renderActiveRecallSprint(opts = {}) {
+    const contextMode = opts.mode || 'seance';
+    const queue = ui.sprintQueue || [];
+    const totalDone = ui.sprintStats.fast + ui.sprintStats.slow + ui.sprintStats.again;
+    if (queue.length === 0) {
+      return `
+        <section class="sprintCard sprintDone animView">
+          <div class="doneEmblem">${ico('checkCircle', 28)}</div>
+          <h2>تمّت جولة التسميع!</h2>
+          <p class="mut" style="text-align:center">${esc(ui.sprintSource || 'كل الجمل')}</p>
+          <div class="sprintStatsRow">
+            <div class="sprintStatBox fast"><strong>${ui.sprintStats.fast}</strong><small>سريع وفوري</small></div>
+            <div class="sprintStatBox slow"><strong>${ui.sprintStats.slow}</strong><small>بعد تفكير</small></div>
+            <div class="sprintStatBox again"><strong>${ui.sprintStats.again}</strong><small>احتاجت تكرار</small></div>
+          </div>
+          <div class="rowGap" style="justify-content:center;width:100%;flex-wrap:wrap">
+            <button type="button" class="ctaBtn" style="flex:1;min-width:150px" id="sprintRestartBtn">${ico('bolt', 17)}<span>جولة جديدة</span></button>
+            <button type="button" class="pillBtn" style="min-height:48px;padding:0 18px" data-sprint-exit="${esc(contextMode)}">رجوع</button>
+          </div>
+        </section>
+      `;
+    }
+
+    const cur = queue[0];
+    const hook = getHook(cur.fr);
+    const fKey = cur.key || makeFavKey(cur.src || (cur.seanceNum ? 'seance' : 'unit'), cur.audioId || cur.fr);
+    const favOn = isFav(fKey);
+    const isEditing = ui.sprintHookEditing;
+
+    return `
+      <section class="sprintCard animView" id="sprintCardBox">
+        <div class="sprintTop">
+          <span class="sprintSourcePill">${ico('bolt', 13)}<span>${esc(ui.sprintSource || 'تسميع سريع')}</span></span>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button type="button" class="favStarBtn ${favOn ? 'saved' : ''}" ${favAttrs(Object.assign({}, cur, { key: fKey }))} aria-label="حفظ للمفضلة">${ico(favOn ? 'starFill' : 'star', 16)}</button>
+            <span class="a1CardCount icoNum">${queue.length} متبقي</span>
+          </div>
+        </div>
+
+        ${!ui.sprintFlipped ? `<div class="sprintTimerWrap" title="حاول تقولها خلال 4 ثواني!"><div class="sprintTimerBar"></div></div>` : ''}
+
+        <div class="sprintBody">
+          <small class="mut">قل بالفرنسية بسرعة:</small>
+          <div class="sprintPromptAr">${esc(cur.ar || cur.tip || 'عبّر عن المعنى بالفرنسية')}</div>
+
+          ${!ui.sprintFlipped && (ui.sprintShowHint || hook.text) ? (
+            ui.sprintShowHint
+              ? (hook.text
+                  ? `<div class="sprintHookBox">${ico('bulb', 15)}<span>${esc(hook.text)}</span></div>`
+                  : `<div class="sprintHookBox"><span>لا يوجد رابط محفوظ بعد — احفظ رابطك بعد الكشف.</span></div>`)
+              : `<button type="button" class="sprintHintToggle" id="sprintHintBtn">${ico('bulb', 14)}<span>عرض خيط الذاكرة</span></button>`
+          ) : ''}
+
+          ${ui.sprintFlipped ? `
+            <div class="sprintRevealBox animView">
+              <div class="sprintFrLine">
+                <div class="focusFr" lang="fr">${frHtml(cur.fr)}</div>
+                <button type="button" class="circleBtn primary" style="width:44px;height:44px" id="sprintPlayAudioBtn" aria-label="تشغيل النطق">${ico('play', 18, 'fill')}</button>
+              </div>
+              <div class="syllableBar" lang="fr">${PRON.syllables(cur.fr, state.prefs.pronColors)}</div>
+              ${hook.text ? `<div class="sprintHookBox">${ico('bulb', 15)}<span><strong>${hook.isPersonal ? 'رابطك: ' : 'خيط الذاكرة: '}</strong>${esc(hook.text)}</span></div>` : ''}
+              ${isEditing ? `
+                <div class="hookEditBox">
+                  <input type="text" class="hookInput" id="sprintHookInput" value="${esc(state.hooks[normHookKey(cur.fr)] || '')}" placeholder="اكتب تشبيه أو موقف يثبّت الجملة في دماغك…">
+                  <button type="button" class="pillBtn accent" id="saveSprintHookBtn" style="min-height:36px">حفظ</button>
+                </div>
+              ` : `
+                <button type="button" class="pillBtn" id="editSprintHookBtn" style="min-height:34px;font-size:12.5px">${ico('edit', 13)}<span>${state.hooks[normHookKey(cur.fr)] ? 'تعديل رابطك' : 'أضف رابطاً في دماغك'}</span></button>
+              `}
+            </div>
+          ` : `
+            <button type="button" class="ctaBtn" id="sprintRevealBtn" style="margin-top:8px">
+              ${ico('volume', 18)}<span>اكشف واسمع النطق</span>
+            </button>
+          `}
+        </div>
+
+        ${ui.sprintFlipped ? `
+          <div class="sprintRateGrid">
+            <button type="button" class="sprintRateBtn again" data-sprint-rate="again">
+              <strong>نسيتها / وقفت</strong>
+              <small>ترجع بعد كلمتين</small>
+            </button>
+            <button type="button" class="sprintRateBtn slow" data-sprint-rate="slow">
+              <strong>افتكرتها ببطء</strong>
+              <small>تتكرر نهاية الجولة</small>
+            </button>
+            <button type="button" class="sprintRateBtn fast" data-sprint-rate="fast">
+              <strong>سريعة وفورية</strong>
+              <small>تم التثبيت ✓</small>
+            </button>
+          </div>
+        ` : (totalDone > 0 ? `<div style="text-align:center"><small class="mut icoNum">أنجزت ${totalDone} حتى الآن</small></div>` : '')}
+      </section>
+    `;
+  }
+
+  function filteredFavorites() {
+    const q = (ui.favSearch || '').trim().toLowerCase();
+    return Object.values(state.favorites || {})
+      .filter((it) => {
+        if (ui.favFilter !== 'all' && it.src !== ui.favFilter) return false;
+        if (!q) return true;
+        const hk = getHook(it.fr).text || '';
+        return (it.fr + ' ' + it.ar + ' ' + hk).toLowerCase().includes(q);
+      })
+      .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  }
+
+  function renderFavoritesPanel() {
+    const allCount = Object.keys(state.favorites || {}).length;
+    const list = filteredFavorites();
+
+    return `
+      <div class="favToolbar">
+        <div class="favSearchWrap">
+          ${ico('search', 16)}
+          <input type="search" class="favSearchInput" id="favSearch" value="${esc(ui.favSearch)}" placeholder="ابحث في المفضلة أو في روابطك…">
+        </div>
+        <div class="jumpStrip" style="margin-bottom:0">
+          <button type="button" class="jumpChip ${ui.favFilter === 'all' ? 'active' : ''}" data-fav-filter="all">الكل (${allCount})</button>
+          <button type="button" class="jumpChip ${ui.favFilter === 'seance' ? 'active' : ''}" data-fav-filter="seance">الحصص</button>
+          <button type="button" class="jumpChip ${ui.favFilter === 'unit' ? 'active' : ''}" data-fav-filter="unit">الوحدات</button>
+          <button type="button" class="jumpChip ${ui.favFilter === 'verb' ? 'active' : ''}" data-fav-filter="verb">الأفعال</button>
+        </div>
+        ${list.length > 0 ? `
+          <button type="button" class="ctaBtn" id="favSprintBtn">${ico('bolt', 18)}<span>تسميع سريع على ${list.length} محفوظة (عربي ← فرنساوي)</span></button>
+        ` : ''}
+      </div>
+
+      ${allCount === 0 ? `
+        <section class="surface" style="text-align:center;padding:28px 18px">
+          <div style="color:var(--amber);margin-bottom:8px">${ico('star', 32)}</div>
+          <h2>مفضلتك فاضية حالياً</h2>
+          <p class="mut" style="margin-top:6px">اضغط على علامة النجمة ★ بجانب أي كلمة أو جملة في <b>الحصص</b> أو <b>الوحدات</b> أو <b>الأفعال</b> عشان تحفظها هنا وتربطها بخيط ذاكرة وتسمّعها بسرعة.</p>
+          <div class="rowGap" style="justify-content:center;margin-top:14px">
+            <a class="pillBtn accent" href="#seances">اذهب للحصص</a>
+            <a class="pillBtn" href="#units">اذهب للوحدات</a>
+          </div>
+        </section>
+      ` : (list.length === 0 ? `
+        <section class="surface" style="text-align:center"><p class="mut">لا توجد نتائج مطابقة لبحثك في المفضلة.</p></section>
+      ` : `
+        <div class="favList">
+          ${list.map((it) => {
+            const hook = getHook(it.fr);
+            const hkKey = normHookKey(it.fr);
+            const editingThis = ui.editingHookKey === it.key;
+            const srcTag = it.src === 'seance' ? ('الحصة ' + (it.seanceNum || '')) : (it.src === 'verb' ? 'الأفعال' : ('وحدة ' + (it.unitId || '')));
+            return `
+              <article class="favCard">
+                <div class="rowBetween">
+                  <span class="favSrcTag">${esc(srcTag)}</span>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <button type="button" class="seanceHookBtn ${hook.text ? 'hasHook' : ''}" data-fav-hook-edit="${esc(it.key)}" title="رابط في دماغك">${ico('bulb', 14)}</button>
+                    <button type="button" class="circleBtn" style="width:34px;height:34px" data-play-fav="${esc(it.key)}" aria-label="استماع">${ico('play', 14, 'fill')}</button>
+                    <button type="button" class="favStarBtn saved" ${favAttrs(it)} aria-label="إزالة من المفضلة">${ico('starFill', 15)}</button>
+                  </div>
+                </div>
+                <div class="favFr" lang="fr" data-play-fav="${esc(it.key)}">${frHtml(it.fr)}</div>
+                ${it.ar ? `<div class="favAr">${esc(it.ar)}</div>` : ''}
+                ${hook.text ? `<div class="seanceHookStrip">${ico('bulb', 14)}<span><strong>${hook.isPersonal ? 'رابطك: ' : 'رابط: '}</strong>${esc(hook.text)}</span></div>` : ''}
+                ${editingThis ? `
+                  <div class="hookEditBox">
+                    <input type="text" class="hookInput" id="favHookInput" value="${esc((state.hooks && state.hooks[hkKey]) || '')}" placeholder="اكتب تشبيه أو موقف يثبّت الكلمة…">
+                    <button type="button" class="pillBtn accent" data-save-fav-hook="${esc(it.key)}" data-hook-fr="${esc(it.fr)}" style="min-height:36px">حفظ</button>
+                  </div>
+                ` : ''}
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `)}
+    `;
+  }
+
   function ensureReviewQueue() {
     if (ui.reviewSessionDone || ui.reviewQueue.length > 0) return;
     const due = dueCards();
@@ -1466,10 +1803,25 @@
   }
 
   function renderReview() {
+    const favCount = Object.keys(state.favorites || {}).length;
+    const topTabs = `
+      <div class="iosSeg" style="margin-bottom:10px;flex-shrink:0">
+        <button type="button" class="${ui.reviewTab === 'srs' ? 'active' : ''}" data-review-tab="srs">المراجعة الذكية (${dueCards().length})</button>
+        <button type="button" class="${ui.reviewTab === 'favs' || ui.reviewTab === 'sprint' ? 'active' : ''}" data-review-tab="favs">المفضلة (${favCount})</button>
+      </div>
+    `;
+
+    if (ui.reviewTab === 'sprint') {
+      return topTabs + `<div class="reviewScrollWrap">${renderActiveRecallSprint({ mode: 'review' })}</div>`;
+    }
+    if (ui.reviewTab === 'favs') {
+      return topTabs + `<div class="reviewScrollWrap">${renderFavoritesPanel()}</div>`;
+    }
+
     ensureReviewQueue();
     const dueCount = dueCards().length;
     if (ui.reviewQueue.length === 0) {
-      return `
+      return topTabs + `
         <section class="a1Card mastered" style="text-align:center">
           <div class="focusBody">
             <div class="doneEmblem">${ico('checkCircle', 28)}</div>
@@ -1490,7 +1842,7 @@
     const reverse = lvl >= 2;
     const mastered = lvl >= 2;
 
-    return `
+    return topTabs + `
       <section class="a1Card ${mastered ? 'mastered' : ''}">
         <div class="a1CardTop">
           <span class="mut" style="font-size:11px">${lvl === 0 ? 'جديد' : 'مستوى ' + lvl}</span>
@@ -1626,7 +1978,10 @@
               <h2 lang="fr" style="color:var(--ink);font-size:19px">${esc(v.inf)}</h2>
               <small class="mut">${esc(v.ar)}</small>
             </div>
-            <button type="button" class="circleBtn" style="width:40px;height:40px" data-speak-text="${esc(v.example.fr)}">${ico('volume', 16)}</button>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button type="button" class="favStarBtn ${isFav(makeFavKey('verb', v.id)) ? 'saved' : ''}" ${favAttrs({ key: makeFavKey('verb', v.id), fr: v.inf + ' — ' + v.example.fr, ar: v.ar + ' · ' + v.example.ar, src: 'verb', verbId: v.id })} aria-label="حفظ الفعل للمفضلة">${ico(isFav(makeFavKey('verb', v.id)) ? 'starFill' : 'star', 16)}</button>
+              <button type="button" class="circleBtn" style="width:40px;height:40px" data-speak-text="${esc(v.example.fr)}">${ico('volume', 16)}</button>
+            </div>
           </div>
           <div class="verbGrid">
             ${v.forms.map(([pro, form]) => `
@@ -1676,40 +2031,56 @@
     const soon = ui.seances.filter((s) => s.soon);
     const doneCount = live.filter((s) => !!doneMap[String(s.num)]).length;
     const pct = live.length ? Math.round((doneCount / live.length) * 100) : 0;
+    const favCount = Object.keys(state.favorites || {}).length;
 
     return `
-      <section class="surface">
+      <section class="seanceListHero">
         <div class="rowBetween" style="margin-bottom:8px">
           <div>
             <h1>حصص A1</h1>
-            <small class="mut">${esc(ui.seancesMeta)}</small>
+            <small class="mut">${esc(ui.seancesMeta)} · مشاهد، خيوط ذاكرة، وصوت بشري</small>
           </div>
           <span class="pillBtn icoNum">${doneCount} / ${live.length}</span>
         </div>
         <div class="progressTrack"><div class="progressFill" style="width:${pct}%"></div></div>
+        <div class="rowBetween" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+          <a class="pillBtn" style="min-height:36px" href="#favs">${ico('starFill', 14)}<span>المفضلة والروابط (${favCount})</span></a>
+          ${favCount > 0 ? `<button type="button" class="pillBtn accent" style="min-height:36px" id="seanceListFavSprintBtn">${ico('bolt', 14)}<span>تسميع سريع للمفضلة</span></button>` : ''}
+        </div>
       </section>
 
       <div class="groupLabel">
         <span>الحصص المتاحة</span>
         <span>اضغط للمذاكرة</span>
       </div>
-      <div class="iosList">
+      <div class="seanceCardGrid">
         ${live.map((s) => {
           const isDone = !!doneMap[String(s.num)];
           const hasNativeAudio = !!(window.COMM_SEANCE_AUDIO && window.COMM_SEANCE_AUDIO[s.num]);
+          const meta = (MEMORY.seances && MEMORY.seances[s.num]) || {};
+          const heroImg = meta.heroImg ? meta.heroImg + '?v=28' : '';
+          const tagline = meta.tagline || 'شرح تفاعلي ونطق بشري وتدريبات سريعة';
+          const clipCount = (window.COMM_SEANCE_AUDIO && window.COMM_SEANCE_AUDIO[s.num] && window.COMM_SEANCE_AUDIO[s.num].ids && window.COMM_SEANCE_AUDIO[s.num].ids.length) || meta.clipCount || 0;
           return `
-            <div class="seanceRow ${isDone ? 'done' : ''}">
-              <a class="seanceMain" href="#seances/${s.num}">
-                <div class="seanceNum">${isDone ? ico('check', 16) : s.num}</div>
-                <div class="iosRowText">
-                  <strong>${esc(s.title)}</strong>
-                  ${s.meta ? `<small>${esc(s.meta)}</small>` : ''}
+            <article class="seanceHeroCard ${isDone ? 'done' : ''}">
+              <a class="seanceHeroLink" href="#seances/${s.num}">
+                ${heroImg ? `
+                  <div class="seanceHeroCover">
+                    <img src="${esc(heroImg)}" alt="${esc(s.title)}">
+                    <span class="seanceHeroBadge">الحصة ${s.num}</span>
+                    ${hasNativeAudio ? `<span class="seanceAudioPill">${ico('headphones', 13)}<span>صوت بشري · ${clipCount}</span></span>` : ''}
+                  </div>
+                ` : ''}
+                <div class="seanceHeroBody">
+                  <div class="rowBetween" style="gap:8px">
+                    <strong>${esc(s.title)}</strong>
+                    ${s.meta ? `<small class="mut">${esc(s.meta)}</small>` : ''}
+                  </div>
+                  <p>${esc(tagline)}</p>
                 </div>
-                ${hasNativeAudio ? '<span class="fullBadge">صوت بشري</span>' : ''}
-                <span class="chevron">${ico('chevLeft', 16)}</span>
               </a>
-              <button type="button" class="seanceCheck" data-seance-toggle="${s.num}" aria-label="تحديد كمكتملة" title="ذاكرتها">${ico('check', 15)}</button>
-            </div>
+              <button type="button" class="seanceCheck seanceHeroCheck" data-seance-toggle="${s.num}" aria-label="تحديد كمكتملة" title="${isDone ? 'تمت المذاكرة' : 'ذاكرتها'}">${ico('check', 15)}</button>
+            </article>
           `;
         }).join('')}
       </div>
@@ -1764,16 +2135,20 @@
         const contentSlides = [];
         doc.querySelectorAll('section.slide').forEach((sec, idx) => {
           const title = sec.getAttribute('data-title') || ('محور ' + (idx + 1));
+          const slideIdxNum = idx + 1;
           const introEl = sec.querySelector('.intro');
           if (introEl) {
             if (!introHtml) introHtml = introEl.innerHTML.trim();
             introEl.remove();
           }
           sec.querySelectorAll('.hd').forEach((el) => el.remove());
+
+          const phrases = [];
           sec.querySelectorAll('.rw').forEach((rw) => {
+            const audioId = rw.getAttribute('data-a') || '';
             const tags = Array.from(rw.querySelectorAll('.tag'));
+            const tipText = tags.map((t) => t.textContent.trim()).filter(Boolean).join(' · ');
             if (tags.length > 0) {
-              const tipText = tags.map((t) => t.textContent.trim()).filter(Boolean).join(' · ');
               tags.forEach((t, ti) => {
                 if (ti === 0) {
                   const btn = doc.createElement('button');
@@ -1794,12 +2169,56 @@
                 rw.appendChild(tipBox);
               }
             }
+
+            const frNode = rw.querySelector('.f');
+            const arNode = rw.querySelector('.m');
+            const frText = frNode ? frNode.textContent.trim().replace(/\s+/g, ' ') : '';
+            const arText = arNode ? arNode.textContent.trim().replace(/\s+/g, ' ') : '';
+            if (frText) {
+              const fKey = makeFavKey('seance', audioId || frText);
+              if (arText) {
+                phrases.push({ key: fKey, id: audioId, audioId, fr: frText, ar: arText, tip: tipText, src: 'seance', seanceNum: num, slideIdx: slideIdxNum });
+              }
+              const actGroup = doc.createElement('span');
+              actGroup.className = 'seanceRowActs';
+
+              const favBtn = doc.createElement('button');
+              favBtn.type = 'button';
+              favBtn.className = 'seanceFavBtn';
+              favBtn.setAttribute('aria-label', 'حفظ للمفضلة');
+              favBtn.setAttribute('data-fav-toggle', fKey);
+              favBtn.setAttribute('data-fav-fr', frText);
+              favBtn.setAttribute('data-fav-ar', arText);
+              favBtn.setAttribute('data-fav-src', 'seance');
+              favBtn.setAttribute('data-fav-snum', String(num));
+              favBtn.setAttribute('data-fav-aid', audioId);
+              favBtn.setAttribute('data-fav-slide', String(slideIdxNum));
+              favBtn.innerHTML = ico('star', 14);
+
+              const hookBtn = doc.createElement('button');
+              hookBtn.type = 'button';
+              hookBtn.className = 'seanceHookBtn';
+              hookBtn.setAttribute('aria-label', 'رابط في دماغك');
+              hookBtn.setAttribute('data-seance-hook', fKey);
+              hookBtn.setAttribute('data-hook-fr', frText);
+              hookBtn.innerHTML = ico('bulb', 14);
+
+              actGroup.appendChild(hookBtn);
+              actGroup.appendChild(favBtn);
+              rw.appendChild(actGroup);
+
+              const hookHost = doc.createElement('div');
+              hookHost.className = 'seanceHookHost';
+              hookHost.setAttribute('data-hook-host', fKey);
+              hookHost.setAttribute('data-hook-fr', frText);
+              rw.appendChild(hookHost);
+            }
           });
           sec.querySelectorAll('.seqb, .all').forEach((b) => {
             b.textContent = b.textContent.replace(/^\s*▶\s*/, '').trim();
           });
           const inner = sec.querySelector('.in');
-          contentSlides.push({ title, html: (inner || sec).innerHTML });
+          contentSlides.push({ title, html: (inner || sec).innerHTML, phrases });
         });
 
         const introSlideHtml = `
@@ -1879,6 +2298,70 @@
       });
   }
 
+  function hydrateSeanceMemoryRows() {
+    document.querySelectorAll('.seanceBody .seanceFavBtn[data-fav-toggle]').forEach((btn) => {
+      const saved = isFav(btn.dataset.favToggle);
+      btn.classList.toggle('saved', saved);
+      btn.innerHTML = ico(saved ? 'starFill' : 'star', 14);
+    });
+    document.querySelectorAll('.seanceBody .seanceHookBtn[data-seance-hook]').forEach((btn) => {
+      const fr = btn.dataset.hookFr || '';
+      const hk = getHook(fr);
+      const isEditing = ui.editingHookKey === btn.dataset.seanceHook;
+      btn.classList.toggle('hasHook', !!hk.text || isEditing);
+    });
+    document.querySelectorAll('.seanceBody .seanceHookHost[data-hook-host]').forEach((host) => {
+      const key = host.dataset.hookHost;
+      const fr = host.dataset.hookFr || '';
+      const hk = getHook(fr);
+      const isEditing = ui.editingHookKey === key;
+      let html = '';
+      if (hk.text) {
+        html += `<div class="seanceHookStrip">${ico('bulb', 13)}<span><strong>${hk.isPersonal ? 'رابطك: ' : 'رابط: '}</strong>${esc(hk.text)}</span></div>`;
+      }
+      if (isEditing) {
+        const curPersonal = (state.hooks && state.hooks[normHookKey(fr)]) || '';
+        html += `
+          <div class="hookEditBox">
+            <input type="text" class="hookInput" id="seanceHookInput" value="${esc(curPersonal)}" placeholder="اكتب تشبيه أو موقف يثبّت الجملة…">
+            <button type="button" class="pillBtn accent" data-save-seance-hook="${esc(key)}" data-hook-fr="${esc(fr)}" style="min-height:34px">حفظ</button>
+          </div>
+        `;
+      }
+      host.innerHTML = html;
+      host.style.display = html ? 'block' : 'none';
+    });
+  }
+
+  function renderSeanceMemoryCard(num, curIdx) {
+    const sMeta = MEMORY.seances && MEMORY.seances[num];
+    const slideMeta = sMeta && sMeta.slides && sMeta.slides[curIdx];
+    if (!slideMeta) return '';
+    return `
+      <section class="seanceMemoryCard">
+        ${slideMeta.img ? `<div class="seanceMemBanner"><img src="${esc(slideMeta.img)}?v=28" alt="${esc(slideMeta.hookTitle || '')}"></div>` : ''}
+        <div class="seanceMemBody">
+          <div class="seanceMemHead">
+            <span class="seanceMemPill">${ico('bulb', 14)}<span>${esc(slideMeta.hookTitle)}</span></span>
+            <button type="button" class="seanceSprintChip" data-seance-mode="sprint">${ico('bolt', 13)}<span>تسميع الشريحة</span></button>
+          </div>
+          <p class="seanceMemText">${esc(slideMeta.hookText)}</p>
+          ${Array.isArray(slideMeta.keys) && slideMeta.keys.length ? `
+            <div class="seanceKeyGrid">
+              ${slideMeta.keys.map((k) => `
+                <button type="button" class="seanceKeyChip" data-speak-text="${esc(k.fr)}">
+                  <strong lang="fr">${esc(k.fr)}</strong>
+                  <span>${esc(k.ar)}</span>
+                  ${k.cue ? `<em>${esc(k.cue)}</em>` : ''}
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      </section>
+    `;
+  }
+
   function goToSeanceSlide(num, idx) {
     const data = ui.seanceCache[num];
     if (!data) return;
@@ -1886,6 +2369,8 @@
     const nextIdx = Math.max(0, Math.min(max, idx));
     stopAudio();
     ui.seanceIdx = nextIdx;
+    ui.seanceMode = 'study';
+    ui.editingHookKey = '';
     ui.seanceSheetOpen = false;
     try { localStorage.setItem('a1-s' + num + '-pos', String(nextIdx)); } catch (_) {}
     render();
@@ -1906,10 +2391,63 @@
     const total = data ? data.slides.length : 1;
     const curSlide = data ? data.slides[curIdx] : null;
     const pct = Math.round(((curIdx + 1) / total) * 100);
+    const sMeta = MEMORY.seances && MEMORY.seances[num];
+    const slideMeta = sMeta && sMeta.slides && sMeta.slides[curIdx];
+    const theme = (slideMeta && slideMeta.theme) || (curIdx === 0 ? 'coral' : 'sky');
+    const seanceFavCount = Object.values(state.favorites || {}).filter((f) => f.src === 'seance' && f.seanceNum === num).length;
 
-    const bodyHtml = !data
-      ? `<div class="seanceIn"><section class="c" style="text-align:center;padding:28px 18px"><p style="font-weight:700">${esc(ui.seanceError || 'جاري تحميل الحصة…')}</p>${ui.seanceError ? `<button type="button" class="pillBtn accent" style="margin-top:12px" id="retrySeanceBtn">إعادة المحاولة</button>` : ''}</section></div>`
-      : `<div class="seanceIn animView">${curSlide.html}</div>`;
+    let innerContent = '';
+    if (!data) {
+      innerContent = `<div class="seanceIn"><section class="c" style="text-align:center;padding:28px 18px"><p style="font-weight:700">${esc(ui.seanceError || 'جاري تحميل الحصة…')}</p>${ui.seanceError ? `<button type="button" class="pillBtn accent" style="margin-top:12px" id="retrySeanceBtn">إعادة المحاولة</button>` : ''}</section></div>`;
+    } else if (ui.seanceMode === 'sprint') {
+      innerContent = `<div class="seanceIn" style="direction:rtl">${renderActiveRecallSprint({ mode: 'seance' })}</div>`;
+    } else if (ui.seanceMode === 'favs') {
+      const savedInSeance = Object.values(state.favorites || {}).filter((f) => f.src === 'seance' && f.seanceNum === num).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+      innerContent = `
+        <div class="seanceIn animView" style="direction:rtl">
+          ${savedInSeance.length === 0 ? `
+            <section class="c" style="text-align:center;padding:26px 16px">
+              <div style="color:var(--amber);margin-bottom:8px">${ico('star', 28)}</div>
+              <h3 style="margin-bottom:6px">مفيش جمل محفوظة من الحصة ${num} لسه</h3>
+              <p class="mut">اضغط على النجمة ★ جنب أي جملة في «الشرح والصوت» عشان تجمّع كلماتك الصعبة هنا وتتدرّب عليها في 3 دقايق.</p>
+              <button type="button" class="pillBtn accent" style="margin-top:12px" data-seance-mode="study">العودة للشرح</button>
+            </section>
+          ` : `
+            <button type="button" class="ctaBtn" style="margin-bottom:12px" id="seanceSavedSprintBtn">${ico('bolt', 18)}<span>تسميع سريع على ${savedInSeance.length} جملة محفوظة</span></button>
+            <div class="favList">
+              ${savedInSeance.map((it) => {
+                const hk = getHook(it.fr);
+                return `
+                  <article class="favCard">
+                    <div class="rowBetween">
+                      <span class="favSrcTag">محفوظة${it.slideIdx ? ' · محور ' + it.slideIdx : ''}</span>
+                      <div style="display:flex;gap:6px">
+                        <button type="button" class="circleBtn" style="width:34px;height:34px" data-play-fav="${esc(it.key)}">${ico('play', 14, 'fill')}</button>
+                        <button type="button" class="favStarBtn saved" ${favAttrs(it)}>${ico('starFill', 15)}</button>
+                      </div>
+                    </div>
+                    <div class="favFr" lang="fr" data-play-fav="${esc(it.key)}">${frHtml(it.fr)}</div>
+                    ${it.ar ? `<div class="favAr">${esc(it.ar)}</div>` : ''}
+                    ${hk.text ? `<div class="seanceHookStrip">${ico('bulb', 13)}<span>${esc(hk.text)}</span></div>` : ''}
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    } else {
+      const memHtml = curIdx >= 1 ? renderSeanceMemoryCard(num, curIdx) : '';
+      innerContent = `<div class="seanceIn animView">${memHtml}${curSlide.html}</div>`;
+    }
+
+    const modeBarHtml = data ? `
+      <div class="seanceModeBar">
+        <button type="button" class="${ui.seanceMode === 'study' ? 'active' : ''}" data-seance-mode="study">الشرح والصوت</button>
+        <button type="button" class="${ui.seanceMode === 'sprint' ? 'active' : ''}" data-seance-mode="sprint">${ico('bolt', 13)}<span>تسميع سريع</span></button>
+        <button type="button" class="${ui.seanceMode === 'favs' ? 'active' : ''}" data-seance-mode="favs">${ico('starFill', 13)}<span>المفضلة (<b class="icoNum">${seanceFavCount}</b>)</span></button>
+      </div>
+    ` : '';
 
     const sheetHtml = (data && ui.seanceSheetOpen) ? `
       <div class="seanceSheet" id="seanceSheetBackdrop">
@@ -1931,7 +2469,7 @@
     ` : '';
 
     return `
-      <div class="seanceShellWrap">
+      <div class="seanceShellWrap" data-seance-theme="${esc(theme)}">
         <header class="seanceTopbar">
           <a class="backGhost" href="#seances" aria-label="كل الحصص">${ico('chevRight', 20)}</a>
           <div class="seanceHeadText">
@@ -1942,7 +2480,8 @@
           <button type="button" class="seanceDoneIcon ${isDone ? 'done' : ''}" data-seance-toggle="${num}" aria-label="تحديد كمكتملة" title="${isDone ? 'تمت المذاكرة' : 'ذاكرتها'}">${ico('check', 16)}</button>
         </header>
         <div class="seanceProg"><i style="width:${pct}%"></i></div>
-        <div class="seanceBody" id="seanceBodyScroll">${bodyHtml}</div>
+        ${modeBarHtml}
+        <div class="seanceBody" id="seanceBodyScroll">${innerContent}</div>
         <footer class="seanceBotNav">
           <button type="button" id="seancePrevBtn" ${!data || curIdx === 0 ? 'disabled' : ''}>
             ${ico('chevRight', 18)}
@@ -1990,9 +2529,15 @@
     if (route.name === 'home') app.innerHTML = `<div class="${animCls}">${renderHome()}</div>`;
     else if (route.name === 'units') app.innerHTML = `<div class="${animCls}">${renderUnits()}</div>`;
     else if (route.name === 'unit') app.innerHTML = renderUnit(route.uid, route.stage, route.dIdx, animCls);
-    else if (route.name === 'review') app.innerHTML = renderReview();
-    else if (route.name === 'verbs') app.innerHTML = `<div class="${animCls}">${renderVerbs(route.verbId)}</div>`;
+    else if (route.name === 'review') {
+      if (route.openFavs) ui.reviewTab = 'favs';
+      app.innerHTML = renderReview();
+    } else if (route.name === 'verbs') app.innerHTML = `<div class="${animCls}">${renderVerbs(route.verbId)}</div>`;
     else if (route.name === 'seances') app.innerHTML = route.num ? renderSeanceViewer(route.num) : `<div class="${animCls}">${renderSeancesList()}</div>`;
+
+    if (route.name === 'seances' && route.num && ui.seanceMode === 'study') {
+      hydrateSeanceMemoryRows();
+    }
 
     if (prevFocusScroll !== null) {
       const nextFocusEl = app.querySelector('.focusScroll, .seanceBody');
@@ -2179,6 +2724,208 @@
       }
       return;
     }
+    const favTog = t.closest('[data-fav-toggle]');
+    if (favTog) {
+      e.preventDefault();
+      e.stopPropagation();
+      const obj = favItemFromDataset(favTog);
+      if (obj && obj.fr) {
+        toggleFavorite(obj);
+        render();
+      }
+      return;
+    }
+
+    const playFavBtn = t.closest('[data-play-fav]');
+    if (playFavBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const fv = state.favorites && state.favorites[playFavBtn.dataset.playFav];
+      if (fv) playFavAudio(fv);
+      return;
+    }
+
+    const seanceHookBtn = t.closest('[data-seance-hook]');
+    if (seanceHookBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const k = seanceHookBtn.dataset.seanceHook;
+      ui.editingHookKey = (ui.editingHookKey === k) ? '' : k;
+      hydrateSeanceMemoryRows();
+      const inp = document.getElementById('seanceHookInput');
+      if (inp) inp.focus();
+      return;
+    }
+
+    const saveSeanceHook = t.closest('[data-save-seance-hook]');
+    if (saveSeanceHook) {
+      e.preventDefault();
+      e.stopPropagation();
+      const inp = document.getElementById('seanceHookInput');
+      setPersonalHook(saveSeanceHook.dataset.hookFr || '', inp ? inp.value : '');
+      ui.editingHookKey = '';
+      hydrateSeanceMemoryRows();
+      return;
+    }
+
+    const favHookBtn = t.closest('[data-fav-hook-edit]');
+    if (favHookBtn) {
+      const k = favHookBtn.dataset.favHookEdit;
+      ui.editingHookKey = (ui.editingHookKey === k) ? '' : k;
+      render();
+      const inp = document.getElementById('favHookInput');
+      if (inp) inp.focus();
+      return;
+    }
+
+    const saveFavHook = t.closest('[data-save-fav-hook]');
+    if (saveFavHook) {
+      const inp = document.getElementById('favHookInput');
+      setPersonalHook(saveFavHook.dataset.hookFr || '', inp ? inp.value : '');
+      ui.editingHookKey = '';
+      render();
+      return;
+    }
+
+    const revTabBtn = t.closest('[data-review-tab]');
+    if (revTabBtn) {
+      stopAudio();
+      ui.reviewTab = revTabBtn.dataset.reviewTab;
+      ui.editingHookKey = '';
+      render();
+      return;
+    }
+
+    const favFiltBtn = t.closest('[data-fav-filter]');
+    if (favFiltBtn) {
+      ui.favFilter = favFiltBtn.dataset.favFilter;
+      render();
+      return;
+    }
+
+    if (t.closest('#favSprintBtn') || t.closest('#seanceListFavSprintBtn')) {
+      const list = t.closest('#seanceListFavSprintBtn')
+        ? Object.values(state.favorites || {}).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))
+        : filteredFavorites();
+      if (list.length > 0) {
+        startSprint(list, 'مراجعة المفضلة', 'review');
+        if (parseRoute().name !== 'review') location.hash = '#review';
+        else render();
+      }
+      return;
+    }
+
+    if (t.closest('#seanceSavedSprintBtn')) {
+      const route = parseRoute();
+      const list = Object.values(state.favorites || {}).filter((f) => f.src === 'seance' && f.seanceNum === route.num);
+      if (list.length > 0) {
+        startSprint(list, 'مفضلة الحصة ' + route.num, 'seance');
+        render();
+      }
+      return;
+    }
+
+    const seanceModeBtn = t.closest('[data-seance-mode]');
+    if (seanceModeBtn) {
+      stopAudio();
+      const mode = seanceModeBtn.dataset.seanceMode;
+      const route = parseRoute();
+      const num = route.num || 1;
+      const data = ui.seanceCache[num];
+      if (mode === 'sprint' && data) {
+        const curIdx = Math.max(0, Math.min(data.slides.length - 1, ui.seanceIdx));
+        const curSlide = data.slides[curIdx];
+        const items = (curSlide && Array.isArray(curSlide.phrases) && curSlide.phrases.length)
+          ? curSlide.phrases
+          : data.slides.flatMap((s) => s.phrases || []);
+        const label = (curSlide && curIdx > 0) ? ('محور ' + curIdx + ': ' + curSlide.title) : ('كامل الحصة ' + num);
+        startSprint(items, label, 'seance');
+      } else {
+        ui.seanceMode = mode;
+      }
+      render();
+      return;
+    }
+
+    if (t.closest('#sprintHintBtn')) { ui.sprintShowHint = true; render(); return; }
+
+    if (t.closest('#sprintRevealBtn')) {
+      ui.sprintFlipped = true;
+      const cur = ui.sprintQueue && ui.sprintQueue[0];
+      if (cur) playFavAudio(cur);
+      render();
+      return;
+    }
+
+    if (t.closest('#sprintPlayAudioBtn')) {
+      const cur = ui.sprintQueue && ui.sprintQueue[0];
+      if (cur) playFavAudio(cur);
+      return;
+    }
+
+    if (t.closest('#editSprintHookBtn')) {
+      ui.sprintHookEditing = !ui.sprintHookEditing;
+      render();
+      const inp = document.getElementById('sprintHookInput');
+      if (inp) inp.focus();
+      return;
+    }
+
+    if (t.closest('#saveSprintHookBtn')) {
+      const cur = ui.sprintQueue && ui.sprintQueue[0];
+      const inp = document.getElementById('sprintHookInput');
+      if (cur && inp) setPersonalHook(cur.fr, inp.value);
+      ui.sprintHookEditing = false;
+      render();
+      return;
+    }
+
+    const sprintRateBtn = t.closest('[data-sprint-rate]');
+    if (sprintRateBtn) {
+      stopAudio();
+      const rating = sprintRateBtn.dataset.sprintRate;
+      const cur = ui.sprintQueue.shift();
+      if (cur) {
+        ui.sprintStats[rating] = (ui.sprintStats[rating] || 0) + 1;
+        if (rating === 'again') {
+          const insertPos = Math.min(2, ui.sprintQueue.length);
+          ui.sprintQueue.splice(insertPos, 0, cur);
+        } else if (rating === 'slow' && !cur._slowRepeated) {
+          cur._slowRepeated = true;
+          ui.sprintQueue.push(cur);
+        }
+      }
+      ui.sprintFlipped = false;
+      ui.sprintShowHint = false;
+      ui.sprintHookEditing = false;
+      render();
+      return;
+    }
+
+    if (t.closest('#sprintRestartBtn')) {
+      const route = parseRoute();
+      if (route.name === 'seances' && route.num && ui.seanceCache[route.num]) {
+        const data = ui.seanceCache[route.num];
+        const curSlide = data.slides[ui.seanceIdx];
+        const items = (curSlide && Array.isArray(curSlide.phrases) && curSlide.phrases.length)
+          ? curSlide.phrases
+          : data.slides.flatMap((s) => s.phrases || []);
+        startSprint(items, ui.sprintSource, 'seance');
+      } else {
+        startSprint(filteredFavorites(), ui.sprintSource || 'المفضلة', 'review');
+      }
+      render();
+      return;
+    }
+
+    const sprintExitBtn = t.closest('[data-sprint-exit]');
+    if (sprintExitBtn) {
+      if (sprintExitBtn.dataset.sprintExit === 'seance') ui.seanceMode = 'study';
+      else ui.reviewTab = 'favs';
+      render();
+      return;
+    }
+
     const seanceRv = t.closest('.seanceBody .rv');
     if (seanceRv) {
       if (seanceRv.parentElement) seanceRv.parentElement.classList.add('open');
@@ -2676,6 +3423,13 @@
       const el = document.getElementById('unitSearch');
       if (el) { el.focus(); el.setSelectionRange(pos, pos); }
     }
+    if (e.target.id === 'favSearch') {
+      ui.favSearch = e.target.value;
+      const pos = e.target.selectionStart;
+      render();
+      const el = document.getElementById('favSearch');
+      if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+    }
     if (e.target.id === 'missionInput') {
       lastFocusedInput = e.target;
       const route = parseRoute();
@@ -2757,6 +3511,9 @@
     ui.reviewSessionDone = false;
     ui.shadowStatus = ''; ui.cardGradeToast = ''; ui.dlgView = 'full';
     ui.seanceSheetOpen = false;
+    ui.seanceMode = 'study';
+    ui.editingHookKey = '';
+    if (route.name === 'review' && !route.openFavs && ui.reviewTab === 'sprint') ui.reviewTab = 'srs';
     render();
   });
 
