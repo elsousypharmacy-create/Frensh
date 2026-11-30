@@ -1,21 +1,21 @@
 # CURRENT — Communication Progressive A1
 
-- **Deployment status**: Live on GitHub Pages (`200 OK`, v27 — Fixed All 4 Séance 2 Audio Regions & Verified End-to-End Across 611 Clips)
+- **Deployment status**: Live on GitHub Pages (`200 OK`, v28 — Luminous Illustrated Séances UI, Memory Hooks, Favorites & Active Recall Sprint)
 - **Live URL**: `https://elsousypharmacy-create.github.io/Frensh/communication/`
-- **App Commit SHA**: `91e917085dc47ae83f48c287526d14c0341b19ab`
-- **Scope (`v27`)**:
-  - **Audited & Fixed All 4 Misaligned Regions in Séance 2 (`audio/s2/*.mp3`, `data/seance_audio.js?v=27`)**:
-    - Performed a 123-point grid ear audit (`audit_grid_1..3` + `audit_odd_1..3`) across all `611` items, confirming `20..140` and `159..539` match word-for-word and isolating & fixing all 4 defective clusters:
-      1. **`8..19` (`toujours / souvent / nous ...issons ... finir, nous finissons`)**: fixed off-by-one merge between `toujours` and `souvent`.
-      2. **`141..158` (`subir / accomplir / approfondir / mincir` + `aller` + `venir`)**: fixed missing `"nous subissons"` and cleanly split `"ils viennent | venir"` at the `188.25s` RMS valley so all `aller` and `venir` rows match verbatim.
-      3. **`540..565` (Possessive exercise `"..., c'est" / "..., ce sont"` + noun pairs)**: fixed all 10 pairs split at `"c'est"`/`"ce sont"` instead of at the comma.
-      4. **`574..605` (Final verb table micro-splits)**: separated `Je mange au restaurant | seulement une fois par mois`, `suis | un chien`, `veux | la réponse`, `voit | de France`, `le bus | prennent | du café` with proportional click-free fades on `<0.30s` clips.
-    - Verified all 74 clips across those 4 fixed regions by ear (`fix_reel_r1.mp3`, `fix_reel_r2.mp3`, `fix_reel_r3a.mp3`, `fix_reel_r3b.mp3`, `fix_reel_r4.mp3`), bumped SW/index cache to `v27` and `"2".v = 27`.
-  - Preserved **611 / 611** native human Séance 2 MP3s (~4.90 MB), **366 / 366** Séance 1 MP3s (~2.78 MB), all **40 complete full-book units**, **35 / 58 Gemini AI scenes**, scrollable exercises, and phone/tablet balance.
+- **App Commit SHA**: `d725b6d5d91429d63f27215b82db79d92fe38530`
+- **Scope (`v28`)**:
+  - **Visual & Color Overhaul for «الحصص» (`styles.css?v=28`, `img/s1_*.jpg`, `img/s2_*.jpg`, `data/seance_memory.js?v=28`)**:
+    - Replaced plain gloomy Seance rows with illustrated `.seanceHeroCard` covers featuring sunlit Parisian artwork (`s1_greet.jpg`, `s1_words.jpg`, `s2_life.jpg` newly generated + `s1_intro.jpg`, `s2_lucas.jpg`, `s2_verbs.jpg` AI scenes), 6 luminous per-slide accent themes (`coral`, `amber`, `sky`, `emerald`, `violet`, `rose`), and warm `.seanceMemoryCard` visual hooks (`khait el zakira`) with clickable key-phrase chips at the top of every Seance slide (9 Séance 1 slides + 15 Séance 2 slides).
+  - **Favorites (★) + Personal & Curated Memory Hooks (`app.js?v=28`, `data/seance_memory.js?v=28`)**:
+    - Added one-tap ★ bookmark toggles on every Seance phrase (playing original human voice MP3s when replayed), Unit vocabulary & expression rows, and Verbs cards, persisted in `localStorage` + included in JSON export/import.
+    - Added **68 curated Egyptian-Arabic memory hooks** (`COMM_SEANCE_MEMORY.phraseHooks`) plus an inline **«رابط في دماغك»** editor on any Seance phrase, Favorite card, or Recall Sprint card, plus dedicated **المفضلة** management inside `#review` / `#favs` and `#seances`.
+  - **Reverse Active Recall Speed Sprint (`عربي ← فرنساوي`)**:
+    - Built `renderActiveRecallSprint()` inside Seance slides (`تسميع سريع` mode bar) and Favorites: prompts with Arabic + 4s speed timer pulse, optional memory-hook hint toggle, instant reveal + native human audio playback, and 3 speed ratings (`سريعة وفورية`, `افتكرتها ببطء`, `نسيتها / وقفت` which re-queues 2 cards later in the same session).
+  - Preserved **611 / 611** native human Séance 2 MP3s, **366 / 366** Séance 1 MP3s, all **40 complete full-book units**, scrollable exercises, and phone/tablet responsiveness.
 
 ## Test results
-- **Automated (`node --check` all JS files + `node communication/tests/verify.mjs`)**: PASS — `PASS: 40 units, 420 cards, 165 exercises, 445 pron entries, manifest/SW scope & security checks ok.` (validates existence and `> 1 KB` size of all **366** `audio/s1/*.mp3` and **611** `audio/s2/*.mp3` files).
-- **Live HTTP Rollout**: Verified `v27` HTTP 200 across `communication/`, `styles.css?v=27`, `app.js?v=27`, `seance_audio.js?v=27`, fixed `audio/s2/*.mp3?v=27`, `seances/`, and `a1/`.
+- **Automated (`node --check` all JS files + `node communication/tests/verify.mjs`)**: PASS — `PASS: 40 units, 420 cards, 165 exercises, 445 pron entries, manifest/SW scope & security checks ok.` (validates `COMM_SEANCE_MEMORY`, all 6 Seance cover/slide illustrations, 977 MP3 clips, zero emojis, SW/manifest scope).
+- **Live HTTP Rollout**: Verified `v28` HTTP 200 across `communication/`, `styles.css?v=28`, `app.js?v=28`, `seance_memory.js?v=28`, `img/s1_greet.jpg`, `img/s2_lucas.jpg`, `seances/index.html`, and `a1/`.
 
 ## Known issues
 - Pre-existing `/a1/` app logs `ReferenceError: dayIdx is not defined` at `a1/:2033` (untouched per restrictions; `/a1/` loads HTTP 200).
