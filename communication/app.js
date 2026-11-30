@@ -2034,18 +2034,18 @@
     const favCount = Object.keys(state.favorites || {}).length;
 
     return `
-      <section class="seanceListHero">
+      <section class="surface">
         <div class="rowBetween" style="margin-bottom:8px">
           <div>
             <h1>حصص A1</h1>
-            <small class="mut">${esc(ui.seancesMeta)} · مشاهد، خيوط ذاكرة، وصوت بشري</small>
+            <small class="mut">${esc(ui.seancesMeta)}</small>
           </div>
           <span class="pillBtn icoNum">${doneCount} / ${live.length}</span>
         </div>
         <div class="progressTrack"><div class="progressFill" style="width:${pct}%"></div></div>
         <div class="rowBetween" style="margin-top:10px;gap:8px;flex-wrap:wrap">
-          <a class="pillBtn" style="min-height:36px" href="#favs">${ico('starFill', 14)}<span>المفضلة والروابط (${favCount})</span></a>
-          ${favCount > 0 ? `<button type="button" class="pillBtn accent" style="min-height:36px" id="seanceListFavSprintBtn">${ico('bolt', 14)}<span>تسميع سريع للمفضلة</span></button>` : ''}
+          <a class="pillBtn" style="min-height:34px" href="#favs">${ico('starFill', 14)}<span>المفضلة والروابط (${favCount})</span></a>
+          ${favCount > 0 ? `<button type="button" class="pillBtn accent" style="min-height:34px" id="seanceListFavSprintBtn">${ico('bolt', 14)}<span>تسميع سريع للمفضلة</span></button>` : ''}
         </div>
       </section>
 
@@ -2053,34 +2053,23 @@
         <span>الحصص المتاحة</span>
         <span>اضغط للمذاكرة</span>
       </div>
-      <div class="seanceCardGrid">
+      <div class="iosList">
         ${live.map((s) => {
           const isDone = !!doneMap[String(s.num)];
           const hasNativeAudio = !!(window.COMM_SEANCE_AUDIO && window.COMM_SEANCE_AUDIO[s.num]);
-          const meta = (MEMORY.seances && MEMORY.seances[s.num]) || {};
-          const heroImg = meta.heroImg ? meta.heroImg + '?v=28' : '';
-          const tagline = meta.tagline || 'شرح تفاعلي ونطق بشري وتدريبات سريعة';
-          const clipCount = (window.COMM_SEANCE_AUDIO && window.COMM_SEANCE_AUDIO[s.num] && window.COMM_SEANCE_AUDIO[s.num].ids && window.COMM_SEANCE_AUDIO[s.num].ids.length) || meta.clipCount || 0;
           return `
-            <article class="seanceHeroCard ${isDone ? 'done' : ''}">
-              <a class="seanceHeroLink" href="#seances/${s.num}">
-                ${heroImg ? `
-                  <div class="seanceHeroCover">
-                    <img src="${esc(heroImg)}" alt="${esc(s.title)}">
-                    <span class="seanceHeroBadge">الحصة ${s.num}</span>
-                    ${hasNativeAudio ? `<span class="seanceAudioPill">${ico('headphones', 13)}<span>صوت بشري · ${clipCount}</span></span>` : ''}
-                  </div>
-                ` : ''}
-                <div class="seanceHeroBody">
-                  <div class="rowBetween" style="gap:8px">
-                    <strong>${esc(s.title)}</strong>
-                    ${s.meta ? `<small class="mut">${esc(s.meta)}</small>` : ''}
-                  </div>
-                  <p>${esc(tagline)}</p>
+            <div class="seanceRow ${isDone ? 'done' : ''}">
+              <a class="seanceMain" href="#seances/${s.num}">
+                <div class="seanceNum">${isDone ? ico('check', 16) : s.num}</div>
+                <div class="iosRowText">
+                  <strong>${esc(s.title)}</strong>
+                  ${s.meta ? `<small>${esc(s.meta)}</small>` : ''}
                 </div>
+                ${hasNativeAudio ? '<span class="fullBadge">صوت بشري</span>' : ''}
+                <span class="chevron">${ico('chevLeft', 16)}</span>
               </a>
-              <button type="button" class="seanceCheck seanceHeroCheck" data-seance-toggle="${s.num}" aria-label="تحديد كمكتملة" title="${isDone ? 'تمت المذاكرة' : 'ذاكرتها'}">${ico('check', 15)}</button>
-            </article>
+              <button type="button" class="seanceCheck" data-seance-toggle="${s.num}" aria-label="تحديد كمكتملة" title="ذاكرتها">${ico('check', 15)}</button>
+            </div>
           `;
         }).join('')}
       </div>
@@ -2339,7 +2328,6 @@
     if (!slideMeta) return '';
     return `
       <section class="seanceMemoryCard">
-        ${slideMeta.img ? `<div class="seanceMemBanner"><img src="${esc(slideMeta.img)}?v=28" alt="${esc(slideMeta.hookTitle || '')}"></div>` : ''}
         <div class="seanceMemBody">
           <div class="seanceMemHead">
             <span class="seanceMemPill">${ico('bulb', 14)}<span>${esc(slideMeta.hookTitle)}</span></span>

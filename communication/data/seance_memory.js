@@ -10,13 +10,11 @@ window.COMM_SEANCE_MEMORY = (function () {
 
   const seances = {
     1: {
-      heroImg: './img/s1_greet.jpg',
       tagline: 'ابدأ تتكلم من أول يوم: تحيات، شكر، تعارف، وأهم فعلين في اللغة',
       clipCount: 366,
       slides: {
         1: {
           theme: 'coral',
-          img: './img/s1_greet.jpg',
           hookTitle: 'خيط الذاكرة: سُلّم التحيات الـ 3',
           hookText: 'افصل التحية بموقفها: Bonjour (بونچور = رسمي وطول النهار)، Salut (سالو = للأصحاب بس)، Coucou (كوكو = للأقارب والأنتيم). وبالليل: Bonsoir للمقابلة، وBonne nuit قبل النوم!',
           keys: [
@@ -27,7 +25,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         2: {
           theme: 'amber',
-          img: './img/s1_greet.jpg',
           hookTitle: 'خيط الذاكرة: الشكر والرد الذهبي',
           hookText: 'تخيل نفسك في كافيه بباريس: لو شكر عادي قول Merci beaucoup. ولو حد ساعدك جداً قول Merci du fond du cœur (من قلبي). ولما حد يشكرك رد فوري بـ De rien (العفو = لا شيء) أو Je vous en prie!',
           keys: [
@@ -38,7 +35,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         3: {
           theme: 'sky',
-          img: './img/s1_intro.jpg',
           hookTitle: 'خيط الذاكرة: وصفة التعارف في 4 خطوات',
           hookText: 'رتّب تقديم نفسك زي بطاقة الهوية: 1) اسمي (Je m’appelle…)، 2) عمري بـ avoir مش être! (J’ai … ans)، 3) أصلي (Je viens de…)، 4) سكني (J’habite à…). لما ترتبهم كقصة مش جمل منفصلة هيطلعوا أوتوماتيك!',
           keys: [
@@ -49,7 +45,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         4: {
           theme: 'emerald',
-          img: './img/s1_intro.jpg',
           hookTitle: 'خيط الذاكرة: السر بين المدن والدول',
           hookText: 'احفظ القاعدة دي في كلمة واحدة: المدينة نقطة صغيرة تأخد à (à Paris / au Caire)، والدولة المؤنثة آخرها e بتحضنها بـ en (en France / en Égypte)! أما الدولة المذكر المبدوءة بساكن بتاخد au (au Maroc).',
           keys: [
@@ -60,7 +55,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         5: {
           theme: 'violet',
-          img: './img/s1_words.jpg',
           hookTitle: 'خيط الذاكرة: ضمير الاحترام vs ضمير الشارع',
           hookText: 'افتكر دايماً: tu بين الأصحاب والعيال، وvous لشخص واحد باحترام أو لمجموعة أشخاص. والكنز الحقيقي في فرنسا: on بيتقال بدل nous في كلام الشارع بس يتصرف زي il!',
           keys: [
@@ -71,7 +65,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         6: {
           theme: 'rose',
-          img: './img/s1_words.jpg',
           hookTitle: 'خيط الذاكرة: عمودين الفرنساوي être و avoir',
           hookText: 'فرّق بينهم بالمعنى اللحظي: être (إنت إيه؟ اسمك، جنسيتك، صفتك، مكانك) — Je suis، وavoir (معاك إيه؟ حاجة بتملكها، سنك، إحساسك بالجوع/الحر) — J’ai. تذكّر J’ai un chat و Je suis français!',
           keys: [
@@ -82,7 +75,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         7: {
           theme: 'sky',
-          img: './img/s1_words.jpg',
           hookTitle: 'خيط الذاكرة: المحددات قبل كل اسم',
           hookText: 'مفيش اسم فرنسي بيمشي عريان! لازم يلبس بدلة: نكرة أول مرة تشوفه (un / une / des) أو معرفة محددة (le / la / les). وأول ما الاسم يبدأ بمتحرك (a, e, i, o, u, h) اشبكه بـ l’ فوراً.',
           keys: [
@@ -93,7 +85,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         8: {
           theme: 'amber',
-          img: './img/s1_words.jpg',
           hookTitle: 'خيط الذاكرة: اربط الكلمة بصورة من يومك',
           hookText: 'ما تحفظش كلمات طايرة: ربطها بأكلك وشربك ومشوارك — الصبح بتفتح la fenêtre وتشرب café وpain، وفي الشارع تشوف rue وvoiture وmaison. كل ما تسمع الكلمة تخيل الصورة قدامك!',
           keys: [
@@ -104,7 +95,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         9: {
           theme: 'emerald',
-          img: './img/s1_intro.jpg',
           hookTitle: 'خيط الذاكرة: سر التمارين (انطق الأول!)',
           hookText: 'عشان ما تنساش الكلام وقت الكلام الفعلي: اقرا السؤال بالعربي، استنى 3 ثواني وقول الجملة بصوتك قبل ما تكشف الإجابة أو تضغط «تسميع سريع» من الشريط فوق!',
           keys: [
@@ -114,13 +104,11 @@ window.COMM_SEANCE_MEMORY = (function () {
       }
     },
     2: {
-      heroImg: './img/s2_lucas.jpg',
       tagline: 'قصة لوكاس، المجموعات الثلاث للأفعال، الملكية، النفي، والروابط',
       clipCount: 611,
       slides: {
         1: {
           theme: 'coral',
-          img: './img/s2_lucas.jpg',
           hookTitle: 'خيط الذاكرة: تخيّل قصة لوكاس كفيلم قصير',
           hookText: 'اربط كل جملة بصورة واحدة: طالب اسمه Lucas عنده 23 سنة اتولد في Lyon وعايش في Toulouse عشان بيعمل ماستر اقتصاد، وأهله لسه في Lyon وأخته بتدرس طب! القصة بتجمّع كل أدوات الحصة في مشهد واحد.',
           keys: [
@@ -131,7 +119,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         2: {
           theme: 'sky',
-          img: './img/s2_verbs.jpg',
           hookTitle: 'خيط الذاكرة: خريطة الـ 3 عائلات للأفعال',
           hookText: 'بدل ما تتوه في آلاف الأفعال، كل مصدر بينتهي بواحدة من 3 نهايات فقط: er (أكبر وأسهل عائلة 90%!)، ir (نصفها منتظم زي finir)، re/oir (الشواذ الأشهر). تعرف النهاية ← تتوقع التصريف!',
           keys: [
@@ -142,7 +129,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         3: {
           theme: 'emerald',
-          img: './img/s2_verbs.jpg',
           hookTitle: 'خيط الذاكرة: أغنية المجموعة الأولى e-es-e-ons-ez-ent',
           hookText: 'احفظ لحنها بصوت: e, es, e, ons, ez, ent — وخد بالك من الخدعة الأشهر: الـ e و الـ es و الـ ent في الآخر صامتين! يعني je parle / tu parles / il parle / ils parlent كلهم بيتنطقوا «بارل» بنفس الصوت!',
           keys: [
@@ -153,7 +139,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         4: {
           theme: 'violet',
-          img: './img/s2_verbs.jpg',
           hookTitle: 'خيط الذاكرة: مراية الفعل الانعكاسي (se)',
           hookText: 'أول ما تشوف se قبل الفعل اعرف إنه راجع عليك: أنا بجهّز *نفسي* (je me prépare)، بصحّي *نفسي* (je me réveille)، بلبس *نفسي* (je m’habille). الـ se تتحول حسب الضمير: me / te / se / nous / vous / se!',
           keys: [
@@ -164,7 +149,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         5: {
           theme: 'amber',
-          img: './img/s2_verbs.jpg',
           hookTitle: 'خيط الذاكرة: اختبار الـ «إيسون» للمجموعة التانية',
           hookText: 'لما فعل ينتهي بـ ir ومحتار هل هو مجموعة تانية ولا تالتة، اختبره مع nous: لو أخد صوت «إيسون» (finissons / choisissons / réussissons) يبقى مجموعة تانية منتظمة 100%!',
           keys: [
@@ -175,7 +159,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         6: {
           theme: 'rose',
-          img: './img/s2_verbs.jpg',
           hookTitle: 'خيط الذاكرة: قسّم الشواذ لـ 4 مجموعات صغيرة',
           hookText: 'أكبر غلطة حفظ الـ 18 فعل دفعة واحدة! اربط كل توأم سوا: (aller / venir = رايح / جاي)، (faire / dire = بيعمل / بيقول)، (prendre / comprendre = بياخد / بيفهم)، (pouvoir / vouloir / savoir = يقدر / عايز / يعرف).',
           keys: [
@@ -186,7 +169,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         7: {
           theme: 'sky',
-          img: './img/s2_verbs.jpg',
           hookTitle: 'خيط الذاكرة: اربط كل فعل بجملة من يومك',
           hookText: 'الفعل لوحده بيتنسي، جملته لأ! لما تقول Il va au marché أو Vous dites la vérité مخك بيربط الفعل بمكانه أو مفعوله وبيطلعه في المحادثة أسرع بكتير.',
           keys: [
@@ -197,7 +179,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         8: {
           theme: 'amber',
-          img: './img/s2_life.jpg',
           hookTitle: 'خيط الذاكرة: صفات الملكية بتبص لـ «الحاجة» مش ليك',
           hookText: 'عكس الإنجليزي! بالفرنساوي بنتفرج على الشيء المملوك: لو الحاجة مذكر ← mon/ton/son، لو مؤنث ← ma/ta/sa، لو جمع ← mes/tes/ses. والاستثناء اللطيف: مؤنث يبدأ بمتحرك ياخد mon (mon amie) عشان النطق ما يتكسرش!',
           keys: [
@@ -208,7 +189,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         9: {
           theme: 'coral',
-          img: './img/s2_life.jpg',
           hookTitle: 'خيط الذاكرة: ساندويتش النفي (ne ... pas)',
           hookText: 'النفي زي الساندويتش: الفعل هو البرجر، وبتحط قبله ne (أو n’ قبل المتحرك) وبعده pas. في الكلام السريع الفرنسيين ساعات يشيلوا ne بس في المذاكرة والكتابة احفظ الساندويتش كامل!',
           keys: [
@@ -218,7 +198,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         10: {
           theme: 'emerald',
-          img: './img/s2_life.jpg',
           hookTitle: 'خيط الذاكرة: ترمومتر التكرار من 100% إلى 0%',
           hookText: 'رتّبهم كدرجات حرارة في عقلك: 100% toujours (دايماً) ← 80% souvent (غالباً) ← 50% parfois / de temps en temps (أحياناً) ← 20% rarement (نادراً) ← 0% ne… jamais (أبداً، بتبدّل pas!).',
           keys: [
@@ -229,7 +208,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         11: {
           theme: 'violet',
-          img: './img/s2_life.jpg',
           hookTitle: 'خيط الذاكرة: الانصهار التلقائي (au و du)',
           hookText: 'في الفرنساوي كلمة à + le ممنوعة وبتنصهر فوراً تبقى au، وà + les بتبقى aux. ونفس القصة مع de + le تبقى du، وde + les تبقى des! فدايماً Je vais au cinéma مش à le cinéma.',
           keys: [
@@ -240,7 +218,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         12: {
           theme: 'sky',
-          img: './img/s2_lucas.jpg',
           hookTitle: 'خيط الذاكرة: 5 روابط بتحوّل كلامك لجمل محترفة',
           hookText: 'اربط جملتين بدل ما تقول كلمات متقطعة: parce que / car = لأن (+ جملة كاملة)، أما à cause de = بسبب (+ اسم سلبي غالباً)، و donc / alors = إذن / فـ!',
           keys: [
@@ -251,7 +228,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         13: {
           theme: 'rose',
-          img: './img/s2_life.jpg',
           hookTitle: 'خيط الذاكرة: سفرة العيلة (الأكبر والأصغر)',
           hookText: 'تخيّل صورة العيلة حوالين الترابيزة: le père والـ mère، وإخواتك: l’aîné (الأكبر) والـ cadet/cadette (الأصغر زي أخت لوكاس)، وإذا العيلة قريبة روحياً من بعض: Nous sommes proches!',
           keys: [
@@ -261,7 +237,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         14: {
           theme: 'amber',
-          img: './img/s2_verbs.jpg',
           hookTitle: 'خيط الذاكرة: صيد عصفورين بحجر (الفعل + الاسم)',
           hookText: 'كل فعل مهم هات جنبه اسمه: décider → la décision (شبه الإنجليزي)، choisir → le choix، nager → la natation. ربطهم مع بعض بيضاعف ثروتك اللغوية بنص المجهود!',
           keys: [
@@ -271,7 +246,6 @@ window.COMM_SEANCE_MEMORY = (function () {
         },
         15: {
           theme: 'emerald',
-          img: './img/s2_lucas.jpg',
           hookTitle: 'خيط الذاكرة: تثبيت سرعة التذكّر',
           hookText: 'اقلب الشريحة لوضع «تسميع سريع» من فوق عشان تتدرّب عربي ← فرنساوي بالعدّاد السريع، وأي جملة تقف قدامك احفظها بـ ★ وهتلاقيها مستنياك للمراجعة السريعة في المفضلة.',
           keys: [

@@ -26,13 +26,6 @@ assert.ok(COMM_SEANCE_MEMORY && COMM_SEANCE_MEMORY.seances && COMM_SEANCE_MEMORY
 assert.equal(Object.keys(COMM_SEANCE_MEMORY.seances[1].slides).length, 9, 'Seance 1 memory metadata must cover all 9 slides');
 assert.equal(Object.keys(COMM_SEANCE_MEMORY.seances[2].slides).length, 15, 'Seance 2 memory metadata must cover all 15 slides');
 assert.ok(Object.keys(COMM_SEANCE_MEMORY.phraseHooks || {}).length >= 50, 'phraseHooks must contain >= 50 curated Egyptian-Arabic hooks');
-for (const sNum of [1, 2]) {
-  const sm = COMM_SEANCE_MEMORY.seances[sNum];
-  for (const imgRel of [sm.heroImg, ...Object.values(sm.slides).map((sl) => sl.img)]) {
-    const imgFile = path.join(COMM_DIR, imgRel.replace('./', ''));
-    assert.ok(fs.existsSync(imgFile) && fs.statSync(imgFile).size > 10000, `Missing or small seance illustration ${imgFile}`);
-  }
-}
 for (const [num, expectedCount] of [[1, 366], [2, 611]]) {
   assert.ok(COMM_SEANCE_AUDIO && COMM_SEANCE_AUDIO[num] && COMM_SEANCE_AUDIO[num].dir, `COMM_SEANCE_AUDIO[${num}] must define dir`);
   const ids = COMM_SEANCE_AUDIO[num].ids || [];
@@ -184,11 +177,11 @@ assert.ok(!/['"]\/(?!\/)/.test(swCode), 'sw.js must not hardcode root-absolute p
 
 const html = fs.readFileSync(path.join(COMM_DIR, 'index.html'), 'utf8');
 for (const ref of [
-  './manifest.json', './logo.png', './styles.css?v=28', './data/pronunciation.js?v=28',
-  './data/units.js?v=28', './data/full_g1.js?v=28', './data/full_g2.js?v=28',
-  './data/full_g3.js?v=28', './data/full_g4.js?v=28', './data/full_g5.js?v=28',
-  './data/full_g6.js?v=28', './data/full_g7.js?v=28', './data/full_g8.js?v=28',
-  './data/verbs.js?v=28', './data/seance_audio.js?v=28', './data/seance_memory.js?v=28', './app.js?v=28', 'href="#verbs"', 'href="#seances"', 'family=Cairo'
+  './manifest.json', './logo.png', './styles.css?v=29', './data/pronunciation.js?v=29',
+  './data/units.js?v=29', './data/full_g1.js?v=29', './data/full_g2.js?v=29',
+  './data/full_g3.js?v=29', './data/full_g4.js?v=29', './data/full_g5.js?v=29',
+  './data/full_g6.js?v=29', './data/full_g7.js?v=29', './data/full_g8.js?v=29',
+  './data/verbs.js?v=29', './data/seance_audio.js?v=29', './data/seance_memory.js?v=29', './app.js?v=29', 'href="#verbs"', 'href="#seances"', 'family=Cairo'
 ]) {
   assert.ok(html.includes(ref), `index.html missing expected reference ${ref}`);
 }
@@ -199,7 +192,7 @@ assert.ok(!/(?:href|src)=["']\/(?!\/)/.test(html), 'index.html must not contain 
 assert.ok(html.includes('id="fontSizeChips"') && html.includes('data-font-size="xl"'), 'index.html must include fontSizeChips settings');
 
 const cssCode = fs.readFileSync(path.join(COMM_DIR, 'styles.css'), 'utf8');
-assert.ok(cssCode.includes('100dvh') && cssCode.includes('overflow: hidden') && cssCode.includes('.a1CardFooter') && cssCode.includes('.stageTabs') && cssCode.includes('.todayHero') && cssCode.includes('.wordChips') && cssCode.includes('.vocabRow') && cssCode.includes('.fullBadge') && cssCode.includes('.iosRowMeta') && cssCode.includes('.bookItemFoot') && cssCode.includes('--shell-max') && cssCode.includes('--fs:') && cssCode.includes('@media (min-width: 580px)') && cssCode.includes('html[data-font="xl"]') && cssCode.includes('.homeSecHead') && cssCode.includes('.actStream') && cssCode.includes('.actCard') && cssCode.includes('.seanceTopbar') && cssCode.includes('.seanceInfoBtn') && cssCode.includes('.seanceTip') && cssCode.includes('.seanceBanner') && cssCode.includes('.seanceMemoryCard') && cssCode.includes('.seanceModeBar') && cssCode.includes('.sprintTimerBar') && cssCode.includes('.seanceHeroCard') && cssCode.includes('.favCard'), 'styles.css must lock mobile app-shell viewport and include v28 luminous seances, favorites & sprint primitives');
+assert.ok(cssCode.includes('100dvh') && cssCode.includes('overflow: hidden') && cssCode.includes('.a1CardFooter') && cssCode.includes('.stageTabs') && cssCode.includes('.todayHero') && cssCode.includes('.wordChips') && cssCode.includes('.vocabRow') && cssCode.includes('.fullBadge') && cssCode.includes('.iosRowMeta') && cssCode.includes('.bookItemFoot') && cssCode.includes('--shell-max') && cssCode.includes('--fs:') && cssCode.includes('@media (min-width: 580px)') && cssCode.includes('html[data-font="xl"]') && cssCode.includes('.homeSecHead') && cssCode.includes('.actStream') && cssCode.includes('.actCard') && cssCode.includes('.seanceTopbar') && cssCode.includes('.seanceInfoBtn') && cssCode.includes('.seanceTip') && cssCode.includes('.seanceBanner') && cssCode.includes('.seanceMemoryCard') && cssCode.includes('.seanceModeBar') && cssCode.includes('.sprintTimerBar') && cssCode.includes('.favCard'), 'styles.css must lock mobile app-shell viewport and include v29 clean seances, favorites & sprint primitives');
 assert.ok(/\.audioScrub\s*\{[^}]*direction:\s*ltr/.test(cssCode), '.audioScrub must set direction: ltr');
 assert.ok(!cssCode.includes('#0d0f15'), 'styles.css must not contain legacy #0d0f15 backgrounds');
 

@@ -1238,107 +1238,44 @@ body.focus.seanceShell main {
   scrollbar-width: none;
 }
 
-/* Luminous Theme Palette for Seances (v28) */
+/* Subtle Slide Accent Palette for Seances (v29) */
 .seanceShellWrap[data-seance-theme="coral"] {
   --sa-accent: #ff7a59;
-  --sa-soft: rgba(255, 122, 89, 0.14);
-  --sa-border: rgba(255, 122, 89, 0.34);
-  background: radial-gradient(ellipse 95% 42% at 50% -6%, rgba(255, 122, 89, 0.16), transparent 65%), #0f1117;
+  --sa-soft: rgba(255, 122, 89, 0.13);
+  --sa-border: rgba(255, 122, 89, 0.3);
+  background: radial-gradient(ellipse 90% 34% at 50% -6%, rgba(255, 122, 89, 0.09), transparent 65%), var(--bg);
 }
 .seanceShellWrap[data-seance-theme="amber"] {
   --sa-accent: #f5b942;
-  --sa-soft: rgba(245, 185, 66, 0.14);
-  --sa-border: rgba(245, 185, 66, 0.34);
-  background: radial-gradient(ellipse 95% 42% at 50% -6%, rgba(245, 185, 66, 0.15), transparent 65%), #0f1117;
+  --sa-soft: rgba(245, 185, 66, 0.13);
+  --sa-border: rgba(245, 185, 66, 0.3);
+  background: radial-gradient(ellipse 90% 34% at 50% -6%, rgba(245, 185, 66, 0.09), transparent 65%), var(--bg);
 }
 .seanceShellWrap[data-seance-theme="sky"] {
   --sa-accent: #38bdf8;
-  --sa-soft: rgba(56, 189, 248, 0.14);
-  --sa-border: rgba(56, 189, 248, 0.34);
-  background: radial-gradient(ellipse 95% 42% at 50% -6%, rgba(56, 189, 248, 0.16), transparent 65%), #0f1117;
+  --sa-soft: rgba(56, 189, 248, 0.13);
+  --sa-border: rgba(56, 189, 248, 0.3);
+  background: radial-gradient(ellipse 90% 34% at 50% -6%, rgba(56, 189, 248, 0.09), transparent 65%), var(--bg);
 }
 .seanceShellWrap[data-seance-theme="emerald"] {
   --sa-accent: #34d399;
-  --sa-soft: rgba(52, 211, 153, 0.14);
-  --sa-border: rgba(52, 211, 153, 0.34);
-  background: radial-gradient(ellipse 95% 42% at 50% -6%, rgba(52, 211, 153, 0.15), transparent 65%), #0f1117;
+  --sa-soft: rgba(52, 211, 153, 0.13);
+  --sa-border: rgba(52, 211, 153, 0.3);
+  background: radial-gradient(ellipse 90% 34% at 50% -6%, rgba(52, 211, 153, 0.09), transparent 65%), var(--bg);
 }
 .seanceShellWrap[data-seance-theme="violet"] {
   --sa-accent: #a78bfa;
-  --sa-soft: rgba(167, 139, 250, 0.15);
-  --sa-border: rgba(167, 139, 250, 0.34);
-  background: radial-gradient(ellipse 95% 42% at 50% -6%, rgba(167, 139, 250, 0.16), transparent 65%), #0f1117;
+  --sa-soft: rgba(167, 139, 250, 0.14);
+  --sa-border: rgba(167, 139, 250, 0.3);
+  background: radial-gradient(ellipse 90% 34% at 50% -6%, rgba(167, 139, 250, 0.09), transparent 65%), var(--bg);
 }
 .seanceShellWrap[data-seance-theme="rose"] {
   --sa-accent: #fb7185;
-  --sa-soft: rgba(251, 113, 133, 0.14);
-  --sa-border: rgba(251, 113, 133, 0.34);
-  background: radial-gradient(ellipse 95% 42% at 50% -6%, rgba(251, 113, 133, 0.15), transparent 65%), #0f1117;
+  --sa-soft: rgba(251, 113, 133, 0.13);
+  --sa-border: rgba(251, 113, 133, 0.3);
+  background: radial-gradient(ellipse 90% 34% at 50% -6%, rgba(251, 113, 133, 0.09), transparent 65%), var(--bg);
 }
 .seanceShellWrap .seanceProg i { background: var(--sa-accent, var(--blue)); }
-
-.seanceListHero {
-  background: linear-gradient(135deg, rgba(255, 122, 89, 0.12), rgba(56, 189, 248, 0.1)), var(--card);
-  border: 0.5px solid rgba(255, 255, 255, 0.14);
-  border-radius: 22px;
-  padding: 16px;
-  margin-bottom: 12px;
-  box-shadow: var(--sh);
-}
-.seanceCardGrid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
-.seanceHeroCard {
-  position: relative;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent), var(--card);
-  border: 0.5px solid rgba(255, 255, 255, 0.14);
-  border-radius: 22px;
-  overflow: hidden;
-  box-shadow: var(--sh);
-}
-.seanceHeroCard.done { border-color: rgba(48, 209, 88, 0.45); }
-.seanceHeroLink { display: block; color: inherit; text-decoration: none; }
-.seanceHeroCover { position: relative; aspect-ratio: 16 / 9; max-height: 205px; width: 100%; overflow: hidden; background: #141820; }
-.seanceHeroCover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.seanceHeroCover::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(11, 12, 15, 0.12) 0%, rgba(15, 17, 23, 0.85) 100%);
-}
-.seanceHeroBadge {
-  position: absolute;
-  top: 10px;
-  inset-inline-start: 12px;
-  z-index: 2;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: rgba(15, 17, 23, 0.78);
-  backdrop-filter: blur(8px);
-  border: 0.5px solid rgba(255, 255, 255, 0.22);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-}
-.seanceAudioPill {
-  position: absolute;
-  bottom: 10px;
-  inset-inline-start: 12px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(48, 209, 88, 0.22);
-  backdrop-filter: blur(8px);
-  border: 0.5px solid rgba(48, 209, 88, 0.45);
-  color: #bbf7d0;
-  font-size: 11.5px;
-  font-weight: 700;
-}
-.seanceHeroCheck { position: absolute; top: 10px; inset-inline-end: 12px; z-index: 3; background: rgba(15, 17, 23, 0.75); backdrop-filter: blur(8px); }
-.seanceHeroBody { padding: 12px 15px 15px; }
-.seanceHeroBody strong { font-size: calc(17px * var(--fs)); color: var(--ink); font-weight: 800; }
-.seanceHeroBody p { margin: 4px 0 0; font-size: calc(13.5px * var(--fs)); color: #cfd6e4; line-height: 1.55; }
 
 .seanceModeBar {
   flex-shrink: 0;
@@ -1346,7 +1283,7 @@ body.focus.seanceShell main {
   grid-template-columns: repeat(3, 1fr);
   gap: 5px;
   padding: 7px max(12px, calc((100% - var(--shell-max)) / 2 + 12px));
-  background: rgba(15, 17, 23, 0.85);
+  background: rgba(11, 12, 15, 0.9);
   border-bottom: 0.5px solid var(--line);
 }
 .seanceModeBar button {
@@ -1371,16 +1308,14 @@ body.focus.seanceShell main {
 .seanceMemoryCard {
   direction: rtl;
   text-align: right;
-  background: linear-gradient(155deg, var(--sa-soft, rgba(56, 189, 248, 0.12)), rgba(255, 255, 255, 0.02)), #171b24;
-  border: 1px solid var(--sa-border, rgba(56, 189, 248, 0.3));
-  border-radius: 22px;
+  background: linear-gradient(155deg, var(--sa-soft, rgba(56, 189, 248, 0.1)), transparent 75%), var(--card);
+  border: 0.5px solid var(--sa-border, rgba(56, 189, 248, 0.3));
+  border-radius: 20px;
   overflow: hidden;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   box-shadow: var(--sh);
 }
-.seanceMemBanner { width: 100%; aspect-ratio: 16 / 9; max-height: 175px; overflow: hidden; background: #141820; }
-.seanceMemBanner img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.seanceMemBody { padding: 13px 14px 15px; display: flex; flex-direction: column; gap: 9px; }
+.seanceMemBody { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
 .seanceMemHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .seanceMemPill {
   display: inline-flex;
@@ -1924,12 +1859,9 @@ body.focus.seanceShell main {
   .iosRowText small, .iosRowMeta { font-size: calc(14px * var(--fs)); }
   .iosRowIcon { width: 44px; height: 44px; font-size: 17px; }
   .modalCard { width: min(100%, 560px); padding: 28px; }
-  .seanceBanner { padding: 18px 22px; border-radius: 24px; margin-bottom: 14px; }
+  .seanceBanner { padding: 18px 22px; border-radius: 24px; margin-bottom: 18px; }
   .seanceBanner strong { font-size: calc(18.5px * var(--fs)); }
   .seanceBanner small { font-size: calc(14px * var(--fs)); }
-  .seanceCardGrid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .seanceHeroCover { max-height: 215px; }
-  .seanceMemBanner { max-height: 225px; }
   .seanceRow { padding: 8px 18px; }
   .seanceNum { width: 42px; height: 42px; font-size: 16px; }
   .seanceTopbar { padding: calc(14px + env(safe-area-inset-top, 0px)) max(26px, calc((100% - var(--shell-max)) / 2 + 26px)) 14px; gap: 12px; }
