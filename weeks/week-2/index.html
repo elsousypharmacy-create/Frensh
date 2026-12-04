@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Semaine 2 · فرنساوي A1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout idea: a calm textbook. One narrow reading column, generous space between blocks,
+   French always on the left and Arabic on the right in aligned rows separated by hairlines. */
+:root,[data-theme="paper"]{
+  --bg:#f6f4ef; --paper:#fffdf9; --tint:#f0ece3; --line:#e3ded3;
+  --fg:#1c1e23; --muted:#6c707a; --fr:#1d4ed8; --fr-soft:rgba(29,78,216,.08);
+  --accent:#b4531f; --accent-soft:rgba(180,83,31,.08); --ok:#1f7a4d; --warn:#b42318;
+  --shadow:0 18px 40px rgba(40,30,10,.12); color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0d0e11; --paper:#15171c; --tint:#1b1e25; --line:#262a33;
+  --fg:#ebe8e1; --muted:#9a9fab; --fr:#9cc0ff; --fr-soft:rgba(156,192,255,.10);
+  --accent:#f0c674; --accent-soft:rgba(240,198,116,.10); --ok:#7fd1a3; --warn:#ff9b8a;
+  --shadow:0 18px 40px rgba(0,0,0,.5); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Cairo",system-ui,sans-serif;font-size:18px;line-height:1.9;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:0 24px 140px}
+h1,h2,h3{margin:0;line-height:1.3}
+p{margin:0 0 18px}
+
+/* French text: tappable */
+.fr{color:var(--fr);font-weight:600;cursor:pointer;border-radius:6px;padding:1px 4px;unicode-bidi:isolate;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+.fr:hover{background:var(--fr-soft)}
+.fr.playing{background:var(--fr);color:var(--paper)}
+.fr.missing{outline:1px dashed var(--muted)}
+
+/* cover */
+.cover{position:relative;margin:0 -24px 8px;min-height:460px;display:flex;align-items:flex-end;overflow:hidden;border-radius:0 0 28px 28px}
+.cover .hero{position:absolute;inset:0;margin:0;border-radius:0;aspect-ratio:auto;box-shadow:none}
+.cover .hero img{width:100%;height:100%;object-fit:cover}
+.cover .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,12,.92) 10%,rgba(10,10,12,.25) 65%,rgba(10,10,12,.05))}
+.cover-text{position:relative;padding:40px 28px 34px;color:#fff}
+.kicker{direction:ltr;text-align:right;letter-spacing:.2em;text-transform:uppercase;font-size:13px;font-weight:700;color:#f3c98b;margin:0 0 4px}
+.cover h1{font-size:50px;font-weight:800;margin:0 0 8px}
+.sub{font-size:20px;margin:0 0 6px;opacity:.95}
+.meta{font-size:15px;opacity:.7;margin:0}
+
+.hero{margin:0 0 28px;border-radius:20px;overflow:hidden;aspect-ratio:16/9;background:var(--tint);box-shadow:var(--shadow)}
+.hero img{display:block;width:100%;height:100%;object-fit:cover}
+.hero.noimg{display:none}
+
+/* sections */
+.opening,.chapter{padding:56px 0 16px}
+.opening h2{font-size:28px;margin-bottom:18px}
+.num{display:inline-block;font-size:14px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 14px;margin:0 0 12px}
+.chapter h2{font-size:34px;font-weight:800;margin:0 0 16px}
+.chapter h2 .fr{font-weight:800;padding:0}
+.lead{font-size:20px;line-height:1.9;color:var(--fg);opacity:.85;margin-bottom:8px}
+h3{font-size:21px;font-weight:800;margin:52px 0 16px;display:flex;align-items:center;gap:10px}
+h3::before{content:"";width:6px;height:22px;border-radius:3px;background:var(--accent);flex:none}
+
+/* bilingual rows: French left, Arabic right, aligned like a table */
+.ex{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:baseline;direction:ltr;margin:0;padding:13px 2px;border-bottom:1px solid var(--line)}
+:not(.ex)+.ex{border-top:1px solid var(--line);margin-top:6px}
+.ex>.frcol{direction:ltr;text-align:left}
+.ex>.frcol:only-child{grid-column:1/-1}
+.ex .ar{direction:rtl;text-align:right;color:var(--muted);font-size:16px;line-height:1.7}
+.ex+:not(.ex){margin-top:22px}
+.formula{direction:ltr;text-align:center;font-weight:700;background:var(--tint);border-radius:14px;padding:14px;color:var(--accent);margin:8px 0 18px;letter-spacing:.02em}
+
+/* tables */
+table.conj{width:100%;border-collapse:collapse;margin:6px 0 22px;direction:ltr;background:var(--paper);border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.conj td,.conj th{padding:13px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.conj tr:last-child td,.conj tr:last-child th{border-bottom:none}
+.conj th{direction:rtl;text-align:right;color:var(--muted);font-weight:600;font-size:15px;width:36%;background:var(--tint)}
+.conj td+td{border-left:1px solid var(--line)}
+
+/* callouts */
+.note,.tip{border-radius:18px;padding:18px 22px;margin:26px 0;background:var(--accent-soft);border-right:4px solid var(--accent)}
+.note .ex{border-color:rgba(127,127,127,.18)}
+.note.warn{background:rgba(180,35,24,.06);border-right-color:var(--warn)}
+.note-h{font-weight:800;color:var(--accent);margin-bottom:8px;font-size:17px}
+.note.warn .note-h{color:var(--warn)}
+.tip{color:var(--fg)}
+
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
+.toc a{background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:12px 16px;color:var(--fg);text-decoration:none;font-weight:700;font-size:16px}
+
+/* cards */
+.cards3,.cards2,.verbs{display:grid;gap:14px;margin:10px 0 24px}
+.cards3{grid-template-columns:repeat(3,1fr)}
+.cards2,.verbs{grid-template-columns:1fr 1fr}
+.cards3>div,.cards2>div,.verbs>div,.oral{background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:18px;padding:18px}
+.cards3 p,.cards2 p{font-size:16px;line-height:1.8}
+.cards3 .ex,.cards2 .ex{grid-template-columns:1fr;gap:2px;padding:8px 0;border:none;margin:0}
+.cards3 .ex .ar,.cards2 .ex .ar{text-align:left;direction:rtl;text-align:right}
+.card-h{font-weight:800;margin:0 0 8px;font-size:17px}
+.words p{font-size:16px;line-height:2.2}
+.verbs p{direction:ltr;text-align:left;font-size:16px;line-height:2.1;margin:0}
+.verbs .card-h{direction:rtl;text-align:right}
+.neg{color:var(--muted)}
+.dict{background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:18px;padding:4px 20px}
+.dict p{margin:0;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+.dict p:last-child{border-bottom:none}
+.oral{margin-bottom:14px}
+.oral .ex{grid-template-columns:1fr}
+
+
+/* chips for short French bits */
+.keys{display:flex;flex-wrap:wrap;gap:8px;direction:ltr;margin:-6px 0 20px}
+.keys .fr{background:var(--fr-soft);padding:4px 14px;border-radius:999px}
+.words .ex{grid-template-columns:1fr 1fr;padding:8px 0;border-bottom:1px solid var(--line)}
+.words .ex:last-child{border-bottom:none}
+.dict .ex{border-top:none;margin:0}
+.dict .ex:last-child{border-bottom:none}
+.dict .frcol .fr:first-child{display:block;font-weight:800;font-size:17px;padding-left:4px}
+.dict .frcol .fr+.fr{font-weight:500;color:var(--fg);opacity:.85}
+.verbs p .fr{display:inline-block;padding:0 4px}
+
+/* teacher videos */
+.videos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:30px 0;padding:16px 18px;border-radius:18px;background:var(--fr-soft)}
+.v-h{width:100%;margin:0 0 4px;font-weight:700;color:var(--fr);font-size:15px}
+.videos a{direction:ltr;background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:999px;padding:6px 16px;color:var(--fg);text-decoration:none;font-size:15px;font-weight:600}
+
+/* exercises */
+.practice{margin-top:40px;padding:22px;border-radius:22px;background:var(--tint)}
+.p-h{font-weight:800;margin:30px 0 12px;font-size:18px}
+.practice>.p-h:first-child{margin-top:0}
+ol.qa{margin:0 0 14px;padding:0 24px 0 0;counter-reset:q}
+ol.qa li{margin:0 0 10px;padding:14px 16px;background:var(--paper);border-radius:14px;box-shadow:0 0 0 1px var(--line)}
+ol.qa li::marker{color:var(--muted);font-weight:700}
+ol.qa li>span{direction:ltr;unicode-bidi:plaintext;display:block;font-weight:500}
+details summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:700;margin-top:8px;list-style:none;width:max-content}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"＋ "}
+details[open] summary::before{content:"－ "}
+details[open]{color:var(--ok)}
+.reading{background:var(--paper);border-radius:20px;padding:22px 24px;margin:0 0 18px;box-shadow:0 0 0 1px var(--line)}
+.reading>p{direction:ltr;text-align:left;line-height:2.1;font-size:18px}
+.reading .fr{font-weight:500;color:var(--fg)}
+.reading .fr:hover,.reading .fr.playing{color:var(--fr)}
+.reading .fr.playing{color:var(--paper)}
+.reading details p{direction:rtl;text-align:right;color:var(--muted);font-size:16px;margin-top:10px}
+.end{text-align:center;color:var(--muted);margin-top:40px}
+
+/* chrome */
+#bar{position:fixed;top:0;right:0;height:3px;background:var(--accent);width:0;z-index:9}
+#top{position:fixed;top:0;left:0;right:0;z-index:8;display:flex;justify-content:center;pointer-events:none;transform:translateY(-120%);transition:transform .25s}
+#top.show{transform:none}
+#top span{margin-top:12px;background:color-mix(in srgb,var(--paper) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line),0 6px 20px rgba(0,0,0,.08);border-radius:999px;padding:6px 18px;font-size:14px;font-weight:700}
+#theme{position:fixed;top:12px;left:12px;z-index:9;width:38px;height:38px;border-radius:50%;opacity:.85;border:none;background:var(--paper);color:var(--fg);box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.12);font-size:20px;cursor:pointer}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;transition:transform .25s;z-index:9}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+@media (max-width:640px){
+  body{font-size:17px}
+  .cover h1{font-size:38px} .chapter h2{font-size:28px}
+  .cards3,.cards2,.verbs,.toc{grid-template-columns:1fr}
+  .ex{grid-template-columns:1fr;gap:2px}
+  .ex .ar{text-align:left;direction:rtl;text-align:right}
+  .cover{min-height:380px}
+}
+</style>
+<script>try{const t=localStorage.getItem('fr-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<div id="bar"></div>
+<div id="top"><span></span></div>
+<main>
+
+<header class="cover">
+  <figure class="hero"><img src="img/cover.jpg" alt=""></figure>
+  <div class="cover-text">
+    <p class="kicker">A1 · Semaine 2</p>
+    <h1>الأسبوع التاني</h1>
+    <p class="sub">مجموعات الأفعال التلاتة، الربط بين الجمل، والكلام عن العيلة</p>
+    <p class="meta">ليندا: السيانس 2 · نورا: السيانس 1</p>
+  </div>
+</header>
+
+<section class="opening">
+  <h2>قبل ما تبدأ</h2>
+  <p>الأسبوع ده هو العمود الفقري للغة كلها: الأفعال.</p>
+  <p>أي فعل فرنساوي بيتبع واحدة من تلات مجموعات. لو عرفت الفعل من أنهي مجموعة، هتعرف تصرّفه من غير ما تحفظه. المجموعة الأولى والتانية ليهم قاعدة ثابتة، والتالتة هي اللي محتاجة حفظ، وده اللي هنعمله بالراحة.</p>
+  <p>بعد كده هتتعلم إزاي تربط جملتين ببعض، وإزاي تقول بتعمل الحاجة كل قد إيه. وفي الآخر نورا بتطبّق كل ده على نص عن العيلة، ومعاه مراجعة على أهم فعلين في اللغة:</p>
+  <p class="keys"><span class="fr" dir="ltr" lang="fr" data-a="6b230159f222">être</span><span class="fr" dir="ltr" lang="fr" data-a="00300ba47858">avoir</span></p>
+  <p class="tip">أي جملة فرنساوي في الصفحة دوس عليها هتسمع نطقها. اسمعها، وقولها بصوت عالي بعدها.</p>
+  <nav class="toc">
+    <a href="#ch1">١ · المجموعة الأولى (-er)</a>
+    <a href="#ch2">٢ · المجموعة التانية (-ir)</a>
+    <a href="#ch3">٣ · المجموعة التالتة</a>
+    <a href="#ch4">٤ · الربط والتكرار والعيلة</a>
+    <a href="#ch5">٥ · تطبيق نورا</a>
+    <a href="#ch6">٦ · اختبار الأسبوع</a>
+  </nav>
+</section>
+
+
+<section class="chapter" id="ch1">
+  <figure class="hero"><img src="img/ch1.jpg" alt=""></figure>
+  <p class="num">الفصل الأول</p>
+  <h2><span class="fr" dir="ltr" lang="fr" data-a="cf093a10bc24">Le premier groupe</span></h2>
+  <p class="lead">أسهل مجموعة وأكبرها. أي فعل آخره ‎-er‎ في المصدر بيتبعها، ما عدا فعل واحد بس هتعرفه بعد شوية.</p>
+
+  <h3>تعرف المجموعة إزاي؟</h3>
+  <p>بص على آخر الفعل في المصدر، وبعدها بص على تصريفه مع nous.</p>
+  <table class="conj">
+    <tr><td><span class="fr" dir="ltr" lang="fr" data-a="c1c0b23407c5">parler</span></td><td>آخره ‎-er‎: المجموعة الأولى</td></tr>
+    <tr><td><span class="fr" dir="ltr" lang="fr" data-a="da7260833d8e">finir, nous finissons</span></td><td>آخره ‎-ir‎ ومع nous ‎-issons‎: التانية</td></tr>
+    <tr><td><span class="fr" dir="ltr" lang="fr" data-a="1d7a5b8d4698">sortir, nous sortons</span></td><td>كل الباقي: التالتة</td></tr>
+  </table>
+  <div class="note">
+    <p class="note-h">الاستثناء الوحيد</p>
+    <p>الفعل ده آخره ‎-er‎ بس من المجموعة التالتة، وتصريفه مختلف تماماً.</p>
+    <p class="keys"><span class="fr" dir="ltr" lang="fr" data-a="3f7a5e618586">aller</span></p>
+  </div>
+
+  <h3>القاعدة</h3>
+  <p>شيل ‎-er‎ من آخر الفعل، هيفضل معاك الجذر. وبعدين ركّب النهاية المناسبة للشخص.</p>
+  <p class="keys"><span class="fr" dir="ltr" lang="fr" data-a="2360917b9377">-e</span><span class="fr" dir="ltr" lang="fr" data-a="e5041b518abc">-es</span><span class="fr" dir="ltr" lang="fr" data-a="2360917b9377">-e</span><span class="fr" dir="ltr" lang="fr" data-a="d9dad0451661">-ons</span><span class="fr" dir="ltr" lang="fr" data-a="38efce1ff40c">-ez</span><span class="fr" dir="ltr" lang="fr" data-a="3bcd12cddf60">-ent</span></p>
+  <table class="conj">
+    <tr><td><span class="fr" dir="ltr" lang="fr" data-a="ff93aca514a0">je parle</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="f8ac3ff83f0a">nous parlons</span></td></tr>
+    <tr><td><span class="fr" dir="ltr" lang="fr" data-a="ecf9dae296a3">tu parles</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="fbb24b79e6a2">vous parlez</span></td></tr>
+    <tr><td><span class="fr" dir="ltr" lang="fr" data-a="b9371731fb95">il parle</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="4f2c5d3df488">ils parlent</span></td></tr>
+  </table>
+
+  <div class="note">
+    <p class="note-h">النطق: أهم ملاحظة في الفصل</p>
+    <p>النهايات دي مكتوبة بس مش بتتنطق. الأربع أشكال دول بيتقالوا بنفس الصوت بالظبط.</p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f2358f7005a5">je parle, tu parles, il parle, ils parlent</span></span><span class="ar">نفس النطق</span></p>
+    <p>ولو الفعل أوله حرف متحرك، بتعمل ربط صوتي مع nous و vous و ils.</p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a3a669be4766">nous aimons</span></span><span class="ar">الـ s بتتنطق z</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a5cb1ec2e60a">ils étudient</span></span><span class="ar">الـ s بتتنطق z</span></p>
+  </div>
+
+  <h3>حالتين تاخد بالك منهم مع nous</h3>
+  <p>الأفعال اللي آخرها ‎-ger‎ بتاخد e زيادة، عشان الـ g يفضل صوته ناعم.</p>
+  <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="983f09f14972">manger, nous mangeons</span></span><span class="ar">ياكل</span></p>
+  <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="fefae9247b15">voyager, nous voyageons</span></span><span class="ar">يسافر</span></p>
+  <p>والأفعال اللي آخرها ‎-cer‎ الـ c بتبقى ç، عشان تفضل تتنطق s.</p>
+  <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="5cfef4c30fdb">commencer, nous commençons</span></span><span class="ar">يبدأ</span></p>
+  <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2900a80370a7">annoncer, nous annonçons</span></span><span class="ar">يعلن</span></p>
+
+  <h3>أفعال تصرّفها لوحدك دلوقتي</h3>
+  <div class="verbs">
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="faa00b144e19">travailler</span> · يشتغل</p><p><span class="fr" dir="ltr" lang="fr" data-a="5080069e9d0f">je travaille</span><br><span class="fr" dir="ltr" lang="fr" data-a="73b196236499">tu travailles</span><br><span class="fr" dir="ltr" lang="fr" data-a="17344955269d">il travaille</span><br><span class="fr" dir="ltr" lang="fr" data-a="1fc517754091">nous travaillons</span><br><span class="fr" dir="ltr" lang="fr" data-a="5b8d1084ff63">vous travaillez</span><br><span class="fr" dir="ltr" lang="fr" data-a="293217d34a6b">ils travaillent</span></p></div>
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="6d6f356650ba">étudier</span> · يذاكر</p><p><span class="fr" dir="ltr" lang="fr" data-a="ea5a7c92650e">j'étudie</span><br><span class="fr" dir="ltr" lang="fr" data-a="36f31a976b49">tu étudies</span><br><span class="fr" dir="ltr" lang="fr" data-a="47a3b5bc2e19">il étudie</span><br><span class="fr" dir="ltr" lang="fr" data-a="fa3bf683846d">nous étudions</span><br><span class="fr" dir="ltr" lang="fr" data-a="cc85e0cb891b">vous étudiez</span><br><span class="fr" dir="ltr" lang="fr" data-a="a5cb1ec2e60a">ils étudient</span></p></div>
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="4643f5ef6824">habiter</span> · يسكن</p><p><span class="fr" dir="ltr" lang="fr" data-a="d1fb0fb3895a">j'habite</span><br><span class="fr" dir="ltr" lang="fr" data-a="cf73cb2b7559">tu habites</span><br><span class="fr" dir="ltr" lang="fr" data-a="3a2cc5190823">il habite</span><br><span class="fr" dir="ltr" lang="fr" data-a="f4aaf79fd663">nous habitons</span><br><span class="fr" dir="ltr" lang="fr" data-a="84d20fc59e29">vous habitez</span><br><span class="fr" dir="ltr" lang="fr" data-a="ff59741d8e8d">ils habitent</span></p></div>
+  </div>
+  <p>ونفس القاعدة على الكلمات دي:</p>
+  <div class="dict">
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="893f0deb9f77">aimer</span></span><span class="ar">يحب</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="447027217a9f">écouter</span></span><span class="ar">يسمع</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="25320ba0ec68">regarder</span></span><span class="ar">يتفرج</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="54e6c1ed69cc">jouer</span></span><span class="ar">يلعب</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="8d277f290b18">donner</span></span><span class="ar">يدّي</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="51ca0abb2c70">demander</span></span><span class="ar">يسأل / يطلب</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="736a22d1cc1b">fermer</span></span><span class="ar">يقفل</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="beb2029cbbb5">acheter</span></span><span class="ar">يشتري</span></p>
+  </div>
+
+  <div class="videos">
+    <p class="v-h">شرح المدرّسة (فيديوهات قصيرة)</p>
+    <a href="https://drive.google.com/file/d/1HJM4SeG7yIwmV_O_hcZYNF0q4howR0Rh/view?authuser=0" target="_blank">▶ les groupes de verbes</a>
+    <a href="https://drive.google.com/file/d/1miy9ao5FalATcymK9XGHoylF4_wbE1sD/view?authuser=0" target="_blank">▶ 1er groupe</a>
+  </div>
+
+  <div class="practice">
+    <p class="p-h">تمرين: صرّف في المضارع</p>
+    <ol class="qa">
+      <li><span>Nous ___ (manger) au restaurant.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="2482affce996">Nous mangeons au restaurant.</span></details></li>
+      <li><span>Tu ___ (parler) français.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="1939ae214c80">Tu parles français.</span></details></li>
+      <li><span>Ils ___ (habiter) à Lyon.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="08699eb1fb44">Ils habitent à Lyon.</span></details></li>
+      <li><span>Nous ___ (commencer) le cours.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="8e507491362e">Nous commençons le cours.</span></details></li>
+      <li><span>Vous ___ (écouter) la radio.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="da42814b562d">Vous écoutez la radio.</span></details></li>
+      <li><span>J' ___ (aimer) le café.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="85eae9e20833">J'aime le café.</span></details></li>
+    </ol>
+  </div>
+</section>
+
+
+<section class="chapter" id="ch2">
+  <figure class="hero"><img src="img/ch2.jpg" alt=""></figure>
+  <p class="num">الفصل التاني</p>
+  <h2><span class="fr" dir="ltr" lang="fr" data-a="a66739984398">Le deuxième groupe</span></h2>
+  <p class="lead">أفعال آخرها ‎-ir‎، وعلامتها إنها مع nous بتاخد ‎-issons‎. لو الفعل ‎-ir‎ ومش بياخد ‎-issons‎، يبقى من التالتة.</p>
+
+  <h3>القاعدة</h3>
+  <p>شيل ‎-ir‎، وركّب النهايات دي على الجذر:</p>
+  <p class="keys"><span class="fr" dir="ltr" lang="fr" data-a="023501cce8af">-is</span><span class="fr" dir="ltr" lang="fr" data-a="023501cce8af">-is</span><span class="fr" dir="ltr" lang="fr" data-a="cac31995b38f">-it</span><span class="fr" dir="ltr" lang="fr" data-a="a226b8291b4b">-issons</span><span class="fr" dir="ltr" lang="fr" data-a="bc68feded061">-issez</span><span class="fr" dir="ltr" lang="fr" data-a="170b62f6c0e5">-issent</span></p>
+  <table class="conj">
+    <tr><td><span class="fr" dir="ltr" lang="fr" data-a="10fa4aa9d196">je finis</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="7e23eb54b79e">nous finissons</span></td></tr>
+    <tr><td><span class="fr" dir="ltr" lang="fr" data-a="53dc0f69b921">tu finis</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="a94415ba8025">vous finissez</span></td></tr>
+    <tr><td><span class="fr" dir="ltr" lang="fr" data-a="0a00aa0003bf">il finit</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="7b2fe4e515a0">ils finissent</span></td></tr>
+  </table>
+  <p class="tip">زي المجموعة الأولى: التلات أشكال المفرد بيتنطقوا نفس الصوت، لأن الـ s والـ t في الآخر مش بيتنطقوا.</p>
+
+  <h3>أفعال المجموعة دي</h3>
+  <div class="verbs">
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="aa593702faae">choisir</span> · يختار</p><p><span class="fr" dir="ltr" lang="fr" data-a="50e73ff4c3ad">je choisis</span><br><span class="fr" dir="ltr" lang="fr" data-a="2b97a088fc78">tu choisis</span><br><span class="fr" dir="ltr" lang="fr" data-a="e8b35d6af9c5">il choisit</span><br><span class="fr" dir="ltr" lang="fr" data-a="1510d101ab86">nous choisissons</span><br><span class="fr" dir="ltr" lang="fr" data-a="5ef560c394a9">vous choisissez</span><br><span class="fr" dir="ltr" lang="fr" data-a="81d2a074fbd8">ils choisissent</span></p></div>
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="d59c814ba6d4">réussir</span> · ينجح</p><p><span class="fr" dir="ltr" lang="fr" data-a="d1ac0094507c">je réussis</span><br><span class="fr" dir="ltr" lang="fr" data-a="1cfbdc38c970">tu réussis</span><br><span class="fr" dir="ltr" lang="fr" data-a="adaea53e7b60">il réussit</span><br><span class="fr" dir="ltr" lang="fr" data-a="1c5b3c764ee9">nous réussissons</span><br><span class="fr" dir="ltr" lang="fr" data-a="d7996efa7117">vous réussissez</span><br><span class="fr" dir="ltr" lang="fr" data-a="e79e4c8deb88">ils réussissent</span></p></div>
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="fe0bf2eef02a">grandir</span> · يكبر</p><p><span class="fr" dir="ltr" lang="fr" data-a="ec145e4caf7e">je grandis</span><br><span class="fr" dir="ltr" lang="fr" data-a="91230477f37e">tu grandis</span><br><span class="fr" dir="ltr" lang="fr" data-a="2bb686df4bfe">il grandit</span><br><span class="fr" dir="ltr" lang="fr" data-a="32c5ae642f99">nous grandissons</span><br><span class="fr" dir="ltr" lang="fr" data-a="27d8726189c2">vous grandissez</span><br><span class="fr" dir="ltr" lang="fr" data-a="58280caace49">ils grandissent</span></p></div>
+  </div>
+  <div class="dict">
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="93b536d8acb5">agir</span></span><span class="ar">يتصرف</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c78377946a3b">saisir</span></span><span class="ar">يمسك / يفهم</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="21d798acf57a">remplir</span></span><span class="ar">يملا</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f21a3bc613a7">réfléchir</span></span><span class="ar">يفكر</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2be0e607b41e">obéir</span></span><span class="ar">يطيع</span></p>
+  </div>
+
+  <div class="videos">
+    <p class="v-h">شرح المدرّسة</p>
+    <a href="https://drive.google.com/file/d/1Kf3kRF89WmzJZ5CnTMMeKiACSfmRPXUv/view?authuser=0" target="_blank">▶ 2ème groupe</a>
+  </div>
+
+  <div class="practice">
+    <p class="p-h">تمرين: من أنهي مجموعة؟</p>
+    <ol class="qa">
+      <li><span><span class="fr" dir="ltr" lang="fr" data-a="8b03b1b6c634">danser</span></span><details><summary>الإجابة</summary>الأولى</details></li>
+      <li><span><span class="fr" dir="ltr" lang="fr" data-a="aedea0764e1c">finir</span></span><details><summary>الإجابة</summary>التانية: <span class="fr" dir="ltr" lang="fr" data-a="7e23eb54b79e">nous finissons</span></details></li>
+      <li><span><span class="fr" dir="ltr" lang="fr" data-a="fc5ed9f5c6ff">dormir</span></span><details><summary>الإجابة</summary>التالتة: <span class="fr" dir="ltr" lang="fr" data-a="b6b7a4512da2">nous dormons</span></details></li>
+      <li><span><span class="fr" dir="ltr" lang="fr" data-a="3f7a5e618586">aller</span></span><details><summary>الإجابة</summary>التالتة، رغم إن آخره ‎-er‎</details></li>
+      <li><span><span class="fr" dir="ltr" lang="fr" data-a="aa593702faae">choisir</span></span><details><summary>الإجابة</summary>التانية</details></li>
+      <li><span><span class="fr" dir="ltr" lang="fr" data-a="f5cf5e12c1ad">prendre</span></span><details><summary>الإجابة</summary>التالتة</details></li>
+    </ol>
+  </div>
+</section>
+
+
+<section class="chapter" id="ch3">
+  <figure class="hero"><img src="img/ch3.jpg" alt=""></figure>
+  <p class="num">الفصل التالت</p>
+  <h2><span class="fr" dir="ltr" lang="fr" data-a="c9a64ab4b324">Le troisième groupe</span></h2>
+  <p class="lead">هنا مفيش قاعدة واحدة. دي الأفعال الشاذة، وللأسف هي أكتر أفعال بتتقال في الكلام اليومي.</p>
+  <p>الخبر الحلو إنك مش محتاج تحفظهم كلهم مرة واحدة. ابدأ بالأربعة دول، وزوّد اتنين كل يوم.</p>
+
+  <h3>الأربعة الأساسيين</h3>
+  <div class="verbs">
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="6b230159f222">être</span> · يكون</p><p><span class="fr" dir="ltr" lang="fr" data-a="c4634cfc8bd1">je suis</span><br><span class="fr" dir="ltr" lang="fr" data-a="e502ea03c252">tu es</span><br><span class="fr" dir="ltr" lang="fr" data-a="59e71ce5f2e0">il est</span><br><span class="fr" dir="ltr" lang="fr" data-a="b819cea4ae0c">nous sommes</span><br><span class="fr" dir="ltr" lang="fr" data-a="351f685e2c0c">vous êtes</span><br><span class="fr" dir="ltr" lang="fr" data-a="07f10b46b1f4">ils sont</span></p></div>
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="00300ba47858">avoir</span> · يملك</p><p><span class="fr" dir="ltr" lang="fr" data-a="737be10295f2">j'ai</span><br><span class="fr" dir="ltr" lang="fr" data-a="eff5c69d1893">tu as</span><br><span class="fr" dir="ltr" lang="fr" data-a="fc547c0f60e7">il a</span><br><span class="fr" dir="ltr" lang="fr" data-a="a83aff48e936">nous avons</span><br><span class="fr" dir="ltr" lang="fr" data-a="4a10deb99ab4">vous avez</span><br><span class="fr" dir="ltr" lang="fr" data-a="45ef1c07142e">ils ont</span></p></div>
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="3f7a5e618586">aller</span> · يروح</p><p><span class="fr" dir="ltr" lang="fr" data-a="959876647a69">je vais</span><br><span class="fr" dir="ltr" lang="fr" data-a="7d3df7329af7">tu vas</span><br><span class="fr" dir="ltr" lang="fr" data-a="1cb365e9ba8b">il va</span><br><span class="fr" dir="ltr" lang="fr" data-a="cd51662821b0">nous allons</span><br><span class="fr" dir="ltr" lang="fr" data-a="5bff0e24209f">vous allez</span><br><span class="fr" dir="ltr" lang="fr" data-a="64c700d2be77">ils vont</span></p></div>
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="9d62f39f9143">faire</span> · يعمل</p><p><span class="fr" dir="ltr" lang="fr" data-a="6fb8666ca0a1">je fais</span><br><span class="fr" dir="ltr" lang="fr" data-a="77b2beee7d30">tu fais</span><br><span class="fr" dir="ltr" lang="fr" data-a="54ad5e8b0c11">il fait</span><br><span class="fr" dir="ltr" lang="fr" data-a="e7baa4c945d8">nous faisons</span><br><span class="fr" dir="ltr" lang="fr" data-a="0a7352c8d536">vous faites</span><br><span class="fr" dir="ltr" lang="fr" data-a="91261b05c1a0">ils font</span></p></div>
+  </div>
+
+  <h3>أفعال الرغبة والقدرة</h3>
+  <p>التلاتة دول بييجي بعدهم فعل في المصدر على طول.</p>
+  <div class="verbs">
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="3db01bf62ab6">pouvoir</span> · يقدر</p><p><span class="fr" dir="ltr" lang="fr" data-a="b63026b10e13">je peux</span><br><span class="fr" dir="ltr" lang="fr" data-a="aabc0b1341b8">tu peux</span><br><span class="fr" dir="ltr" lang="fr" data-a="6fea811d33ae">il peut</span><br><span class="fr" dir="ltr" lang="fr" data-a="a5fb3fc367d8">nous pouvons</span><br><span class="fr" dir="ltr" lang="fr" data-a="fb7055b3bfe5">vous pouvez</span><br><span class="fr" dir="ltr" lang="fr" data-a="aac9c8c69dd4">ils peuvent</span></p></div>
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="1623eb89b057">vouloir</span> · يحب / عايز</p><p><span class="fr" dir="ltr" lang="fr" data-a="fa5c239ea4a6">je veux</span><br><span class="fr" dir="ltr" lang="fr" data-a="0e71388017c4">tu veux</span><br><span class="fr" dir="ltr" lang="fr" data-a="9f11ca749208">il veut</span><br><span class="fr" dir="ltr" lang="fr" data-a="29f33aa8bf0e">nous voulons</span><br><span class="fr" dir="ltr" lang="fr" data-a="0a6c42ce2bf7">vous voulez</span><br><span class="fr" dir="ltr" lang="fr" data-a="07d464f778af">ils veulent</span></p></div>
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="f586983dc3ed">devoir</span> · لازم</p><p><span class="fr" dir="ltr" lang="fr" data-a="5a31a8bd76e7">je dois</span><br><span class="fr" dir="ltr" lang="fr" data-a="25a287527eaf">tu dois</span><br><span class="fr" dir="ltr" lang="fr" data-a="a32728de67c1">il doit</span><br><span class="fr" dir="ltr" lang="fr" data-a="0474f9b61276">nous devons</span><br><span class="fr" dir="ltr" lang="fr" data-a="dc7aa08503a0">vous devez</span><br><span class="fr" dir="ltr" lang="fr" data-a="672aac7a1312">ils doivent</span></p></div>
+  </div>
+  <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="effdf365f9db">Je veux apprendre le français.</span></span><span class="ar">عايز أتعلم فرنساوي.</span></p>
+  <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6f62f3a0cf84">Tu peux m'aider ?</span></span><span class="ar">تقدر تساعدني؟</span></p>
+
+  <h3>أفعال الحركة والأخذ</h3>
+  <div class="verbs">
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="2b89b8860027">venir</span> · ييجي</p><p><span class="fr" dir="ltr" lang="fr" data-a="d5a73aaef7bd">je viens</span><br><span class="fr" dir="ltr" lang="fr" data-a="79793325686f">tu viens</span><br><span class="fr" dir="ltr" lang="fr" data-a="8d25f1c28e97">il vient</span><br><span class="fr" dir="ltr" lang="fr" data-a="6c16028718a0">nous venons</span><br><span class="fr" dir="ltr" lang="fr" data-a="8f97ff52ea55">vous venez</span><br><span class="fr" dir="ltr" lang="fr" data-a="b34648f93398">ils viennent</span></p></div>
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="f5cf5e12c1ad">prendre</span> · ياخد</p><p><span class="fr" dir="ltr" lang="fr" data-a="958325e0a893">je prends</span><br><span class="fr" dir="ltr" lang="fr" data-a="6cd8fd6f97fa">tu prends</span><br><span class="fr" dir="ltr" lang="fr" data-a="626587bf54ab">il prend</span><br><span class="fr" dir="ltr" lang="fr" data-a="72e20a6045a6">nous prenons</span><br><span class="fr" dir="ltr" lang="fr" data-a="e6065e53632a">vous prenez</span><br><span class="fr" dir="ltr" lang="fr" data-a="6da53e6ec70b">ils prennent</span></p></div>
+    <div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="6309f68c819d">partir</span> · يمشي / يسافر</p><p><span class="fr" dir="ltr" lang="fr" data-a="237155b09e9f">je pars</span><br><span class="fr" dir="ltr" lang="fr" data-a="1f98e65c13ee">tu pars</span><br><span class="fr" dir="ltr" lang="fr" data-a="3374483bc698">il part</span><br><span class="fr" dir="ltr" lang="fr" data-a="a0400d18a38d">nous partons</span><br><span class="fr" dir="ltr" lang="fr" data-a="3c3acee370d0">vous partez</span><br><span class="fr" dir="ltr" lang="fr" data-a="18a1cb510dae">ils partent</span></p></div>
+  </div>
+
+  <h3>باقي القائمة (ارجعلها لما تحتاجها)</h3>
+  <div class="dict">
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="35c2aca5db66">savoir</span> <span class="fr" dir="ltr" lang="fr" data-a="4e3455d17d40">je sais, nous savons</span></span><span class="ar">يعرف (معلومة)</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e8d01b3bcf98">connaître</span> <span class="fr" dir="ltr" lang="fr" data-a="5c7dd790c2e1">je connais, nous connaissons</span></span><span class="ar">يعرف (شخص أو مكان)</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f61d9bebb3b8">voir</span> <span class="fr" dir="ltr" lang="fr" data-a="d3e0cad6fa66">je vois, nous voyons</span></span><span class="ar">يشوف</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6a3aec982109">boire</span> <span class="fr" dir="ltr" lang="fr" data-a="323856425244">je bois, nous buvons</span></span><span class="ar">يشرب</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2419cac36f35">dire</span> <span class="fr" dir="ltr" lang="fr" data-a="bafb64e285ec">je dis, vous dites</span></span><span class="ar">يقول</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="64be944d6e0c">lire</span> <span class="fr" dir="ltr" lang="fr" data-a="289876258c78">je lis, nous lisons</span></span><span class="ar">يقرا</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ee40af5a7c59">écrire</span> <span class="fr" dir="ltr" lang="fr" data-a="bfa8cea5a8c1">j'écris, nous écrivons</span></span><span class="ar">يكتب</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="fc5ed9f5c6ff">dormir</span> <span class="fr" dir="ltr" lang="fr" data-a="d0d188328c58">je dors, nous dormons</span></span><span class="ar">ينام</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a52ede37569b">ouvrir</span> <span class="fr" dir="ltr" lang="fr" data-a="4410de8a857e">j'ouvre, nous ouvrons</span></span><span class="ar">يفتح (بيتصرف زي ‎-er‎)</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="8e1784481b11">comprendre</span> <span class="fr" dir="ltr" lang="fr" data-a="957b4327bc8c">je comprends, ils comprennent</span></span><span class="ar">يفهم (زي prendre)</span></p>
+  </div>
+  <p class="tip">ملف المدرّسة فيه تصريف ٢٠ فعل كامل. الصفحة دي فيها أهم ١٥ للامتحان. لو خلّصتهم، افتح ملف <span class="fr" dir="ltr" lang="fr" data-a="4a6e35e96388">3e groupe</span> وكمّل منه.</p>
+
+  <div class="videos">
+    <p class="v-h">شرح المدرّسة</p>
+    <a href="https://drive.google.com/file/d/1wQnRVxelMA9A4ShE5LjaTS1it1qffrEW/view?authuser=0" target="_blank">▶ 3ème groupe</a>
+  </div>
+
+  <div class="practice">
+    <p class="p-h">تمرين: صرّف الفعل</p>
+    <ol class="qa">
+      <li><span>Nous ___ (aller) au cinéma.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="a4b8fd6dd892">Nous allons au cinéma.</span></details></li>
+      <li><span>Vous ___ (faire) du sport.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="fab5d948144b">Vous faites du sport.</span></details></li>
+      <li><span>Ils ___ (prendre) le bus.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="a05275a18604">Ils prennent le bus.</span></details></li>
+      <li><span>Je ___ (vouloir) un café.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="acd175d7059c">Je veux un café.</span></details></li>
+      <li><span>Elles ___ (venir) de Paris.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="862f1feba153">Elles viennent de Paris.</span></details></li>
+      <li><span>Tu ___ (pouvoir) venir ?</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="218afa392726">Tu peux venir ?</span></details></li>
+    </ol>
+  </div>
+</section>
+
+
+<section class="chapter" id="ch4">
+  <figure class="hero"><img src="img/ch4.jpg" alt=""></figure>
+  <p class="num">الفصل الرابع</p>
+  <h2>الربط والتكرار والعيلة</h2>
+  <p class="lead">لحد دلوقتي بتقول جمل قصيرة. الفصل ده هيخليك توصل جملتين ببعض، وتقول بتعمل الحاجة كل قد إيه.</p>
+
+  <h3>نص قصير: لوكاس بيعرّف نفسه</h3>
+  <div class="reading">
+    <p><span class="fr" dir="ltr" lang="fr" data-a="105bde0eeeab">Bonjour, je m'appelle Lucas Martin, j'ai 23 ans et je suis français.</span> <span class="fr" dir="ltr" lang="fr" data-a="9548971705ef">Je suis né et j'ai grandi à Lyon, mais aujourd'hui j'habite à Toulouse, car j'y fais un master en économie.</span> <span class="fr" dir="ltr" lang="fr" data-a="fdffb9989c74">Mes parents vivent toujours à Lyon et j'ai une sœur cadette qui étudie la médecine.</span> <span class="fr" dir="ltr" lang="fr" data-a="a983622dc13e">Nous sommes proches, même si je ne rentre pas très souvent à cause de mes études.</span></p>
+    <details><summary>الترجمة</summary><p>أهلاً، أنا لوكاس مارتان، عندي ٢٣ سنة وفرنساوي. اتولدت واتربيت في ليون، بس دلوقتي ساكن في تولوز لأني بعمل ماستر في الاقتصاد هناك. أهلي لسه عايشين في ليون، وعندي أخت أصغر مني بتدرس طب. إحنا قريبين من بعض، حتى لو مش بنزل كتير بسبب الدراسة.</p></details>
+  </div>
+
+  <h3>كلمات الربط</h3>
+  <div class="dict">
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="aecab78d77f8">parce que</span> <span class="fr" dir="ltr" lang="fr" data-a="6edaeabfaeff">J'étudie parce que j'ai un examen.</span></span><span class="ar">علشان (قبل جملة)</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="9e32521dd2f8">car</span> <span class="fr" dir="ltr" lang="fr" data-a="ce59ac716a87">Je reste à la maison car il pleut.</span></span><span class="ar">لأن (أرسمي شوية)</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="af9ab3afaf27">à cause de</span> <span class="fr" dir="ltr" lang="fr" data-a="6b09ec096430">Il est en retard à cause du bus.</span></span><span class="ar">بسبب (قبل اسم، وغالباً سبب وحش)</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="afa868f878a0">même si</span> <span class="fr" dir="ltr" lang="fr" data-a="48aa730da097">Je sors même s'il pleut.</span></span><span class="ar">حتى لو</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="781ccdd2e1bc">alors</span> <span class="fr" dir="ltr" lang="fr" data-a="8806468370f8">Il pleut, alors je reste à la maison.</span></span><span class="ar">فـ / علشان كده</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="61f611a4fd58">qui</span> <span class="fr" dir="ltr" lang="fr" data-a="d7df26a38bf8">J'ai une sœur qui étudie la médecine.</span></span><span class="ar">اللي (بيربط اسم بجملة)</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="95cb0bfd2977">y</span> <span class="fr" dir="ltr" lang="fr" data-a="d9fcc0616e5c">J'habite à Toulouse. J'y fais un master.</span></span><span class="ar">هناك (بدل مكان اتقال قبل كده)</span></p>
+  </div>
+
+  <h3>بتعمل كده كل قد إيه؟</h3>
+  <p>رتّبناهم من الأكتر للأقل:</p>
+  <div class="dict">
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a249f75b669a">toujours</span> <span class="fr" dir="ltr" lang="fr" data-a="06fb2cbda805">Je mange toujours à 8 heures.</span></span><span class="ar">دايماً</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b70113686a85">souvent</span> <span class="fr" dir="ltr" lang="fr" data-a="5b340f0862e1">Nous parlons souvent au téléphone.</span></span><span class="ar">غالباً</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="cb11db5607c9">parfois</span> <span class="fr" dir="ltr" lang="fr" data-a="0f456e8ca67e">Je vais parfois au cinéma.</span></span><span class="ar">أحياناً</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="06a7a8a93687">de temps en temps</span> <span class="fr" dir="ltr" lang="fr" data-a="86cdb18a656f">Je voyage de temps en temps.</span></span><span class="ar">من وقت للتاني</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="0250e7cabe47">rarement</span> <span class="fr" dir="ltr" lang="fr" data-a="551ea72d85f5">Elle sort rarement le soir.</span></span><span class="ar">نادراً</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="3f1e319f11e8">jamais</span> <span class="fr" dir="ltr" lang="fr" data-a="b7e90ecb760d">Je ne mange jamais de viande.</span></span><span class="ar">أبداً</span></p>
+  </div>
+  <div class="note">
+    <p class="note-h">jamais مكان pas</p>
+    <p>في النفي، jamais بتاخد مكان pas بالظبط. متقولش الاتنين مع بعض.</p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="46de6c558af9">Je ne vais jamais au sport.</span></span><span class="ar">عمري ما بروح الجيم.</span></p>
+    <p>وفي الكلام اليومي الفرنساويين بيشيلوا ne، بس في الكتابة وفي الامتحان لازم تكتبها.</p>
+  </div>
+
+  <h3>ترتيب الإخوات</h3>
+  <div class="dict">
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="27f6d050b7e4">aîné, aînée</span> <span class="fr" dir="ltr" lang="fr" data-a="b9b3a400be6c">Mon frère aîné habite à Paris.</span></span><span class="ar">الأكبر</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="4dc2962c7e00">cadet, cadette</span> <span class="fr" dir="ltr" lang="fr" data-a="f1a1d2400a8b">Ma sœur cadette étudie la médecine.</span></span><span class="ar">الأصغر</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="24c1009d9e02">benjamin, benjamine</span> <span class="fr" dir="ltr" lang="fr" data-a="48409d159e24">Le benjamin aime dessiner.</span></span><span class="ar">آخر العنقود</span></p>
+  </div>
+
+  <h3>تذكير سريع: à و de مع أداة التعريف</h3>
+  <table class="conj">
+    <tr><td><span class="fr" dir="ltr" lang="fr" data-a="5b9b003affee">à + le = au</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="1b803163aa1d">Je vais au cinéma.</span></td></tr>
+    <tr><td><span class="fr" dir="ltr" lang="fr" data-a="3b370853c767">à + les = aux</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="9fa9366245ad">Je parle aux étudiants.</span></td></tr>
+    <tr><td><span class="fr" dir="ltr" lang="fr" data-a="8632cfc15470">de + le = du</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="fd39c39fe032">le livre du professeur</span></td></tr>
+    <tr><td><span class="fr" dir="ltr" lang="fr" data-a="0ee75d96e410">de + les = des</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="56bc85832c3c">les jouets des enfants</span></td></tr>
+  </table>
+  <p>ومع la و l' مفيش دمج:</p>
+  <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a0b278777199">Je vais à la gare.</span></span><span class="ar">رايح المحطة.</span></p>
+  <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="aee23d9eedeb">Je vais à l'école.</span></span><span class="ar">رايح المدرسة.</span></p>
+
+  <div class="practice">
+    <p class="p-h">تمرين: كمّل بالكلمة المناسبة</p>
+    <p class="keys"><span class="fr" dir="ltr" lang="fr" data-a="a249f75b669a">toujours</span><span class="fr" dir="ltr" lang="fr" data-a="b70113686a85">souvent</span><span class="fr" dir="ltr" lang="fr" data-a="0250e7cabe47">rarement</span><span class="fr" dir="ltr" lang="fr" data-a="aecab78d77f8">parce que</span><span class="fr" dir="ltr" lang="fr" data-a="afa868f878a0">même si</span></p>
+    <ol class="qa">
+      <li><span>J'appelle mes parents ___ je les aime.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="546bce319856">J'appelle mes parents parce que je les aime.</span></details></li>
+      <li><span>Il sort ___ il fait froid.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="f37bf1392e4b">Il sort même s'il fait froid.</span></details></li>
+      <li><span>Je mange au restaurant ___, seulement une fois par mois.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="9adf27e7015a">Je mange rarement au restaurant.</span></details></li>
+      <li><span>Elle lit un livre ___ avant de dormir.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="ccbf010e35b7">Elle lit toujours un livre avant de dormir.</span></details></li>
+    </ol>
+  </div>
+</section>
+
+
+<section class="chapter" id="ch5">
+  <figure class="hero"><img src="img/ch5.jpg" alt=""></figure>
+  <p class="num">الفصل الخامس</p>
+  <h2>تطبيق نورا</h2>
+  <p class="lead">نصين قصيرين عن العيلة والدراسة. اقرا النص مرة من غير ترجمة، اسمعه جملة جملة، وبعدها حل الأسئلة.</p>
+
+  <h3>قبل النص: être ولا avoir؟</h3>
+  <p>ده أكتر غلط بيقع فيه المصريين، لأننا بنقول «عندي ٢٠ سنة» و«أنا جعان». الفرنساوي بيستعمل avoir في حاجات إحنا مش متوقعينها.</p>
+  <div class="dict">
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6f1759817080">J'ai vingt ans.</span></span><span class="ar">العمر: avoir</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="130af009f4a5">J'ai faim. J'ai soif.</span></span><span class="ar">جعان، عطشان: avoir</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="162110c8254c">J'ai froid. J'ai chaud.</span></span><span class="ar">بردان، حرّان: avoir</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f20d1fb40dcb">J'ai besoin de toi.</span></span><span class="ar">محتاج: avoir</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="4cac1ccc2f1b">Je suis médecin.</span></span><span class="ar">المهنة: être</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ccb47599c61c">Je suis égyptien.</span></span><span class="ar">الجنسية: être</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="4a925ce21903">Il est gentil.</span></span><span class="ar">الصفة: être</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e1ba8a39aa39">Elle est au restaurant.</span></span><span class="ar">المكان: être</span></p>
+  </div>
+
+  <h3>النص الأول: <span class="fr" dir="ltr" lang="fr" data-a="b2b4598c317e">Ma famille</span></h3>
+  <div class="reading">
+    <p><span class="fr" dir="ltr" lang="fr" data-a="92c62c945523">Bonjour à tous, je m'appelle Sara et je suis étudiante.</span> <span class="fr" dir="ltr" lang="fr" data-a="e31480850c32">J'ai une famille nombreuse.</span> <span class="fr" dir="ltr" lang="fr" data-a="b30c00310d61">Mon père est un homme très gentil.</span> <span class="fr" dir="ltr" lang="fr" data-a="06032fb3572b">Il est médecin et il a un cabinet près de la maison.</span> <span class="fr" dir="ltr" lang="fr" data-a="eeaf2e76fd16">Il a une voiture et un ordinateur.</span></p>
+    <p><span class="fr" dir="ltr" lang="fr" data-a="f120d299f250">Ma mère est une femme très sociable.</span> <span class="fr" dir="ltr" lang="fr" data-a="ee9dc674cb45">Elle est professeur.</span> <span class="fr" dir="ltr" lang="fr" data-a="2424d4ae612b">Elle a une classe et des élèves très sympathiques.</span> <span class="fr" dir="ltr" lang="fr" data-a="80c20544e145">À la maison, elle a un petit jardin avec des fleurs.</span></p>
+    <p><span class="fr" dir="ltr" lang="fr" data-a="56b95098da13">J'ai un frère et une sœur.</span> <span class="fr" dir="ltr" lang="fr" data-a="cffd551cfcb5">Mon frère est un étudiant et il a un vélo.</span> <span class="fr" dir="ltr" lang="fr" data-a="400ec773ae6e">Ma sœur est une élève et elle a des livres dans sa chambre.</span></p>
+    <p><span class="fr" dir="ltr" lang="fr" data-a="47cf8f7c3e65">Nous sommes une famille très heureuse.</span> <span class="fr" dir="ltr" lang="fr" data-a="293065ffe9e7">Nous avons une belle maison, un chien et un chat.</span> <span class="fr" dir="ltr" lang="fr" data-a="3925655e59c6">Le chien est très joueur et le chat est calme.</span></p>
+    <details><summary>الترجمة</summary><p>أهلاً بيكم، أنا سارة وطالبة. عيلتي كبيرة. بابا راجل طيب جداً، دكتور وعنده عيادة جنب البيت، وعنده عربية وكمبيوتر. ماما ست اجتماعية جداً، مدرّسة، وعندها فصل وتلاميذ لطاف. وفي البيت عندها جنينة صغيرة فيها ورد. عندي أخ وأخت: أخويا طالب وعنده عجلة، وأختي تلميذة وعندها كتب في أوضتها. إحنا عيلة سعيدة جداً. عندنا بيت حلو وكلب وقطة. الكلب بيحب اللعب جداً والقطة هادية.</p></details>
+  </div>
+  <ol class="qa">
+    <li><span><span class="fr" dir="ltr" lang="fr" data-a="87a1056cca3c">Comment s'appelle la fille ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="4c845a2edf69">Elle s'appelle Sara.</span></details></li>
+    <li><span><span class="fr" dir="ltr" lang="fr" data-a="c3acf566f62b">Quelle est la profession du père ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="f803e7ebbd16">Il est médecin.</span></details></li>
+    <li><span><span class="fr" dir="ltr" lang="fr" data-a="94e666d5ccca">Et la mère, quelle est sa profession ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="ee9dc674cb45">Elle est professeur.</span></details></li>
+    <li><span><span class="fr" dir="ltr" lang="fr" data-a="4a7de379f348">Combien d'enfants y a-t-il dans la famille ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="38c60755c308">Il y a trois enfants.</span></details></li>
+    <li><span><span class="fr" dir="ltr" lang="fr" data-a="283d96342081">Où se trouve le cabinet du père ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="767b16b0688b">Il est près de la maison.</span></details></li>
+    <li><span><span class="fr" dir="ltr" lang="fr" data-a="29569985f318">Quel animal est calme ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="d93074aa825b">Le chat est calme.</span></details></li>
+  </ol>
+  <p class="p-h">صح ولا غلط؟</p>
+  <ol class="qa">
+    <li><span><span class="fr" dir="ltr" lang="fr" data-a="478aba8f5b73">Le père est professeur.</span></span><details><summary>الإجابة</summary>Faux: هو دكتور.</details></li>
+    <li><span><span class="fr" dir="ltr" lang="fr" data-a="42007e959829">La mère a un jardin avec des fleurs.</span></span><details><summary>الإجابة</summary>Vrai</details></li>
+    <li><span><span class="fr" dir="ltr" lang="fr" data-a="d65d781b9697">Le frère a une voiture.</span></span><details><summary>الإجابة</summary>Faux: عنده عجلة، والعربية بتاعة الأب.</details></li>
+    <li><span><span class="fr" dir="ltr" lang="fr" data-a="248a460da32d">La famille n'est pas heureuse.</span></span><details><summary>الإجابة</summary>Faux</details></li>
+  </ol>
+
+  <h3>النص التاني: <span class="fr" dir="ltr" lang="fr" data-a="34c8a006373e">Une nouvelle étudiante</span></h3>
+  <div class="reading">
+    <p><span class="fr" dir="ltr" lang="fr" data-a="79503222cec9">Je m'appelle Lina. Je suis étudiante en français.</span> <span class="fr" dir="ltr" lang="fr" data-a="ce172c9e758a">J'ai 19 ans et je suis tunisienne.</span> <span class="fr" dir="ltr" lang="fr" data-a="41221a46ff70">Dans ma classe, il y a une professeure très gentille. Elle est très patiente.</span> <span class="fr" dir="ltr" lang="fr" data-a="ec1d72171a22">Nous avons des livres et des cahiers.</span> <span class="fr" dir="ltr" lang="fr" data-a="6f78d1e86668">Je suis heureuse parce que je commence mes études au Canada.</span></p>
+    <details><summary>الترجمة</summary><p>اسمي لينا، وبدرس فرنساوي. عندي ١٩ سنة وتونسية. في فصلي فيه مدرّسة لطيفة جداً وصبورة جداً. عندنا كتب وكراريس. وأنا مبسوطة لأني ببدأ دراستي في كندا.</p></details>
+  </div>
+  <ol class="qa">
+    <li><span><span class="fr" dir="ltr" lang="fr" data-a="e5d266d34aeb">Quel âge a-t-elle ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="1be7d31aaf0f">Elle a 19 ans.</span></details></li>
+    <li><span><span class="fr" dir="ltr" lang="fr" data-a="af86d9af22b4">Quelle est sa nationalité ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="7a93df10b6ba">Elle est tunisienne.</span></details></li>
+    <li><span><span class="fr" dir="ltr" lang="fr" data-a="1d814ffa96e4">Comment est la professeure ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="965e90c65795">Elle est très gentille et très patiente.</span></details></li>
+    <li><span><span class="fr" dir="ltr" lang="fr" data-a="67c0b8a5776e">Pourquoi est-elle heureuse ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="a6ca0b6d6591">Parce qu'elle commence ses études au Canada.</span></details></li>
+  </ol>
+
+  <div class="practice">
+    <p class="p-h">١ · كمّل بـ être أو avoir</p>
+    <ol class="qa">
+      <li><span>J' ___ une voiture moderne.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="478cfb7e5118">J'ai une voiture moderne.</span></details></li>
+      <li><span>Tu ___ très courageux.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="fb093bcd08e2">Tu es très courageux.</span></details></li>
+      <li><span>Il ___ une petite sœur.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b3147b83c507">Il a une petite sœur.</span></details></li>
+      <li><span>Elle ___ au restaurant.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="e1ba8a39aa39">Elle est au restaurant.</span></details></li>
+      <li><span>Vous ___ gentils avec moi.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="fd99d3c04156">Vous êtes gentils avec moi.</span></details></li>
+      <li><span>Ils ___ froid ce matin.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="0b81d741a891">Ils ont froid ce matin.</span></details></li>
+      <li><span>Elles ___ soif après le sport.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b58c4e4a7dc8">Elles ont soif après le sport.</span></details></li>
+      <li><span>Fouad ___ mon ami.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="2c7c44780955">Fouad est mon ami.</span></details></li>
+    </ol>
+    <p class="p-h">٢ · اتكلم عن عيلتك</p>
+    <p>اكتب من ٥ لـ ٦ جمل عن عيلتك، وقولها بصوت عالي. استعمل être للمهن والصفات، و avoir للحاجات اللي عندهم.</p>
+    <details><summary>مثال</summary><p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="39d87fce3577">J'ai une petite famille.</span></span></p><p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="aab193bb7215">Mon père est pharmacien.</span></span></p><p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="d31cddaa37c6">J'ai une sœur cadette qui est étudiante.</span></span></p><p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="0c7164f74d5b">Nous avons une maison au Caire.</span></span></p></details>
+  </div>
+
+  <h3>تحيات لازم تبقى على لسانك</h3>
+  <div class="dict">
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a911b83ee2f1">Bonjour ! Comment ça va ?</span></span><span class="ar">صباح الخير! عامل إيه؟</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="fa26699ba1b8">Salut ! Je suis très content de te voir.</span></span><span class="ar">أهلاً! مبسوط إني شفتك.</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="62fa5601e1cc">Bonsoir, madame !</span></span><span class="ar">مساء الخير يا مدام!</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="cca7dceaf8d0">Au revoir et bonne nuit.</span></span><span class="ar">مع السلامة وتصبح على خير.</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="016bd068ad9a">Merci pour votre aide.</span></span><span class="ar">شكراً على مساعدتك.</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="59d4d0684ae3">S'il vous plaît, pouvez-vous m'aider ?</span></span><span class="ar">لو سمحت، ممكن تساعدني؟</span></p>
+    <p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6a821e05c6df">Excusez-moi, où est la gare ?</span></span><span class="ar">لو سمحت، المحطة فين؟</span></p>
+  </div>
+
+  <div class="videos">
+    <p class="v-h">فيديو حصة نورا</p>
+    <a href="https://drive.google.com/file/d/1Y1DUnTHzw0CBqGUO-YIJ1zRl9hoY2bdr/view?authuser=0" target="_blank">▶ Level 01 · pratique</a>
+  </div>
+</section>
+
+
+<section class="chapter" id="ch6">
+  <p class="num">الفصل السادس</p>
+  <h2>اختبار الأسبوع</h2>
+  <p class="lead">عشر أسئلة. جاوب في دماغك أو على ورقة الأول، وبعدها افتح الإجابة.</p>
+  <ol class="qa">
+    <li><span>نوع فعل <span class="fr" dir="ltr" lang="fr" data-a="aedea0764e1c">finir</span>؟</span><details><summary>الإجابة</summary>المجموعة التانية، علشان <span class="fr" dir="ltr" lang="fr" data-a="7e23eb54b79e">nous finissons</span>.</details></li>
+    <li><span>صرّف <span class="fr" dir="ltr" lang="fr" data-a="707a62b12254">manger</span> مع nous.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="6fcf599be670">nous mangeons</span></details></li>
+    <li><span>صرّف <span class="fr" dir="ltr" lang="fr" data-a="2b62dec5011f">commencer</span> مع nous.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="55c7eb2c8b7e">nous commençons</span></details></li>
+    <li><span>صرّف <span class="fr" dir="ltr" lang="fr" data-a="9d62f39f9143">faire</span> مع vous.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="0a7352c8d536">vous faites</span></details></li>
+    <li><span>صرّف <span class="fr" dir="ltr" lang="fr" data-a="3f7a5e618586">aller</span> مع ils.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="64c700d2be77">ils vont</span></details></li>
+    <li><span>ترجم: عندي ٢٥ سنة.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="0d7eb397161d">J'ai vingt-cinq ans.</span></details></li>
+    <li><span>ترجم: أنا مهندس.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="1698b3c148e6">Je suis ingénieur.</span></details></li>
+    <li><span>انفي باستخدام jamais: <span class="fr" dir="ltr" lang="fr" data-a="1b803163aa1d">Je vais au cinéma.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="cd81a93854c5">Je ne vais jamais au cinéma.</span></details></li>
+    <li><span>كمّل: <span class="fr" dir="ltr" lang="fr" data-a="a2567d4ab58a">Je parle ___ professeur.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="953023e52f0e">Je parle au professeur.</span></details></li>
+    <li><span>إيه معنى <span class="fr" dir="ltr" lang="fr" data-a="d0d1f953c61a">ma sœur cadette</span>؟</span><details><summary>الإجابة</summary>أختي الصغيرة.</details></li>
+  </ol>
+  <p class="tip">لو غلطت في أكتر من ٣، ارجع للفصل بتاعهم واسمع الأمثلة تاني. ولو جبت ١٠ من ١٠، قول لنفسك برافو وافتح الأسبوع التالت.</p>
+</section>
+
+</main>
+<button id="theme" aria-label="تغيير الوضع">◐</button>
+<div id="toast"></div>
+<script>
+(() => {
+  const audio = new Audio();
+  let cur = null, tt;
+  const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800); };
+  const stop = () => { if (cur) cur.classList.remove('playing'); cur = null; };
+  audio.addEventListener('ended', stop);
+  audio.addEventListener('error', () => { if (cur) { cur.classList.add('missing'); toast('النطق ده لسه بيتجهز'); } stop(); });
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('.fr');
+    if (!el || el.closest('summary')) return;
+    if (cur === el && !audio.paused) { audio.currentTime = 0; audio.play(); return; }
+    stop();
+    cur = el; el.classList.add('playing');
+    audio.src = 'audio/' + el.dataset.a + '.mp3';
+    audio.play().catch(() => {});
+  });
+  document.querySelectorAll('.hero img').forEach((img) => {
+    const hide = () => img.closest('.hero').classList.add('noimg');
+    img.addEventListener('error', hide);
+    if (img.complete && !img.naturalWidth) hide();
+  });
+  document.getElementById('theme').addEventListener('click', () => {
+    const d = document.documentElement, t = d.dataset.theme === 'dark' ? 'paper' : 'dark';
+    d.dataset.theme = t; try { localStorage.setItem('fr-theme', t); } catch (e) {}
+  });
+  const bar = document.getElementById('bar');
+  const top = document.getElementById('top'), label = top.querySelector('span');
+  const chapters = [...document.querySelectorAll('.chapter')];
+  addEventListener('scroll', () => {
+    const h = document.documentElement; bar.style.width = (100 * h.scrollTop / (h.scrollHeight - h.clientHeight)) + '%';
+    let c = null; for (const ch of chapters) if (ch.getBoundingClientRect().top < 80) c = ch;
+    top.classList.toggle('show', !!c);
+    if (c) label.textContent = c.querySelector('.num').textContent + ' · ' + c.querySelector('h2').textContent;
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
