@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Semaine 2 · فرنساوي A1</title>
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#f6f4ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="فرنساوي A1">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap">
 <style>
@@ -148,6 +154,7 @@ details[open]{color:var(--ok)}
 #top{position:fixed;top:0;left:0;right:0;z-index:8;display:flex;justify-content:center;pointer-events:none;transform:translateY(-120%);transition:transform .25s}
 #top.show{transform:none}
 #top span{margin-top:12px;background:color-mix(in srgb,var(--paper) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line),0 6px 20px rgba(0,0,0,.08);border-radius:999px;padding:6px 18px;font-size:14px;font-weight:700}
+#home{position:fixed;top:12px;right:12px;z-index:9;height:38px;padding:0 14px;border-radius:999px;display:flex;align-items:center;gap:6px;background:var(--paper);color:var(--fg);box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.12);font-size:14px;font-weight:700;text-decoration:none;opacity:.92}
 #theme{position:fixed;top:12px;left:12px;z-index:9;width:38px;height:38px;border-radius:50%;opacity:.85;border:none;background:var(--paper);color:var(--fg);box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.12);font-size:20px;cursor:pointer}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;transition:transform .25s;z-index:9}
 #toast.show{transform:translateX(-50%) translateY(0)}
@@ -575,6 +582,7 @@ details[open]{color:var(--ok)}
 </section>
 
 </main>
+<a id="home" href="../" aria-label="الرئيسية">→ الأسابيع</a>
 <button id="theme" aria-label="تغيير الوضع">◐</button>
 <div id="toast"></div>
 <script>
@@ -612,6 +620,32 @@ details[open]{color:var(--ok)}
     top.classList.toggle('show', !!c);
     if (c) label.textContent = c.querySelector('.num').textContent + ' · ' + c.querySelector('h2').textContent;
   }, { passive: true });
+  // remember where the reader stopped (read by the app home screen)
+  const wk = location.pathname.split('/').filter(Boolean).slice(-2, -1)[0] || 'week';
+  let saveT;
+  addEventListener('scroll', () => {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      const h = document.documentElement, pct = Math.round(100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight));
+      let c = null; for (const ch of chapters) if (ch.getBoundingClientRect().top < 120) c = ch;
+      try {
+        localStorage.setItem('fr-last', JSON.stringify({ w: wk, ch: c ? c.id : '', label: c ? c.querySelector('h2').textContent : '', t: Date.now() }));
+        const k = 'fr-prog-' + wk, old = +localStorage.getItem(k) || 0;
+        if (pct > old) localStorage.setItem(k, pct);
+      } catch (e) {}
+    }, 400);
+  }, { passive: true });
+  // offline: register the app worker, then quietly store this week's audio and images
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+  if ('caches' in window) {
+    const urls = [...new Set([...document.querySelectorAll('.fr')].map((e) => 'audio/' + e.dataset.a + '.mp3'))]
+      .concat([...document.querySelectorAll('img')].map((i) => i.getAttribute('src')));
+    const go = async () => {
+      const c = await caches.open('fr-media-v1');
+      for (const u of urls) { const abs = new URL(u, location.href).href; if (!(await c.match(abs))) { try { await c.add(abs); } catch (e) {} } }
+    };
+    setTimeout(go, 2500);
+  }
 })();
 </script>
 </body>
