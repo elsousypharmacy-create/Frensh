@@ -762,13 +762,30 @@ details[open]{color:var(--ok)}
   const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800); };
   const stop = () => { if (cur) cur.classList.remove('playing'); cur = null; };
   audio.addEventListener('ended', stop);
-  audio.addEventListener('error', () => { if (cur) { cur.classList.add('missing'); toast('النطق ده لسه بيتجهز'); } stop(); });
+  // If the file fails: try once more straight from the internet, then let the device's French voice read it.
+  const speak = (el) => {
+    const s = window.speechSynthesis;
+    if (!s) { el.classList.add('missing'); toast('الصوت مش متاح على الجهاز ده'); stop(); return; }
+    s.cancel();
+    const u = new SpeechSynthesisUtterance(el.textContent.replace(/[→←↔·|\/]+/g, ', ').trim());
+    u.lang = 'fr-FR'; u.rate = 0.85;
+    const v = s.getVoices().find((x) => /^fr[-_]FR/i.test(x.lang)) || s.getVoices().find((x) => /^fr/i.test(x.lang));
+    if (v) u.voice = v;
+    u.onend = u.onerror = () => { if (cur === el) stop(); };
+    s.speak(u);
+  };
+  audio.addEventListener('error', () => {
+    const el = cur; if (!el) return;
+    if (!el.dataset.retry) { el.dataset.retry = '1'; audio.src = 'audio/' + el.dataset.a + '.mp3?r=' + Date.now(); audio.play().catch(() => {}); return; }
+    speak(el);
+  });
   document.addEventListener('click', (e) => {
     const el = e.target.closest('.fr');
     if (!el || el.closest('summary')) return;
     if (cur === el && !audio.paused) { audio.currentTime = 0; audio.play(); return; }
     stop();
     cur = el; el.classList.add('playing');
+    if (window.speechSynthesis) speechSynthesis.cancel();
     audio.src = 'audio/' + el.dataset.a + '.mp3';
     audio.play().catch(() => {});
   });
