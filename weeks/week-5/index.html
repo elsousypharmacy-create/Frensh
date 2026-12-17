@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Semaine 5 · فرنساوي A1</title>
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#f6f4ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="فرنساوي A1">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout idea: a calm textbook. One narrow reading column, generous space between blocks,
+   French always on the left and Arabic on the right in aligned rows separated by hairlines. */
+:root,[data-theme="paper"]{
+  --bg:#f6f4ef; --paper:#fffdf9; --tint:#f0ece3; --line:#e3ded3;
+  --fg:#1c1e23; --muted:#6c707a; --fr:#1d4ed8; --fr-soft:rgba(29,78,216,.08);
+  --accent:#b4531f; --accent-soft:rgba(180,83,31,.08); --ok:#1f7a4d; --warn:#b42318;
+  --shadow:0 18px 40px rgba(40,30,10,.12); color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0d0e11; --paper:#15171c; --tint:#1b1e25; --line:#262a33;
+  --fg:#ebe8e1; --muted:#9a9fab; --fr:#9cc0ff; --fr-soft:rgba(156,192,255,.10);
+  --accent:#f0c674; --accent-soft:rgba(240,198,116,.10); --ok:#7fd1a3; --warn:#ff9b8a;
+  --shadow:0 18px 40px rgba(0,0,0,.5); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Cairo",system-ui,sans-serif;font-size:18px;line-height:1.9;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:0 24px 140px}
+h1,h2,h3{margin:0;line-height:1.3}
+p{margin:0 0 18px}
+
+/* French text: tappable */
+.fr{color:var(--fr);font-weight:600;cursor:pointer;border-radius:6px;padding:1px 4px;unicode-bidi:isolate;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+.fr:hover{background:var(--fr-soft)}
+.fr.playing{background:var(--fr);color:var(--paper)}
+.fr.missing{outline:1px dashed var(--muted)}
+
+/* cover */
+.cover{position:relative;margin:0 -24px 8px;min-height:460px;display:flex;align-items:flex-end;overflow:hidden;border-radius:0 0 28px 28px}
+.cover .hero{position:absolute;inset:0;margin:0;border-radius:0;aspect-ratio:auto;box-shadow:none}
+.cover .hero img{width:100%;height:100%;object-fit:cover}
+.cover .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,12,.92) 10%,rgba(10,10,12,.25) 65%,rgba(10,10,12,.05))}
+.cover-text{position:relative;padding:40px 28px 34px;color:#fff}
+.kicker{direction:ltr;text-align:right;letter-spacing:.2em;text-transform:uppercase;font-size:13px;font-weight:700;color:#f3c98b;margin:0 0 4px}
+.cover h1{font-size:50px;font-weight:800;margin:0 0 8px}
+.sub{font-size:20px;margin:0 0 6px;opacity:.95}
+.meta{font-size:15px;opacity:.7;margin:0}
+
+.hero{margin:0 0 28px;border-radius:20px;overflow:hidden;aspect-ratio:16/9;background:var(--tint);box-shadow:var(--shadow)}
+.hero img{display:block;width:100%;height:100%;object-fit:cover}
+.hero.noimg{display:none}
+
+/* sections */
+.opening,.chapter{padding:56px 0 16px}
+.opening h2{font-size:28px;margin-bottom:18px}
+.num{display:inline-block;font-size:14px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 14px;margin:0 0 12px}
+.chapter h2{font-size:34px;font-weight:800;margin:0 0 16px}
+.chapter h2 .fr{font-weight:800;padding:0}
+.lead{font-size:20px;line-height:1.9;color:var(--fg);opacity:.85;margin-bottom:8px}
+h3{font-size:21px;font-weight:800;margin:52px 0 16px;display:flex;align-items:center;gap:10px}
+h3::before{content:"";width:6px;height:22px;border-radius:3px;background:var(--accent);flex:none}
+
+/* bilingual rows: French left, Arabic right, aligned like a table */
+.ex{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:baseline;direction:ltr;margin:0;padding:13px 2px;border-bottom:1px solid var(--line)}
+:not(.ex)+.ex{border-top:1px solid var(--line);margin-top:6px}
+.ex>.frcol{direction:ltr;text-align:left}
+.ex>.frcol:only-child{grid-column:1/-1}
+.ex .ar{direction:rtl;text-align:right;color:var(--muted);font-size:16px;line-height:1.7}
+.ex+:not(.ex){margin-top:22px}
+.formula{direction:ltr;text-align:center;font-weight:700;background:var(--tint);border-radius:14px;padding:14px;color:var(--accent);margin:8px 0 18px;letter-spacing:.02em}
+
+/* tables */
+table.conj{width:100%;border-collapse:collapse;margin:6px 0 22px;direction:ltr;background:var(--paper);border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.conj td,.conj th{padding:13px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.conj tr:last-child td,.conj tr:last-child th{border-bottom:none}
+.conj th{direction:rtl;text-align:right;color:var(--muted);font-weight:600;font-size:15px;width:36%;background:var(--tint)}
+.conj td+td{border-left:1px solid var(--line)}
+
+/* callouts */
+.note,.tip{border-radius:18px;padding:18px 22px;margin:26px 0;background:var(--accent-soft);border-right:4px solid var(--accent)}
+.note .ex{border-color:rgba(127,127,127,.18)}
+.note.warn{background:rgba(180,35,24,.06);border-right-color:var(--warn)}
+.note-h{font-weight:800;color:var(--accent);margin-bottom:8px;font-size:17px}
+.note.warn .note-h{color:var(--warn)}
+.tip{color:var(--fg)}
+
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
+.toc a{background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:12px 16px;color:var(--fg);text-decoration:none;font-weight:700;font-size:16px}
+
+/* cards */
+.cards3,.cards2,.verbs{display:grid;gap:14px;margin:10px 0 24px}
+.cards3{grid-template-columns:repeat(3,1fr)}
+.cards2,.verbs{grid-template-columns:1fr 1fr}
+.cards3>div,.cards2>div,.verbs>div,.oral{background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:18px;padding:18px}
+.cards3 p,.cards2 p{font-size:16px;line-height:1.8}
+.cards3 .ex,.cards2 .ex{grid-template-columns:1fr;gap:2px;padding:8px 0;border:none;margin:0}
+.cards3 .ex .ar,.cards2 .ex .ar{text-align:left;direction:rtl;text-align:right}
+.card-h{font-weight:800;margin:0 0 8px;font-size:17px}
+.words p{font-size:16px;line-height:2.2}
+.verbs p{direction:ltr;text-align:left;font-size:16px;line-height:2.1;margin:0}
+.verbs .card-h{direction:rtl;text-align:right}
+.verbs .eg{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.verbs .eg p{line-height:1.7;margin:0 0 8px;font-size:15px}
+.verbs .eg p:last-child{margin:0}
+.verbs .eg .ar{display:block;direction:rtl;text-align:right;color:var(--muted);font-size:14px;font-weight:500}
+.neg{color:var(--muted)}
+.dict{background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:18px;padding:4px 20px}
+.dict p{margin:0;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+.dict p:last-child{border-bottom:none}
+.oral{margin-bottom:14px}
+.oral .ex{grid-template-columns:1fr}
+
+
+/* chips for short French bits */
+.keys{display:flex;flex-wrap:wrap;gap:8px;direction:ltr;margin:-6px 0 20px}
+.keys .fr{background:var(--fr-soft);padding:4px 14px;border-radius:999px}
+.words .ex{grid-template-columns:1fr 1fr;padding:8px 0;border-bottom:1px solid var(--line)}
+.words .ex:last-child{border-bottom:none}
+.dict .ex{border-top:none;margin:0}
+.dict .ex:last-child{border-bottom:none}
+.dict .frcol .fr:first-child{display:block;font-weight:800;font-size:17px;padding-left:4px}
+.dict .frcol .fr+.fr{font-weight:500;color:var(--fg);opacity:.85}
+.verbs p .fr{display:inline-block;padding:0 4px}
+
+/* teacher videos */
+.videos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:30px 0;padding:16px 18px;border-radius:18px;background:var(--fr-soft)}
+.v-h{width:100%;margin:0 0 4px;font-weight:700;color:var(--fr);font-size:15px}
+.videos a{direction:ltr;background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:999px;padding:6px 16px;color:var(--fg);text-decoration:none;font-size:15px;font-weight:600}
+
+/* exercises */
+.practice{margin-top:40px;padding:22px;border-radius:22px;background:var(--tint)}
+.p-h{font-weight:800;margin:30px 0 12px;font-size:18px}
+.practice>.p-h:first-child{margin-top:0}
+ol.qa{margin:0 0 14px;padding:0 24px 0 0;counter-reset:q}
+ol.qa li{margin:0 0 10px;padding:14px 16px;background:var(--paper);border-radius:14px;box-shadow:0 0 0 1px var(--line)}
+ol.qa li::marker{color:var(--muted);font-weight:700}
+ol.qa li>span{direction:ltr;unicode-bidi:plaintext;display:block;font-weight:500}
+details summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:700;margin-top:8px;list-style:none;width:max-content}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"＋ "}
+details[open] summary::before{content:"－ "}
+details[open]{color:var(--ok)}
+.reading{background:var(--paper);border-radius:20px;padding:22px 24px;margin:0 0 18px;box-shadow:0 0 0 1px var(--line)}
+.reading>p{direction:ltr;text-align:left;line-height:2.1;font-size:18px}
+.reading .fr{font-weight:500;color:var(--fg)}
+.reading .fr:hover,.reading .fr.playing{color:var(--fr)}
+.reading .fr.playing{color:var(--paper)}
+.reading details p{direction:rtl;text-align:right;color:var(--muted);font-size:16px;margin-top:10px}
+.end{text-align:center;color:var(--muted);margin-top:40px}
+
+/* chrome */
+#bar{position:fixed;top:0;right:0;height:3px;background:var(--accent);width:0;z-index:9}
+#top{position:fixed;top:0;left:0;right:0;z-index:8;display:flex;justify-content:center;pointer-events:none;transform:translateY(-120%);transition:transform .25s}
+#top.show{transform:none}
+#top span{margin-top:12px;background:color-mix(in srgb,var(--paper) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line),0 6px 20px rgba(0,0,0,.08);border-radius:999px;padding:6px 18px;font-size:14px;font-weight:700}
+#home{position:fixed;top:12px;right:12px;z-index:9;height:38px;padding:0 14px;border-radius:999px;display:flex;align-items:center;gap:6px;background:var(--paper);color:var(--fg);box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.12);font-size:14px;font-weight:700;text-decoration:none;opacity:.92}
+#theme{position:fixed;top:12px;left:12px;z-index:9;width:38px;height:38px;border-radius:50%;opacity:.85;border:none;background:var(--paper);color:var(--fg);box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.12);font-size:20px;cursor:pointer}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;transition:transform .25s;z-index:9}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+@media (max-width:640px){
+  body{font-size:17px}
+  .cover h1{font-size:38px} .chapter h2{font-size:28px}
+  .cards3,.cards2,.verbs,.toc{grid-template-columns:1fr}
+  .ex{grid-template-columns:1fr;gap:2px}
+  .ex .ar{text-align:left;direction:rtl;text-align:right}
+  .cover{min-height:380px}
+}
+</style>
+<script>try{const t=localStorage.getItem('fr-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<div id="bar"></div>
+<div id="top"><span></span></div>
+<main>
+
+<header class="cover">
+  <figure class="hero"><img src="img/cover.jpg" alt=""></figure>
+  <div class="cover-text">
+    <p class="kicker">A1 · Semaine 5</p>
+    <h1>الأسبوع الخامس</h1>
+    <p class="sub">الماضي بنوعيه، الضماير المشددة، الهوايات، ووصف الأماكن</p>
+    <p class="meta">ليندا: السيانس 5 · نورا: السيانس 4</p>
+  </div>
+</header>
+<section class="opening">
+  <h2>قبل ما تبدأ</h2>
+  <p>لحد دلوقتي كنت بتتكلم عن النهارده وبكرة. الأسبوع ده هتعرف تحكي اللي حصل إمبارح.</p>
+  <p>الفرنساوي عنده ماضيين: واحد لحاجة حصلت وخلصت، وواحد لوصف الجو والعادات زمان. خد كل واحد في يوم لوحده ومتستعجلش، لأن الامتحان كله حكايات.</p>
+  <p>بعدهم الضماير المشددة، والكلام عن هواياتك، ووصف أي مكان، وخططك للمستقبل. وفي الآخر تطبيق نورا: نصوص وتمارين وكلام.</p>
+  <p class="tip">لو وقتك ضيق، ذاكر الفصل الأول والتاني كويس. دول أهم حاجة في الأسبوع.</p>
+  <nav class="toc">
+<a href="#ch1">١ · الماضي مع avoir</a>
+<a href="#ch2">٢ · الماضي مع être</a>
+<a href="#ch3">٣ · الماضي الناقص</a>
+<a href="#ch4">٤ · الضماير المشددة</a>
+<a href="#ch5">٥ · الهوايات</a>
+<a href="#ch6">٦ · وصف مكان</a>
+<a href="#ch7">٧ · المشاريع</a>
+<a href="#ch8">٨ · تطبيق نورا</a>
+<a href="#ch9">٩ · اختبار الأسبوع</a>
+</nav></section>
+
+
+<section class="chapter" id="ch1">
+<figure class="hero"><img src="img/ch1.jpg" alt=""></figure>
+<p class="num">الفصل الأول</p>
+<h2><span class="fr" dir="ltr" lang="fr" data-a="956a69846181">Le passé composé avec avoir</span></h2>
+<p class="lead">ده الماضي اللي بتحكي بيه حاجة حصلت وخلصت: أكلت، شفت، اشتريت.</p>
+<h3>القاعدة</h3>
+<p class="formula">avoir (au présent) + participe passé</p>
+<p>جزئين ورا بعض. الأول <span class="fr" dir="ltr" lang="fr" data-a="00300ba47858">avoir</span> متصرف في المضارع، والتاني شكل ثابت من الفعل اسمه <span class="fr" dir="ltr" lang="fr" data-a="1bf3005efbfa">participe passé</span>. اللي بيتغيّر مع الشخص هو <span class="fr" dir="ltr" lang="fr" data-a="00300ba47858">avoir</span> بس.</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="44e51fdcbe67">J'ai joué avec mon chien.</span></span><span class="ar">لعبت مع كلبي.</span></p>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="707a62b12254">manger</span> · ياكل</p><p><span class="fr" dir="ltr" lang="fr" data-a="03ee4794c825">j'ai mangé</span><br><span class="fr" dir="ltr" lang="fr" data-a="bbcb7e4f26b7">tu as mangé</span><br><span class="fr" dir="ltr" lang="fr" data-a="98bbfeacb0cd">il a mangé</span><br><span class="fr" dir="ltr" lang="fr" data-a="2e0dd05fe153">nous avons mangé</span><br><span class="fr" dir="ltr" lang="fr" data-a="2a069e8c5694">vous avez mangé</span><br><span class="fr" dir="ltr" lang="fr" data-a="d2a11e86dc21">ils ont mangé</span></p><p class="neg"><span class="fr" dir="ltr" lang="fr" data-a="509aee0371ea">je n'ai pas mangé</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="c223daa5d5d7">J'ai mangé une pizza hier soir.</span><span class="ar">أكلت بيتزا إمبارح بالليل.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="aedea0764e1c">finir</span> · يخلّص</p><p><span class="fr" dir="ltr" lang="fr" data-a="57289ea6f256">j'ai fini</span><br><span class="fr" dir="ltr" lang="fr" data-a="bbaf4fb664a7">tu as fini</span><br><span class="fr" dir="ltr" lang="fr" data-a="72bdcc7e3e95">il a fini</span><br><span class="fr" dir="ltr" lang="fr" data-a="5d828daae49a">nous avons fini</span><br><span class="fr" dir="ltr" lang="fr" data-a="2b389d466229">vous avez fini</span><br><span class="fr" dir="ltr" lang="fr" data-a="a4b2b3f92d1b">ils ont fini</span></p><p class="neg"><span class="fr" dir="ltr" lang="fr" data-a="68aba09594c5">je n'ai pas fini</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="7d97e3ea0ecc">Nous avons fini le travail à cinq heures.</span><span class="ar">خلصنا الشغل الساعة خمسة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="f5cf5e12c1ad">prendre</span> · ياخد</p><p><span class="fr" dir="ltr" lang="fr" data-a="4982aef11ac3">j'ai pris</span><br><span class="fr" dir="ltr" lang="fr" data-a="014e019e3eb2">tu as pris</span><br><span class="fr" dir="ltr" lang="fr" data-a="f2d65b4d3b53">il a pris</span><br><span class="fr" dir="ltr" lang="fr" data-a="59dfc614bf34">nous avons pris</span><br><span class="fr" dir="ltr" lang="fr" data-a="251d4bea65cc">vous avez pris</span><br><span class="fr" dir="ltr" lang="fr" data-a="38a33c0912d3">ils ont pris</span></p><p class="neg"><span class="fr" dir="ltr" lang="fr" data-a="d64612ff68e8">je n'ai pas pris</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="0f5aee6599bf">Elle a pris le bus ce matin.</span><span class="ar">ركبت الأتوبيس الصبح.</span></p></div></div>
+</div>
+<div class="note"><p class="note-h">النفي</p><p><span class="fr" dir="ltr" lang="fr" data-a="16f09fc58613">ne… pas</span> بيلفّوا حوالين <span class="fr" dir="ltr" lang="fr" data-a="00300ba47858">avoir</span>، والـ participe بييجي بعدهم.</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="009e0be74be5">Je n'ai pas vu le film.</span></span><span class="ar">ما شفتش الفيلم.</span></p>
+</div>
+<p class="tip">كلمات بتقولك إن الكلام ماضي: <span class="fr" dir="ltr" lang="fr" data-a="00cc01ace9aa">hier</span> إمبارح، <span class="fr" dir="ltr" lang="fr" data-a="36402dc75433">hier soir</span> إمبارح بالليل، <span class="fr" dir="ltr" lang="fr" data-a="648338613214">la semaine dernière</span> الأسبوع اللي فات، <span class="fr" dir="ltr" lang="fr" data-a="f6a2b630ee6f">l’année dernière</span> السنة اللي فاتت، <span class="fr" dir="ltr" lang="fr" data-a="3b0a54ef3d81">déjà</span> خلاص.</p>
+<h3>المنتظم: -er بتبقى é</h3>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="059fd6294cb0">aider, aidé</span> · يساعد</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="1b997f2f8ea4">J'ai aidé mon frère.</span><span class="ar">ساعدت أخويا.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="2f5a15708364">donner, donné</span> · يدّي</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="71859f2b927b">Il a donné un cadeau à sa mère.</span><span class="ar">ادّى مامته هدية.</span></p></div></div>
+</div>
+<h3>أفعال -ir: بتبقى i</h3>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="933eb24e7da0">choisir, choisi</span> · يختار</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="f2c7c3d2fc46">Nous avons choisi un bon restaurant.</span><span class="ar">اخترنا مطعم كويس.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="3e4dab95dd73">dormir, dormi</span> · ينام</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="b5565abd33ff">J'ai dormi huit heures.</span><span class="ar">نمت تمن ساعات.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="27ebb6cae139">suivre, suivi</span> · يتابع</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="47a2665e2c85">Elle a suivi un cours de français.</span><span class="ar">حضرت كورس فرنساوي.</span></p></div></div>
+</div>
+<h3>اللي آخرهم is أو it أو ert أو eint</h3>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="fd557e98b352">mettre, mis</span> · يحط / يلبس</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="93d8e30a206d">J'ai mis mon manteau.</span><span class="ar">لبست البالطو.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="f6749dfccd2a">admettre, admis</span> · يعترف / يقبل</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="16d40681e79e">Il a admis son erreur.</span><span class="ar">اعترف بغلطته.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="9b972f2ea9d7">comprendre, compris</span> · يفهم</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="7b86c85004b8">Tu as compris la leçon ?</span><span class="ar">فهمت الدرس؟</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="9c149e82a6a6">apprendre, appris</span> · يتعلم</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="67086d1dcdf4">Ils ont appris le français.</span><span class="ar">اتعلموا فرنساوي.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="4df1b012406c">écrire, écrit</span> · يكتب</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="289c4fbad521">Elle a écrit des lettres.</span><span class="ar">كتبت جوابات.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="488813b3fc8a">dire, dit</span> · يقول</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="61e329331858">Il a dit la vérité.</span><span class="ar">قال الحقيقة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="eeea3a1ba5a4">conduire, conduit</span> · يسوق</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="c273ce56ff42">J'ai conduit toute la nuit.</span><span class="ar">سُقت طول الليل.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="7014f7152be4">faire, fait</span> · يعمل</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="90067cb4229b">J'ai fait mes devoirs.</span><span class="ar">عملت واجبي.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="e0f4eeca0a66">ouvrir, ouvert</span> · يفتح</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="cea15f8d913e">Il a ouvert la fenêtre.</span><span class="ar">فتح الشباك.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="e1a50a995e4e">couvrir, couvert</span> · يغطي</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="4fececab6c8c">La neige a couvert la ville.</span><span class="ar">التلج غطّى المدينة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="440f4450b3f1">découvrir, découvert</span> · يكتشف</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="0d45348d6d5b">Nous avons découvert un beau village.</span><span class="ar">اكتشفنا قرية حلوة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="38261ba53760">offrir, offert</span> · يهدي</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="4ab440dbb2d6">Elle a offert des fleurs.</span><span class="ar">أهدت ورد.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="1280db834fe9">peindre, peint</span> · يدهن / يرسم</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="01775f1f0e8d">Mon père a peint la maison.</span><span class="ar">أبويا دهن البيت.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="c408e356af0a">plaindre, plaint</span> · يشفق على</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="86b929171b49">J'ai plaint ce pauvre homme.</span><span class="ar">صعب عليّا الراجل المسكين ده.</span></p></div></div>
+</div>
+<h3>اللي آخرهم u: أكبر مجموعة</h3>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="605f46648df5">attendre, attendu</span> · يستنى</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="170ad4a55aaf">J'ai attendu le bus.</span><span class="ar">استنيت الأتوبيس.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="0af86191fe2c">entendre, entendu</span> · يسمع</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="c20a54134c98">Tu as entendu ce bruit ?</span><span class="ar">سمعت الصوت ده؟</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="3e17e5083397">perdre, perdu</span> · يضيّع / يخسر</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="ed8a5188b5c0">Il a perdu ses clés.</span><span class="ar">ضيّع مفاتيحه.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="4b14486735ea">répondre, répondu</span> · يرد</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="fb6bcf19794e">Elle a répondu à ma question.</span><span class="ar">ردت على سؤالي.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="794f336aac00">connaître, connu</span> · يعرف (حد)</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="395e2bd47939">J'ai connu ton frère à Lyon.</span><span class="ar">عرفت أخوك في ليون.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="ac73dd2eff13">tenir, tenu</span> · يمسك / يوفي</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="460cc4999548">Il a tenu sa promesse.</span><span class="ar">وفى بوعده.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="56f71b1f9899">obtenir, obtenu</span> · يحصل على</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="0115f585fd75">Elle a obtenu son diplôme.</span><span class="ar">حصلت على شهادتها.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="43494e26421a">courir, couru</span> · يجري</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="3486a857c929">Nous avons couru dans le parc.</span><span class="ar">جرينا في الجنينة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="ea7678ae750e">lire, lu</span> · يقرا</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="e64e38fb84ed">Ils ont lu les journaux.</span><span class="ar">قروا الجرايد.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="4dde9b8c1784">vivre, vécu</span> · يعيش</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="766da6ffa8ce">J'ai vécu deux ans au Caire.</span><span class="ar">عشت سنتين في القاهرة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="22376a27b509">voir, vu</span> · يشوف</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="6fcab47e4c96">Nous avons vu un bon film.</span><span class="ar">شفنا فيلم حلو.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="ba7683a2e32e">boire, bu</span> · يشرب</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="b86b8aac1cd6">Il a bu un café.</span><span class="ar">شرب قهوة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="e2e0501ad72c">recevoir, reçu</span> · يستلم</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="05bb41952fe2">J'ai reçu ton message.</span><span class="ar">وصلتني رسالتك.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="9d2f13c90df7">décevoir, déçu</span> · يخيّب الأمل</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="f2b6bb4990be">Le film a déçu le public.</span><span class="ar">الفيلم خيّب أمل الجمهور.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="246e9d860cb1">savoir, su</span> · يعرف (معلومة)</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="8cbd9586cd34">Elle a su la réponse.</span><span class="ar">عرفت الإجابة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="3f9ea597679c">pouvoir, pu</span> · يقدر</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="f482ffb582f1">Je n'ai pas pu venir.</span><span class="ar">ما قدرتش آجي.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="a6a5917b5924">vouloir, voulu</span> · يعوز</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="0c30f2163895">Il a voulu partir.</span><span class="ar">كان عايز يمشي.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="1f9782827daf">devoir, dû</span> · يضطر</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="d5c588123b39">J'ai dû travailler hier.</span><span class="ar">اضطريت أشتغل إمبارح.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="a03f2f0d0db9">plaire, plu</span> · يعجب</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="0ce8b2f69d1e">Le concert a plu à tout le monde.</span><span class="ar">الحفلة عجبت الكل.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="c34e07952faf">pleuvoir, plu</span> · تمطر</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="70b173ccf7b2">Il a plu toute la journée.</span><span class="ar">مطرت طول اليوم.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="d69c26acdde7">falloir, fallu</span> · يلزم</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="8cf465b300d6">Il a fallu attendre.</span><span class="ar">كان لازم نستنى.</span></p></div></div>
+</div>
+<h3>الاتنين اللي ملهمش شبيه</h3>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="07c9cd159f9e">avoir, eu</span> · عنده</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="89bf92808ecd">J'ai eu de la chance.</span><span class="ar">كنت محظوظ.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="565d3a85531e">être, été</span> · يكون</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="868677b12bb8">Elle a été malade.</span><span class="ar">كانت عيانة.</span></p></div></div>
+</div>
+<p class="tip"><span class="fr" dir="ltr" lang="fr" data-a="608e01334f55">eu</span> حرفين في الكتابة، بس بتتنطق «ü» واحدة. اسمعها في الجملة.</p>
+<div class="note"><p class="note-h">حاجة متقدمة شوية</p><p>الـ participe مع avoir ثابت. بس لو المفعول جه قبل الفعل، بيتوافق معاه.</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="289c4fbad521">Elle a écrit des lettres.</span></span><span class="ar">المفعول بعد الفعل: ثابت.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1b7f1d7e8e42">Ces lettres, elle les a écrites.</span></span><span class="ar">المفعول قبل الفعل: زاد es.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="014379a67555">Les journaux qu'ils ont lus.</span></span><span class="ar">الجرايد اللي قروها: زاد s.</span></p>
+</div>
+<div class="videos"><p class="v-h">شرح المدرّسة (فيديوهات قصيرة)</p>
+<a href="https://drive.google.com/file/d/1UJQ_Vg7uuY6qsMlWIysV8NNLD_3Q4ter/view" target="_blank">▶ participe passé</a>
+<a href="https://drive.google.com/file/d/1tui8btSk9n6FnaMKB4pzCdlB9bqJGgdl/view" target="_blank">▶ passé composé avec avoir</a>
+</div>
+<div class="practice">
+<p class="p-h">تمرين: حط الفعل في الماضي</p>
+<ol class="qa">
+<li><span>Hier, je ___ (manger) au restaurant.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="181e35a99677">Hier, j'ai mangé au restaurant.</span></details></li>
+<li><span>Nous ___ (voir) nos amis.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="0026eedce922">Nous avons vu nos amis.</span></details></li>
+<li><span>Tu ___ (finir) tes devoirs ?</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="505a751a3a28">Tu as fini tes devoirs ?</span></details></li>
+<li><span>Ils ___ (prendre) le train.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="014ba9d28399">Ils ont pris le train.</span></details></li>
+<li><span>Elle ___ (faire) les courses.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b253bd390813">Elle a fait les courses.</span></details></li>
+<li><span>حوّل للنفي: <span class="fr" dir="ltr" lang="fr" data-a="6bf9c3a489e5">J'ai lu ce livre.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="dae795dbce13">Je n'ai pas lu ce livre.</span></details></li>
+</ol>
+</div>
+</section>
+
+
+<section class="chapter" id="ch2">
+<p class="num">الفصل التاني</p>
+<h2><span class="fr" dir="ltr" lang="fr" data-a="0a00381fc551">Le passé composé avec être</span></h2>
+<p class="lead">نفس الماضي بالظبط، بس مجموعة صغيرة من الأفعال بتاخد être بدل avoir.</p>
+<h3>مين دول؟</h3>
+<p>أفعال الحركة والتحوّل. اتخيّل بيت: حد بيوصل، يدخل، يطلع، يقعد، ينزل، يخرج، ويمشي. وزوّد عليهم يتولد ويموت.</p>
+<p class="formula">être (au présent) + participe passé</p>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="a1f93166450d">aller, allé</span> · يروح</p><p><span class="fr" dir="ltr" lang="fr" data-a="4d3f63f95394">je suis allé</span><br><span class="fr" dir="ltr" lang="fr" data-a="b121be78e721">tu es allé</span><br><span class="fr" dir="ltr" lang="fr" data-a="84f8f952c005">il est allé</span><br><span class="fr" dir="ltr" lang="fr" data-a="d410655903bd">elle est allée</span><br><span class="fr" dir="ltr" lang="fr" data-a="d1a7bedd1bbe">nous sommes allés</span><br><span class="fr" dir="ltr" lang="fr" data-a="f1c8dda921e9">vous êtes allés</span><br><span class="fr" dir="ltr" lang="fr" data-a="7b3b5e68d841">ils sont allés</span><br><span class="fr" dir="ltr" lang="fr" data-a="09b4a7e9a6f1">elles sont allées</span></p><p class="neg"><span class="fr" dir="ltr" lang="fr" data-a="c9a5d7fd1a80">je ne suis pas allé</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="8dd380734b39">Je suis allé au marché.</span><span class="ar">رحت السوق.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="567a598e1b44">venir, venu</span> · ييجي</p><p><span class="fr" dir="ltr" lang="fr" data-a="b8be2ceca4ab">je suis venu</span><br><span class="fr" dir="ltr" lang="fr" data-a="f361128f7bc5">tu es venu</span><br><span class="fr" dir="ltr" lang="fr" data-a="015e4dbf32a9">il est venu</span><br><span class="fr" dir="ltr" lang="fr" data-a="b9842808451b">elle est venue</span><br><span class="fr" dir="ltr" lang="fr" data-a="3d963b9f8524">nous sommes venus</span><br><span class="fr" dir="ltr" lang="fr" data-a="9e5ce0701ba8">vous êtes venus</span><br><span class="fr" dir="ltr" lang="fr" data-a="526a173b90b4">ils sont venus</span><br><span class="fr" dir="ltr" lang="fr" data-a="820e55bf48c4">elles sont venues</span></p><p class="neg"><span class="fr" dir="ltr" lang="fr" data-a="51518d2fd17d">je ne suis pas venu</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="b6c412c1804d">Mes parents sont venus.</span><span class="ar">أهلي جم.</span></p></div></div>
+</div>
+<div class="note"><p class="note-h">التوافق: أهم حاجة هنا</p><p>مع être الـ participe بيتصرف زي الصفة. المؤنث يزوّد e، والجمع يزوّد s.</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="649cbbdfd63a">Jean est venu.</span></span><span class="ar">جان جه.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f28c94e78805">Marie est venue.</span></span><span class="ar">ماري جت.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b6c412c1804d">Mes parents sont venus.</span></span><span class="ar">أهلي جم.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="53f637b90daa">Mes sœurs sont venues.</span></span><span class="ar">إخواتي البنات جم.</span></p>
+</div>
+<p class="tip">في النطق <span class="fr" dir="ltr" lang="fr" data-a="d993b3272bda">venu</span> و<span class="fr" dir="ltr" lang="fr" data-a="32185118d94a">venue</span> نفس الصوت، الفرق في الكتابة. الوحيد اللي بتسمعه هو <span class="fr" dir="ltr" lang="fr" data-a="99a9465f1a79">mort</span> و<span class="fr" dir="ltr" lang="fr" data-a="93eb97eb694d">morte</span>.</p>
+<h3>أفعال البيت</h3>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="77445d88381d">arriver, arrivé</span> · يوصل</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="818113c521d4">Elle est arrivée à midi.</span><span class="ar">وصلت الساعة اتناشر الضهر.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="5b7df52e3452">entrer, entré</span> · يدخل</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="5b548dc18e2b">Il est entré dans le magasin.</span><span class="ar">دخل المحل.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="fd79112641cc">monter, monté</span> · يطلع</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="cc8b1d817132">Je suis monté au troisième étage.</span><span class="ar">طلعت الدور التالت.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="78abe05877fd">remonter, remonté</span> · يطلع تاني</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="994446bb0962">Elle est remontée chez elle.</span><span class="ar">طلعت بيتها تاني.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="984689ba61b3">passer, passé</span> · يعدّي</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="a55404275135">Je suis passé chez le boulanger.</span><span class="ar">عدّيت على الفرّان.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="664f3b335960">rester, resté</span> · يفضل</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="5457185dd478">Nous sommes restés à la maison.</span><span class="ar">فضلنا في البيت.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="1f6811b5a0f8">descendre, descendu</span> · ينزل</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="3ac959071a2a">Elle est descendue par l'escalier.</span><span class="ar">نزلت على السلم.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="7eb5c842a633">sortir, sorti</span> · يخرج</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="b74a8336eae8">Je suis sorti avec un ami.</span><span class="ar">خرجت مع صاحبي.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="02277cfaaf90">partir, parti</span> · يمشي / يسافر</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="e786c561a93a">Ils sont partis en vacances.</span><span class="ar">سافروا أجازة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="8a4d32477ae3">tomber, tombé</span> · يقع</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="3b1e0dd00999">Le vase est tombé par terre.</span><span class="ar">الفازة وقعت على الأرض.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="38f69153ddd9">retourner, retourné</span> · يرجع (لمكان)</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="32756676524f">Je suis retourné à l'école.</span><span class="ar">رجعت المدرسة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="9c0436e57893">rentrer, rentré</span> · يروّح</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="2f1194cd583b">Nous sommes rentrés très tard.</span><span class="ar">روّحنا متأخر أوي.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="731cfb8f59da">revenir, revenu</span> · يرجع</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="5347f8cf14cd">Il est revenu de Paris.</span><span class="ar">رجع من باريس.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="5fb53a438c29">devenir, devenu</span> · يبقى</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="8c9def51ad91">Elle est devenue médecin.</span><span class="ar">بقت دكتورة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="40e0adb7b547">parvenir, parvenu</span> · ينجح في إنه يوصل</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="c6e7a8a8abbd">Il est parvenu à ouvrir la porte.</span><span class="ar">قدر يفتح الباب.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="93298098fc07">apparaître, apparu</span> · يظهر</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="2052564b6915">Le soleil est apparu.</span><span class="ar">الشمس ظهرت.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="abad16001a3a">naître, né</span> · يتولد</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="c22d1539d9ae">Je suis né en Égypte.</span><span class="ar">اتولدت في مصر.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="8d4c5f3ee435">mourir, mort</span> · يموت</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="d6dd9e154bf1">Son grand-père est mort en hiver.</span><span class="ar">جده مات في الشتا.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="809cc1af8395">décéder, décédé</span> · يتوفى (بأدب)</p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="7862c87b72dc">Elle est décédée hier.</span><span class="ar">اتوفت إمبارح.</span></p></div></div>
+</div>
+<h3>الأفعال الضميرية كلها مع être</h3>
+<p>أي فعل قدامه se بياخد être. الضمير الصغير بيفضل في مكانه قبل être.</p>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="2c9184ddcf02">se lever</span> · يقوم</p><p><span class="fr" dir="ltr" lang="fr" data-a="4c1604a8f232">je me suis levé</span><br><span class="fr" dir="ltr" lang="fr" data-a="443e488d6fb9">tu t'es levé</span><br><span class="fr" dir="ltr" lang="fr" data-a="8c55187378d3">il s'est levé</span><br><span class="fr" dir="ltr" lang="fr" data-a="482dedae9987">elle s'est levée</span><br><span class="fr" dir="ltr" lang="fr" data-a="38bab57bdb53">nous nous sommes levés</span><br><span class="fr" dir="ltr" lang="fr" data-a="ec54c82a7cce">vous vous êtes levés</span><br><span class="fr" dir="ltr" lang="fr" data-a="d601e28e55d2">ils se sont levés</span></p><p class="neg"><span class="fr" dir="ltr" lang="fr" data-a="01d6bee7e3d0">je ne me suis pas levé</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="6ded1fded9a8">Ce matin, je me suis levé tôt.</span><span class="ar">النهارده الصبح قمت بدري.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="6f484a7bc968">se réveiller</span> · يصحى</p><p><span class="fr" dir="ltr" lang="fr" data-a="962d5389b570">je me suis réveillé</span><br><span class="fr" dir="ltr" lang="fr" data-a="c6a0d0b12075">tu t'es réveillé</span><br><span class="fr" dir="ltr" lang="fr" data-a="63b4e73a8f69">il s'est réveillé</span><br><span class="fr" dir="ltr" lang="fr" data-a="0cb2e8c03daf">elle s'est réveillée</span><br><span class="fr" dir="ltr" lang="fr" data-a="ff3c93c4f9c6">nous nous sommes réveillés</span><br><span class="fr" dir="ltr" lang="fr" data-a="a5ac8a98cc47">vous vous êtes réveillés</span><br><span class="fr" dir="ltr" lang="fr" data-a="2310a556c512">ils se sont réveillés</span></p><p class="neg"><span class="fr" dir="ltr" lang="fr" data-a="f2d227236c45">je ne me suis pas réveillé</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="7e370112e3fa">Elle s'est réveillée à six heures.</span><span class="ar">صحيت الساعة ستة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="5c5362d79411">se laver</span> · يستحمى</p><p><span class="fr" dir="ltr" lang="fr" data-a="1eacd9be32de">je me suis lavé</span><br><span class="fr" dir="ltr" lang="fr" data-a="f8e58f01237f">tu t'es lavé</span><br><span class="fr" dir="ltr" lang="fr" data-a="40df98e5afb7">il s'est lavé</span><br><span class="fr" dir="ltr" lang="fr" data-a="42378e2a8081">elle s'est lavée</span><br><span class="fr" dir="ltr" lang="fr" data-a="3636289de4e9">nous nous sommes lavés</span><br><span class="fr" dir="ltr" lang="fr" data-a="2475d34c08dd">vous vous êtes lavés</span><br><span class="fr" dir="ltr" lang="fr" data-a="1f580b3af789">ils se sont lavés</span></p><p class="neg"><span class="fr" dir="ltr" lang="fr" data-a="eb2dc0f7a382">je ne me suis pas lavé</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="480bb71913eb">Il s'est lavé avant de sortir.</span><span class="ar">استحمى قبل ما يخرج.</span></p></div></div>
+</div>
+<h3>ستة أفعال بتاخد الاتنين</h3>
+<p>لو الفعل بعده مفعول (عملت إيه في إيه؟) بياخد avoir. لو مفيش مفعول بياخد être.</p>
+<table class="conj">
+<tr><th>être · من غير مفعول</th><th>avoir · فيه مفعول</th></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="3ac959071a2a">Elle est descendue par l'escalier.</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="4dd77cb0cb73">Elle a descendu les bouteilles à la cave.</span></td></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="d9168512b16e">Ils sont montés au Pic du Midi.</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="1d2ab19afa52">Ils ont monté les bagages.</span></td></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="a55404275135">Je suis passé chez le boulanger.</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="a84e7d868db1">J'ai passé le permis de conduire.</span></td></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="2f1194cd583b">Nous sommes rentrés très tard.</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="90990d52bc9e">Nous avons rentré la voiture.</span></td></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="c98b22907590">Jean est retourné au bureau.</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="5545a4361a3f">Paul a retourné la crêpe.</span></td></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="b74a8336eae8">Je suis sorti avec un ami.</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="6fee12052d67">J'ai sorti le chien.</span></td></tr>
+</table>
+<p>الترجمة بالترتيب: نزلت على السلم / نزّلت الأزايز القبو. طلعوا قمة الجبل / طلّعوا الشنط. عدّيت على الفرّان / امتحنت رخصة السواقة. روّحنا متأخر / دخّلنا العربية. رجع المكتب / قلب الكريب. خرجت مع صاحبي / خرّجت الكلب.</p>
+<div class="videos"><p class="v-h">شرح المدرّسة</p>
+<a href="https://drive.google.com/file/d/1fFUzGcNbZIBtxuSlVqM78I15CtpY0R_q/view" target="_blank">▶ passé composé avec être</a>
+</div>
+<div class="practice">
+<p class="p-h">تمرين: être ولا avoir؟</p>
+<ol class="qa">
+<li><span>Marie ___ (aller) à la plage.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="2e9c19dad607">Marie est allée à la plage.</span></details></li>
+<li><span>Nous ___ (acheter) du pain.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="62e7c8decfba">Nous avons acheté du pain.</span></details></li>
+<li><span>Ils ___ (partir) à huit heures.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="a7e7f33913ad">Ils sont partis à huit heures.</span></details></li>
+<li><span>Elle ___ (naître) à Lyon.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="aa9375fa222e">Elle est née à Lyon.</span></details></li>
+<li><span>Je ___ (sortir) le chien.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="6fee12052d67">J'ai sorti le chien.</span> فيه مفعول، فـ avoir.</details></li>
+<li><span>Mes sœurs ___ (se lever) tard.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="1cae46055964">Mes sœurs se sont levées tard.</span></details></li>
+<li><span>حوّل للنفي: <span class="fr" dir="ltr" lang="fr" data-a="df5365dcf206">Il est venu.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="c26469fa4d58">Il n'est pas venu.</span></details></li>
+</ol>
+</div>
+</section>
+
+
+<section class="chapter" id="ch3">
+<figure class="hero"><img src="img/ch3.jpg" alt=""></figure>
+<p class="num">الفصل التالت</p>
+<h2><span class="fr" dir="ltr" lang="fr" data-a="f7f62ed2eff5">L'imparfait</span></h2>
+<p class="lead">الماضي التاني: للوصف وللعادات. زي «كنت» في المصري: كنت بلعب، كان الجو حلو.</p>
+<h3>بتستعمله إمتى؟</h3>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="d48f1578af7e">La maison était grande et calme.</span></span><span class="ar">وصف: البيت كان كبير وهادي.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="0328bf0e7941">Chaque été, nous allions à la mer.</span></span><span class="ar">عادة: كل صيف كنا بنروح البحر.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="46afb23aab21">Je lisais partout où je me trouvais.</span></span><span class="ar">حاجة مستمرة: كنت بقرا في أي مكان أكون فيه.</span></p>
+<h3>القاعدة في تلات خطوات</h3>
+<p>هات الفعل مع <span class="fr" dir="ltr" lang="fr" data-a="fd6392d04551">nous</span> في المضارع: <span class="fr" dir="ltr" lang="fr" data-a="f8ac3ff83f0a">nous parlons</span>. شيل ons فيفضل parl. وركّب النهايات دي:</p>
+<p class="keys" dir="ltr"><span style="background:var(--fr-soft);padding:4px 14px;border-radius:999px">-ais</span><span style="background:var(--fr-soft);padding:4px 14px;border-radius:999px">-ais</span><span style="background:var(--fr-soft);padding:4px 14px;border-radius:999px">-ait</span><span style="background:var(--fr-soft);padding:4px 14px;border-radius:999px">-ions</span><span style="background:var(--fr-soft);padding:4px 14px;border-radius:999px">-iez</span><span style="background:var(--fr-soft);padding:4px 14px;border-radius:999px">-aient</span></p>
+<p class="tip"><span class="fr" dir="ltr" lang="fr" data-a="f5c23119f331">je parlais</span> و<span class="fr" dir="ltr" lang="fr" data-a="d6092d7385d3">tu parlais</span> و<span class="fr" dir="ltr" lang="fr" data-a="ec80c5994724">il parlait</span> و<span class="fr" dir="ltr" lang="fr" data-a="ff14902c2278">ils parlaient</span> نفس الصوت بالظبط. أربع أشكال في الكتابة وصوت واحد.</p>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="c1c0b23407c5">parler</span> · يتكلم</p><p><span class="fr" dir="ltr" lang="fr" data-a="f5c23119f331">je parlais</span><br><span class="fr" dir="ltr" lang="fr" data-a="d6092d7385d3">tu parlais</span><br><span class="fr" dir="ltr" lang="fr" data-a="ec80c5994724">il parlait</span><br><span class="fr" dir="ltr" lang="fr" data-a="f94ba95e0ab7">nous parlions</span><br><span class="fr" dir="ltr" lang="fr" data-a="c968ef9b58f4">vous parliez</span><br><span class="fr" dir="ltr" lang="fr" data-a="ff14902c2278">ils parlaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="a9bc05b08910">Il parlait très vite.</span><span class="ar">كان بيتكلم بسرعة أوي.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="6b230159f222">être</span> · يكون (الشاذ الوحيد)</p><p><span class="fr" dir="ltr" lang="fr" data-a="631c2188b62a">j'étais</span><br><span class="fr" dir="ltr" lang="fr" data-a="e345c79bcf5a">tu étais</span><br><span class="fr" dir="ltr" lang="fr" data-a="6470728c0512">il était</span><br><span class="fr" dir="ltr" lang="fr" data-a="551bdbcc7a72">nous étions</span><br><span class="fr" dir="ltr" lang="fr" data-a="d76c672ea7d7">vous étiez</span><br><span class="fr" dir="ltr" lang="fr" data-a="4b852fc70b27">ils étaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="97a10f70144e">J'étais fatigué.</span><span class="ar">كنت تعبان.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="00300ba47858">avoir</span> · عنده</p><p><span class="fr" dir="ltr" lang="fr" data-a="3c71592cc560">j'avais</span><br><span class="fr" dir="ltr" lang="fr" data-a="c6b5a8a22e07">tu avais</span><br><span class="fr" dir="ltr" lang="fr" data-a="723ca31b206f">il avait</span><br><span class="fr" dir="ltr" lang="fr" data-a="63b3cb08fa1c">nous avions</span><br><span class="fr" dir="ltr" lang="fr" data-a="38bd7412e272">vous aviez</span><br><span class="fr" dir="ltr" lang="fr" data-a="e7032fd258c4">ils avaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="137b62329cb8">Il y avait beaucoup de monde.</span><span class="ar">كان فيه ناس كتير.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="b2754abcc40c">chanter</span> · يغني</p><p><span class="fr" dir="ltr" lang="fr" data-a="f2b69f5c04ef">je chantais</span><br><span class="fr" dir="ltr" lang="fr" data-a="e19465bc7abb">tu chantais</span><br><span class="fr" dir="ltr" lang="fr" data-a="a9de5a854c79">il chantait</span><br><span class="fr" dir="ltr" lang="fr" data-a="df659ebff5ce">nous chantions</span><br><span class="fr" dir="ltr" lang="fr" data-a="597681a27516">vous chantiez</span><br><span class="fr" dir="ltr" lang="fr" data-a="8835bbe89cab">ils chantaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="634dadf1a3cc">Le public chantait.</span><span class="ar">الجمهور كان بيغني.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="aedea0764e1c">finir</span> · يخلّص</p><p><span class="fr" dir="ltr" lang="fr" data-a="78cb684abe08">je finissais</span><br><span class="fr" dir="ltr" lang="fr" data-a="1e1946f392e7">tu finissais</span><br><span class="fr" dir="ltr" lang="fr" data-a="8788ca029f40">il finissait</span><br><span class="fr" dir="ltr" lang="fr" data-a="94279d755707">nous finissions</span><br><span class="fr" dir="ltr" lang="fr" data-a="16596fea23bb">vous finissiez</span><br><span class="fr" dir="ltr" lang="fr" data-a="7ab31b490154">ils finissaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="200a17be191f">Le cours finissait à midi.</span><span class="ar">الدرس كان بيخلص الضهر.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="f61d9bebb3b8">voir</span> · يشوف</p><p><span class="fr" dir="ltr" lang="fr" data-a="751996a7e178">je voyais</span><br><span class="fr" dir="ltr" lang="fr" data-a="14aa88805052">tu voyais</span><br><span class="fr" dir="ltr" lang="fr" data-a="cce4a70d1827">il voyait</span><br><span class="fr" dir="ltr" lang="fr" data-a="c2d8dca25e90">nous voyions</span><br><span class="fr" dir="ltr" lang="fr" data-a="6d2ade295c99">vous voyiez</span><br><span class="fr" dir="ltr" lang="fr" data-a="fc0656f115d3">ils voyaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="a08c1be8154a">Je voyais mes cousins le vendredi.</span><span class="ar">كنت بشوف ولاد عمي يوم الجمعة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="f5cf5e12c1ad">prendre</span> · ياخد</p><p><span class="fr" dir="ltr" lang="fr" data-a="531c8d11a7ca">je prenais</span><br><span class="fr" dir="ltr" lang="fr" data-a="4563605b520a">tu prenais</span><br><span class="fr" dir="ltr" lang="fr" data-a="fdb0bc4cd4cf">il prenait</span><br><span class="fr" dir="ltr" lang="fr" data-a="7d37d8243f72">nous prenions</span><br><span class="fr" dir="ltr" lang="fr" data-a="76d6db704523">vous preniez</span><br><span class="fr" dir="ltr" lang="fr" data-a="a1407f0c5b31">ils prenaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="1a8ae20b8a92">Nous prenions le bus ensemble.</span><span class="ar">كنا بنركب الأتوبيس سوا.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="6309f68c819d">partir</span> · يمشي / يسافر</p><p><span class="fr" dir="ltr" lang="fr" data-a="356338f0cb01">je partais</span><br><span class="fr" dir="ltr" lang="fr" data-a="3001030b371d">tu partais</span><br><span class="fr" dir="ltr" lang="fr" data-a="06bdb73c91dc">il partait</span><br><span class="fr" dir="ltr" lang="fr" data-a="7f35f95c209f">nous partions</span><br><span class="fr" dir="ltr" lang="fr" data-a="d88b8be91127">vous partiez</span><br><span class="fr" dir="ltr" lang="fr" data-a="f291ea3bc988">ils partaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="3f581a725250">Ils partaient tôt le matin.</span><span class="ar">كانوا بيمشوا بدري الصبح.</span></p></div></div>
+</div>
+<h3>حالات خاصة في الكتابة</h3>
+<p>الأفعال اللي آخرها ger بتحافظ على الـ e، واللي آخرها cer بتاخد ç، عشان الصوت ميتغيّرش.</p>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="707a62b12254">manger</span> · ياكل</p><p><span class="fr" dir="ltr" lang="fr" data-a="549deb4ce9ea">je mangeais</span><br><span class="fr" dir="ltr" lang="fr" data-a="63b74d58d55a">tu mangeais</span><br><span class="fr" dir="ltr" lang="fr" data-a="fbddfaab7926">il mangeait</span><br><span class="fr" dir="ltr" lang="fr" data-a="c9d7c1320b51">nous mangions</span><br><span class="fr" dir="ltr" lang="fr" data-a="94d33514b1a7">vous mangiez</span><br><span class="fr" dir="ltr" lang="fr" data-a="f3eb6bd7043c">ils mangeaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="0d2c36a35c3b">Je mangeais chez ma grand-mère.</span><span class="ar">كنت باكل عند جدتي.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="ff5d9ef67e8a">foncer</span> · يندفع بسرعة</p><p><span class="fr" dir="ltr" lang="fr" data-a="dcc8b09ee36f">je fonçais</span><br><span class="fr" dir="ltr" lang="fr" data-a="2bd21e0c2bc0">tu fonçais</span><br><span class="fr" dir="ltr" lang="fr" data-a="262aec1c175c">il fonçait</span><br><span class="fr" dir="ltr" lang="fr" data-a="9f59274b2aba">nous foncions</span><br><span class="fr" dir="ltr" lang="fr" data-a="3aa00483ecbf">vous fonciez</span><br><span class="fr" dir="ltr" lang="fr" data-a="822f94b590d0">ils fonçaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="d5979b8272c4">La voiture fonçait sur la route.</span><span class="ar">العربية كانت جاية بسرعة على الطريق.</span></p></div></div>
+</div>
+<p>والأفعال دي مع nous و vous بيبقى فيها حرفين ورا بعض، وده صح مش غلطة:</p>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1f5d4c3c8c77">essuyer, nous essuyions, vous essuyiez</span></span><span class="ar">يمسح</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a672e77fb725">crier, nous criions, vous criiez</span></span><span class="ar">يزعق</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="78b229b069ab">peigner, nous peignions, vous peigniez</span></span><span class="ar">يسرّح</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="524979b80fe9">travailler, nous travaillions, vous travailliez</span></span><span class="ar">يشتغل</span></p>
+</div>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a503bd10d05a">Nous travaillions dans le même bureau.</span></span><span class="ar">كنا بنشتغل في نفس المكتب.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="3a05dcea8135">Vous criiez trop fort.</span></span><span class="ar">كنتوا بتزعقوا جامد أوي.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="01c94e5968ad">Nous essuyions la table après le repas.</span></span><span class="ar">كنا بنمسح الترابيزة بعد الأكل.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="8e25015f9bf6">Vous peigniez vos enfants avant l’école.</span></span><span class="ar">كنتوا بتسرّحوا لولادكم قبل المدرسة.</span></p>
+<div class="note"><p class="note-h">الاتنين مع بعض في جملة</p><p>الصورة اللي في الخلفية imparfait، والحدث اللي قطعها passé composé.</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ef175989e6ff">Je dormais quand tu as téléphoné.</span></span><span class="ar">كنت نايم لما اتصلت.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="23eb1e28290e">Il faisait beau et nous sommes sortis.</span></span><span class="ar">الجو كان حلو وخرجنا.</span></p>
+</div>
+<h3>وإيه اللي المضارع بيعمله؟</h3>
+<p>المضارع مش بس «دلوقتي». نفس الشكل بيخدم كذا معنى:</p>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e8436e151d85">Mon stylo tombe !</span></span><span class="ar">بيحصل دلوقتي حالاً</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="7264869b7c0c">J'apprends mes leçons depuis ce matin.</span></span><span class="ar">بدأ من بدري ولسه شغال</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="621502a6b2d8">Pierre finit les cours tous les jours à seize heures.</span></span><span class="ar">عادة بتتكرر</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="54877d553511">Il sort à l'instant.</span></span><span class="ar">لسه حاصل من ثانية</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="8735648b2a31">Je suis là dans deux minutes.</span></span><span class="ar">هيحصل كمان شوية</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6bb2a3cb445f">L'eau gèle à zéro degré.</span></span><span class="ar">حقيقة ثابتة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1c8a60314660">Il ne faut jamais faire les choses à moitié.</span></span><span class="ar">مثل أو نصيحة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2a1d3de74e1c">José est grand, brun, et a les cheveux courts.</span></span><span class="ar">وصف</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="fe450d436575">Napoléon devient empereur en 1804.</span></span><span class="ar">حكاية تاريخ</span></p>
+</div>
+<div class="practice">
+<p class="p-h">تمرين: حط الفعل في الـ imparfait</p>
+<ol class="qa">
+<li><span>Quand j'___ (être) petit, j'habitais à Alexandrie.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="9481f39fb5c9">Quand j'étais petit, j'habitais à Alexandrie.</span></details></li>
+<li><span>Nous ___ (jouer) dans la rue.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="0a0eb0cc855d">Nous jouions dans la rue.</span></details></li>
+<li><span>Il y ___ (avoir) un grand jardin.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="3c61dbacbe04">Il y avait un grand jardin.</span></details></li>
+<li><span>Ils ___ (prendre) le café ensemble.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b1e43503ab67">Ils prenaient le café ensemble.</span></details></li>
+<li><span>أنهي ماضي؟ Hier, je ___ (regarder) un film.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="5b3a1e238d20">Hier, j'ai regardé un film.</span> حصل مرة وخلص.</details></li>
+<li><span>أنهي ماضي؟ Avant, je ___ (regarder) la télé tous les soirs.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="c8ec42dd7c15">Avant, je regardais la télé tous les soirs.</span> عادة.</details></li>
+</ol>
+</div>
+</section>
+
+
+<section class="chapter" id="ch4">
+<p class="num">الفصل الرابع</p>
+<h2><span class="fr" dir="ltr" lang="fr" data-a="8fa6db65c3d2">Les pronoms toniques</span></h2>
+<p class="lead">ضماير بتقف لوحدها أو بعد حرف جر. زي «أنا» لما حد يسأل: مين؟</p>
+<table class="conj">
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="55cbe7fd0062">moi</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="fd6392d04551">nous</span></td></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="c74c3a0f20cc">toi</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="e136abe34d9a">vous</span></td></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="843da8e914c4">lui</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="0adfa1d3c196">eux</span></td></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="910a90401e7b">elle</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="c7727a8de72f">elles</span></td></tr>
+</table>
+<p>يعني: أنا، إنت، هو، هي، إحنا، إنتوا، هم، هنّ.</p>
+<h3>بعد <span class="fr" dir="ltr" lang="fr" data-a="73b830dcc191">c’est</span></h3>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="af7038c68c96">C'est moi !</span></span><span class="ar">ده أنا!</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="36c04727d2a4">C'est elle !</span></span><span class="ar">دي هي!</span></p>
+<h3>بعد حرف جر</h3>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e7693e657b54">Je vais chez lui.</span></span><span class="ar">chez: رايح عنده</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="68a6a6bfacf7">Je suis avec elle.</span></span><span class="ar">avec: أنا معاها</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="0e3c64f1401b">Ce cadeau est pour toi.</span></span><span class="ar">pour: الهدية دي ليك</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="bc81baba0a31">Il parle de nous.</span></span><span class="ar">de: بيتكلم عننا</span></p>
+</div>
+<h3>عشان تأكّد على الشخص</h3>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="eb88966110eb">Moi, je préfère regarder des films.</span></span><span class="ar">أنا بقى بفضّل أتفرج على أفلام.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2d725ce1c480">Lui, il adore le sport.</span></span><span class="ar">هو بقى بيعشق الرياضة.</span></p>
+<h3>مع <span class="fr" dir="ltr" lang="fr" data-a="a5bc1d9b2ae7">et</span> ومع <span class="fr" dir="ltr" lang="fr" data-a="c5f2aaa81dbf">ni</span></h3>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="5137e5f83050">Les enfants et moi allons en Italie.</span></span><span class="ar">أنا والعيال رايحين إيطاليا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f2c81f560cbb">Ni lui ni elle ne parlent espagnol.</span></span><span class="ar">لا هو ولا هي بيتكلموا إسباني.</span></p>
+<p class="tip">خلي بالك: «الأولاد وأنا» يعني «إحنا»، عشان كده الفعل allons.</p>
+<div class="practice">
+<p class="p-h">تمرين: كمّل بالضمير الصح</p>
+<ol class="qa">
+<li><span>Je dîne avec Paul. Je dîne avec ___.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="4b1d4320544e">Je dîne avec lui.</span></details></li>
+<li><span>Nous allons chez nos amis. Nous allons chez ___.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="a80ffce18c2a">Nous allons chez eux.</span></details></li>
+<li><span>___, tu es très gentil.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="25c848d735da">Toi, tu es très gentil.</span></details></li>
+<li><span>C'est pour Marie ? Oui, c'est pour ___.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="233379fa93b2">Oui, c'est pour elle.</span></details></li>
+<li><span>___ et moi, nous sommes amis. (إنت)</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="26e4fd82d3b2">Toi et moi, nous sommes amis.</span></details></li>
+</ol>
+</div>
+</section>
+
+
+<section class="chapter" id="ch5">
+<figure class="hero"><img src="img/ch5.jpg" alt=""></figure>
+<p class="num">الفصل الخامس</p>
+<h2><span class="fr" dir="ltr" lang="fr" data-a="c3cf43adb561">Parler de ses loisirs</span></h2>
+<p class="lead">سؤال مضمون في الامتحان: بتعمل إيه في وقت فراغك؟</p>
+<h3>ابدأ بواحد من دول وبعده الفعل زي ما هو</h3>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="af391534b36c">J'aime lire.</span></span><span class="ar">بحب أقرا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f6712493aa9f">J'adore écouter de la musique.</span></span><span class="ar">بعشق أسمع مزيكا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6f06b3adfcad">Je préfère aller au cinéma.</span></span><span class="ar">بفضّل أروح السينما.</span></p>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="79ebd3e7de10">préférer</span> · يفضّل</p><p><span class="fr" dir="ltr" lang="fr" data-a="6602410a2df7">je préfère</span><br><span class="fr" dir="ltr" lang="fr" data-a="a7c8f5c240ee">tu préfères</span><br><span class="fr" dir="ltr" lang="fr" data-a="46611656157f">il préfère</span><br><span class="fr" dir="ltr" lang="fr" data-a="a3371a9fe29b">nous préférons</span><br><span class="fr" dir="ltr" lang="fr" data-a="28907f6928b8">vous préférez</span><br><span class="fr" dir="ltr" lang="fr" data-a="c8e3d19980bc">ils préfèrent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="f198ea98ef49">Je préfère le thé.</span><span class="ar">بفضّل الشاي.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="54e6c1ed69cc">jouer</span> · يلعب / يعزف</p><p><span class="fr" dir="ltr" lang="fr" data-a="92af83199d3d">je joue</span><br><span class="fr" dir="ltr" lang="fr" data-a="830217dde5d7">tu joues</span><br><span class="fr" dir="ltr" lang="fr" data-a="d1b1534b698f">il joue</span><br><span class="fr" dir="ltr" lang="fr" data-a="82e0a7a82eb9">nous jouons</span><br><span class="fr" dir="ltr" lang="fr" data-a="87e9a37c453b">vous jouez</span><br><span class="fr" dir="ltr" lang="fr" data-a="f37636e89c6e">ils jouent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="8457c8db79c7">Nous jouons au football.</span><span class="ar">بنلعب كورة.</span></p></div></div>
+</div>
+<h3><span class="fr" dir="ltr" lang="fr" data-a="3455cfc1a749">Regarder la télévision</span></h3>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="9c1b1f181330">les dessins animés</span></span><span class="ar">الكرتون</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="7d43bb65c2e1">les films</span></span><span class="ar">الأفلام</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="0e800558c407">les séries</span></span><span class="ar">المسلسلات</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="5a27a0b50323">les émissions sportives</span></span><span class="ar">البرامج الرياضية</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="eee9c43943a3">les documentaires</span></span><span class="ar">الأفلام الوثائقية</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="49fc3d171769">les concerts</span></span><span class="ar">الحفلات</span></p>
+</div>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="63ce440669b4">Je regarde la télé une ou deux heures par jour.</span></span><span class="ar">بتفرج على التلفزيون ساعة أو اتنين في اليوم.</span></p>
+<h3><span class="fr" dir="ltr" lang="fr" data-a="d2bcc140806c">Écouter de la musique</span></h3>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2bb1303159db">la musique pop</span></span><span class="ar">البوب</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="47bd73136f18">le rap</span></span><span class="ar">الراب</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="180274b62f41">le rock</span></span><span class="ar">الروك</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b610c13eeb7b">la techno</span></span><span class="ar">التكنو</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="28ff8693dd54">la musique classique</span></span><span class="ar">الكلاسيك</span></p>
+</div>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2240c646e55f">J'écoute de la musique tous les jours.</span></span><span class="ar">بسمع مزيكا كل يوم.</span></p>
+<h3><span class="fr" dir="ltr" lang="fr" data-a="8af9af72ae04">Lire</span></h3>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6bfd106f4848">les romans d'aventure</span></span><span class="ar">روايات المغامرات</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="046661b70a59">les romans policiers</span></span><span class="ar">الروايات البوليسية</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="fdf293d22c2f">les romans d'amour</span></span><span class="ar">الروايات الرومانسية</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="d1a6004ac2f4">les romans d'horreur</span></span><span class="ar">روايات الرعب</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="7be9d2a61c5b">les romans de science-fiction</span></span><span class="ar">الخيال العلمي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="490e57b9a880">les romans historiques</span></span><span class="ar">الروايات التاريخية</span></p>
+</div>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="fb00d2efdefb">Je lis tous les jours.</span></span><span class="ar">بقرا كل يوم.</span></p>
+<h3><span class="fr" dir="ltr" lang="fr" data-a="4300763a1540">Jouer d'un instrument</span></h3>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a9b5c41f8533">le piano</span></span><span class="ar">البيانو</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="dcda05953d4e">la flûte</span></span><span class="ar">الفلوت</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="56c64f6dd56a">la guitare</span></span><span class="ar">الجيتار</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e669b661e0e9">la batterie</span></span><span class="ar">الدرامز</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="869ca78268c6">le saxophone</span></span><span class="ar">الساكسفون</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c15237c56dd4">le violon</span></span><span class="ar">الكمان</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="238582d72b43">la trompette</span></span><span class="ar">الترومبيت</span></p>
+</div>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="301c54f077a2">Je joue du piano.</span></span><span class="ar">بعزف بيانو.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a2d1c7df31f8">Elle joue de la guitare.</span></span><span class="ar">بتعزف جيتار.</span></p>
+<h3><span class="fr" dir="ltr" lang="fr" data-a="d439f82592cc">Faire du sport</span></h3>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="eaae36f14dd7">le football</span></span><span class="ar">الكورة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="7abbd8c1f9d8">le basketball</span></span><span class="ar">كرة السلة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="34dc358b9793">la natation</span></span><span class="ar">السباحة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="bb409bf2cf94">le tennis</span></span><span class="ar">التنس</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="db5f0793da96">la course à pied</span></span><span class="ar">الجري</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b0a40dbe32e0">le vélo</span></span><span class="ar">العجلة</span></p>
+</div>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="cdbea89e4fa6">Je fais du sport trois fois par semaine.</span></span><span class="ar">بلعب رياضة تلات مرات في الأسبوع.</span></p>
+<div class="note"><p class="note-h">jouer à ولا jouer de ولا faire de؟</p><p>للماتشات <span class="fr" dir="ltr" lang="fr" data-a="a9b8b7d3a7af">jouer à</span>، وللآلات الموسيقية <span class="fr" dir="ltr" lang="fr" data-a="9a4f09cfab86">jouer de</span>، ولأي رياضة <span class="fr" dir="ltr" lang="fr" data-a="d422bc72243f">faire de</span>.</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2b50405fb467">Je joue au tennis.</span></span><span class="ar">بلعب تنس.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="43e0e83ab24e">Je joue du violon.</span></span><span class="ar">بعزف كمان.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e59e4f5caa37">Je fais de la natation.</span></span><span class="ar">بسبح.</span></p>
+</div>
+<h3><span class="fr" dir="ltr" lang="fr" data-a="e6ecbadd0126">Aller au cinéma</span></h3>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="9cbb151589cb">les films d'action</span></span><span class="ar">أفلام الأكشن</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="634f906924f5">les comédies</span></span><span class="ar">الكوميدي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="82d2c16d9257">les films d'animation</span></span><span class="ar">أفلام الأنيميشن</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e89c7239179b">les films romantiques</span></span><span class="ar">الأفلام الرومانسية</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ad341967979e">les films d'horreur</span></span><span class="ar">أفلام الرعب</span></p>
+</div>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="3c088afadc25">Je vais au cinéma le week-end.</span></span><span class="ar">بروح السينما في الويك إند.</span></p>
+<div class="oral"><p class="card-h">اتكلم: <span class="fr" dir="ltr" lang="fr" data-a="958cab3a54bb">Mes loisirs</span></p><p>بتحب إيه، بتعمله كام مرة، مع مين، وكنت بتحب إيه وانت صغير.</p><details><summary>مثال</summary>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="5635c9a06c12">Pendant mon temps libre, j'aime regarder des séries.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1a2b47a76aaa">Je fais du sport deux fois par semaine.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="43da68c26e7e">Le week-end, je sors avec mes amis.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b63f56432e02">Quand j'étais petit, je jouais au football tous les jours.</span></span></p>
+</details></div>
+</section>
+
+
+<section class="chapter" id="ch6">
+<figure class="hero"><img src="img/ch6.jpg" alt=""></figure>
+<p class="num">الفصل السادس</p>
+<h2><span class="fr" dir="ltr" lang="fr" data-a="ec56b6156f72">Décrire un lieu</span></h2>
+<p class="lead">لو عندك خمس جمل جاهزة، تقدر توصف أي مكان في الدنيا.</p>
+<h3>الجمل الجاهزة</h3>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="94806fc38e9a">C'est un beau paysage.</span></span><span class="ar">c’est un / une: ده منظر حلو.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="7e20bc578ad7">Il se trouve près du centre-ville.</span></span><span class="ar">il se trouve: موجود جنب وسط البلد.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="7dc3669f9637">Il y a un lac et des arbres.</span></span><span class="ar">il y a: فيه بحيرة وشجر.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="30b3e772ae4f">Il est calme et très vert.</span></span><span class="ar">il est + صفة: هادي وأخضر أوي.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="886ea1faab0f">J'aime beaucoup cet endroit.</span></span><span class="ar">j’aime: بحب المكان ده أوي.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="bc664cdd95b0">Je trouve qu'il est impressionnant.</span></span><span class="ar">je trouve que: شايف إنه مبهر.</span></p>
+<h3><span class="fr" dir="ltr" lang="fr" data-a="acd26152009b">Le paysage</span></h3>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ac681cdf5f5d">la montagne</span></span><span class="ar">الجبل</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="4b22f7c274b8">la mer</span></span><span class="ar">البحر</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2a407fc70af3">le lac</span></span><span class="ar">البحيرة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="938b9f4da74b">la forêt</span></span><span class="ar">الغابة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="3088eae4c410">la rivière</span></span><span class="ar">النهر</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="962079be245a">la vallée</span></span><span class="ar">الوادي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c42e5122f639">la campagne</span></span><span class="ar">الريف</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="41ea9b3f16a8">la plage</span></span><span class="ar">الشط</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="541857da65b3">les arbres</span></span><span class="ar">الشجر</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="8ffb5b93a03e">les fleurs</span></span><span class="ar">الورد</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1489cc17a25c">les animaux</span></span><span class="ar">الحيوانات</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="3e3a876e2f3e">le sable</span></span><span class="ar">الرمل</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e8f11a3ad06f">les palmiers</span></span><span class="ar">النخل</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="95079b91f688">magnifique</span></span><span class="ar">روعة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="65b08e129238">naturel, naturelle</span></span><span class="ar">طبيعي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a57670945883">paisible</span></span><span class="ar">هادي ومريح</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="5296d5cced2a">large</span></span><span class="ar">واسع</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="9a72be281f86">étendu, étendue</span></span><span class="ar">ممتد</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1bb42bfd26a7">reposant, reposante</span></span><span class="ar">بيريّح الأعصاب</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6d42f75aeace">ensoleillé, ensoleillée</span></span><span class="ar">مشمس</span></p>
+</div>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="3b9be51893fb">C'est un magnifique paysage de montagne.</span> <span class="fr" dir="ltr" lang="fr" data-a="aa05a7fd6098">Il y a un lac et beaucoup d'arbres.</span> <span class="fr" dir="ltr" lang="fr" data-a="bcfd4207f89c">Le paysage est calme et très vert.</span> <span class="fr" dir="ltr" lang="fr" data-a="886ea1faab0f">J'aime beaucoup cet endroit.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="4c22f805054a">C'est une belle plage.</span> <span class="fr" dir="ltr" lang="fr" data-a="dd3c830aa183">Il y a la mer, du sable et des palmiers.</span> <span class="fr" dir="ltr" lang="fr" data-a="0d0382163a2c">Le paysage est ensoleillé et magnifique.</span> <span class="fr" dir="ltr" lang="fr" data-a="ce49c93d3a25">C'est un endroit idéal pour se reposer.</span></p>
+<details><summary>الترجمة</summary><p>منظر جبال روعة. فيه بحيرة وشجر كتير. المنظر هادي وأخضر أوي. بحب المكان ده جداً. / ده شط حلو. فيه البحر ورمل ونخل. المنظر مشمس وروعة. مكان مثالي للراحة.</p></details>
+</div>
+<h3><span class="fr" dir="ltr" lang="fr" data-a="0028c76abcb1">Le lieu touristique</span></h3>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="0ac5c4751260">un monument</span></span><span class="ar">مَعلم / أثر</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e8e27ea1b2af">un musée</span></span><span class="ar">متحف</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="da51e6befb01">une église</span></span><span class="ar">كنيسة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="be0626ac6693">un château</span></span><span class="ar">قصر / قلعة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="801e97223db9">une place</span></span><span class="ar">ميدان</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2f509021a0d5">un parc</span></span><span class="ar">جنينة عامة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="12d27fe13600">les touristes</span></span><span class="ar">السياح</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="4974e04fc2e3">les visiteurs</span></span><span class="ar">الزوار</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1b9a04e5a7f1">célèbre</span></span><span class="ar">مشهور</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1b0efe6ed327">historique</span></span><span class="ar">تاريخي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="231de5238bb7">touristique</span></span><span class="ar">سياحي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="56a3020c02ef">connu, connue</span></span><span class="ar">معروف</span></p>
+</div>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="b02f9e9b5213">visiter</span> · يزور (مكان)</p><p><span class="fr" dir="ltr" lang="fr" data-a="06735c4a2779">je visite</span><br><span class="fr" dir="ltr" lang="fr" data-a="0f40a713d343">tu visites</span><br><span class="fr" dir="ltr" lang="fr" data-a="587ddd327b8d">il visite</span><br><span class="fr" dir="ltr" lang="fr" data-a="7dc46a10f063">nous visitons</span><br><span class="fr" dir="ltr" lang="fr" data-a="143db5c8efc5">vous visitez</span><br><span class="fr" dir="ltr" lang="fr" data-a="4fa791d9e6f8">ils visitent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="6b5ade09d2f9">Beaucoup de touristes visitent le musée.</span><span class="ar">سياح كتير بيزوروا المتحف.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="ac6a533ffeac">admirer</span> · يتأمل بإعجاب</p><p><span class="fr" dir="ltr" lang="fr" data-a="a7d4037f039c">j'admire</span><br><span class="fr" dir="ltr" lang="fr" data-a="342e73f25890">tu admires</span><br><span class="fr" dir="ltr" lang="fr" data-a="7e4ecd25b005">il admire</span><br><span class="fr" dir="ltr" lang="fr" data-a="5f6c7025cc6c">nous admirons</span><br><span class="fr" dir="ltr" lang="fr" data-a="2c53a6020c06">vous admirez</span><br><span class="fr" dir="ltr" lang="fr" data-a="2c13c629f26e">ils admirent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="4d324cc90e8e">Nous admirons la vue.</span><span class="ar">بنتأمل المنظر.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="2ae0261c9f25">découvrir</span> · يكتشف</p><p><span class="fr" dir="ltr" lang="fr" data-a="3e302062b82c">je découvre</span><br><span class="fr" dir="ltr" lang="fr" data-a="7c04c8524741">tu découvres</span><br><span class="fr" dir="ltr" lang="fr" data-a="4aea6c1c03f4">il découvre</span><br><span class="fr" dir="ltr" lang="fr" data-a="fcaee3a57702">nous découvrons</span><br><span class="fr" dir="ltr" lang="fr" data-a="ac27b8925a99">vous découvrez</span><br><span class="fr" dir="ltr" lang="fr" data-a="79d6f35f0e27">ils découvrent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="502160e20932">Je découvre une nouvelle ville.</span><span class="ar">بكتشف مدينة جديدة.</span></p></div></div>
+</div>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="d5b86e2da4bd">C'est un lieu touristique célèbre.</span> <span class="fr" dir="ltr" lang="fr" data-a="63841c0d6366">Il y a une grande église et beaucoup de visiteurs.</span> <span class="fr" dir="ltr" lang="fr" data-a="bfb4ad8b4c81">L'endroit est historique et très intéressant.</span> <span class="fr" dir="ltr" lang="fr" data-a="a5041d76bc44">Je voudrais le visiter.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="fe95398b972a">C'est un monument très ancien.</span> <span class="fr" dir="ltr" lang="fr" data-a="90ec18af8a24">Il y a beaucoup de touristes.</span> <span class="fr" dir="ltr" lang="fr" data-a="0c8f44b8f9e4">Ce monument est célèbre dans le monde entier.</span> <span class="fr" dir="ltr" lang="fr" data-a="bc664cdd95b0">Je trouve qu'il est impressionnant.</span></p>
+<details><summary>الترجمة</summary><p>مكان سياحي مشهور. فيه كنيسة كبيرة وزوار كتير. المكان تاريخي وممتع جداً. نفسي أزوره. / أثر قديم جداً. فيه سياح كتير. الأثر ده مشهور في العالم كله. شايف إنه مبهر.</p></details>
+</div>
+<h3><span class="fr" dir="ltr" lang="fr" data-a="33adb975c988">Le logement</span></h3>
+<p>أنواع السكن:</p>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f1d5ef4dc70f">une maison</span></span><span class="ar">بيت</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="605b115249b1">un appartement</span></span><span class="ar">شقة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="37ba4c2e9be7">un studio</span></span><span class="ar">استوديو</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="45fbfa05c194">un deux pièces</span></span><span class="ar">أوضة وصالة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="cb0661e93337">un trois pièces</span></span><span class="ar">أوضتين وصالة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="044b6c00ac51">un immeuble</span></span><span class="ar">عمارة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6789db5c63c0">un bâtiment</span></span><span class="ar">مبنى</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="07a19579271d">une villa</span></span><span class="ar">فيلا</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="8ab519d45393">un chalet</span></span><span class="ar">شاليه</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1e8978351998">le propriétaire</span></span><span class="ar">صاحب البيت</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6f90385b5f52">le locataire</span></span><span class="ar">المستأجر</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="23e229232bb7">la location</span></span><span class="ar">الإيجار (العملية)</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="0477b0300db5">le loyer</span></span><span class="ar">قيمة الإيجار</span></p>
+</div>
+<p class="tip">في فرنسا بيعدّوا الصالة مع الأوض ومش بيعدّوا المطبخ والحمام. فـ «deux pièces» يعني أوضة نوم وصالة.</p>
+<p>الأوض والأدوار:</p>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e7c904314f44">le salon, le séjour</span></span><span class="ar">الصالة / الليفينج</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b007bd919ca5">la cuisine</span></span><span class="ar">المطبخ</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="5e91cf567802">la salle de bains</span></span><span class="ar">الحمام</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="20dc28ea2a5f">la chambre</span></span><span class="ar">أوضة النوم</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="7a06f766b859">l'entrée</span></span><span class="ar">المدخل</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="370918ebfdf3">le couloir</span></span><span class="ar">الطرقة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="4cd5914a83d4">la salle à manger</span></span><span class="ar">السفرة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="d0375cf75349">le bureau</span></span><span class="ar">المكتب</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c0f0276f0d2b">le garage</span></span><span class="ar">الجراج</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e98fbbca5f6a">la terrasse</span></span><span class="ar">التراس</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6d7ec2219c51">le jardin</span></span><span class="ar">الجنينة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b18e0438affe">le balcon</span></span><span class="ar">البلكونة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="9e8c3095687b">la cave</span></span><span class="ar">القبو / البدروم</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="910b871984ed">le grenier</span></span><span class="ar">السندرة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="361e509cf60c">le rez-de-chaussée</span></span><span class="ar">الدور الأرضي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2b04895bd4f4">le premier étage</span></span><span class="ar">الدور الأول</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="0e37f7e97179">le deuxième étage</span></span><span class="ar">الدور التاني</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b114752b049a">le troisième étage</span></span><span class="ar">التالت</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="4a68e0552411">le quatrième étage</span></span><span class="ar">الرابع</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="94e208d759f8">le cinquième étage</span></span><span class="ar">الخامس</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f8744808e248">le sixième étage</span></span><span class="ar">السادس</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="053bdecf4ef3">le dernier étage</span></span><span class="ar">الدور الأخير</span></p>
+</div>
+<p>وصفه:</p>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b11158a36130">meublé, meublée</span></span><span class="ar">مفروش</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="32ff28e3fabd">vide</span></span><span class="ar">فاضي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="78365c5da89b">en location</span></span><span class="ar">للإيجار</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="9dfc52041512">neuf, neuve</span></span><span class="ar">جديد (متبني جديد)</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="163eefe222ce">lumineux, lumineuse</span></span><span class="ar">منوّر</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="d202a3fd9924">confortable</span></span><span class="ar">مريح</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f92a751c4290">tranquille</span></span><span class="ar">هادي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="8a41ae20e049">bruyant, bruyante</span></span><span class="ar">دوشة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e45b83ecc72c">spacieux, spacieuse</span></span><span class="ar">واسع</span></p>
+</div>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="0921f72e23a0">L'appartement fait quatre-vingts mètres carrés.</span> <span class="fr" dir="ltr" lang="fr" data-a="343fa6ea08a3">Le loyer est de six cents euros, charges comprises.</span> <span class="fr" dir="ltr" lang="fr" data-a="ee4899b9501b">Il y a cinq étages et trente appartements.</span> <span class="fr" dir="ltr" lang="fr" data-a="d5f7ca19b213">L'appartement est grand, calme et lumineux.</span> <span class="fr" dir="ltr" lang="fr" data-a="bf9f0df88e0c">Il se trouve dans un quartier calme, près du centre-ville.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="704bccb7d0f2">C'est une maison moderne.</span> <span class="fr" dir="ltr" lang="fr" data-a="21d5e2d7c58d">Il y a un jardin et une piscine.</span> <span class="fr" dir="ltr" lang="fr" data-a="36c0e7af1d5a">Elle est grande, lumineuse et très confortable.</span> <span class="fr" dir="ltr" lang="fr" data-a="2e0d0a986fab">J'aimerais habiter ici.</span></p>
+<details><summary>الترجمة</summary><p>الشقة ٨٠ متر. الإيجار ٦٠٠ يورو شامل المصاريف. فيه خمس أدوار و٣٠ شقة. الشقة كبيرة وهادية ومنوّرة. موجودة في حي هادي جنب وسط البلد. / بيت مودرن. فيه جنينة وحمام سباحة. كبير ومنوّر ومريح جداً. نفسي أسكن هنا.</p></details>
+</div>
+<h3>اسأل عن السكن ورد</h3>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="454dc684c4f4">Où se trouve ce lieu ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="7e20bc578ad7">Il se trouve près du centre-ville.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="581643de43ec">C'est grand ou petit ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="7f98204269eb">C'est grand.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="3c226f6183fe">Combien de mètres carrés ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="5aa916371f0a">Il fait quatre-vingts mètres carrés.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="7cce89b08664">Combien de chambres ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b36ea8ee5aa9">Il y a trois chambres.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="9096ff0852c2">Quel est le loyer ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="a58a3493f431">Le loyer est de six cents euros.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="6066c4b783c0">Est-ce que c'est calme ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="661f28f48cc2">Oui, c'est calme.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="dcf23180e54a">Y a-t-il des commerces à proximité ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="f2f6e251e1ec">Oui, il y a des commerces à proximité.</span></details></li>
+</ol>
+<h3>فاكر أدوات الإشارة؟</h3>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="4a45cc4fce62">Cette maison est très grande.</span></span><span class="ar">مؤنث</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="d86c577962fe">Cet appartement est trop loin du centre-ville.</span></span><span class="ar">مذكر قبل حرف متحرك</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="3ade00967d5c">Ce salon est très spacieux.</span></span><span class="ar">مذكر</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="7ee14dc9461f">Ces meubles sont trop vieux.</span></span><span class="ar">جمع</span></p>
+<h3><span class="fr" dir="ltr" lang="fr" data-a="23fec0a3518a">Le concert</span></h3>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b1fd69aa1e95">un chanteur, une chanteuse</span></span><span class="ar">مغني / مغنية</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e78e47a068a6">un groupe</span></span><span class="ar">فرقة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="21a1eaa3d51e">un musicien</span></span><span class="ar">موسيقي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="63591c824299">une chanson</span></span><span class="ar">أغنية</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="87661e04dfd2">une mélodie</span></span><span class="ar">لحن</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c6fe3d941e85">un rythme</span></span><span class="ar">إيقاع</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ea8a827d71d8">la scène</span></span><span class="ar">المسرح</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="9695454b7768">le public</span></span><span class="ar">الجمهور</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="3cee6b47d35c">les lumières</span></span><span class="ar">الإضاءة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f1960e0d1d7e">l'ambiance</span></span><span class="ar">الأجواء</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b41f1367b660">le son</span></span><span class="ar">الصوت</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="0a7fa79f7f7f">incroyable</span></span><span class="ar">مش معقول</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="0112c2379f35">génial, géniale</span></span><span class="ar">جامد</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="cc6e7e62aa89">animé, animée</span></span><span class="ar">فيه حركة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c5a70ec88d2f">plein de monde</span></span><span class="ar">مليان ناس</span></p>
+</div>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="778b82eacbc2">applaudir</span> · يسقّف</p><p><span class="fr" dir="ltr" lang="fr" data-a="a83be5f6ad27">j'applaudis</span><br><span class="fr" dir="ltr" lang="fr" data-a="b6ff68789835">tu applaudis</span><br><span class="fr" dir="ltr" lang="fr" data-a="ea8df52ea2a1">il applaudit</span><br><span class="fr" dir="ltr" lang="fr" data-a="b51f6c7b969c">nous applaudissons</span><br><span class="fr" dir="ltr" lang="fr" data-a="ebc37ed605c2">vous applaudissez</span><br><span class="fr" dir="ltr" lang="fr" data-a="f3b91e188945">ils applaudissent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="8333b5647a09">Tout le monde chante et applaudit.</span><span class="ar">الكل بيغني وبيسقّف.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="b2754abcc40c">chanter</span> · يغني</p><p><span class="fr" dir="ltr" lang="fr" data-a="7954f96da02a">je chante</span><br><span class="fr" dir="ltr" lang="fr" data-a="28773f8391ba">tu chantes</span><br><span class="fr" dir="ltr" lang="fr" data-a="7adb238ad6d9">il chante</span><br><span class="fr" dir="ltr" lang="fr" data-a="829e7569c4fb">nous chantons</span><br><span class="fr" dir="ltr" lang="fr" data-a="680b4292ddbf">vous chantez</span><br><span class="fr" dir="ltr" lang="fr" data-a="f2ff6604b695">ils chantent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="eaa432aa84fd">Elle chante très bien.</span><span class="ar">بتغني حلو أوي.</span></p></div></div>
+</div>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="24f5c4b16f9d">C'est un grand concert.</span> <span class="fr" dir="ltr" lang="fr" data-a="12594ada983f">Il y a un chanteur et des musiciens sur scène.</span> <span class="fr" dir="ltr" lang="fr" data-a="2a3459af8574">Le public est nombreux et l'ambiance est incroyable.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="610f82e881ae">Hier, je suis allé à un concert.</span> <span class="fr" dir="ltr" lang="fr" data-a="61d38b244bf5">Le chanteur a chanté ses plus grands succès.</span> <span class="fr" dir="ltr" lang="fr" data-a="fc6d4763c395">L'ambiance était incroyable, le public dansait et chantait.</span></p>
+<details><summary>الترجمة</summary><p>حفلة كبيرة. فيه مغني وموسيقيين على المسرح. الجمهور كتير والأجواء مش معقولة. / إمبارح رحت حفلة. المغني غنى أشهر أغانيه. الأجواء كانت مش معقولة، والجمهور كان بيرقص ويغني.</p></details>
+</div>
+<p class="tip">بص على النص التاني: <span class="fr" dir="ltr" lang="fr" data-a="4d3f63f95394">je suis allé</span> و<span class="fr" dir="ltr" lang="fr" data-a="c502a0d512bd">a chanté</span> أحداث، و<span class="fr" dir="ltr" lang="fr" data-a="8f9c603126ae">était</span> و<span class="fr" dir="ltr" lang="fr" data-a="ebe7f98c659d">dansait</span> وصف. ده الماضيين مع بعض.</p>
+<h3><span class="fr" dir="ltr" lang="fr" data-a="9fca0d5ebfbd">La fête</span></h3>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b638f7141b3c">une fête</span></span><span class="ar">حفلة / عيد</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="09546c01ee4d">un anniversaire</span></span><span class="ar">عيد ميلاد</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ada25ecaf996">une soirée</span></span><span class="ar">سهرة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="25cb96f30dcb">un mariage</span></span><span class="ar">فرح</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="91a157333b4f">les invités</span></span><span class="ar">المعازيم</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="4779228ac4e0">un gâteau</span></span><span class="ar">تورتة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="cbfa48b3ad8d">des cadeaux</span></span><span class="ar">هدايا</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1545bee93163">les jeux</span></span><span class="ar">الألعاب</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="bf60b3de4134">la danse</span></span><span class="ar">الرقص</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c91ed9fb3955">joyeux, joyeuse</span></span><span class="ar">فرحان</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b8ac42374cd5">amusant, amusante</span></span><span class="ar">مسلي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="08d9e0aa2810">festif, festive</span></span><span class="ar">احتفالي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="cc634d00c256">agréable</span></span><span class="ar">لطيف</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="235ed704a763">inoubliable</span></span><span class="ar">ما يتنسيش</span></p>
+</div>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="b2363d965c16">organiser</span> · ينظّم</p><p><span class="fr" dir="ltr" lang="fr" data-a="40851584c668">j'organise</span><br><span class="fr" dir="ltr" lang="fr" data-a="3cca7e6dc2ba">tu organises</span><br><span class="fr" dir="ltr" lang="fr" data-a="387340bb8604">il organise</span><br><span class="fr" dir="ltr" lang="fr" data-a="7ead35dfd1d4">nous organisons</span><br><span class="fr" dir="ltr" lang="fr" data-a="778f835f61b7">vous organisez</span><br><span class="fr" dir="ltr" lang="fr" data-a="3bfa88361e70">ils organisent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="f43166d16e59">J'organise une fête samedi.</span><span class="ar">بنظّم حفلة يوم السبت.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="b34748552939">célébrer</span> · يحتفل بـ</p><p><span class="fr" dir="ltr" lang="fr" data-a="856fba0d9e60">je célèbre</span><br><span class="fr" dir="ltr" lang="fr" data-a="c07f51925344">tu célèbres</span><br><span class="fr" dir="ltr" lang="fr" data-a="9429a9289ecf">il célèbre</span><br><span class="fr" dir="ltr" lang="fr" data-a="f9a1f0764027">nous célébrons</span><br><span class="fr" dir="ltr" lang="fr" data-a="ce45d42daa56">vous célébrez</span><br><span class="fr" dir="ltr" lang="fr" data-a="8aebba6d085f">ils célèbrent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="2bb0ecf19ece">Nous célébrons le mariage.</span><span class="ar">بنحتفل بالفرح.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="99dc4457c657">décorer</span> · يزيّن</p><p><span class="fr" dir="ltr" lang="fr" data-a="f3ea0e300c6a">je décore</span><br><span class="fr" dir="ltr" lang="fr" data-a="f9bab7cf7f4f">tu décores</span><br><span class="fr" dir="ltr" lang="fr" data-a="97c2e458ff5c">il décore</span><br><span class="fr" dir="ltr" lang="fr" data-a="16c72561d606">nous décorons</span><br><span class="fr" dir="ltr" lang="fr" data-a="ec91fb8b6da8">vous décorez</span><br><span class="fr" dir="ltr" lang="fr" data-a="006c905f2b56">ils décorent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="05385569c62d">Ils décorent la salle.</span><span class="ar">بيزيّنوا القاعة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="3ffa2829b64c">s'amuser</span> · ينبسط</p><p><span class="fr" dir="ltr" lang="fr" data-a="43e04d2721a2">je m'amuse</span><br><span class="fr" dir="ltr" lang="fr" data-a="638bfd3d899c">tu t'amuses</span><br><span class="fr" dir="ltr" lang="fr" data-a="d6646e90950c">il s'amuse</span><br><span class="fr" dir="ltr" lang="fr" data-a="9faf832092c8">nous nous amusons</span><br><span class="fr" dir="ltr" lang="fr" data-a="2b10cc4fdd78">vous vous amusez</span><br><span class="fr" dir="ltr" lang="fr" data-a="0b7241e33ff5">ils s'amusent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="3bb45caf69ca">Tout le monde s'amuse.</span><span class="ar">الكل منبسط.</span></p></div></div>
+</div>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="b524dfdd9311">C'est une fête d'anniversaire.</span> <span class="fr" dir="ltr" lang="fr" data-a="41c6419b4c03">Il y a des amis, de la musique et un gâteau.</span> <span class="fr" dir="ltr" lang="fr" data-a="954090ec5b7d">Tout le monde s'amuse et danse.</span> <span class="fr" dir="ltr" lang="fr" data-a="5e061cf4ae9e">C'était une très belle soirée.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="b905eec8331c">Samedi, j'ai fêté mon anniversaire avec mes amis.</span> <span class="fr" dir="ltr" lang="fr" data-a="c9b9ae1a2988">Il y avait de la musique, des jeux et un bon gâteau.</span> <span class="fr" dir="ltr" lang="fr" data-a="694f7a6babcc">Nous avons dansé et beaucoup ri.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="ab54b5a71c72">C'est une fête de mariage.</span> <span class="fr" dir="ltr" lang="fr" data-a="f292ccaeebd3">Il y a beaucoup d'invités, de la musique et un bon repas.</span> <span class="fr" dir="ltr" lang="fr" data-a="8bf8672b17c4">Les invités dansent et profitent de la soirée.</span></p>
+<details><summary>الترجمة</summary><p>حفلة عيد ميلاد. فيه أصحاب ومزيكا وتورتة. الكل منبسط وبيرقص. كانت سهرة حلوة أوي. / يوم السبت احتفلت بعيد ميلادي مع أصحابي. كان فيه مزيكا وألعاب وتورتة حلوة. رقصنا وضحكنا كتير. / فرح. فيه معازيم كتير ومزيكا وأكل حلو. المعازيم بيرقصوا ومستمتعين بالسهرة.</p></details>
+</div>
+<div class="videos"><p class="v-h">شرح المدرّسة</p>
+<a href="https://drive.google.com/file/d/1Lo_kMhRc0K6OEzilYoFXZXCAqQ9MhMlo/view" target="_blank">▶ décrire un lieu</a>
+</div>
+</section>
+
+
+<section class="chapter" id="ch7">
+<figure class="hero"><img src="img/ch7.jpg" alt=""></figure>
+<p class="num">الفصل السابع</p>
+<h2><span class="fr" dir="ltr" lang="fr" data-a="834ec8d562a9">Parler de ses futurs projets</span></h2>
+<p class="lead">خططك الجاية. دي من أكتر الأسئلة اللي بتيجي في التعبير الشفوي.</p>
+<h3>السؤال بييجي كده</h3>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c0055c6a91b5">Quels sont tes projets pour l'avenir ?</span></span><span class="ar">إيه مشاريعك للمستقبل؟</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="3d3bc5e11cad">Que comptes-tu faire plus tard ?</span></span><span class="ar">ناوي تعمل إيه بعدين؟</span></p>
+<h3>وترد بواحد من دول + الفعل في المصدر</h3>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e9c950f24058">Je compte immigrer au Canada.</span></span><span class="ar">ناوي أهاجر كندا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="7b68ffc21358">Je voudrais aller vivre au Canada.</span></span><span class="ar">عايز أروح أعيش في كندا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="36dbc853c798">Je souhaite poursuivre mes études au Canada.</span></span><span class="ar">أتمنى أكمّل دراستي في كندا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b1b2fbe89cb1">J'aimerais aller travailler au Canada.</span></span><span class="ar">أحب أروح أشتغل في كندا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c5f0e20be5a2">Je pense préparer mon dossier d'immigration.</span></span><span class="ar">بفكر أجهّز ملف الهجرة.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ea5812570680">J'ai l'intention de monter mon propre projet.</span></span><span class="ar">عندي نية أعمل مشروعي الخاص.</span></p>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="ff4ffe2e1e27">compter</span> · ينوي / يعدّ</p><p><span class="fr" dir="ltr" lang="fr" data-a="96489427dc2c">je compte</span><br><span class="fr" dir="ltr" lang="fr" data-a="074817eaf870">tu comptes</span><br><span class="fr" dir="ltr" lang="fr" data-a="31b75d16368e">il compte</span><br><span class="fr" dir="ltr" lang="fr" data-a="a50b2ae0f0e9">nous comptons</span><br><span class="fr" dir="ltr" lang="fr" data-a="3adb41b22f5a">vous comptez</span><br><span class="fr" dir="ltr" lang="fr" data-a="1a00dc288cfc">ils comptent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="940f7731e701">Nous comptons voyager en été.</span><span class="ar">ناويين نسافر في الصيف.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="a14bd0917049">souhaiter</span> · يتمنى</p><p><span class="fr" dir="ltr" lang="fr" data-a="77a1373442f8">je souhaite</span><br><span class="fr" dir="ltr" lang="fr" data-a="0b58ee74562c">tu souhaites</span><br><span class="fr" dir="ltr" lang="fr" data-a="5e37718f3ebc">il souhaite</span><br><span class="fr" dir="ltr" lang="fr" data-a="1f42d0729a9a">nous souhaitons</span><br><span class="fr" dir="ltr" lang="fr" data-a="23da0a21cbaa">vous souhaitez</span><br><span class="fr" dir="ltr" lang="fr" data-a="3f8f34df2dd2">ils souhaitent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="3a9bb1457e62">Elle souhaite changer de travail.</span><span class="ar">نفسها تغيّر شغلها.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="4212df1a2a10">penser</span> · يفكر</p><p><span class="fr" dir="ltr" lang="fr" data-a="f72a2a72b307">je pense</span><br><span class="fr" dir="ltr" lang="fr" data-a="fdedbce0b1ad">tu penses</span><br><span class="fr" dir="ltr" lang="fr" data-a="a740f6462ef9">il pense</span><br><span class="fr" dir="ltr" lang="fr" data-a="0be716e265d1">nous pensons</span><br><span class="fr" dir="ltr" lang="fr" data-a="157766f345c6">vous pensez</span><br><span class="fr" dir="ltr" lang="fr" data-a="3fc965553ae8">ils pensent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="062ca47b092d">Je pense acheter une maison.</span><span class="ar">بفكر أشتري بيت.</span></p></div></div>
+</div>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="06b7ef23517c">Pour mes futurs projets, je compte préparer mon dossier d'immigration au Canada car je souhaite poursuivre mes études là-bas.</span> <span class="fr" dir="ltr" lang="fr" data-a="d9ea11afd45f">J'ai aussi l'intention de monter mon propre projet en informatique.</span> <span class="fr" dir="ltr" lang="fr" data-a="97c009571907">Comme j'aime le calme, je pense acheter une maison à la campagne et y vivre avec ma petite famille.</span></p>
+<details><summary>الترجمة</summary><p>بالنسبة لمشاريعي، ناوي أجهّز ملف الهجرة لكندا عشان أتمنى أكمّل دراستي هناك. وعندي نية كمان أعمل مشروعي الخاص في الكمبيوتر. وعشان بحب الهدوء، بفكر أشتري بيت في الريف وأعيش فيه مع عيلتي الصغيرة.</p></details>
+</div>
+<p class="tip">اربط جملك بـ <span class="fr" dir="ltr" lang="fr" data-a="9e32521dd2f8">car</span> لأن، <span class="fr" dir="ltr" lang="fr" data-a="a5bc1d9b2ae7">et</span> و، <span class="fr" dir="ltr" lang="fr" data-a="4cea229072b7">aussi</span> كمان. وقول ليه عايز كده، ده اللي بيجيب درجات.</p>
+</section>
+
+
+<section class="chapter" id="ch8">
+<figure class="hero"><img src="img/ch8.jpg" alt=""></figure>
+<p class="num">الفصل التامن</p>
+<h2>تطبيق نورا</h2>
+<p class="lead">أربع نصوص، وبعدهم تمارين، وبعدهم كلام. اقرا كل نص مرة من غير ترجمة، وبعدها اسمعه جملة جملة.</p>
+<h3>النص الأول: <span class="fr" dir="ltr" lang="fr" data-a="9b8a04f010b2">Description d'une personne</span></h3>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="8f0ea447281a">Je voudrais vous présenter ma meilleure amie, Lina.</span> <span class="fr" dir="ltr" lang="fr" data-a="b47db2ebf0bb">Elle a trente ans et elle est vétérinaire.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="2e2628da93d6">Lina est une femme de taille moyenne.</span> <span class="fr" dir="ltr" lang="fr" data-a="8e8ef9cbad27">Elle a les cheveux longs et bruns et les yeux marron.</span> <span class="fr" dir="ltr" lang="fr" data-a="5ca6637b76e0">Elle a un visage ovale et un joli sourire.</span> <span class="fr" dir="ltr" lang="fr" data-a="7bc1c188f4f5">Elle est toujours bien habillée et elle a une apparence élégante.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="1ed4f5d101ec">Sur le plan moral, Lina est très gentille, calme et généreuse.</span> <span class="fr" dir="ltr" lang="fr" data-a="3b87d66943cc">Elle est aussi sociable et bienveillante avec les autres.</span> <span class="fr" dir="ltr" lang="fr" data-a="67b11bd90965">Elle aime aider les personnes qui ont besoin d'elle.</span> <span class="fr" dir="ltr" lang="fr" data-a="32f49671e334">Elle est sérieuse dans son travail, mais elle est aussi joyeuse et amusante avec ses amis.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="29d0dcfb74a4">C'est une personne honnête, patiente et attentionnée.</span> <span class="fr" dir="ltr" lang="fr" data-a="04692d681365">J'apprécie beaucoup Lina parce qu'elle est toujours présente pour ses proches.</span></p>
+<details><summary>الترجمة</summary><p>أحب أقدّم لكم أعز صاحبة عندي، لينا. عندها ٣٠ سنة ودكتورة بيطرية. طولها متوسط، شعرها طويل وبني وعينيها بني. وشها بيضاوي وابتسامتها حلوة. دايماً لابسة حلو وشكلها شيك. من ناحية الشخصية، لينا لطيفة جداً وهادية وكريمة. اجتماعية وحنينة مع الناس. بتحب تساعد اللي محتاجها. جادة في شغلها، بس مرحة ومسلية مع أصحابها. صادقة وصبورة ومهتمة. بقدّرها أوي لأنها دايماً موجودة لقرايبها وحبايبها.</p></details>
+</div>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a396870703a9">sociable</span></span><span class="ar">اجتماعي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6bf127e34f97">bienveillant, bienveillante</span></span><span class="ar">حنين / طيب النية</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="27a5128c9f94">attentionné, attentionnée</span></span><span class="ar">مهتم بالناس</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="9f8bc2f9b353">élégant, élégante</span></span><span class="ar">شيك</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="490552e6f2f0">ses proches</span></span><span class="ar">المقربين منه</span></p>
+</div>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="e5adcdd2797c">Quel âge a Lina et quelle est sa profession ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b47db2ebf0bb">Elle a trente ans et elle est vétérinaire.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="fdaec41628b6">Comment sont ses cheveux et ses yeux ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="8e8ef9cbad27">Elle a les cheveux longs et bruns et les yeux marron.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="773a5cd1badd">Citez trois qualités morales de Lina.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="6cc98a48b021">Lina est gentille, calme et généreuse.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="be322da4d19c">Comment est-elle avec ses amis ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="05322c467a1a">Elle est joyeuse et amusante avec ses amis.</span></details></li>
+<li><span>أربع صفات للشكل</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="dba787c5f205">longs, bruns, ovale, élégante</span></details></li>
+<li><span>أربع صفات للشخصية</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="e0c5219ac8ee">gentille, sociable, honnête, patiente</span></details></li>
+<li><span>تلات أدوات ملكية مع الاسم</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="55758b008a2d">ma meilleure amie, son travail, ses amis</span></details></li>
+<li><span>حوّل للنفي: <span class="fr" dir="ltr" lang="fr" data-a="1e4dadcf61ca">Elle est très gentille.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="56c355029745">Elle n'est pas très gentille.</span></details></li>
+<li><span>حوّل للنفي: <span class="fr" dir="ltr" lang="fr" data-a="3e4fa8a6160c">Elle a un joli sourire.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="a38ea471630a">Elle n'a pas un joli sourire.</span></details></li>
+</ol>
+<p class="tip">بعد النفي، un بتبقى de: <span class="fr" dir="ltr" lang="fr" data-a="c77059ad5120">Elle n’a pas de sourire.</span>. هنا un فضلت لأن النفي على كلمة joli مش على وجود الابتسامة. والشكلين مقبولين.</p>
+<h3>النص التاني: <span class="fr" dir="ltr" lang="fr" data-a="7e01416db940">Ma maison et ma chambre</span></h3>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="9d86e452f11a">Voici ma maison !</span> <span class="fr" dir="ltr" lang="fr" data-a="a8f236964c9a">Elle est grande et claire.</span> <span class="fr" dir="ltr" lang="fr" data-a="af0a009f2817">Au rez-de-chaussée, il y a un salon confortable, une cuisine moderne et une salle à manger.</span> <span class="fr" dir="ltr" lang="fr" data-a="248044c58e44">Dans le salon, il y a un grand canapé gris, une table basse et une télévision.</span> <span class="fr" dir="ltr" lang="fr" data-a="67550989f151">À l'étage, il y a trois chambres et une salle de bains.</span> <span class="fr" dir="ltr" lang="fr" data-a="d7f38bf2e276">Ma chambre est bleue.</span> <span class="fr" dir="ltr" lang="fr" data-a="912e0eebf404">Sur mon bureau, il y a mon ordinateur portable et une lampe rouge.</span> <span class="fr" dir="ltr" lang="fr" data-a="a1262ffe0208">J'adore ma chambre parce qu'elle est très calme.</span></p>
+<details><summary>الترجمة</summary><p>ده بيتي! كبير ومنوّر. في الدور الأرضي فيه صالة مريحة ومطبخ مودرن وسفرة. في الصالة فيه كنبة رمادي كبيرة وترابيزة واطية وتلفزيون. فوق فيه تلات أوض نوم وحمام. أوضتي زرقا. على مكتبي اللابتوب بتاعي ولمبة حمرا. بعشق أوضتي لأنها هادية أوي.</p></details>
+</div>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="1476313567b8">Comment est la maison ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="a8f236964c9a">Elle est grande et claire.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="9ba317c19fee">Qu'y a-t-il au rez-de-chaussée ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="01c9e97a889a">Il y a un salon, une cuisine et une salle à manger.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="e46d96954d39">De quelle couleur est le canapé ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="964e59be1eb4">Il est gris.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="ff86a648b08c">Combien y a-t-il de chambres à l'étage ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b36ea8ee5aa9">Il y a trois chambres.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="b579588c44df">Qu'est-ce qu'il y a sur le bureau ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="05cde4aaa431">Il y a un ordinateur portable et une lampe rouge.</span></details></li>
+</ol>
+<h3>النص التالت: <span class="fr" dir="ltr" lang="fr" data-a="20302f5de84a">Mes projets de vacances</span></h3>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="eab3540c756e">Dans deux semaines, c'est les vacances !</span> <span class="fr" dir="ltr" lang="fr" data-a="bc7517975f65">Je vais voyager en Espagne avec mon mari.</span> <span class="fr" dir="ltr" lang="fr" data-a="e210360e9edd">Nous prenons l'avion le samedi matin.</span> <span class="fr" dir="ltr" lang="fr" data-a="942c22e79002">Nous allons visiter la belle ville de Barcelone.</span> <span class="fr" dir="ltr" lang="fr" data-a="41bb1aed8f6d">Nous voulons voir les monuments célèbres, manger de la viande dans un petit restaurant et nous allons nous promener dans les parcs fleuris.</span> <span class="fr" dir="ltr" lang="fr" data-a="fd58cf97aabf">Nous allons rester une semaine dans un hôtel près du centre.</span> <span class="fr" dir="ltr" lang="fr" data-a="7af1ae59182f">J'ai déjà préparé ma valise avec des robes légères et des chaussures confortables.</span></p>
+<details><summary>الترجمة</summary><p>بعد أسبوعين الأجازة! هسافر إسبانيا مع جوزي. هناخد الطيارة يوم السبت الصبح. هنزور مدينة برشلونة الحلوة. عايزين نشوف الآثار المشهورة وناكل لحمة في مطعم صغير، وهنتمشى في الجناين المليانة ورد. هنقعد أسبوع في فندق قريب من وسط البلد. جهّزت شنطتي خلاص بفساتين خفيفة وجزم مريحة.</p></details>
+</div>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="1564441419e8">Quand part-on en vacances ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="1e738ff06e39">On part dans deux semaines, le samedi matin.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="b56499276aa6">Quel pays va-t-on visiter ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="a740be4dc40d">On va visiter l'Espagne.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="164a3b024d17">Quel moyen de transport utilise-t-on ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="56d1009ab73e">On prend l'avion.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="e4208e439674">Qu'est-ce qu'on veut faire à Barcelone ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="8d1ae80b02b4">On veut voir les monuments, manger de la viande et se promener dans les parcs.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="02606674a0b1">Où va-t-on loger ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="220a1e6176f1">Dans un hôtel près du centre.</span></details></li>
+</ol>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="4bb98023087a">se promener</span> · يتمشى</p><p><span class="fr" dir="ltr" lang="fr" data-a="cd43513536ae">je me promène</span><br><span class="fr" dir="ltr" lang="fr" data-a="0eb8f072d75d">tu te promènes</span><br><span class="fr" dir="ltr" lang="fr" data-a="6f4f637d99b9">il se promène</span><br><span class="fr" dir="ltr" lang="fr" data-a="e76bee349fd4">nous nous promenons</span><br><span class="fr" dir="ltr" lang="fr" data-a="1739a15aebda">vous vous promenez</span><br><span class="fr" dir="ltr" lang="fr" data-a="84adc046f87a">ils se promènent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="a04824a3392f">Nous nous promenons dans le parc.</span><span class="ar">بنتمشى في الجنينة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="099911a0751f">loger</span> · يقيم / يبات</p><p><span class="fr" dir="ltr" lang="fr" data-a="cc64391b6c61">je loge</span><br><span class="fr" dir="ltr" lang="fr" data-a="bb8ae209f05c">tu loges</span><br><span class="fr" dir="ltr" lang="fr" data-a="b20a6245eb28">il loge</span><br><span class="fr" dir="ltr" lang="fr" data-a="73597e91e23e">nous logeons</span><br><span class="fr" dir="ltr" lang="fr" data-a="3caff201a414">vous logez</span><br><span class="fr" dir="ltr" lang="fr" data-a="6df56f8dfb3a">ils logent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="0f87ca3e09bb">Nous logeons dans un petit hôtel.</span><span class="ar">بنبات في فندق صغير.</span></p></div></div>
+</div>
+<h3>النص الرابع: <span class="fr" dir="ltr" lang="fr" data-a="15e4908c6070">Les projets de Karim</span></h3>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="10c9b6f8089a">Karim travaille dans un magasin à Montréal.</span> <span class="fr" dir="ltr" lang="fr" data-a="5ab09fc02ced">Mais il veut changer sa vie.</span> <span class="fr" dir="ltr" lang="fr" data-a="e92e17ae89e0">Dans quelques mois, il va commencer un nouveau travail dans une entreprise.</span> <span class="fr" dir="ltr" lang="fr" data-a="0ac20cd3c13c">Il va travailler dans un bureau plus moderne et plus confortable.</span> <span class="fr" dir="ltr" lang="fr" data-a="ad9d3817f1a0">Il pense aussi qu'il va améliorer son français chaque jour.</span> <span class="fr" dir="ltr" lang="fr" data-a="994de9c8fa99">Il rêve d'un meilleur salaire et d'une vie plus facile.</span> <span class="fr" dir="ltr" lang="fr" data-a="04a6298fad8d">Il est parfois fatigué, mais il reste motivé.</span> <span class="fr" dir="ltr" lang="fr" data-a="23708f17096a">Il dit souvent : « Si je travaille dur, je réussirai. »</span></p>
+<details><summary>الترجمة</summary><p>كريم بيشتغل في محل في مونتريال. بس عايز يغيّر حياته. بعد كام شهر هيبدأ شغل جديد في شركة. هيشتغل في مكتب أحدث وأريح. وشايف كمان إنه هيحسّن الفرنساوي بتاعه كل يوم. بيحلم بمرتب أحسن وحياة أسهل. ساعات بيبقى تعبان، بس بيفضل متحمس. دايماً بيقول: «لو اشتغلت بجد، هنجح».</p></details>
+</div>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="96a3e8d369ad">Où travaille Karim maintenant ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="4fe8f5f5a702">Il travaille dans un magasin à Montréal.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="86275a13bfc6">Que va-t-il faire dans quelques mois ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="4c6d9397f6be">Il va commencer un nouveau travail dans une entreprise.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="fcef6c2c7c41">Comment sera son nouveau travail ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="19c32b49b7b4">Il sera plus moderne et plus confortable.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="228dff660f7b">Que veut-il améliorer ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="d345e908de26">Il veut améliorer son français.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="0f60b0ff2a3c">Comment est-il aujourd'hui ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="af1c077f85d4">Il est parfois fatigué, mais motivé.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="d90f3f8be8b7">Que dit-il pour rester motivé ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="f8becb6e71ae">Si je travaille dur, je réussirai.</span></details></li>
+</ol>
+<p class="p-h">صح ولا غلط؟</p>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="d0337d2ce9d2">Karim va rester au même travail.</span></span><details><summary>الإجابة</summary>Faux: هيبدأ شغل جديد.</details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="bca2fcd7bade">Il veut changer de travail.</span></span><details><summary>الإجابة</summary>Vrai</details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="e11832acf54e">Son futur travail sera plus confortable.</span></span><details><summary>الإجابة</summary>Vrai</details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="d1968c08d839">Il est démotivé.</span></span><details><summary>الإجابة</summary>Faux: متحمس.</details></li>
+</ol>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="5820f4c66119">améliorer</span> · يحسّن</p><p><span class="fr" dir="ltr" lang="fr" data-a="89703faee3d0">j'améliore</span><br><span class="fr" dir="ltr" lang="fr" data-a="72e30c0a18fb">tu améliores</span><br><span class="fr" dir="ltr" lang="fr" data-a="bde9bccd5700">il améliore</span><br><span class="fr" dir="ltr" lang="fr" data-a="fcb1fff7c04f">nous améliorons</span><br><span class="fr" dir="ltr" lang="fr" data-a="55e9bcb28b48">vous améliorez</span><br><span class="fr" dir="ltr" lang="fr" data-a="3d800ffe29c4">ils améliorent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="f2152e3c2f8d">J'améliore mon français chaque jour.</span><span class="ar">بحسّن الفرنساوي بتاعي كل يوم.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="e6e95f50f10c">rêver</span> · يحلم</p><p><span class="fr" dir="ltr" lang="fr" data-a="c537c3b11d82">je rêve</span><br><span class="fr" dir="ltr" lang="fr" data-a="feece9af30a9">tu rêves</span><br><span class="fr" dir="ltr" lang="fr" data-a="f3c26010193c">il rêve</span><br><span class="fr" dir="ltr" lang="fr" data-a="2547d55481e2">nous rêvons</span><br><span class="fr" dir="ltr" lang="fr" data-a="b8716c52f971">vous rêvez</span><br><span class="fr" dir="ltr" lang="fr" data-a="1e57f97318a5">ils rêvent</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="83b77fb516eb">Il rêve d'une vie plus facile.</span><span class="ar">بيحلم بحياة أسهل.</span></p></div></div>
+</div>
+<div class="practice">
+<p class="p-h">مفردات وقت الفراغ: كمّل الجملة</p>
+<ol class="qa">
+<li><span>Pendant mon ___, j'écoute de la musique.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="7b92c3f32121">Pendant mon temps libre, j'écoute de la musique.</span></details></li>
+<li><span>Mon frère joue au ___ avec ses amis.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="e28f29bd2b00">Mon frère joue au football avec ses amis.</span></details></li>
+<li><span>Le soir, nous regardons un ___ à la télévision.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="0921304c4195">Le soir, nous regardons un documentaire à la télévision.</span></details></li>
+<li><span>Elle va ___ au parc.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="ad3361d3b7c8">Elle va courir au parc.</span> أو <span class="fr" dir="ltr" lang="fr" data-a="5796a0fb26f1">Elle va souvent au parc.</span></details></li>
+<li><span>Je lis un ___ de journal.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="d68eb7bc47fb">Je lis un article de journal.</span></details></li>
+<li><span>Ils regardent les ___ tous les jours.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="e8df404afa36">Ils regardent les actualités tous les jours.</span></details></li>
+<li><span>Le ___, je sors avec mes amis.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="43da68c26e7e">Le week-end, je sors avec mes amis.</span></details></li>
+<li><span>Je fais du sport ___.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="1a2b47a76aaa">Je fais du sport deux fois par semaine.</span></details></li>
+<li><span>J'écoute de la ___ le soir.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="5c398311083f">J'écoute de la musique le soir.</span></details></li>
+</ol>
+</div>
+<div class="practice">
+<p class="p-h">اكتب جملة بكل تعبير</p>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="25e6e6a9b804">temps libre</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="9182d3c18fbc">J'ai du temps libre le vendredi.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="e1cfa6377b66">deux fois par semaine</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b8cbab9e4472">Je vais à la piscine deux fois par semaine.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="91bdb4d2ebdf">le week-end</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="6affdf7f1e22">Le week-end, je dors tard.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="7391b5fd1f41">faire du vélo</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="2dbe88c7d62e">J'aime faire du vélo au bord de la mer.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="f67a1883f392">voyager</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="a83b1c55402e">Je voudrais voyager en France.</span></details></li>
+</ol>
+</div>
+<h3>حوّل النص للمستقبل البسيط</h3>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="a26294be1e61">Je travaille dans un bureau.</span> <span class="fr" dir="ltr" lang="fr" data-a="22c021a364a5">Je commence le travail à neuf heures.</span> <span class="fr" dir="ltr" lang="fr" data-a="4fe8a555986d">Je parle avec mes collègues.</span> <span class="fr" dir="ltr" lang="fr" data-a="e929da87274f">Je fais des réunions.</span> <span class="fr" dir="ltr" lang="fr" data-a="34644738a4e7">Je finis le travail à dix-sept heures.</span></p>
+</div>
+<details><summary>الإجابة</summary><div class="reading"><p><span class="fr" dir="ltr" lang="fr" data-a="d169da6d4c5e">Je travaillerai dans un bureau.</span> <span class="fr" dir="ltr" lang="fr" data-a="b7de802d59d6">Je commencerai le travail à neuf heures.</span> <span class="fr" dir="ltr" lang="fr" data-a="b7aed61a113c">Je parlerai avec mes collègues.</span> <span class="fr" dir="ltr" lang="fr" data-a="4b22f17ff44e">Je ferai des réunions.</span> <span class="fr" dir="ltr" lang="fr" data-a="0155981e8b01">Je finirai le travail à dix-sept heures.</span></p></div></details>
+<div class="practice">
+<p class="p-h">تمارين نورا</p>
+<ol class="qa">
+<li><span>مستقبل قريب: Je ___ (travailler) demain.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="74a1aebe59d0">Je vais travailler demain.</span></details></li>
+<li><span>مستقبل قريب: Il ___ (manger) à midi.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="3135b361d52c">Il va manger à midi.</span></details></li>
+<li><span>مستقبل قريب: Nous ___ (commencer) un nouveau projet.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b76a9a114fe9">Nous allons commencer un nouveau projet.</span></details></li>
+<li><span>مستقبل قريب: Tu ___ (apprendre) le français.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="861a21c160a7">Tu vas apprendre le français.</span></details></li>
+<li><span>مستقبل قريب: Ils ___ (voyager) au Canada.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="34a3d2de3359">Ils vont voyager au Canada.</span></details></li>
+<li><span>كمّل الجملة: Je travaillerai… / Il parlera… / Nous finirons…</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="025483caac75">Je travaillerai dans une pharmacie.</span> · <span class="fr" dir="ltr" lang="fr" data-a="7930bd91416e">Il parlera avec son chef.</span> · <span class="fr" dir="ltr" lang="fr" data-a="500a383e8823">Nous finirons à midi.</span></details></li>
+<li><span>كمّل الجملة: Tu réussiras… / Ils iront…</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="f42182c27a6c">Tu réussiras ton examen.</span> · <span class="fr" dir="ltr" lang="fr" data-a="9537fc829ec6">Ils iront au Canada.</span></details></li>
+<li><span>حط صفة: Le travail est… / La voiture est… / La leçon est…</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="d2e075bb0add">Le travail est difficile.</span> · <span class="fr" dir="ltr" lang="fr" data-a="e2a80f37705a">La voiture est rapide.</span> · <span class="fr" dir="ltr" lang="fr" data-a="600dd5a75b93">La leçon est intéressante.</span></details></li>
+<li><span>حط صفة: Le film est… / La journée est…</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="a0f2308592b2">Le film est amusant.</span> · <span class="fr" dir="ltr" lang="fr" data-a="cec83e014fa5">La journée est longue.</span></details></li>
+<li><span>صحّح: des projets intéressant</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="a3177f9ab3f4">des projets intéressants</span></details></li>
+<li><span>صحّح: une étude fatigant</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="d831504265b5">une étude fatigante</span></details></li>
+<li><span>صحّح: une élève gentil</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="9a367595135a">une élève gentille</span></details></li>
+<li><span>صح ولا محتاج تصحيح؟ un travail difficile / le bureau moderne</span><details><summary>الإجابة</summary>الاتنين صح: <span class="fr" dir="ltr" lang="fr" data-a="df8d5d021e79">un travail difficile</span> · <span class="fr" dir="ltr" lang="fr" data-a="1c756d4f95bb">le bureau moderne</span></details></li>
+<li><span>مستقبل قريب: <span class="fr" dir="ltr" lang="fr" data-a="094c6aebee19">Karim travaille dans un bureau.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="e4ba4f1cd763">Karim va travailler dans un bureau.</span></details></li>
+<li><span>مستقبل بسيط: <span class="fr" dir="ltr" lang="fr" data-a="38bb81987136">Il travaille dans un magasin.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="f08b4e408da0">Il travaillera dans un magasin.</span></details></li>
+<li><span>حوّل للنفي: <span class="fr" dir="ltr" lang="fr" data-a="4e4328056a93">La vie est difficile.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="96ed3320e7cc">La vie n'est pas difficile.</span></details></li>
+<li><span>حوّل لسؤال: <span class="fr" dir="ltr" lang="fr" data-a="bb292d908d77">Il est motivé.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="2ed77c285b62">Est-il motivé ?</span></details></li>
+<li><span>ترجم: He is going to change his job.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="39266b9d229c">Il va changer de travail.</span></details></li>
+<li><span>ترجم: He will work in an office.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="49b9cfbd58a8">Il travaillera dans un bureau.</span></details></li>
+<li><span>ترجم: The job is difficult.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="d2e075bb0add">Le travail est difficile.</span></details></li>
+</ol>
+</div>
+<h3>كلام</h3>
+<p>كلمات تفيدك في الوصف:</p>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="0855ecf0f8f5">une armoire</span></span><span class="ar">دولاب</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="8c3097c37289">un tapis</span></span><span class="ar">سجادة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ebb51bfee47f">un lit</span></span><span class="ar">سرير</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a29041739d7a">sombre</span></span><span class="ar">ضلمة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2ce05b1a8c4a">à côté de</span></span><span class="ar">جنب</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="4b932fa47b03">en face de</span></span><span class="ar">قصاد</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c42f1b72ae17">sous</span></span><span class="ar">تحت</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="5ace4ed4acb5">un quartier</span></span><span class="ar">حي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b5fd03edc938">un marché</span></span><span class="ar">سوق</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="35b38d253d4c">une rue piétonne</span></span><span class="ar">شارع مشاة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="82f167a41cff">au centre-ville</span></span><span class="ar">في وسط البلد</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b391231aefc3">près de chez moi</span></span><span class="ar">قريب من بيتي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="558df23b2aab">loin du bruit</span></span><span class="ar">بعيد عن الدوشة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="25f42076cd39">au coin de la rue</span></span><span class="ar">على الناصية</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="67e90e253939">coloré, colorée</span></span><span class="ar">ملوّن</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="0a5f3e403c4a">bondé, bondée</span></span><span class="ar">زحمة أوي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ad4d4b138cb3">boire un verre</span></span><span class="ar">نشرب حاجة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="fa810b3ddd3d">discuter</span></span><span class="ar">ندردش</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="72e3ad8ce0ef">faire du shopping</span></span><span class="ar">نعمل شوبينج</span></p>
+</div>
+<div class="oral"><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="52e2a7c427f0">Ma pièce préférée</span></p><p>وصف الأوضة اللي بتحبها في ٥ أو ٦ جمل: حجمها، العفش، وإحساسك فيها.</p><details><summary>مثال</summary>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ab2981707230">Ma pièce préférée est le salon.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6b7370c07230">Il est grand et lumineux.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="d26c966f126f">Il y a un canapé confortable et un tapis rouge.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f1b17aa0bfd3">En face du canapé, il y a une télévision.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c304597c4000">J'adore cette pièce parce qu'elle est calme.</span></span></p>
+</details></div>
+<div class="oral"><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="753e6fe7e5d8">Un lieu que j’aime</span></p><p>اختار مكان: جنينة، كافيه، أو حي. قول هو فين، شكله إيه، وبتعمل فيه إيه.</p><details><summary>مثال</summary>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="d0a60ed84efd">J'aime un petit café près de chez moi.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e81d76ab4d68">Il se trouve au coin de la rue.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="adaafd2b3c94">C'est un endroit animé mais agréable.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="309a4e8647c5">On peut boire un verre et discuter avec des amis.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1b4833cb2919">J'adore cet endroit parce que les gens sont gentils.</span></span></p>
+</details></div>
+<p class="p-h">حوار سريع: رد بصوت عالي</p>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="064f6b79e630">Tu vas changer de travail ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="54ec6d25e046">Oui, je vais changer de travail dans quelques mois.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="3a4dffe95c68">Tu vas apprendre le français ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="8113019fc6d3">Oui, je vais apprendre le français chaque jour.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="91cb315464f5">Tu vas voyager ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="481da4d95cbe">Oui, je vais voyager au Canada.</span></details></li>
+</ol>
+<div class="oral"><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="31196ed4539a">Mon futur</span></p><p>اتكلم دقيقة أو اتنين: شغلك دلوقتي، هتعمل إيه، عايز تغيّر إيه، وليه متحمس.</p><details><summary>مثال</summary>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6df427b2a62a">Je travaille dans une pharmacie.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="5520df335596">Mais je vais apprendre le français.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="cbae35ae45ee">Je vais changer ma vie.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="526ef63713fa">Je veux vivre au Canada avec ma famille.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="fabfefa56c3a">Je suis motivé parce que j'ai un grand projet.</span></span></p>
+</details></div>
+<div class="videos"><p class="v-h">فيديوهات الحصص</p>
+<a href="https://drive.google.com/file/d/1sNXLYpfXtnKrFLXejSWJHnz2Ltq6fVEC/view" target="_blank">▶ ليندا: السيانس 5، الجزء الأول</a>
+<a href="https://drive.google.com/file/d/1SEKtAtX0A0qMjERPnEa6TrjDnHB45aq6/view" target="_blank">▶ ليندا: السيانس 5، الجزء التاني</a>
+<a href="https://drive.google.com/file/d/1omhgzXoBT8FOVDPqI2O2qAZUDtP-2BPq/view" target="_blank">▶ نورا: السيانس 4</a>
+</div>
+</section>
+
+
+<section class="chapter" id="ch9">
+<p class="num">الفصل التاسع</p>
+<h2>اختبار الأسبوع</h2>
+<p class="lead">عشر أسئلة من كل اللي فات. لو جبت ٨ أو أكتر، انت جاهز للأسبوع الجاي.</p>
+<ol class="qa">
+<li><span>Hier, nous ___ (regarder) un film.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="4a20d20d6832">Hier, nous avons regardé un film.</span></details></li>
+<li><span>Elle ___ (partir) à midi.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="f64a6e33a5b2">Elle est partie à midi.</span></details></li>
+<li><span>Je ___ (boire) un café.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b28e7814957c">J'ai bu un café.</span></details></li>
+<li><span>Ils ___ (se réveiller) tôt.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="7021afd6ebe0">Ils se sont réveillés tôt.</span></details></li>
+<li><span>حوّل للنفي: <span class="fr" dir="ltr" lang="fr" data-a="a2f2628e9847">J'ai compris.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="fabf35d8c08b">Je n'ai pas compris.</span></details></li>
+<li><span>Quand j'étais petit, je ___ (jouer) au football.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="569b6454cca1">Quand j'étais petit, je jouais au football.</span></details></li>
+<li><span>Je dormais quand il ___ (arriver).</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b65f28c8949f">Je dormais quand il est arrivé.</span></details></li>
+<li><span>Je vais au cinéma avec mes amis. Je vais au cinéma avec ___.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="04eec4a0de9b">Je vais au cinéma avec eux.</span></details></li>
+<li><span>Je joue ___ piano et je joue ___ tennis.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="2a2c50adf830">Je joue du piano et je joue au tennis.</span></details></li>
+<li><span>اوصف شقة في جملتين.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="9c4d13fd9359">Il y a trois chambres et un balcon.</span> · <span class="fr" dir="ltr" lang="fr" data-a="380d702e541d">Elle est lumineuse et calme.</span></details></li>
+</ol>
+<p class="end">خلصت الأسبوع. الليلة احكي يومك بالماضي في خمس جمل: صحيت، رحت، أكلت، شفت، ونمت.</p>
+</section>
+</main>
+<a id="home" href="../" aria-label="الرئيسية">→ الأسابيع</a>
+<button id="theme" aria-label="تغيير الوضع">◐</button>
+<div id="toast"></div>
+<script>
+(() => {
+  const audio = new Audio();
+  let cur = null, tt;
+  const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800); };
+  const stop = () => { if (cur) cur.classList.remove('playing'); cur = null; };
+  audio.addEventListener('ended', stop);
+  // If the file fails: try once more straight from the internet, then let the device's French voice read it.
+  const speak = (el) => {
+    const s = window.speechSynthesis;
+    if (!s) { el.classList.add('missing'); toast('الصوت مش متاح على الجهاز ده'); stop(); return; }
+    s.cancel();
+    const u = new SpeechSynthesisUtterance(el.textContent.replace(/[→←↔·|\/]+/g, ', ').trim());
+    u.lang = 'fr-FR'; u.rate = 0.85;
+    const v = s.getVoices().find((x) => /^fr[-_]FR/i.test(x.lang)) || s.getVoices().find((x) => /^fr/i.test(x.lang));
+    if (v) u.voice = v;
+    u.onend = u.onerror = () => { if (cur === el) stop(); };
+    s.speak(u);
+  };
+  audio.addEventListener('error', () => {
+    const el = cur; if (!el) return;
+    if (!el.dataset.retry) { el.dataset.retry = '1'; audio.src = 'audio/' + el.dataset.a + '.mp3?r=' + Date.now(); audio.play().catch(() => {}); return; }
+    speak(el);
+  });
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('.fr');
+    if (!el || el.closest('summary')) return;
+    if (cur === el && !audio.paused) { audio.currentTime = 0; audio.play(); return; }
+    stop();
+    cur = el; el.classList.add('playing');
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    audio.src = 'audio/' + el.dataset.a + '.mp3';
+    audio.play().catch(() => {});
+  });
+  document.querySelectorAll('.hero img').forEach((img) => {
+    const hide = () => img.closest('.hero').classList.add('noimg');
+    img.addEventListener('error', hide);
+    if (img.complete && !img.naturalWidth) hide();
+  });
+  document.getElementById('theme').addEventListener('click', () => {
+    const d = document.documentElement, t = d.dataset.theme === 'dark' ? 'paper' : 'dark';
+    d.dataset.theme = t; try { localStorage.setItem('fr-theme', t); } catch (e) {}
+  });
+  const bar = document.getElementById('bar');
+  const top = document.getElementById('top'), label = top.querySelector('span');
+  const chapters = [...document.querySelectorAll('.chapter')];
+  addEventListener('scroll', () => {
+    const h = document.documentElement; bar.style.width = (100 * h.scrollTop / (h.scrollHeight - h.clientHeight)) + '%';
+    let c = null; for (const ch of chapters) if (ch.getBoundingClientRect().top < 80) c = ch;
+    top.classList.toggle('show', !!c);
+    if (c) label.textContent = c.querySelector('.num').textContent + ' · ' + c.querySelector('h2').textContent;
+  }, { passive: true });
+  // remember where the reader stopped (read by the app home screen)
+  const wk = location.pathname.split('/').filter(Boolean).slice(-2, -1)[0] || 'week';
+  let saveT;
+  addEventListener('scroll', () => {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      const h = document.documentElement, pct = Math.round(100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight));
+      let c = null; for (const ch of chapters) if (ch.getBoundingClientRect().top < 120) c = ch;
+      try {
+        localStorage.setItem('fr-last', JSON.stringify({ w: wk, ch: c ? c.id : '', label: c ? c.querySelector('h2').textContent : '', t: Date.now() }));
+        const k = 'fr-prog-' + wk, old = +localStorage.getItem(k) || 0;
+        if (pct > old) localStorage.setItem(k, pct);
+      } catch (e) {}
+    }, 400);
+  }, { passive: true });
+  // offline: register the app worker, then quietly store this week's audio and images
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+  if ('caches' in window) {
+    const urls = [...new Set([...document.querySelectorAll('.fr')].map((e) => 'audio/' + e.dataset.a + '.mp3'))]
+      .concat([...document.querySelectorAll('img')].map((i) => i.getAttribute('src')));
+    const go = async () => {
+      const c = await caches.open('fr-media-v2');
+      for (const u of urls) { const abs = new URL(u, location.href).href; if (!(await c.match(abs))) { try { await c.add(abs); } catch (e) {} } }
+    };
+    setTimeout(go, 2500);
+  }
+})();
+</script>
+</body>
+</html>
