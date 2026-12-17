@@ -693,7 +693,7 @@ details[open]{color:var(--ok)}
     const urls = [...new Set([...document.querySelectorAll('.fr')].map((e) => 'audio/' + e.dataset.a + '.mp3'))]
       .concat([...document.querySelectorAll('img')].map((i) => i.getAttribute('src')));
     const go = async () => {
-      const c = await caches.open('fr-media-v2');
+      const c = await caches.open('fr-media-v3');
       for (const u of urls) { const abs = new URL(u, location.href).href; if (!(await c.match(abs))) { try { await c.add(abs); } catch (e) {} } }
     };
     setTimeout(go, 2500);

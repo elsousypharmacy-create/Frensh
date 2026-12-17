@@ -2,7 +2,7 @@
 // Pages (HTML) are network-first so new content shows up; audio, images and fonts are cache-first
 // so a week that was opened once keeps working without internet.
 const SHELL = 'fr-shell-v2';
-const MEDIA = 'fr-media-v2';
+const MEDIA = 'fr-media-v3';
 const CORE = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
