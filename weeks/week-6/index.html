@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Semaine 6 · فرنساوي A1</title>
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#f6f4ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="فرنساوي A1">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout idea: a calm textbook. One narrow reading column, generous space between blocks,
+   French always on the left and Arabic on the right in aligned rows separated by hairlines. */
+:root,[data-theme="paper"]{
+  --bg:#f6f4ef; --paper:#fffdf9; --tint:#f0ece3; --line:#e3ded3;
+  --fg:#1c1e23; --muted:#6c707a; --fr:#1d4ed8; --fr-soft:rgba(29,78,216,.08);
+  --accent:#b4531f; --accent-soft:rgba(180,83,31,.08); --ok:#1f7a4d; --warn:#b42318;
+  --shadow:0 18px 40px rgba(40,30,10,.12); color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0d0e11; --paper:#15171c; --tint:#1b1e25; --line:#262a33;
+  --fg:#ebe8e1; --muted:#9a9fab; --fr:#9cc0ff; --fr-soft:rgba(156,192,255,.10);
+  --accent:#f0c674; --accent-soft:rgba(240,198,116,.10); --ok:#7fd1a3; --warn:#ff9b8a;
+  --shadow:0 18px 40px rgba(0,0,0,.5); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Cairo",system-ui,sans-serif;font-size:18px;line-height:1.9;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:0 24px 140px}
+h1,h2,h3{margin:0;line-height:1.3}
+p{margin:0 0 18px}
+
+/* French text: tappable */
+.fr{color:var(--fr);font-weight:600;cursor:pointer;border-radius:6px;padding:1px 4px;unicode-bidi:isolate;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+.fr:hover{background:var(--fr-soft)}
+.fr.playing{background:var(--fr);color:var(--paper)}
+.fr.missing{outline:1px dashed var(--muted)}
+
+/* cover */
+.cover{position:relative;margin:0 -24px 8px;min-height:460px;display:flex;align-items:flex-end;overflow:hidden;border-radius:0 0 28px 28px}
+.cover .hero{position:absolute;inset:0;margin:0;border-radius:0;aspect-ratio:auto;box-shadow:none}
+.cover .hero img{width:100%;height:100%;object-fit:cover}
+.cover .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,12,.92) 10%,rgba(10,10,12,.25) 65%,rgba(10,10,12,.05))}
+.cover-text{position:relative;padding:40px 28px 34px;color:#fff}
+.kicker{direction:ltr;text-align:right;letter-spacing:.2em;text-transform:uppercase;font-size:13px;font-weight:700;color:#f3c98b;margin:0 0 4px}
+.cover h1{font-size:50px;font-weight:800;margin:0 0 8px}
+.sub{font-size:20px;margin:0 0 6px;opacity:.95}
+.meta{font-size:15px;opacity:.7;margin:0}
+
+.hero{margin:0 0 28px;border-radius:20px;overflow:hidden;aspect-ratio:16/9;background:var(--tint);box-shadow:var(--shadow)}
+.hero img{display:block;width:100%;height:100%;object-fit:cover}
+.hero.noimg{display:none}
+
+/* sections */
+.opening,.chapter{padding:56px 0 16px}
+.opening h2{font-size:28px;margin-bottom:18px}
+.num{display:inline-block;font-size:14px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 14px;margin:0 0 12px}
+.chapter h2{font-size:34px;font-weight:800;margin:0 0 16px}
+.chapter h2 .fr{font-weight:800;padding:0}
+.lead{font-size:20px;line-height:1.9;color:var(--fg);opacity:.85;margin-bottom:8px}
+h3{font-size:21px;font-weight:800;margin:52px 0 16px;display:flex;align-items:center;gap:10px}
+h3::before{content:"";width:6px;height:22px;border-radius:3px;background:var(--accent);flex:none}
+
+/* bilingual rows: French left, Arabic right, aligned like a table */
+.ex{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:baseline;direction:ltr;margin:0;padding:13px 2px;border-bottom:1px solid var(--line)}
+:not(.ex)+.ex{border-top:1px solid var(--line);margin-top:6px}
+.ex>.frcol{direction:ltr;text-align:left}
+.ex>.frcol:only-child{grid-column:1/-1}
+.ex .ar{direction:rtl;text-align:right;color:var(--muted);font-size:16px;line-height:1.7}
+.ex+:not(.ex){margin-top:22px}
+.formula{direction:ltr;text-align:center;font-weight:700;background:var(--tint);border-radius:14px;padding:14px;color:var(--accent);margin:8px 0 18px;letter-spacing:.02em}
+
+/* tables */
+table.conj{width:100%;border-collapse:collapse;margin:6px 0 22px;direction:ltr;background:var(--paper);border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.conj td,.conj th{padding:13px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.conj tr:last-child td,.conj tr:last-child th{border-bottom:none}
+.conj th{direction:rtl;text-align:right;color:var(--muted);font-weight:600;font-size:15px;width:36%;background:var(--tint)}
+.conj td+td{border-left:1px solid var(--line)}
+
+/* callouts */
+.note,.tip{border-radius:18px;padding:18px 22px;margin:26px 0;background:var(--accent-soft);border-right:4px solid var(--accent)}
+.note .ex{border-color:rgba(127,127,127,.18)}
+.note.warn{background:rgba(180,35,24,.06);border-right-color:var(--warn)}
+.note-h{font-weight:800;color:var(--accent);margin-bottom:8px;font-size:17px}
+.note.warn .note-h{color:var(--warn)}
+.tip{color:var(--fg)}
+
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
+.toc a{background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:14px;padding:12px 16px;color:var(--fg);text-decoration:none;font-weight:700;font-size:16px}
+
+/* cards */
+.cards3,.cards2,.verbs{display:grid;gap:14px;margin:10px 0 24px}
+.cards3{grid-template-columns:repeat(3,1fr)}
+.cards2,.verbs{grid-template-columns:1fr 1fr}
+.cards3>div,.cards2>div,.verbs>div,.oral{background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:18px;padding:18px}
+.cards3 p,.cards2 p{font-size:16px;line-height:1.8}
+.cards3 .ex,.cards2 .ex{grid-template-columns:1fr;gap:2px;padding:8px 0;border:none;margin:0}
+.cards3 .ex .ar,.cards2 .ex .ar{text-align:left;direction:rtl;text-align:right}
+.card-h{font-weight:800;margin:0 0 8px;font-size:17px}
+.words p{font-size:16px;line-height:2.2}
+.verbs p{direction:ltr;text-align:left;font-size:16px;line-height:2.1;margin:0}
+.verbs .card-h{direction:rtl;text-align:right}
+.verbs .eg{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.verbs .eg p{line-height:1.7;margin:0 0 8px;font-size:15px}
+.verbs .eg p:last-child{margin:0}
+.verbs .eg .ar{display:block;direction:rtl;text-align:right;color:var(--muted);font-size:14px;font-weight:500}
+.neg{color:var(--muted)}
+.dict{background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:18px;padding:4px 20px}
+.dict p{margin:0;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+.dict p:last-child{border-bottom:none}
+.oral{margin-bottom:14px}
+.oral .ex{grid-template-columns:1fr}
+
+
+/* chips for short French bits */
+.keys{display:flex;flex-wrap:wrap;gap:8px;direction:ltr;margin:-6px 0 20px}
+.keys .fr{background:var(--fr-soft);padding:4px 14px;border-radius:999px}
+.words .ex{grid-template-columns:1fr 1fr;padding:8px 0;border-bottom:1px solid var(--line)}
+.words .ex:last-child{border-bottom:none}
+.dict .ex{border-top:none;margin:0}
+.dict .ex:last-child{border-bottom:none}
+.dict .frcol .fr:first-child{display:block;font-weight:800;font-size:17px;padding-left:4px}
+.dict .frcol .fr+.fr{font-weight:500;color:var(--fg);opacity:.85}
+.verbs p .fr{display:inline-block;padding:0 4px}
+
+/* teacher videos */
+.videos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:30px 0;padding:16px 18px;border-radius:18px;background:var(--fr-soft)}
+.v-h{width:100%;margin:0 0 4px;font-weight:700;color:var(--fr);font-size:15px}
+.videos a{direction:ltr;background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:999px;padding:6px 16px;color:var(--fg);text-decoration:none;font-size:15px;font-weight:600}
+
+/* exercises */
+.practice{margin-top:40px;padding:22px;border-radius:22px;background:var(--tint)}
+.p-h{font-weight:800;margin:30px 0 12px;font-size:18px}
+.practice>.p-h:first-child{margin-top:0}
+ol.qa{margin:0 0 14px;padding:0 24px 0 0;counter-reset:q}
+ol.qa li{margin:0 0 10px;padding:14px 16px;background:var(--paper);border-radius:14px;box-shadow:0 0 0 1px var(--line)}
+ol.qa li::marker{color:var(--muted);font-weight:700}
+ol.qa li>span{direction:ltr;unicode-bidi:plaintext;display:block;font-weight:500}
+details summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:700;margin-top:8px;list-style:none;width:max-content}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"＋ "}
+details[open] summary::before{content:"－ "}
+details[open]{color:var(--ok)}
+.reading{background:var(--paper);border-radius:20px;padding:22px 24px;margin:0 0 18px;box-shadow:0 0 0 1px var(--line)}
+.reading>p{direction:ltr;text-align:left;line-height:2.1;font-size:18px}
+.reading .fr{font-weight:500;color:var(--fg)}
+.reading .fr:hover,.reading .fr.playing{color:var(--fr)}
+.reading .fr.playing{color:var(--paper)}
+.reading details p{direction:rtl;text-align:right;color:var(--muted);font-size:16px;margin-top:10px}
+.end{text-align:center;color:var(--muted);margin-top:40px}
+
+/* chrome */
+#bar{position:fixed;top:0;right:0;height:3px;background:var(--accent);width:0;z-index:9}
+#top{position:fixed;top:0;left:0;right:0;z-index:8;display:flex;justify-content:center;pointer-events:none;transform:translateY(-120%);transition:transform .25s}
+#top.show{transform:none}
+#top span{margin-top:12px;background:color-mix(in srgb,var(--paper) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line),0 6px 20px rgba(0,0,0,.08);border-radius:999px;padding:6px 18px;font-size:14px;font-weight:700}
+#home{position:fixed;top:12px;right:12px;z-index:9;height:38px;padding:0 14px;border-radius:999px;display:flex;align-items:center;gap:6px;background:var(--paper);color:var(--fg);box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.12);font-size:14px;font-weight:700;text-decoration:none;opacity:.92}
+#theme{position:fixed;top:12px;left:12px;z-index:9;width:38px;height:38px;border-radius:50%;opacity:.85;border:none;background:var(--paper);color:var(--fg);box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.12);font-size:20px;cursor:pointer}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;transition:transform .25s;z-index:9}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+@media (max-width:640px){
+  body{font-size:17px}
+  .cover h1{font-size:38px} .chapter h2{font-size:28px}
+  .cards3,.cards2,.verbs,.toc{grid-template-columns:1fr}
+  .ex{grid-template-columns:1fr;gap:2px}
+  .ex .ar{text-align:left;direction:rtl;text-align:right}
+  .cover{min-height:380px}
+}
+</style>
+<script>try{const t=localStorage.getItem('fr-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<div id="bar"></div>
+<div id="top"><span></span></div>
+<main>
+
+<header class="cover">
+  <figure class="hero"><img src="img/cover.jpg" alt=""></figure>
+  <div class="cover-text">
+    <p class="kicker">A1 · Semaine 6</p>
+    <h1>الأسبوع السادس</h1>
+    <p class="sub">إمتى تستعمل أنهي ماضي، ne… que، وإزاي تحكي عن مستقبلك</p>
+    <p class="meta">ليندا: السيانس 6 · نورا: السيانس 5</p>
+  </div>
+</header>
+<section class="opening">
+  <h2>قبل ما تبدأ</h2>
+  <p>الأسبوع اللي فات اتعلمت الماضيين كل واحد لوحده. الأسبوع ده هتعرف تختار بينهم وانت بتحكي، ودي أكتر حاجة بتفرق في الامتحان.</p>
+  <p>بعدها قاعدة صغيرة ومفيدة جداً: ne… que يعني «بس». وبعدها المستقبل البسيط وجمل الأحلام، عشان تقدر تتكلم عن خططك من غير ما تتلخبط.</p>
+  <p>وفي الآخر نصوص نورا: بنت رايحة مونتريال، وراجل وصل كندا، وقصة كريم، وتمارين وكلام.</p>
+  <p class="tip">لو وقتك ضيق: الفصل الأول والرابع. دول قلب الأسبوع.</p>
+  <nav class="toc">
+<a href="#ch1">١ · أنهي ماضي؟</a>
+<a href="#ch2">٢ · ne… que</a>
+<a href="#ch3">٣ · مراجعة سريعة</a>
+<a href="#ch4">٤ · المستقبل والأحلام</a>
+<a href="#ch5">٥ · حكايات بالماضي</a>
+<a href="#ch6">٦ · تطبيق نورا</a>
+<a href="#ch7">٧ · اختبار الأسبوع</a>
+</nav></section>
+
+
+<section class="chapter" id="ch1">
+<figure class="hero"><img src="img/ch1.jpg" alt=""></figure>
+<p class="num">الفصل الأول</p>
+<h2><span class="fr" dir="ltr" lang="fr" data-a="91d2987645dd">Imparfait ou passé composé ?</span></h2>
+<p class="lead">الحكاية فيها حاجتين: الخلفية والأحداث. الخلفية imparfait، والأحداث passé composé.</p>
+<p>اتخيّل فيلم: الكاميرا الأول بتوريك المكان والجو والناس. ده imparfait. وبعدين حاجة بتحصل: حد دخل، حد وقع، حد كسب. ده passé composé.</p>
+<table class="conj">
+<tr><th>imparfait · الخلفية</th><th>passé composé · الحدث</th></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="9b1dbbee6975">Le stade était grand.</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="9c6c4785231d">Le Brésilien a gagné.</span></td></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="b0b5e0454de7">Les gens criaient.</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="c9cd1b20432e">On a donné le départ.</span></td></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="1dff2b080e86">J'étais content.</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="8b4fabdfa256">Ils ont commencé à courir.</span></td></tr>
+</table>
+<p>الترجمة: الاستاد كان كبير / البرازيلي كسب. الناس كانت بتزعق / اتدّت إشارة البداية. كنت مبسوط / بدأوا يجروا.</p>
+<h3>١. الجو والمكان، قصاد الأحداث ورا بعض</h3>
+<p>الـ imparfait بيوصف: الساعة كام، الجو، المكان، الناس، والإحساس. الـ passé composé بيعدّ الأحداث واحد ورا التاني.</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="457a71f6a9e1">Il était onze heures du matin.</span></span><span class="ar">الوقت: كانت الساعة حداشر الصبح.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="dd41679a5390">Le ciel était bleu, il y avait des nuages.</span></span><span class="ar">الجو: السما كانت زرقا وكان فيه سحاب.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="9b1dbbee6975">Le stade était grand.</span></span><span class="ar">المكان: الاستاد كان كبير.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b0b5e0454de7">Les gens criaient.</span></span><span class="ar">الناس: الناس كانت بتزعق.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="dea206d33815">J'étais content d'être ici.</span></span><span class="ar">الإحساس: كنت مبسوط إني هنا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="db329c5ae79d">Les athlètes se sont préparés.</span></span><span class="ar">حدث ١: اللاعيبة اتجهزوا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c9cd1b20432e">On a donné le départ.</span></span><span class="ar">حدث ٢: اتدّت إشارة البداية.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="8b4fabdfa256">Ils ont commencé à courir.</span></span><span class="ar">حدث ٣: بدأوا يجروا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="9c6c4785231d">Le Brésilien a gagné.</span></span><span class="ar">حدث ٤: البرازيلي كسب.</span></p>
+<h3>٢. عادة زمان، قصاد حاجة اتكررت في مدة محددة</h3>
+<p>لو مفيش نهاية واضحة وكانت عادة: imparfait. لو فيه مدة ليها أول وآخر، حتى لو اتكررت: passé composé. كلمات العادة: <span class="fr" dir="ltr" lang="fr" data-a="53f302e91a86">tous les ans</span> كل سنة، <span class="fr" dir="ltr" lang="fr" data-a="b70113686a85">souvent</span> كتير، <span class="fr" dir="ltr" lang="fr" data-a="e33a07229659">régulièrement</span> بانتظام، <span class="fr" dir="ltr" lang="fr" data-a="aaadc0a2e9ce">avant</span> زمان.</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1507f25685f7">Quand j'étais petit, j'allais en France tous les ans.</span></span><span class="ar">وأنا صغير كنت بروح فرنسا كل سنة.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1215813f85b8">Quand j'habitais à Paris, je visitais régulièrement le musée.</span></span><span class="ar">لما كنت ساكن في باريس كنت بزور المتحف بانتظام.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6462d74edb9c">Avant, il travaillait ici, mais il est parti.</span></span><span class="ar">زمان كان بيشتغل هنا، بس مشي.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="bf4d34b2c5e0">Je suis allé en France chaque année entre 1998 et 2006.</span></span><span class="ar">رحت فرنسا كل سنة من ١٩٩٨ لـ ٢٠٠٦.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ec4deee9e992">Ils ont visité ce musée quatre fois cette semaine.</span></span><span class="ar">زاروا المتحف ده أربع مرات الأسبوع ده.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="bc2af0010d74">Ils ont dansé toute la nuit.</span></span><span class="ar">رقصوا طول الليل.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="9fd83c3702c4">Il a travaillé ici pendant huit ans.</span></span><span class="ar">اشتغل هنا تمن سنين.</span></p>
+<p class="tip">خلي بالك من <span class="fr" dir="ltr" lang="fr" data-a="de97d746005a">pendant huit ans</span>: تمن سنين مدة طويلة، بس ليها أول وآخر، فبتاخد passé composé.</p>
+<h3>٣. حاجة كانت شغالة، وحاجة قطعتها</h3>
+<p>الحاجة اللي كانت مستمرة imparfait، واللي قطعتها فجأة passé composé. كلمات المفاجأة: <span class="fr" dir="ltr" lang="fr" data-a="0ff920955fdb">tout à coup</span> فجأة، <span class="fr" dir="ltr" lang="fr" data-a="70d2b886edd3">quand</span> لما، <span class="fr" dir="ltr" lang="fr" data-a="c6a2478146e0">un jour</span> في يوم.</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="096b575b6b02">J'étais à la banque quand tout à coup un cambrioleur est entré.</span></span><span class="ar">كنت في البنك، وفجأة حرامي دخل.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="5e3e82dd4ef7">Je marchais dans la rue quand la pluie a commencé à tomber.</span></span><span class="ar">كنت ماشي في الشارع لما المطرة بدأت تنزل.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="fac760dfcf39">Il cherchait du travail, et un jour il a trouvé un emploi.</span></span><span class="ar">كان بيدوّر على شغل، وفي يوم لقى شغلانة.</span></p>
+<h3>٤. الشخصية والمشاعر، قصاد تغيير حصل بسبب حدث</h3>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="5608f36311b0">J'avais peur des chiens.</span></span><span class="ar">كنت بخاف من الكلاب (طبع).</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="aa51a09e6005">C'était une personne triste.</span></span><span class="ar">كان إنسان حزين (صفة).</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="517e2a8a1689">Elle aimait les fleurs.</span></span><span class="ar">كانت بتحب الورد.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="39d4fc5bcb43">J'ai eu peur quand le chien a aboyé.</span></span><span class="ar">اتخضيت لما الكلب نبح (لحظة).</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="49c7712b8657">Je suis devenu triste en entendant ton histoire.</span></span><span class="ar">زعلت لما سمعت حكايتك.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e2540f13b4be">Il a aimé les fleurs que tu as achetées.</span></span><span class="ar">عجبه الورد اللي اشتريته.</span></p>
+<div class="note"><p class="note-h">اختبار سريع وانت بتكتب</p><p>اسأل نفسك: الجملة دي بتوصف ولا بتقول حصل إيه؟ بتوصف يبقى imparfait، حصل حاجة يبقى passé composé.</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="d53aaf5b6630">Il faisait froid, alors j'ai mis mon manteau.</span></span><span class="ar">الجو كان برد (وصف)، فلبست البالطو (حدث).</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f455f80a9385">Nous dormions quand le téléphone a sonné.</span></span><span class="ar">كنا نايمين لما التليفون رن.</span></p>
+</div>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="9d62f39f9143">faire</span> · يعمل</p><p><span class="fr" dir="ltr" lang="fr" data-a="973724a3dad2">je faisais</span><br><span class="fr" dir="ltr" lang="fr" data-a="d7c0d78292c8">tu faisais</span><br><span class="fr" dir="ltr" lang="fr" data-a="528ad704a8d1">il faisait</span><br><span class="fr" dir="ltr" lang="fr" data-a="a3d8a1fd588e">nous faisions</span><br><span class="fr" dir="ltr" lang="fr" data-a="f6cd672cdfb2">vous faisiez</span><br><span class="fr" dir="ltr" lang="fr" data-a="e40133768b06">ils faisaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="7d9977da1b95">Il faisait beau ce jour-là.</span><span class="ar">الجو كان حلو اليوم ده.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="3f7a5e618586">aller</span> · يروح</p><p><span class="fr" dir="ltr" lang="fr" data-a="7cc3f2fcb061">j'allais</span><br><span class="fr" dir="ltr" lang="fr" data-a="4e1245eab290">tu allais</span><br><span class="fr" dir="ltr" lang="fr" data-a="e7a4c6ea3724">il allait</span><br><span class="fr" dir="ltr" lang="fr" data-a="e7fb0074dced">nous allions</span><br><span class="fr" dir="ltr" lang="fr" data-a="8c5b19ce8b3a">vous alliez</span><br><span class="fr" dir="ltr" lang="fr" data-a="36045485f7d1">ils allaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="de5b1a4bfbfc">J'allais à l'école à pied.</span><span class="ar">كنت بروح المدرسة مشي.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="4643f5ef6824">habiter</span> · يسكن</p><p><span class="fr" dir="ltr" lang="fr" data-a="4c9346a72684">j'habitais</span><br><span class="fr" dir="ltr" lang="fr" data-a="2ed5e7168d3f">tu habitais</span><br><span class="fr" dir="ltr" lang="fr" data-a="e4802c3421fa">il habitait</span><br><span class="fr" dir="ltr" lang="fr" data-a="a7650583c401">nous habitions</span><br><span class="fr" dir="ltr" lang="fr" data-a="865dd61530ed">vous habitiez</span><br><span class="fr" dir="ltr" lang="fr" data-a="d358b9545620">ils habitaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="56f3573c05fa">Nous habitions près de la mer.</span><span class="ar">كنا ساكنين جنب البحر.</span></p></div></div>
+</div>
+<div class="videos"><p class="v-h">شرح المدرّسة</p>
+<a href="https://drive.google.com/file/d/13K30BwGjy4ttPGjYPCYHm_QNTUR26p1R/view" target="_blank">▶ comparaison imparfait et passé composé</a>
+<a href="https://drive.google.com/file/d/1mOH-ej5hAZOAaZCTPvSTDWlC_0F2gG07/view" target="_blank">▶ imparfait</a>
+</div>
+<div class="practice">
+<p class="p-h">تمرين: imparfait ولا passé composé؟</p>
+<ol class="qa">
+<li><span>Hier, il ___ (pleuvoir) toute la journée.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="07705400dbf5">Hier, il a plu toute la journée.</span> مدة محددة: إمبارح.</details></li>
+<li><span>Quand j’étais jeune, je ___ (jouer) au tennis le samedi.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="d8874c73d1e1">Quand j’étais jeune, je jouais au tennis le samedi.</span> عادة.</details></li>
+<li><span>Je ___ (lire) quand mon frère est arrivé.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="8d77bc6c60b9">Je lisais quand mon frère est arrivé.</span></details></li>
+<li><span>Elle regardait la télé quand le téléphone ___ (sonner).</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="d8153c166d3e">Elle regardait la télé quand le téléphone a sonné.</span></details></li>
+<li><span>La maison ___ (être) petite mais très jolie.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b03f2dc42196">La maison était petite mais très jolie.</span> وصف.</details></li>
+<li><span>Nous ___ (habiter) à Alexandrie pendant cinq ans.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="158a182d8301">Nous avons habité à Alexandrie pendant cinq ans.</span> مدة ليها آخر.</details></li>
+<li><span>Tout à coup, il ___ (tomber) dans la rue.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="99fca5697523">Tout à coup, il est tombé dans la rue.</span></details></li>
+<li><span>Il ___ (faire) chaud, alors nous ___ (aller) à la plage.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="98199fc3d7af">Il faisait chaud, alors nous sommes allés à la plage.</span></details></li>
+</ol>
+</div>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="c4624c99b523">Samedi dernier, il faisait très beau.</span> <span class="fr" dir="ltr" lang="fr" data-a="525079a6c992">Le ciel était bleu et il y avait beaucoup de monde dans le parc.</span> <span class="fr" dir="ltr" lang="fr" data-a="8a3c9c18385c">Je me promenais avec mon chien quand tout à coup j'ai vu un vieil ami.</span> <span class="fr" dir="ltr" lang="fr" data-a="483c55b5da82">Nous avons parlé pendant une heure et nous avons bu un café ensemble.</span> <span class="fr" dir="ltr" lang="fr" data-a="64f109b124fc">C'était une très belle journée.</span></p>
+<details><summary>الترجمة</summary><p>السبت اللي فات الجو كان حلو أوي. السما كانت زرقا وكان فيه ناس كتير في الجنينة. كنت بتمشى مع كلبي، وفجأة شفت صاحب قديم. اتكلمنا ساعة وشربنا قهوة سوا. كان يوم حلو أوي.</p></details>
+</div>
+<p class="tip">اقرا الحكاية دي تاني وعلّم على كل فعل: وصف ولا حدث؟ ده أحسن تمرين للامتحان.</p>
+</section>
+
+
+<section class="chapter" id="ch2">
+<p class="num">الفصل التاني</p>
+<h2><span class="fr" dir="ltr" lang="fr" data-a="b8d9c38642c9">La restriction : ne… que</span></h2>
+<p class="lead">ne… que معناها «بس» أو «مفيش غير». شكلها زي النفي، بس هي مش نفي.</p>
+<p class="formula">ne + الفعل + que = seulement</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="32c26402e70b">Je ne bois que de l'eau.</span></span><span class="ar">مبشربش غير مية = بشرب مية بس.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="59cd0cc72ee8">Je bois seulement de l'eau.</span></span><span class="ar">نفس المعنى بالظبط.</span></p>
+<p class="tip">قبل حرف متحرك بتبقى <span class="fr" dir="ltr" lang="fr" data-a="2cde6ee44f39">n’</span> و<span class="fr" dir="ltr" lang="fr" data-a="1764743e759d">qu’</span>: <span class="fr" dir="ltr" lang="fr" data-a="989afdf8dcfd">Il n’a qu’un frère.</span> عنده أخ واحد بس.</p>
+<div class="note"><p class="note-h">الفرق المهم</p><p><span class="fr" dir="ltr" lang="fr" data-a="16f09fc58613">ne… pas</span> بتنفي، و<span class="fr" dir="ltr" lang="fr" data-a="20777e910f09">ne… que</span> بتحدد. وبعد <span class="fr" dir="ltr" lang="fr" data-a="57b5ca459ef8">que</span> مفيش de بدل un زي النفي.</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="bd405fc20dfc">Je n'ai pas de voiture.</span></span><span class="ar">معنديش عربية.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="bf4e1e944435">Je n'ai qu'une voiture.</span></span><span class="ar">عندي عربية واحدة بس.</span></p>
+</div>
+<h3>بتحدد إيه؟ أربع حاجات</h3>
+<p>المفعول المباشر:</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="26e333f707db">Elles ne font que travailler.</span></span><span class="ar">مبيعملوش غير الشغل، مش بيتبسطوا خالص.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="be1e6be75c57">Il ne mange que des légumes.</span></span><span class="ar">مبياكلش غير خضار.</span></p>
+<p>بعد حرف جر (<span class="fr" dir="ltr" lang="fr" data-a="c34f17a35b85">à</span>):</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="aa4b89a1ea87">Il ne pense qu'à ça !</span></span><span class="ar">مش بيفكر غير في كده!</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="9846a9101d5b">Tu ne penses qu'à partir.</span></span><span class="ar">مش بتفكر غير إنك تمشي.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2f38d213dfb9">Elles ne pensent qu'à leurs parents.</span></span><span class="ar">مش بيفكروا غير في أهلهم.</span></p>
+<p>الوقت:</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="701775d80eb7">Elle ne travaille que le lundi.</span></span><span class="ar">مبتشتغلش غير يوم الاتنين.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="3958977f10b7">Le magasin ne sera ouvert que demain.</span></span><span class="ar">المحل مش هيفتح غير بكرة.</span></p>
+<p>المكان:</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="cf3b9e63274c">Je ne pars en vacances qu'en France.</span></span><span class="ar">مبسافرش أجازة غير فرنسا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="834be7e8ada7">Ils n'ont habité qu'à Paris.</span></span><span class="ar">مسكنوش غير في باريس.</span></p>
+<p class="tip">في الماضي <span class="fr" dir="ltr" lang="fr" data-a="f60d2a2f7993">ne</span> قبل avoir و<span class="fr" dir="ltr" lang="fr" data-a="57b5ca459ef8">que</span> بعد الـ participe: <span class="fr" dir="ltr" lang="fr" data-a="ff2ad4eb4067">Ils n’ont habité qu’à Paris.</span></p>
+<div class="practice">
+<p class="p-h">تمرين: قولها بـ ne… que</p>
+<ol class="qa">
+<li><span>Je parle seulement arabe.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="0c75aec96ecd">Je ne parle qu'arabe.</span></details></li>
+<li><span>Il a seulement dix euros.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="ddfaff1e168b">Il n'a que dix euros.</span></details></li>
+<li><span>Nous travaillons seulement le matin.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="51f675897ae4">Nous ne travaillons que le matin.</span></details></li>
+<li><span>Elle mange seulement du poisson.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="1a93f0c8d960">Elle ne mange que du poisson.</span></details></li>
+<li><span>Tu penses seulement à ton travail.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="4a50824e7048">Tu ne penses qu'à ton travail.</span></details></li>
+<li><span>ترجم: عندي أوضة واحدة بس.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b235a8d6edb3">Je n'ai qu'une chambre.</span></details></li>
+</ol>
+</div>
+</section>
+
+
+<section class="chapter" id="ch3">
+<p class="num">الفصل التالت</p>
+<h2>مراجعة سريعة: الماضي الناقص والضماير المشددة</h2>
+<p class="lead">اتشرحوا الأسبوع اللي فات. هنا تذكير في دقيقتين وتمرين، ولو حاسس إنك ناسي ارجع للأسبوع الخامس.</p>
+<h3><span class="fr" dir="ltr" lang="fr" data-a="89c9138cae38">L'imparfait في سطرين</span></h3>
+<p>خد <span class="fr" dir="ltr" lang="fr" data-a="fd6392d04551">nous</span> في المضارع، شيل ons، وحط: ais، ais، ait، ions، iez، aient. الشاذ الوحيد <span class="fr" dir="ltr" lang="fr" data-a="6b230159f222">être</span>: <span class="fr" dir="ltr" lang="fr" data-a="d2c85d80ea12">j’étais</span>.</p>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="2b89b8860027">venir</span> · ييجي</p><p><span class="fr" dir="ltr" lang="fr" data-a="a3f2f720909f">je venais</span><br><span class="fr" dir="ltr" lang="fr" data-a="ce97aa67d978">tu venais</span><br><span class="fr" dir="ltr" lang="fr" data-a="6baa08069783">il venait</span><br><span class="fr" dir="ltr" lang="fr" data-a="2cc7ef6a7eaf">nous venions</span><br><span class="fr" dir="ltr" lang="fr" data-a="a90caf028319">vous veniez</span><br><span class="fr" dir="ltr" lang="fr" data-a="d08f4a0f0612">ils venaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="bb5dd1fb4ad1">Il venait chez nous le dimanche.</span><span class="ar">كان بييجي عندنا يوم الحد.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="2419cac36f35">dire</span> · يقول</p><p><span class="fr" dir="ltr" lang="fr" data-a="721cc8b35569">je disais</span><br><span class="fr" dir="ltr" lang="fr" data-a="551d57c11d6e">tu disais</span><br><span class="fr" dir="ltr" lang="fr" data-a="7b4b9475aed9">il disait</span><br><span class="fr" dir="ltr" lang="fr" data-a="9f1267d3f275">nous disions</span><br><span class="fr" dir="ltr" lang="fr" data-a="a7c1911a04a5">vous disiez</span><br><span class="fr" dir="ltr" lang="fr" data-a="dd209ce0e043">ils disaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="210c00b9cca1">Ma mère disait toujours la vérité.</span><span class="ar">أمي كانت دايماً بتقول الحقيقة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="3db01bf62ab6">pouvoir</span> · يقدر</p><p><span class="fr" dir="ltr" lang="fr" data-a="92f0f0db5a25">je pouvais</span><br><span class="fr" dir="ltr" lang="fr" data-a="3dfb8c6bcc58">tu pouvais</span><br><span class="fr" dir="ltr" lang="fr" data-a="d946d1932f62">il pouvait</span><br><span class="fr" dir="ltr" lang="fr" data-a="56149420ecb7">nous pouvions</span><br><span class="fr" dir="ltr" lang="fr" data-a="a1e91d3ea7de">vous pouviez</span><br><span class="fr" dir="ltr" lang="fr" data-a="83d10a140ff7">ils pouvaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="e43c505ef3ff">Je ne pouvais pas dormir.</span><span class="ar">مكنتش قادر أنام.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="1623eb89b057">vouloir</span> · يعوز</p><p><span class="fr" dir="ltr" lang="fr" data-a="34a32672874c">je voulais</span><br><span class="fr" dir="ltr" lang="fr" data-a="789f3687b9ee">tu voulais</span><br><span class="fr" dir="ltr" lang="fr" data-a="b58e95dcd08f">il voulait</span><br><span class="fr" dir="ltr" lang="fr" data-a="9bef3fe13415">nous voulions</span><br><span class="fr" dir="ltr" lang="fr" data-a="d5f066a6f550">vous vouliez</span><br><span class="fr" dir="ltr" lang="fr" data-a="c9889c33dae1">ils voulaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="0aae02877449">Elle voulait devenir médecin.</span><span class="ar">كانت عايزة تبقى دكتورة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="6a3aec982109">boire</span> · يشرب</p><p><span class="fr" dir="ltr" lang="fr" data-a="2fbe176a2b19">je buvais</span><br><span class="fr" dir="ltr" lang="fr" data-a="4c17b6a4c41e">tu buvais</span><br><span class="fr" dir="ltr" lang="fr" data-a="33c8fd1f7453">il buvait</span><br><span class="fr" dir="ltr" lang="fr" data-a="87d0c39fef3a">nous buvions</span><br><span class="fr" dir="ltr" lang="fr" data-a="c9c20f9fff31">vous buviez</span><br><span class="fr" dir="ltr" lang="fr" data-a="cc248ae0b050">ils buvaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="61d654ed8e70">Nous buvions du thé le soir.</span><span class="ar">كنا بنشرب شاي بالليل.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="ee40af5a7c59">écrire</span> · يكتب</p><p><span class="fr" dir="ltr" lang="fr" data-a="04cac938cf28">j'écrivais</span><br><span class="fr" dir="ltr" lang="fr" data-a="404d7f08f5ed">tu écrivais</span><br><span class="fr" dir="ltr" lang="fr" data-a="efcd4fc71371">il écrivait</span><br><span class="fr" dir="ltr" lang="fr" data-a="f91b69c175d9">nous écrivions</span><br><span class="fr" dir="ltr" lang="fr" data-a="0268e3f88452">vous écriviez</span><br><span class="fr" dir="ltr" lang="fr" data-a="636e6cb5ab20">ils écrivaient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="3dc866d412c0">J'écrivais des lettres à mon grand-père.</span><span class="ar">كنت بكتب جوابات لجدي.</span></p></div></div>
+</div>
+<div class="note"><p class="note-h">افتكر الحالات الخاصة</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="4eae4d6ed331">je mangeais, nous mangions</span></span><span class="ar">ger: الـ e بتفضل قبل a</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="24480d482f0b">je commençais, nous commencions</span></span><span class="ar">cer: ç قبل a</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1ed080144a72">nous travaillions, vous travailliez</span></span><span class="ar">iller: حرفين ورا بعض</span></p>
+</div>
+<h3>الضماير المشددة</h3>
+<table class="conj">
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="55cbe7fd0062">moi</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="fd6392d04551">nous</span></td></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="c74c3a0f20cc">toi</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="e136abe34d9a">vous</span></td></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="843da8e914c4">lui</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="0adfa1d3c196">eux</span></td></tr>
+<tr><td><span class="fr" dir="ltr" lang="fr" data-a="910a90401e7b">elle</span></td><td><span class="fr" dir="ltr" lang="fr" data-a="c7727a8de72f">elles</span></td></tr>
+</table>
+<p>بتيجي بعد <span class="fr" dir="ltr" lang="fr" data-a="73b830dcc191">c’est</span>، وبعد حرف جر، وللتأكيد، ومع <span class="fr" dir="ltr" lang="fr" data-a="a5bc1d9b2ae7">et</span> و<span class="fr" dir="ltr" lang="fr" data-a="c5f2aaa81dbf">ni</span>.</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="4e1d08a1e917">C'est lui !</span></span><span class="ar">هو ده!</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="39b0439a1d3c">Je travaille avec eux.</span></span><span class="ar">بشتغل معاهم.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="10d76741c908">Moi, je préfère le thé.</span></span><span class="ar">أنا بقى بفضّل الشاي.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="7783bd411aea">Ni toi ni moi ne parlons chinois.</span></span><span class="ar">لا إنت ولا أنا بنتكلم صيني.</span></p>
+<div class="videos"><p class="v-h">شرح المدرّسة</p>
+<a href="https://drive.google.com/file/d/1CJ-q2ZHp3wkJXjfbfrqiXZyWs0Ptf-dG/view" target="_blank">▶ pronoms toniques</a>
+</div>
+<div class="practice">
+<p class="p-h">تمرين سريع</p>
+<ol class="qa">
+<li><span>Avant, nous ___ (aller) au club le vendredi.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="685349ca5a56">Avant, nous allions au club le vendredi.</span></details></li>
+<li><span>Quand il était petit, il ___ (vouloir) être pilote.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="9576297acfef">Quand il était petit, il voulait être pilote.</span></details></li>
+<li><span>Vous ___ (commencer) à huit heures.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="bee9593e3d54">Vous commenciez à huit heures.</span></details></li>
+<li><span>Il habite chez ses parents. Il habite chez ___.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="8fa944a40551">Il habite chez eux.</span></details></li>
+<li><span>Qui a fait ça ? C’est ___ ! (أنا)</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="af7038c68c96">C'est moi !</span></details></li>
+<li><span>___, elle adore la musique. (هي)</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="f8976d108bcc">Elle, elle adore la musique.</span></details></li>
+</ol>
+</div>
+</section>
+
+
+<section class="chapter" id="ch4">
+<figure class="hero"><img src="img/ch4.jpg" alt=""></figure>
+<p class="num">الفصل الرابع</p>
+<h2><span class="fr" dir="ltr" lang="fr" data-a="a42ef087b199">Mes projets d'avenir</span></h2>
+<p class="lead">نص نورا عن بنت عايزة تغيّر حياتها وتروح مونتريال. فيه طريقتين للكلام عن المستقبل، وطريقة مؤدبة للكلام عن الأحلام.</p>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="10d6179109e6">Dans quelques années, je voudrais changer de vie et réaliser plusieurs rêves.</span> <span class="fr" dir="ltr" lang="fr" data-a="51c8ab2a3baa">Tout d'abord, je vais améliorer mon français en suivant des cours trois fois par semaine.</span> <span class="fr" dir="ltr" lang="fr" data-a="76ed8229cdfe">Je vais également chercher une formation professionnelle pour trouver un meilleur emploi.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="b7845f49f0c5">L'année prochaine, je vais essayer de partir au Canada avec ma sœur.</span> <span class="fr" dir="ltr" lang="fr" data-a="b8159c1d58f8">Nous aimerions nous installer à Montréal, car cette ville offre de nombreuses possibilités de travail et d'études.</span> <span class="fr" dir="ltr" lang="fr" data-a="7960e2f64702">Avant notre départ, nous allons préparer nos documents, économiser de l'argent et chercher un logement confortable.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="24cd26974330">Une fois au Canada, je découvrirai une nouvelle culture et je ferai la connaissance de personnes venant de différents pays.</span> <span class="fr" dir="ltr" lang="fr" data-a="2858f690c80e">Je visiterai les musées, les parcs et les quartiers célèbres de Montréal.</span> <span class="fr" dir="ltr" lang="fr" data-a="52cbd0a3cf3c">Pendant l'hiver, j'apprendrai peut-être à faire du patin à glace.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="ea7edd4d49ac">Plus tard, je souhaiterais créer ma propre entreprise.</span> <span class="fr" dir="ltr" lang="fr" data-a="7b84b951d2b1">Je travaillerai beaucoup pour atteindre mes objectifs et je continuerai à apprendre de nouvelles choses.</span> <span class="fr" dir="ltr" lang="fr" data-a="ec96a77f6b15">Même si ce projet demande du temps et des efforts, je resterai optimiste.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="f6d16f9b6a7f">Pour moi, réussir, c'est avoir un travail intéressant, être indépendante et profiter de la vie avec ma famille.</span></p>
+<details><summary>الترجمة</summary><p>بعد كام سنة، نفسي أغيّر حياتي وأحقق أحلام كتير. أول حاجة، هحسّن الفرنساوي بتاعي بإني أحضر كورسات تلات مرات في الأسبوع. وهدوّر كمان على تدريب مهني عشان ألاقي شغل أحسن. السنة الجاية، هحاول أسافر كندا مع أختي. نفسنا نستقر في مونتريال، لأن المدينة دي فيها فرص شغل ودراسة كتير. قبل ما نسافر، هنجهّز ورقنا، ونحوّش فلوس، وندوّر على سكن مريح. أول ما أوصل كندا، هكتشف ثقافة جديدة وهتعرّف على ناس من بلاد مختلفة. هزور المتاحف والجناين والأحياء المشهورة في مونتريال. وفي الشتا، يمكن أتعلم التزحلق على التلج. بعدين، نفسي أعمل شركتي الخاصة. هشتغل كتير عشان أوصل لأهدافي وهفضل أتعلم حاجات جديدة. حتى لو المشروع ده محتاج وقت ومجهود، هفضل متفائلة. بالنسبالي، النجاح يعني شغل ممتع، وإني أكون مستقلة، وأستمتع بالحياة مع عيلتي.</p></details>
+</div>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="01cba22df2ce">réaliser ses rêves</span></span><span class="ar">يحقق أحلامه</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a3c9e68e7c93">une formation professionnelle</span></span><span class="ar">تدريب مهني</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6c622d93e63b">s'installer</span></span><span class="ar">يستقر</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="431054889be9">économiser de l'argent</span></span><span class="ar">يحوّش فلوس</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b4463969534c">un logement</span></span><span class="ar">سكن</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="9b5842ce1c15">faire la connaissance de</span></span><span class="ar">يتعرّف على</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="5adf29cd0fe2">le patin à glace</span></span><span class="ar">التزحلق على التلج</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="d2f6ff582159">créer sa propre entreprise</span></span><span class="ar">يعمل شركته الخاصة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2d47738b12d2">atteindre ses objectifs</span></span><span class="ar">يوصل لأهدافه</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="2a5d58ef46d0">optimiste</span></span><span class="ar">متفائل</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f7b6b38172a2">indépendant, indépendante</span></span><span class="ar">مستقل</span></p>
+</div>
+<p class="p-h">اختار الإجابة الصح</p>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="2b5939182b50">Quel est le principal objectif de la narratrice ?</span><br><span class="fr" dir="ltr" lang="fr" data-a="640be70dadbd">A. Acheter une maison en France. B. Changer de vie et réaliser ses rêves. C. Faire un long voyage avec ses amis.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="e4437ab8870b">B. Changer de vie et réaliser ses rêves.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="611c5eba3ed1">Comment va-t-elle améliorer son français ?</span><br><span class="fr" dir="ltr" lang="fr" data-a="792ce842d3f6">A. En regardant uniquement des films. B. En lisant des journaux chaque matin. C. En suivant des cours trois fois par semaine.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="17ee657ac111">C. En suivant des cours trois fois par semaine.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="4ad960678e1c">Avec qui souhaite-t-elle partir au Canada ?</span><br><span class="fr" dir="ltr" lang="fr" data-a="b7bb45d239db">A. Avec sa sœur. B. Avec ses collègues. C. Avec ses voisins.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b28e025994fe">A. Avec sa sœur.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="a65489996de9">Pourquoi choisit-elle Montréal ?</span><br><span class="fr" dir="ltr" lang="fr" data-a="248048822166">A. Parce que sa famille y habite déjà. B. Parce qu'il y a des possibilités de travail et d'études. C. Parce que le climat est toujours chaud.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="941cd53322c3">B. Parce qu'il y a des possibilités de travail et d'études.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="169f669a136f">« Économiser de l'argent » veut dire :</span><br><span class="fr" dir="ltr" lang="fr" data-a="a13802bd60fd">A. Dépenser beaucoup d'argent. B. Mettre de l'argent de côté. C. Emprunter de l'argent.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="67362d584119">B. Mettre de l'argent de côté.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="ac4e6a4ebe49">Le mot « logement » désigne :</span><br><span class="fr" dir="ltr" lang="fr" data-a="250c2d6887ff">A. Un endroit où l’on habite. B. Un lieu de travail. C. Un moyen de transport.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="b81f504d799c">A. Un endroit où l’on habite.</span></details></li>
+</ol>
+<h3>المستقبل القريب: aller + المصدر</h3>
+<p>زي «هـ» في المصري لحاجة قريبة ومتخطط ليها: <span class="fr" dir="ltr" lang="fr" data-a="0a71ff5c0d74">je vais améliorer</span> هحسّن. فاكره من الأسابيع اللي فاتت.</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c18b4c8ff79b">Je vais chercher une formation.</span></span><span class="ar">هدوّر على تدريب.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="245216a773ea">Nous allons préparer nos documents.</span></span><span class="ar">هنجهّز ورقنا.</span></p>
+<h3>المستقبل البسيط: futur simple</h3>
+<p>ده للمستقبل الأبعد أو للوعود. الطريقة: خد الفعل زي ما هو في المصدر، وزوّد عليه نهايات شبه avoir في المضارع.</p>
+<p class="keys" dir="ltr"><span style="background:var(--fr-soft);padding:4px 14px;border-radius:999px">-ai</span><span style="background:var(--fr-soft);padding:4px 14px;border-radius:999px">-as</span><span style="background:var(--fr-soft);padding:4px 14px;border-radius:999px">-a</span><span style="background:var(--fr-soft);padding:4px 14px;border-radius:999px">-ons</span><span style="background:var(--fr-soft);padding:4px 14px;border-radius:999px">-ez</span><span style="background:var(--fr-soft);padding:4px 14px;border-radius:999px">-ont</span></p>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="faa00b144e19">travailler</span> · يشتغل</p><p><span class="fr" dir="ltr" lang="fr" data-a="0e01275a5b1c">je travaillerai</span><br><span class="fr" dir="ltr" lang="fr" data-a="00303345fd1a">tu travailleras</span><br><span class="fr" dir="ltr" lang="fr" data-a="c537f54545d5">il travaillera</span><br><span class="fr" dir="ltr" lang="fr" data-a="1f72e3681807">nous travaillerons</span><br><span class="fr" dir="ltr" lang="fr" data-a="3acd908b7e10">vous travaillerez</span><br><span class="fr" dir="ltr" lang="fr" data-a="486588e34f18">ils travailleront</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="5e091d84432e">Je travaillerai beaucoup.</span><span class="ar">هشتغل كتير.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="b02f9e9b5213">visiter</span> · يزور</p><p><span class="fr" dir="ltr" lang="fr" data-a="2dbb32059aef">je visiterai</span><br><span class="fr" dir="ltr" lang="fr" data-a="598f07191a43">tu visiteras</span><br><span class="fr" dir="ltr" lang="fr" data-a="00392fe072da">il visitera</span><br><span class="fr" dir="ltr" lang="fr" data-a="25996ba2f9a0">nous visiterons</span><br><span class="fr" dir="ltr" lang="fr" data-a="9888cb28d108">vous visiterez</span><br><span class="fr" dir="ltr" lang="fr" data-a="75c8a027d78a">ils visiteront</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="927b4d093c5d">Je visiterai les musées.</span><span class="ar">هزور المتاحف.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="aedea0764e1c">finir</span> · يخلّص</p><p><span class="fr" dir="ltr" lang="fr" data-a="bdf00241b595">je finirai</span><br><span class="fr" dir="ltr" lang="fr" data-a="efa266c9170b">tu finiras</span><br><span class="fr" dir="ltr" lang="fr" data-a="7edbc820e861">il finira</span><br><span class="fr" dir="ltr" lang="fr" data-a="f90e43b89cfd">nous finirons</span><br><span class="fr" dir="ltr" lang="fr" data-a="d2d99d435164">vous finirez</span><br><span class="fr" dir="ltr" lang="fr" data-a="fb92b14aeca2">ils finiront</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="206fe00897d7">Nous finirons le projet en mai.</span><span class="ar">هنخلّص المشروع في مايو.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="cce3b5ca096c">apprendre</span> · يتعلم</p><p><span class="fr" dir="ltr" lang="fr" data-a="944d6c475197">j'apprendrai</span><br><span class="fr" dir="ltr" lang="fr" data-a="324fba9fe3bd">tu apprendras</span><br><span class="fr" dir="ltr" lang="fr" data-a="b37d3ce712b8">il apprendra</span><br><span class="fr" dir="ltr" lang="fr" data-a="e2a4c0c8892b">nous apprendrons</span><br><span class="fr" dir="ltr" lang="fr" data-a="a47724086108">vous apprendrez</span><br><span class="fr" dir="ltr" lang="fr" data-a="36499a4a053a">ils apprendront</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="d81446585706">J'apprendrai à faire du patin à glace.</span><span class="ar">هتعلم التزحلق على التلج.</span></p></div></div>
+</div>
+<p class="tip">الأفعال اللي آخرها re بتشيل الـ e الأخيرة: <span class="fr" dir="ltr" lang="fr" data-a="cce3b5ca096c">apprendre</span> بتبقى <span class="fr" dir="ltr" lang="fr" data-a="7b8a3b30bf47">j’apprendrai</span>.</p>
+<p>وفيه أفعال مهمة شكلها بيتغيّر، لازم تحفظها:</p>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="6b230159f222">être</span> · يكون</p><p><span class="fr" dir="ltr" lang="fr" data-a="bdb196803585">je serai</span><br><span class="fr" dir="ltr" lang="fr" data-a="413b1ddb8657">tu seras</span><br><span class="fr" dir="ltr" lang="fr" data-a="c42a1c432f58">il sera</span><br><span class="fr" dir="ltr" lang="fr" data-a="a9b0de2a8e46">nous serons</span><br><span class="fr" dir="ltr" lang="fr" data-a="e8d0847360c9">vous serez</span><br><span class="fr" dir="ltr" lang="fr" data-a="b58aa0815c8a">ils seront</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="98844f02dedd">Je serai optimiste.</span><span class="ar">هكون متفائل.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="00300ba47858">avoir</span> · عنده</p><p><span class="fr" dir="ltr" lang="fr" data-a="e4dedae95d9f">j'aurai</span><br><span class="fr" dir="ltr" lang="fr" data-a="93c704d36bc9">tu auras</span><br><span class="fr" dir="ltr" lang="fr" data-a="d54f029f2483">il aura</span><br><span class="fr" dir="ltr" lang="fr" data-a="83d7d9b2505a">nous aurons</span><br><span class="fr" dir="ltr" lang="fr" data-a="4a0facc84207">vous aurez</span><br><span class="fr" dir="ltr" lang="fr" data-a="2714d284d2a1">ils auront</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="9715e4bae476">J'aurai un bon travail.</span><span class="ar">هيبقى عندي شغل كويس.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="9d62f39f9143">faire</span> · يعمل</p><p><span class="fr" dir="ltr" lang="fr" data-a="f69234e0b5a6">je ferai</span><br><span class="fr" dir="ltr" lang="fr" data-a="faacbb7b47b9">tu feras</span><br><span class="fr" dir="ltr" lang="fr" data-a="c37e251dbc56">il fera</span><br><span class="fr" dir="ltr" lang="fr" data-a="9416574b1327">nous ferons</span><br><span class="fr" dir="ltr" lang="fr" data-a="3ae04ce12511">vous ferez</span><br><span class="fr" dir="ltr" lang="fr" data-a="5b65642d2638">ils feront</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="4da20d1d3147">Je ferai la connaissance de nouvelles personnes.</span><span class="ar">هتعرّف على ناس جديدة.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="3f7a5e618586">aller</span> · يروح</p><p><span class="fr" dir="ltr" lang="fr" data-a="86954d334666">j'irai</span><br><span class="fr" dir="ltr" lang="fr" data-a="dc52e7c80b4b">tu iras</span><br><span class="fr" dir="ltr" lang="fr" data-a="3e56ff36a886">il ira</span><br><span class="fr" dir="ltr" lang="fr" data-a="82660640af36">nous irons</span><br><span class="fr" dir="ltr" lang="fr" data-a="338ea8649c06">vous irez</span><br><span class="fr" dir="ltr" lang="fr" data-a="a2f247b59b99">ils iront</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="e9ff7a009345">Nous irons au Canada l'année prochaine.</span><span class="ar">هنروح كندا السنة الجاية.</span></p></div></div>
+</div>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="55b581ef9b69">venir, je viendrai</span></span><span class="ar">ييجي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="436b747134e7">pouvoir, je pourrai</span></span><span class="ar">يقدر</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="29e87cd08005">voir, je verrai</span></span><span class="ar">يشوف</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ad01645aad2a">vouloir, je voudrai</span></span><span class="ar">يعوز</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="fcd9497bdc04">devoir, je devrai</span></span><span class="ar">لازم</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="93103ec72663">savoir, je saurai</span></span><span class="ar">يعرف</span></p>
+</div>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="d5115ee82a6f">Je viendrai te voir demain.</span></span><span class="ar">هاجي أشوفك بكرة.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="eef1599a7915">Tu pourras m'appeler ce soir.</span></span><span class="ar">هتقدر تكلمني الليلة.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e50937d99b9c">Nous verrons la ville.</span></span><span class="ar">هنشوف المدينة.</span></p>
+<h3>جمل الأحلام المؤدبة</h3>
+<p><span class="fr" dir="ltr" lang="fr" data-a="98cb57f3a3bf">je voudrais</span> و<span class="fr" dir="ltr" lang="fr" data-a="0fc64aa20d4a">j’aimerais</span> و<span class="fr" dir="ltr" lang="fr" data-a="be720b155697">je souhaiterais</span> أرق من <span class="fr" dir="ltr" lang="fr" data-a="fa5c239ea4a6">je veux</span>. بتقولها لما تحكي عن أمنية أو تطلب حاجة بأدب.</p>
+<div class="verbs">
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="1623eb89b057">vouloir</span> · نفسه</p><p><span class="fr" dir="ltr" lang="fr" data-a="98cb57f3a3bf">je voudrais</span><br><span class="fr" dir="ltr" lang="fr" data-a="b40d7b6f6a66">tu voudrais</span><br><span class="fr" dir="ltr" lang="fr" data-a="b6e0ef00f6cd">il voudrait</span><br><span class="fr" dir="ltr" lang="fr" data-a="f4a0d94b82fa">nous voudrions</span><br><span class="fr" dir="ltr" lang="fr" data-a="e4947a69d3b5">vous voudriez</span><br><span class="fr" dir="ltr" lang="fr" data-a="9907f733e109">ils voudraient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="3c33b048eeb6">Je voudrais changer de vie.</span><span class="ar">نفسي أغيّر حياتي.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="893f0deb9f77">aimer</span> · يحب</p><p><span class="fr" dir="ltr" lang="fr" data-a="203e9c0f7b31">j'aimerais</span><br><span class="fr" dir="ltr" lang="fr" data-a="81b0b51e6851">tu aimerais</span><br><span class="fr" dir="ltr" lang="fr" data-a="1e5c9c57cc38">il aimerait</span><br><span class="fr" dir="ltr" lang="fr" data-a="d87177206628">nous aimerions</span><br><span class="fr" dir="ltr" lang="fr" data-a="db781a7fe093">vous aimeriez</span><br><span class="fr" dir="ltr" lang="fr" data-a="7ffb5d1d0a13">ils aimeraient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="bae0ceed7252">Nous aimerions nous installer à Montréal.</span><span class="ar">نفسنا نستقر في مونتريال.</span></p></div></div>
+<div><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="a14bd0917049">souhaiter</span> · يتمنى</p><p><span class="fr" dir="ltr" lang="fr" data-a="be720b155697">je souhaiterais</span><br><span class="fr" dir="ltr" lang="fr" data-a="f42f5e522bbd">tu souhaiterais</span><br><span class="fr" dir="ltr" lang="fr" data-a="8369a947b378">il souhaiterait</span><br><span class="fr" dir="ltr" lang="fr" data-a="1cda678c24a8">nous souhaiterions</span><br><span class="fr" dir="ltr" lang="fr" data-a="fb166f431398">vous souhaiteriez</span><br><span class="fr" dir="ltr" lang="fr" data-a="596284979d7a">ils souhaiteraient</span></p><div class="eg"><p><span class="fr" dir="ltr" lang="fr" data-a="2c4dd933714d">Je souhaiterais créer ma propre entreprise.</span><span class="ar">أتمنى أعمل شركتي الخاصة.</span></p></div></div>
+</div>
+<p class="tip">النهايات دي هي نهايات الـ imparfait بالظبط، بس على جذر المستقبل. يعني لو حفظت الاتنين، الشكل ده جاهز.</p>
+<div class="videos"><p class="v-h">فيديو الحصة</p>
+<a href="https://drive.google.com/file/d/1WImLQQE1zf6ttjoL4KN7togjU_VRajP5/view" target="_blank">▶ نورا: السيانس 5</a>
+</div>
+<div class="practice">
+<p class="p-h">تمرين: حط الفعل في المستقبل البسيط</p>
+<ol class="qa">
+<li><span>Demain, je ___ (parler) avec mon chef.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="51e5bfc7c624">Demain, je parlerai avec mon chef.</span></details></li>
+<li><span>Nous ___ (partir) en juillet.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="6a3fd9adf027">Nous partirons en juillet.</span></details></li>
+<li><span>Tu ___ (être) content.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="9aaa7ac71edd">Tu seras content.</span></details></li>
+<li><span>Ils ___ (avoir) une grande maison.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="75413802b2c1">Ils auront une grande maison.</span></details></li>
+<li><span>Elle ___ (faire) une formation.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="56f32daebfcb">Elle fera une formation.</span></details></li>
+<li><span>Je ___ (aller) à Montréal.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="4a35ae93b940">J'irai à Montréal.</span></details></li>
+</ol>
+</div>
+</section>
+
+
+<section class="chapter" id="ch5">
+<figure class="hero"><img src="img/ch5.jpg" alt=""></figure>
+<p class="num">الفصل الخامس</p>
+<h2>حكايات بالماضي</h2>
+<p class="lead">نصين من نورا: واحد وصل كندا، وكريم اللي بقاله سنتين هناك. اقرا وبص على كل فعل.</p>
+<h3>النص الأول: <span class="fr" dir="ltr" lang="fr" data-a="6e8fcc0705e8">Mon arrivée au Canada</span></h3>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="2dcac0e69724">L'année dernière, je suis arrivé au Canada avec ma femme.</span> <span class="fr" dir="ltr" lang="fr" data-a="24fb7b22957a">Nous avons préparé nos valises quelques jours avant le départ.</span> <span class="fr" dir="ltr" lang="fr" data-a="c86575a26107">Le jour du voyage, nous sommes allés à l'aéroport et nous avons pris l'avion.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="c4e004038591">Après plusieurs heures de vol, nous sommes arrivés à Montréal.</span> <span class="fr" dir="ltr" lang="fr" data-a="65396bd2a25f">Quand je suis sorti de l'aéroport, j'ai découvert un nouveau pays.</span> <span class="fr" dir="ltr" lang="fr" data-a="fe5db35b4870">J'ai été très impressionné par la ville, ses bâtiments et son ambiance.</span> <span class="fr" dir="ltr" lang="fr" data-a="3a6c38f481b8">J'étais aussi un peu stressé, car tout était nouveau pour moi.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="01bd7fcd8aac">Nous avons pris un taxi et nous sommes allés à notre logement.</span> <span class="fr" dir="ltr" lang="fr" data-a="6233839a3c94">Ensuite, nous avons rangé nos affaires et nous nous sommes reposés un peu.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="300e137ad8fa">Le lendemain, j'ai visité le quartier avec ma femme.</span> <span class="fr" dir="ltr" lang="fr" data-a="19583263244b">Nous avons découvert de nouveaux magasins, des restaurants et de beaux endroits.</span> <span class="fr" dir="ltr" lang="fr" data-a="a6be23a14dcd">Nous avons aussi rencontré des gens très sympathiques.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="2794d8edaf0d">Cette arrivée au Canada a été une expérience très importante pour moi.</span> <span class="fr" dir="ltr" lang="fr" data-a="ff228218f2cb">J'ai découvert une nouvelle culture, j'ai fait de nouvelles connaissances et j'ai commencé une nouvelle étape de ma vie.</span></p>
+<details><summary>الترجمة</summary><p>السنة اللي فاتت وصلت كندا مع مراتي. جهّزنا شنطنا قبل السفر بكام يوم. يوم السفر رحنا المطار وركبنا الطيارة. بعد كذا ساعة طيران وصلنا مونتريال. لما خرجت من المطار اكتشفت بلد جديد. انبهرت جداً بالمدينة ومبانيها وجوّها. وكنت متوتر شوية كمان، لأن كل حاجة كانت جديدة عليّا. ركبنا تاكسي ورحنا السكن بتاعنا. وبعدين رتبنا حاجتنا وارتحنا شوية. تاني يوم زرت الحي مع مراتي. اكتشفنا محلات ومطاعم وأماكن حلوة. وقابلنا كمان ناس لطاف جداً. الوصول لكندا كان تجربة مهمة جداً بالنسبالي. اكتشفت ثقافة جديدة، واتعرّفت على ناس جديدة، وبدأت مرحلة جديدة في حياتي.</p></details>
+</div>
+<p class="tip">لاحظ: كل الأحداث passé composé، وجملة واحدة بس imparfait: <span class="fr" dir="ltr" lang="fr" data-a="3ceb904183bd">J’étais un peu stressé, car tout était nouveau.</span> لأنها وصف للإحساس.</p>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="17b1e4b50553">le départ</span></span><span class="ar">السفر / المغادرة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b883c88e9d60">le vol</span></span><span class="ar">رحلة الطيران</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="45277fee8cf6">impressionné, impressionnée</span></span><span class="ar">منبهر</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e1b8c0f0ebfb">stressé, stressée</span></span><span class="ar">متوتر</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="91b4e9640c68">ranger ses affaires</span></span><span class="ar">يرتب حاجته</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ed7d1cb79a9e">se reposer</span></span><span class="ar">يرتاح</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="7a6628b9a64a">le lendemain</span></span><span class="ar">تاني يوم</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="92a163f89193">une étape</span></span><span class="ar">مرحلة</span></p>
+</div>
+<h3>كلمات بتقولك الكلام ده ماضي</h3>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="00cc01ace9aa">hier</span></span><span class="ar">إمبارح</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="6df94695625d">aujourd'hui</span></span><span class="ar">النهارده (لو الحاجة خلصت)</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="cfa7728190e2">cette semaine</span></span><span class="ar">الأسبوع ده</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="372514a8104b">l'année dernière</span></span><span class="ar">السنة اللي فاتت</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="15ecb0a2d2c7">le mois dernier</span></span><span class="ar">الشهر اللي فات</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="3b0a54ef3d81">déjà</span></span><span class="ar">خلاص</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ff47d72057b6">tout à l'heure</span></span><span class="ar">من شوية</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="178cf550e5ca">il y a deux ans</span></span><span class="ar">من سنتين</span></p>
+</div>
+<p class="p-h">أسئلة على النص</p>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="c7cfabe02cb3">Avec qui est-il arrivé au Canada ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="e7d7a5d28cc4">Il est arrivé avec sa femme.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="1064c79f3daa">Qu'est-ce qu'ils ont fait avant le départ ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="d0f6fba2753d">Ils ont préparé leurs valises.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="ba06a3d47ea3">Comment était-il quand il est sorti de l’aéroport ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="ead78816624a">Il était impressionné et un peu stressé.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="d63a12f6d6e3">Qu'est-ce qu'ils ont fait le lendemain ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="56a1a3bb789a">Ils ont visité le quartier.</span></details></li>
+</ol>
+<h3>النص التاني: <span class="fr" dir="ltr" lang="fr" data-a="2a0becc3c0f5">L'histoire de Karim</span></h3>
+<div class="reading">
+<p><span class="fr" dir="ltr" lang="fr" data-a="8195deeb7ae1">Karim est un homme de trente-deux ans qui travaille dans un magasin à Montréal.</span> <span class="fr" dir="ltr" lang="fr" data-a="d3054438d8cd">Avant, il vivait dans son pays avec sa famille.</span> <span class="fr" dir="ltr" lang="fr" data-a="8532e3b58a48">Il était étudiant et il n'avait pas beaucoup d'expérience professionnelle.</span> <span class="fr" dir="ltr" lang="fr" data-a="9943ffc2d7a9">Il est arrivé au Canada il y a deux ans.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="36774c4fa89e">Au début, il a eu des difficultés : il ne comprenait pas bien le français et il était souvent fatigué.</span> <span class="fr" dir="ltr" lang="fr" data-a="7118fd5773b8">Mais il a travaillé dur et il a appris beaucoup de choses.</span></p>
+<p><span class="fr" dir="ltr" lang="fr" data-a="73e340aa3987">Aujourd'hui, il est plus confiant et plus motivé.</span> <span class="fr" dir="ltr" lang="fr" data-a="673d38c55e67">Il a déjà rencontré de nouvelles personnes et il a amélioré son français.</span> <span class="fr" dir="ltr" lang="fr" data-a="ac72e96af4c5">Il est fier de son parcours.</span></p>
+<details><summary>الترجمة</summary><p>كريم راجل عنده ٣٢ سنة بيشتغل في محل في مونتريال. زمان كان عايش في بلده مع عيلته. كان طالب ومكانش عنده خبرة شغل كتير. وصل كندا من سنتين. في الأول واجه صعوبات: مكانش فاهم الفرنساوي كويس وكان تعبان على طول. بس اشتغل بجد واتعلم حاجات كتير. النهارده بقى واثق في نفسه أكتر ومتحمس أكتر. اتعرّف خلاص على ناس جديدة وحسّن الفرنساوي بتاعه. وفخور باللي عمله.</p></details>
+</div>
+<p class="tip">هنا التلات أزمنة مع بعض: زمان بالـ imparfait (<span class="fr" dir="ltr" lang="fr" data-a="9171f4b8b570">il vivait</span>)، الأحداث بالـ passé composé (<span class="fr" dir="ltr" lang="fr" data-a="67f799bd6666">il est arrivé</span>)، والنهارده بالمضارع (<span class="fr" dir="ltr" lang="fr" data-a="ada25143732b">il est confiant</span>).</p>
+<p class="p-h">أسئلة</p>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="80a053dff1e2">Où travaille Karim ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="4fe8f5f5a702">Il travaille dans un magasin à Montréal.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="6529aa97daf6">Où vivait-il avant ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="5d2173d5b1bf">Il vivait dans son pays avec sa famille.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="abe6d09f897a">Comment était sa vie avant ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="355235b19c73">Il était étudiant et il n'avait pas beaucoup d'expérience.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="e957a12f6674">Quand est-il arrivé au Canada ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="2127ea5ff169">Il est arrivé il y a deux ans.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="b3fad148d678">Quels problèmes avait-il au début ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="f0050be30351">Il ne comprenait pas bien le français et il était souvent fatigué.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="0f60b0ff2a3c">Comment est-il aujourd'hui ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="c07e1c82d192">Il est plus confiant et plus motivé.</span></details></li>
+</ol>
+<p class="p-h">صح ولا غلط؟</p>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="1802ee8be7f5">Karim est arrivé il y a dix ans.</span></span><details><summary>الإجابة</summary>Faux: من سنتين.</details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="69b1de65df91">Il avait des difficultés au début.</span></span><details><summary>الإجابة</summary>Vrai</details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="8938a703bfe6">Il parle très bien depuis le début.</span></span><details><summary>الإجابة</summary>Faux: مكانش فاهم كويس في الأول.</details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="ed63d10c0e32">Il est plus motivé aujourd'hui.</span></span><details><summary>الإجابة</summary>Vrai</details></li>
+</ol>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1cc628b1b5ca">confiant, confiante</span></span><span class="ar">واثق في نفسه</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="837508be9668">fier, fière</span></span><span class="ar">فخور</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="9f6511008698">le parcours</span></span><span class="ar">المشوار</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ca905296161d">l'expérience professionnelle</span></span><span class="ar">الخبرة في الشغل</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ae573fa83bfc">travailler dur</span></span><span class="ar">يشتغل بجد</span></p>
+</div>
+</section>
+
+
+<section class="chapter" id="ch6">
+<figure class="hero"><img src="img/ch6.jpg" alt=""></figure>
+<p class="num">الفصل السادس</p>
+<h2>تطبيق نورا</h2>
+<p class="lead">تمارين الحصة كلها، وبعدها مفردات الطموح، وبعدها كلام. حل بصوت عالي.</p>
+<h3>تذكير: الوصف</h3>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="aeb147a9f11a">grand, grande / petit, petite</span></span><span class="ar">طويل / قصير</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="d21b593937aa">mince / gros, grosse</span></span><span class="ar">رفيع / تخين</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="284bebb02a33">brun, brune / blond, blonde</span></span><span class="ar">شعره غامق / أشقر</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f57c6ecd2938">malade</span></span><span class="ar">عيان</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="04e1b84b0719">courageux, courageuse</span></span><span class="ar">شجاع</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="003db359f023">timide</span></span><span class="ar">خجول</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="3886f067a32f">travailleur, travailleuse</span></span><span class="ar">شغّيل</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e53152ba3f98">patient, patiente</span></span><span class="ar">صبور</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e17b954f426a">strict, stricte</span></span><span class="ar">صارم</span></p>
+</div>
+<div class="practice">
+<p class="p-h">تمرين ١: كمّل بصفة</p>
+<ol class="qa">
+<li><span>Mon chef est ___.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="778e9da36ebb">Mon chef est strict.</span></details></li>
+<li><span>Mon collègue est ___.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="ec16c533d171">Mon collègue est travailleur.</span></details></li>
+<li><span>Le client est ___.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="61e204f0cfba">Le client est patient.</span></details></li>
+<li><span>Cette personne est ___.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="5f41b61b866e">Cette personne est timide.</span></details></li>
+<li><span>Je suis ___ aujourd'hui.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="118272bc8cb8">Je suis malade aujourd'hui.</span></details></li>
+</ol>
+</div>
+<div class="practice">
+<p class="p-h">تمرين ٢: passé composé مع avoir</p>
+<ol class="qa">
+<li><span>J'___ (travailler) hier.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="64facdee3c72">J'ai travaillé hier.</span></details></li>
+<li><span>Nous ___ (parler) français.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="d577835a40f1">Nous avons parlé français.</span></details></li>
+<li><span>Tu ___ (finir) ton travail.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="94d04bcd8cf2">Tu as fini ton travail.</span></details></li>
+<li><span>Ils ___ (manger) au restaurant.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="763a32172900">Ils ont mangé au restaurant.</span></details></li>
+<li><span>Il ___ (arriver) au Canada.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="46d2cce83ca5">Il est arrivé au Canada.</span> خلي بالك: arriver بياخد être.</details></li>
+</ol>
+</div>
+<div class="practice">
+<p class="p-h">تمرين ٣: مع être</p>
+<ol class="qa">
+<li><span>Elle ___ (aller) au travail.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="1223292e1e38">Elle est allée au travail.</span></details></li>
+<li><span>Nous ___ (venir) au Canada.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="aa60a9fbe453">Nous sommes venus au Canada.</span></details></li>
+<li><span>Il ___ (partir) hier.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="bfe916a558a0">Il est parti hier.</span></details></li>
+<li><span>Tu ___ (arriver) tôt.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="93fa891b7451">Tu es arrivé tôt.</span></details></li>
+<li><span>Elles ___ (rester) à la maison.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="0c0a525b2148">Elles sont restées à la maison.</span></details></li>
+</ol>
+</div>
+<div class="practice">
+<p class="p-h">تمرين ٤: اختار</p>
+<ol class="qa">
+<li><span>Hier, je ___ travaillé. (ai / est / suis)</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="4ebf063b7075">Hier, j'ai travaillé.</span></details></li>
+<li><span>Il ___ allé au travail. (a / est / ont)</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="5c1b294063e7">Il est allé au travail.</span></details></li>
+<li><span>Nous ___ parlé français. (avons / sommes / êtes)</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="d577835a40f1">Nous avons parlé français.</span></details></li>
+</ol>
+</div>
+<div class="practice">
+<p class="p-h">تمرين ٥: حوّل للماضي</p>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="bb540064d6bf">Je travaille dans un magasin.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="c43f99a7933b">J'ai travaillé dans un magasin.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="61232c11ca4a">Il arrive au Canada.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="46d2cce83ca5">Il est arrivé au Canada.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="0c142d762fd6">Nous parlons français.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="d577835a40f1">Nous avons parlé français.</span></details></li>
+<li><span>بالنفي: <span class="fr" dir="ltr" lang="fr" data-a="4cd7d9704e9d">Elle est motivée.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="41150a8ab44b">Elle n'a pas été motivée.</span></details></li>
+</ol>
+</div>
+<div class="practice">
+<p class="p-h">تمرين ٦: ترجم</p>
+<ol class="qa">
+<li><span>I worked yesterday.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="64facdee3c72">J'ai travaillé hier.</span></details></li>
+<li><span>He arrived in Canada.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="46d2cce83ca5">Il est arrivé au Canada.</span></details></li>
+<li><span>We spoke French.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="d577835a40f1">Nous avons parlé français.</span></details></li>
+</ol>
+</div>
+<h3>مفردات الطموح</h3>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f760f4a38155">ambitieux, ambitieuse</span></span><span class="ar">طموح</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="d59c814ba6d4">réussir</span></span><span class="ar">ينجح</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="aaad37a341f3">un stage</span></span><span class="ar">تدريب عملي</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ef3ddde8dd54">un emploi</span></span><span class="ar">وظيفة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="a0a2b59f2e94">un objectif</span></span><span class="ar">هدف</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ced5b25e794a">une bourse d'études</span></span><span class="ar">منحة دراسية</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="11200fd66449">à l'étranger</span></span><span class="ar">برّه البلد</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b4b92d692df7">une compétence</span></span><span class="ar">مهارة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b74ec3b9c28d">une aventure</span></span><span class="ar">مغامرة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="781bc111f42d">le succès</span></span><span class="ar">النجاح</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="001ddec02283">une promotion</span></span><span class="ar">ترقية</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c7ecbb1905b7">la planification</span></span><span class="ar">التخطيط</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="88ea687c3ca2">un séjour à l'étranger</span></span><span class="ar">إقامة برّه</span></p>
+</div>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1c8f21a6f2d1">Il est très ambitieux, il veut réussir tous ses projets.</span></span><span class="ar">طموح جداً، عايز ينجح في كل مشاريعه.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="b9ae29677042">Après son stage, elle a trouvé un emploi intéressant.</span></span><span class="ar">بعد التدريب لقت شغل حلو.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="739ef08b2e40">Son objectif est de voyager en Europe.</span></span><span class="ar">هدفه يسافر أوروبا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="3d3973566b5e">Grâce à une bourse d'études, il peut étudier à l'étranger.</span></span><span class="ar">بفضل منحة يقدر يدرس برّه.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="5eef2441dcd8">Chaque compétence professionnelle est importante pour un bon CV.</span></span><span class="ar">كل مهارة مهمة للسي في.</span></p>
+<div class="practice">
+<p class="p-h">كمّل: objectif / aventure / succès / promotion / planification / séjour à l’étranger</p>
+<ol class="qa">
+<li><span>Pour réussir ce projet, il faut une bonne ___.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="7e6f65e711fd">Pour réussir ce projet, il faut une bonne planification.</span></details></li>
+<li><span>Son plus grand rêve est de vivre une véritable ___ en Amérique du Sud.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="cd28e81065aa">Son plus grand rêve est de vivre une véritable aventure en Amérique du Sud.</span></details></li>
+<li><span>Grâce à son travail, il a obtenu une ___ dans son entreprise.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="c01b8b200409">Grâce à son travail, il a obtenu une promotion dans son entreprise.</span></details></li>
+<li><span>Son ___ principal est d’apprendre le français couramment.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="8388819fb534">Son objectif principal est d’apprendre le français couramment.</span></details></li>
+<li><span>Elle prépare un ___ de six mois en Angleterre.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="9b52c0f180fd">Elle prépare un séjour à l’étranger de six mois en Angleterre.</span></details></li>
+<li><span>Le ___ de ce projet dépend de notre organisation.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="e8ad3fa8794d">Le succès de ce projet dépend de notre organisation.</span></details></li>
+</ol>
+</div>
+<h3>كلام</h3>
+<p>أفعال النية اللي بتبدأ بيها، وبعدها الفعل في المصدر:</p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="e9c950f24058">Je compte immigrer au Canada.</span></span><span class="ar">ناوي أهاجر كندا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="7b68ffc21358">Je voudrais aller vivre au Canada.</span></span><span class="ar">نفسي أروح أعيش في كندا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="5b8b45e76efd">Je souhaite poursuivre mes études.</span></span><span class="ar">أتمنى أكمّل دراستي.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="1c0b0e416bdc">J'aimerais travailler au Canada.</span></span><span class="ar">نفسي أشتغل في كندا.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="edc3d68536e1">Je pense préparer mon dossier.</span></span><span class="ar">بفكر أجهّز ملفي.</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ea5812570680">J'ai l'intention de monter mon propre projet.</span></span><span class="ar">ناوي أعمل مشروعي الخاص.</span></p>
+<div class="dict">
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="7bab141eaade">la technologie</span></span><span class="ar">التكنولوجيا</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="73588419d273">l'éducation</span></span><span class="ar">التعليم</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="7e8dc8ac0709">la communication</span></span><span class="ar">الاتصالات</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="51bfee1b4701">le commerce</span></span><span class="ar">التجارة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="34062e972482">la santé</span></span><span class="ar">الصحة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="5c7907f41067">suivre une formation</span></span><span class="ar">ياخد كورس</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="553d019d51e5">progresser</span></span><span class="ar">يتقدم</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="85b759f6402a">déménager</span></span><span class="ar">ينقل بيته</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="0746ee8f1185">dans quelques années</span></span><span class="ar">بعد كام سنة</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="aca8937f5945">plus tard</span></span><span class="ar">بعدين</span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="c6a2478146e0">un jour</span></span><span class="ar">في يوم</span></p>
+</div>
+<div class="oral"><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="e68537b68c79">Mes futurs projets</span></p><p>قول مشاريعك في الشغل وفي حياتك في ٤ أو ٥ جمل، واستعمل فعلين نية على الأقل.</p><details><summary>مثال</summary>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="28f0beb7951b">Pour mes futurs projets, je compte travailler dans le domaine de la santé.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="34cadbfa226f">J'ai l'intention de suivre une formation en français.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="d09d3b33ae9c">Comme j’aime voyager, je voudrais vivre au Canada pendant quelques années.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="116d234636dc">Un jour, je créerai ma propre pharmacie.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="f02fd226476a">Je travaillerai dur pour atteindre mes objectifs.</span></span></p>
+</details></div>
+<p class="p-h">رد على الأسئلة بصوت عالي</p>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="7bb138dd5886">Quels sont tes projets professionnels pour l'avenir ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="7f602033a9cc">Je voudrais ouvrir ma propre pharmacie.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="1f60f0112dd7">Que souhaites-tu apprendre ou améliorer dans le futur ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="0acbc79535cf">Je souhaite améliorer mon français.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="314a0ee284ef">Dans quel pays aimerais-tu vivre et pourquoi ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="1ea1c085cfd2">J'aimerais vivre au Canada parce qu'il y a beaucoup de possibilités.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="013c7814043f">Que comptes-tu faire pour atteindre tes objectifs ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="f6859d883e0c">Je compte étudier tous les jours.</span></details></li>
+</ol>
+<p class="p-h">حوار قصير</p>
+<ol class="qa">
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="c6a9843512c0">Tu as travaillé hier ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="c1c9388ac9b4">Oui, j'ai travaillé toute la journée.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="d50dc93d9c36">Tu as parlé français ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="880e3b3dbe9c">Oui, j'ai parlé français avec un client.</span></details></li>
+<li><span><span class="fr" dir="ltr" lang="fr" data-a="74bac25e6bf4">Tu es allé au travail ?</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="ddac318f0fff">Non, je ne suis pas allé au travail.</span></details></li>
+</ol>
+<div class="oral"><p class="card-h"><span class="fr" dir="ltr" lang="fr" data-a="5c3bfc474b31">Mon passé et mon expérience</span></p><p>اتكلم دقيقة أو اتنين: كنت عايش فين، كنت بتعمل إيه، حصل إيه، واجهت إيه، وانت عامل إيه دلوقتي. الوصف بالـ imparfait، والأحداث بالـ passé composé.</p><details><summary>مثال</summary>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="07b25dd08b3d">Avant, je vivais au Caire avec ma famille.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ba0dfb106f77">Je travaillais dans une pharmacie et j'étais souvent fatigué.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="aed2f920bd37">L'année dernière, j'ai commencé à apprendre le français.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="ecb100818278">Au début, j'ai eu des difficultés, mais j'ai travaillé dur.</span></span></p>
+<p class="ex"><span class="frcol"><span class="fr" dir="ltr" lang="fr" data-a="bcabc960c11a">Aujourd'hui, je suis plus confiant et je parle mieux.</span></span></p>
+</details></div>
+<div class="videos"><p class="v-h">فيديوهات الحصص</p>
+<a href="https://drive.google.com/file/d/1RrpfycPiRwLRhahQfAza_5ku7NEuhMif/view" target="_blank">▶ ليندا: السيانس 6</a>
+<a href="https://drive.google.com/file/d/1WImLQQE1zf6ttjoL4KN7togjU_VRajP5/view" target="_blank">▶ نورا: السيانس 5</a>
+</div>
+</section>
+
+
+<section class="chapter" id="ch7">
+<p class="num">الفصل السابع</p>
+<h2>اختبار الأسبوع</h2>
+<p class="lead">عشر أسئلة. لو جبت ٨ أو أكتر، انت جاهز.</p>
+<ol class="qa">
+<li><span>Quand j’étais petit, je ___ (habiter) à Tanta.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="0975db01f76d">Quand j’étais petit, j’habitais à Tanta.</span></details></li>
+<li><span>Hier, nous ___ (visiter) le musée.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="cc6f434d2ce9">Hier, nous avons visité le musée.</span></details></li>
+<li><span>Je dormais quand le téléphone ___ (sonner).</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="3da1274f17a2">Je dormais quand le téléphone a sonné.</span></details></li>
+<li><span>Il ___ (faire) beau, alors nous sommes sortis.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="cd5164d81b9a">Il faisait beau, alors nous sommes sortis.</span></details></li>
+<li><span>قولها بـ ne… que: <span class="fr" dir="ltr" lang="fr" data-a="fc96186d5932">Il boit seulement du café.</span></span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="c04c27fa1f3c">Il ne boit que du café.</span></details></li>
+<li><span>مستقبل بسيط: Je ___ (être) médecin.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="fec1fe3af3c6">Je serai médecin.</span></details></li>
+<li><span>مستقبل بسيط: Nous ___ (aller) à Paris.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="18ae9b6d8fb4">Nous irons à Paris.</span></details></li>
+<li><span>بأدب: Je ___ (vouloir) un café, s’il vous plaît.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="6cddfacb6929">Je voudrais un café, s'il vous plaît.</span></details></li>
+<li><span>Je pars avec mes sœurs. Je pars avec ___.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="0aec975ef982">Je pars avec elles.</span></details></li>
+<li><span>ترجم: كنت تعبان، فنمت بدري.</span><details><summary>الإجابة</summary><span class="fr" dir="ltr" lang="fr" data-a="957c69451bb1">J'étais fatigué, alors je me suis couché tôt.</span></details></li>
+</ol>
+<p class="end">خلصت الأسبوع. الليلة احكي أول يوم ليك في الشغل: الجو كان عامل إزاي، وحصل إيه، وحسيت بإيه.</p>
+</section>
+</main>
+<a id="home" href="../" aria-label="الرئيسية">→ الأسابيع</a>
+<button id="theme" aria-label="تغيير الوضع">◐</button>
+<div id="toast"></div>
+<script>
+(() => {
+  const audio = new Audio();
+  let cur = null, tt;
+  const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800); };
+  const stop = () => { if (cur) cur.classList.remove('playing'); cur = null; };
+  audio.addEventListener('ended', stop);
+  // If the file fails: try once more straight from the internet, then let the device's French voice read it.
+  const speak = (el) => {
+    const s = window.speechSynthesis;
+    if (!s) { el.classList.add('missing'); toast('الصوت مش متاح على الجهاز ده'); stop(); return; }
+    s.cancel();
+    const u = new SpeechSynthesisUtterance(el.textContent.replace(/[→←↔·|\/]+/g, ', ').trim());
+    u.lang = 'fr-FR'; u.rate = 0.85;
+    const v = s.getVoices().find((x) => /^fr[-_]FR/i.test(x.lang)) || s.getVoices().find((x) => /^fr/i.test(x.lang));
+    if (v) u.voice = v;
+    u.onend = u.onerror = () => { if (cur === el) stop(); };
+    s.speak(u);
+  };
+  audio.addEventListener('error', () => {
+    const el = cur; if (!el) return;
+    if (!el.dataset.retry) { el.dataset.retry = '1'; audio.src = 'audio/' + el.dataset.a + '.mp3?r=' + Date.now(); audio.play().catch(() => {}); return; }
+    speak(el);
+  });
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('.fr');
+    if (!el || el.closest('summary')) return;
+    if (cur === el && !audio.paused) { audio.currentTime = 0; audio.play(); return; }
+    stop();
+    cur = el; el.classList.add('playing');
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    audio.src = 'audio/' + el.dataset.a + '.mp3';
+    audio.play().catch(() => {});
+  });
+  document.querySelectorAll('.hero img').forEach((img) => {
+    const hide = () => img.closest('.hero').classList.add('noimg');
+    img.addEventListener('error', hide);
+    if (img.complete && !img.naturalWidth) hide();
+  });
+  document.getElementById('theme').addEventListener('click', () => {
+    const d = document.documentElement, t = d.dataset.theme === 'dark' ? 'paper' : 'dark';
+    d.dataset.theme = t; try { localStorage.setItem('fr-theme', t); } catch (e) {}
+  });
+  const bar = document.getElementById('bar');
+  const top = document.getElementById('top'), label = top.querySelector('span');
+  const chapters = [...document.querySelectorAll('.chapter')];
+  addEventListener('scroll', () => {
+    const h = document.documentElement; bar.style.width = (100 * h.scrollTop / (h.scrollHeight - h.clientHeight)) + '%';
+    let c = null; for (const ch of chapters) if (ch.getBoundingClientRect().top < 80) c = ch;
+    top.classList.toggle('show', !!c);
+    if (c) label.textContent = c.querySelector('.num').textContent + ' · ' + c.querySelector('h2').textContent;
+  }, { passive: true });
+  // remember where the reader stopped (read by the app home screen)
+  const wk = location.pathname.split('/').filter(Boolean).slice(-2, -1)[0] || 'week';
+  let saveT;
+  addEventListener('scroll', () => {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      const h = document.documentElement, pct = Math.round(100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight));
+      let c = null; for (const ch of chapters) if (ch.getBoundingClientRect().top < 120) c = ch;
+      try {
+        localStorage.setItem('fr-last', JSON.stringify({ w: wk, ch: c ? c.id : '', label: c ? c.querySelector('h2').textContent : '', t: Date.now() }));
+        const k = 'fr-prog-' + wk, old = +localStorage.getItem(k) || 0;
+        if (pct > old) localStorage.setItem(k, pct);
+      } catch (e) {}
+    }, 400);
+  }, { passive: true });
+  // offline: register the app worker, then quietly store this week's audio and images
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+  if ('caches' in window) {
+    const urls = [...new Set([...document.querySelectorAll('.fr')].map((e) => 'audio/' + e.dataset.a + '.mp3'))]
+      .concat([...document.querySelectorAll('img')].map((i) => i.getAttribute('src')));
+    const go = async () => {
+      const c = await caches.open('fr-media-v3');
+      for (const u of urls) { const abs = new URL(u, location.href).href; if (!(await c.match(abs))) { try { await c.add(abs); } catch (e) {} } }
+    };
+    setTimeout(go, 2500);
+  }
+})();
+</script>
+</body>
+</html>
